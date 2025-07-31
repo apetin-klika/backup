@@ -1,0 +1,44 @@
+// Export base API
+export { baseApi } from './baseApi';
+
+// Export all API endpoints
+export { userApi, useGetUserProfileQuery, useLazyGetUserProfileQuery } from './userApi';
+export { 
+  devicesApi, 
+  useGetDevicesQuery, 
+  useLazyGetDevicesQuery, 
+  useGetDeviceByIdQuery, 
+  useSaveDeviceMutation, 
+  useDeleteDeviceMutation,
+  useAssignDeviceToCustomerMutation,
+  useUnassignDeviceFromCustomerMutation,
+  useDevicesWithCustomers,
+  type DeviceWithCustomer,
+  type DevicesListResult
+} from './devicesApi';
+export { 
+  customersApi, 
+  useGetCustomersQuery,
+  useLazyGetCustomersQuery,
+  useGetCustomerShortInfoQuery, 
+  useLazyGetCustomerShortInfoQuery,
+  useSaveCustomerMutation,
+  useDeleteCustomerMutation,
+  type CustomerShortInfo 
+} from './customersApi';
+export { 
+  deviceProfilesApi, 
+  useGetDeviceProfilesQuery,
+  useLazyGetDeviceProfilesQuery,
+  useGetDeviceProfileInfoQuery, 
+  useLazyGetDeviceProfileInfoQuery,
+  type DeviceProfileInfo 
+} from './deviceProfilesApi';
+export { 
+  tenantApi, 
+  useGetTenantsQuery,
+  useLazyGetTenantsQuery,
+  useGetTenantCustomersQuery, 
+  useLazyGetTenantCustomersQuery,
+  type TenantInfo
+} from './tenantApi';

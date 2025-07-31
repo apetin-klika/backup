@@ -1,0 +1,112 @@
+import { baseApi } from './baseApi';
+import type { CustomerShortInfo } from './customersApi';
+
+// Query parameters for tenant customers
+interface GetTenantCustomersParams {
+  customerTitle?: string;
+}
+
+// Response interface for tenant customers (based on backend mapping)
+interface TenantCustomerResponse {
+  id: string;
+  title: string | null;
+  name: string | null;
+  tenantId: string;
+  createdTime: string;
+  updatedTime: string;
+}
+
+// Response interface for tenants list
+interface TenantResponse {
+  id: string;
+  title: string;
+  name: string | null;
+  email: string | null;
+  phone: string | null;
+  address: string | null;
+  address2: string | null;
+  city: string | null;
+  state: string | null;
+  zip: string | null;
+  country: string | null;
+  additionalInfo: string | null;
+  createdTime: number;
+  updatedTime: number;
+}
+
+// Tenants list response with pagination
+interface TenantsListResponse {
+  data: TenantResponse[];
+  totalPages: number;
+  totalElements: number;
+  hasNext: boolean;
+}
+
+// Tenant info interface for frontend use
+export interface TenantInfo {
+  id: string;
+  title: string;
+  name: string | null;
+}
+
+// Tenant API endpoints
+export const tenantApi = baseApi.injectEndpoints({
+  endpoints: (builder) => ({
+    // Get list of tenants (for SYS_ADMIN)
+    getTenants: builder.query<TenantInfo[], void>({
+      query: () => '/tenants',
+      providesTags: ['Tenant'],
+      transformResponse: (response: TenantsListResponse): TenantInfo[] => {
+        return response.data.map(tenant => ({
+          id: tenant.id,
+          title: tenant.title,
+          name: tenant.name,
+        }));
+      },
+      transformErrorResponse: (response: { status: number; data?: unknown }) => {
+        if (response.status === 403) {
+          console.warn('Access denied to tenants list - user may not have SYS_ADMIN role');
+        }
+        return response;
+      },
+    }),
+
+    // Get customers for the current tenant (for TENANT_ADMIN)
+    getTenantCustomers: builder.query<CustomerShortInfo[], GetTenantCustomersParams | void>({
+      query: (params) => {
+        const searchParams = new URLSearchParams();
+        
+        if (params && 'customerTitle' in params && params.customerTitle) {
+          searchParams.append('customerTitle', params.customerTitle);
+        }
+        
+        const queryString = searchParams.toString();
+        return `/tenant/customers${queryString ? `?${queryString}` : ''}`;
+      },
+      providesTags: ['Customer'],
+      transformResponse: (response: TenantCustomerResponse[]): CustomerShortInfo[] => {
+        return response.map(customer => ({
+          id: customer.id,
+          title: customer.title,
+          name: customer.name,
+          tenantId: customer.tenantId,
+        }));
+      },
+      transformErrorResponse: (response: { status: number; data?: unknown }) => {
+        if (response.status === 403) {
+          console.warn('Access denied to tenant customers - user may not have TENANT_ADMIN role');
+        }
+        return response;
+      },
+    }),
+  }),
+  overrideExisting: false,
+});
+
+// Export hooks for usage in functional components
+export const {
+  useGetTenantsQuery,
+  useLazyGetTenantsQuery,
+  useGetTenantCustomersQuery,
+  useLazyGetTenantCustomersQuery,
+} = tenantApi;

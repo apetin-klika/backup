@@ -9,11 +9,15 @@ lerna-debug.log*
 
 
 node_modules
+.tmp
+dist
 dist
 dist-ssr
 *.tsbuildinfo
 coverage
 *.local
+.eslintcache
+.yarn
 
 .env
 .env.*
@@ -23,8 +27,13 @@ coverage
 
 .vscode/*
 !.vscode/extensions.json
+
 .idea
 .DS_Store
+Thumbs.db
+.github
+.idea/
+*.iml
 *.suo
 *.ntvs*
 *.njsproj

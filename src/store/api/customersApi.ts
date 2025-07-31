@@ -1,0 +1,122 @@
+import { baseApi } from './baseApi';
+import type { Customer } from '../../types/customer';
+
+export interface CustomerShortInfo {
+  id: string;
+  title: string | null;
+  name: string | null;
+  tenantId: string;
+}
+
+interface GetCustomersParams {
+  page?: number;
+  limit?: number;
+  textSearch?: string;
+}
+
+interface SaveCustomerRequest {
+  id?: string;
+  title?: string | null;
+  name?: string | null;
+  email?: string | null;
+  phone?: string | null;
+  address?: string | null;
+  address2?: string | null;
+  city?: string | null;
+  state?: string | null;
+  zip?: string | null;
+  country?: string | null;
+  additionalInfo?: string | null;
+  public?: boolean | null;
+  tenantId?: string;
+}
+
+interface CustomersListResponse {
+  data: Customer[];
+  totalPages: number;
+  totalElements: number;
+  hasNext: boolean;
+}
+
+export const customersApi = baseApi.injectEndpoints({
+  endpoints: (builder) => ({
+    // Get customers with pagination and filtering
+    getCustomers: builder.query<{ customers: Customer[]; totalElements: number; totalPages: number; hasNext: boolean }, GetCustomersParams>({
+      query: (params = {}) => {
+        const searchParams = new URLSearchParams();
+        
+        // Set default values
+        const page = params.page ?? 1;
+        const limit = params.limit ?? 10;
+        
+        searchParams.append('page', page.toString());
+        searchParams.append('limit', limit.toString());
+        
+        if (params.textSearch) {
+          searchParams.append('textSearch', params.textSearch);
+        }
+        
+        return `/customers?${searchParams.toString()}`;
+      },
+      providesTags: ['Customer'],
+      transformResponse: (response: CustomersListResponse) => {
+        return {
+          customers: response.data,
+          totalElements: response.totalElements,
+          totalPages: response.totalPages,
+          hasNext: response.hasNext,
+        };
+      },
+      transformErrorResponse: (response: { status: number; data?: unknown }) => {
+        return response;
+      },
+    }),
+
+    // Get customer short info by ID
+    getCustomerShortInfo: builder.query<CustomerShortInfo, string>({
+      query: (customerId) => `/customer/${customerId}/shortInfo`,
+      providesTags: (_result, _error, customerId) => [{ type: 'Customer', id: customerId }],
+      // Transform error response to handle 403 gracefully
+      transformErrorResponse: (response: { status: number; data?: unknown }, _meta, arg) => {
+        if (response.status === 403) {
+          console.warn(`Customer ${arg} access denied - using fallback data`);
+          // Return a structured error that won't cause retries
+          return {
+            status: 403,
+            data: { message: 'Access forbidden to this customer' },
+            meta: { cached: true }, // Mark as cached to prevent retries
+          };
+        }
+        return response;
+      },
+    }),
+
+    // Save customer (create or update)
+    saveCustomer: builder.mutation<Customer, SaveCustomerRequest>({
+      query: (customer) => ({
+        url: '/customer',
+        method: 'POST',
+        body: customer,
+      }),
+      invalidatesTags: ['Customer'],
+    }),
+
+    deleteCustomer: builder.mutation<void, string>({
+      query: (customerId) => ({
+        url: `/customer/${customerId}`,
+        method: 'DELETE',
+      }),
+      invalidatesTags: ['Customer'],
+    }),
+  }),
+  overrideExisting: false,
+});
+
+export const {
+  useGetCustomersQuery,
+  useLazyGetCustomersQuery,
+  useGetCustomerShortInfoQuery,
+  useLazyGetCustomerShortInfoQuery,
+  useSaveCustomerMutation,
+  useDeleteCustomerMutation,
+} = customersApi;

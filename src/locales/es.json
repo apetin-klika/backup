@@ -1,0 +1,457 @@
+{
+  "common": {
+    "home": "Inicio",
+    "tenants": "Inquilinos",
+    "customers": "Clientes", 
+    "devices": "Dispositivos",
+    "deviceProfile": "Perfil de Dispositivo",
+    "command": "Comando",
+    "alarm": "Alarma",
+    "telemetry": "Telemetría",
+    "dashboards": "Tableros",
+    "widgets": "Widgets",
+    "systemSettings": "Configuración del Sistema",
+    "auditLogs": "Registros de Auditoría",
+    "profile": "Perfil",
+    "logout": "Cerrar Sesión",
+    "search": "Buscar",
+    "menu": "Menú",
+    "add": "Agregar",
+    "edit": "Editar",
+    "delete": "Eliminar",
+    "save": "Guardar",
+    "cancel": "Cancelar",
+    "close": "Cerrar",
+    "assignCustomer": "Asignar Cliente",
+    "unassignCustomer": "Desasignar Cliente",
+    "makePublic": "Hacer Público",
+    "makePrivate": "Hacer Privado",
+    "manageCredentials": "Gestionar Credenciales",
+    "submit": "Enviar",
+    "confirm": "Confirmar",
+    "back": "Atrás",
+    "next": "Siguiente",
+    "loading": "Cargando",
+    "error": "Error",
+    "success": "Éxito",
+    "warning": "Advertencia",
+    "info": "Información",
+    "required": "Requerido",
+    "optional": "Opcional",
+    "name": "Nombre",
+    "email": "Correo Electrónico",
+    "phone": "Teléfono",
+    "address": "Dirección",
+    "description": "Descripción",
+    "status": "Estado",
+    "type": "Tipo",
+    "actions": "Acciones",
+    "noDataFound": "No se encontraron datos",
+    "viewDetails": "Ver Detalles",
+    "selectAll": "Seleccionar Todo",
+    "retry": "Reintentar",
+    "refresh": "Actualizar",
+    "unknown": "Desconocido",
+    "notSpecified": "No especificado"
+  },
+  "navigation": {
+    "breadcrumbs": {
+      "home": "Inicio"
+    }
+  },
+  "pages": {
+    "home": {
+      "title": "Bienvenido a Aware",
+      "subtitle": "Plataforma de monitoreo de sensores de inundación y gestión de datos",
+      "totalDevices": "Total de Dispositivos",
+      "activeTenants": "Inquilinos Activos",
+      "totalCustomers": "Total de Clientes",
+      "dataPoints": "Puntos de Datos",
+      "activeFloodSensors": "Sensores de inundación activos",
+      "organizationsUsingPlatform": "Organizaciones usando la plataforma",
+      "registeredCustomerAccounts": "Cuentas de clientes registradas",
+      "sensorReadingsToday": "Lecturas de sensores hoy",
+      "systemStatus": "Estado del Sistema",
+      "systemStatusMessage": "Todos los sistemas operativos. Listo para conectar sensores de inundación y comenzar el monitoreo."
+    },
+    "tenants": {
+      "title": "Inquilinos",
+      "subtitle": "Gestionar organizaciones inquilinas",
+      "noTenantsFound": "No se encontraron inquilinos",
+      "noTenantsMessage": "Todos los inquilinos han sido eliminados o no se han creado aún.",
+      "tenantOrganizations": "Organizaciones Inquilinas",
+      "addTenant": "Agregar Inquilino",
+      "deleteTenant": "Eliminar Inquilino",
+      "deleteConfirmMessage": "¿Estás seguro de que quieres eliminar \"{{name}}\"? Esta acción no se puede deshacer.",
+      "tenantDeleted": "El inquilino \"{{name}}\" ha sido eliminado",
+      "tenantAdded": "El inquilino \"{{name}}\" ha sido agregado exitosamente"
+    },
+    "customers": {
+      "title": "Clientes", 
+      "subtitle": "Gestionar cuentas de clientes",
+      "noCustomersFound": "No se encontraron clientes",
+      "noCustomersMessage": "Todos los clientes han sido eliminados o no se han creado aún.",
+      "customerOrganizations": "Organizaciones de Clientes",
+      "addCustomer": "Agregar Cliente",
+      "deleteCustomer": "Eliminar Cliente",
+      "deleteConfirmMessage": "¿Estás seguro de que quieres eliminar \"{{name}}\"? Esta acción no se puede deshacer.",
+      "customerDeleted": "El cliente \"{{name}}\" ha sido eliminado",
+      "customerAdded": "El cliente \"{{name}}\" ha sido agregado exitosamente"
+    },
+    "devices": {
+      "title": "Dispositivos",
+      "subtitle": "Monitorear y gestionar sensores de inundación",
+      "searchDevices": "Buscar dispositivos...",
+      "filterList": "Filtrar lista",
+      "allTypes": "Todos los Tipos",
+      "allTenants": "Todos los Inquilinos",
+      "addDevice": "Agregar Dispositivo",
+      "deleteSelected": "Eliminar seleccionados",
+      "selected": "seleccionados",
+      "name": "Nombre",
+      "description": "Descripción",
+      "type": "Tipo",
+      "profile": "Nombre del Perfil de Dispositivo",
+      "tenant": "Inquilino",
+      "customer": "Nombre del Cliente",
+      "lastUpdated": "Última Actualización",
+      "createdTime": "Creado",
+      "actions": "Acciones",
+      "sortedDescending": "ordenado descendente",
+      "sortedAscending": "ordenado ascendente",
+      "selectAllDevices": "seleccionar todos los dispositivos",
+      "deleteDevice": "Eliminar Dispositivo",
+      "deleteConfirmMessage": "¿Estás seguro de que quieres eliminar \"{{name}}\"? Esta acción no se puede deshacer.",
+      "deleteSelectedDevices": "Eliminar Dispositivos Seleccionados",
+      "deleteSelectedConfirmMessage": "¿Estás seguro de que quieres eliminar {{count}} dispositivo(s) seleccionado(s)? Esta acción no se puede deshacer.",
+      "deviceDeleted": "El dispositivo \"{{name}}\" ha sido eliminado",
+      "devicesDeleted": "{{count}} dispositivo(s) han sido eliminados",
+      "deviceAdded": "El dispositivo \"{{name}}\" ha sido agregado exitosamente",
+      "noDeviceProfiles": "No hay perfiles de dispositivo disponibles",
+      "loadingError": "Error al cargar dispositivos",
+      "deleteError": "Error al eliminar dispositivo",
+      "saveError": "Error al guardar dispositivo",
+      "networkError": "Ocurrió un error de red. Por favor verifica tu conexión e inténtalo de nuevo.",
+      "unexpectedError": "Ocurrió un error inesperado. Por favor inténtalo de nuevo.",
+      "deviceProfileRequired": "El perfil de dispositivo es requerido",
+      "selectDeviceProfile": "Por favor selecciona un perfil de dispositivo",
+      "addDeviceForm": {
+        "requiredInformation": "Información",
+        "assignment": "Asignación",
+        "additionalInformation": "Información Adicional",
+        "nameHelperText": "Nombre descriptivo para el dispositivo",
+        "descriptionHelperText": "Identificador corto o código (opcional)",
+        "typeHelperText": "Tipo de dispositivo (predeterminado: unassigned)",
+        "deviceProfileHelperText": "Perfil de configuración del dispositivo",
+        "customerHelperText": "Asignación de cliente (opcional)",
+        "additionalInfoHelperText": "Notas o descripción opcional",
+        "unassigned": "Sin Asignar",
+        "untitledCustomer": "Cliente Sin Título"
+      },
+      "types": {
+        "water_level": "Nivel de Agua",
+        "weather": "Clima",
+        "water_quality": "Calidad del Agua",
+        "tidal": "Mareal",
+        "flow": "Flujo"
+      }
+    },
+    "dashboards": {
+      "title": "Tableros",
+      "subtitle": "Visualización de datos y análisis",
+      "comingSoon": "Los tableros de visualización de datos y análisis se implementarán aquí."
+    },
+    "auditLogs": {
+      "title": "Registros de Auditoría",
+      "subtitle": "Actividad del sistema y registros de seguridad",
+      "comingSoon": "Los registros de actividad del sistema y auditoría de seguridad se mostrarán aquí."
+    }
+  },
+  "profile": {
+    "title": "Información del Perfil",
+    "titleShort": "Perfil",
+    "contactInformation": "Información de Contacto",
+    "accountInformation": "Información de la Cuenta",
+    "email": "Correo Electrónico",
+    "phone": "Teléfono",
+    "company": "Empresa",
+    "memberSince": "Miembro Desde",
+    "lastLogin": "Último Inicio de Sesión",
+    "changePassword": "Cambiar Contraseña",
+    "close": "Cerrar",
+    "language": "Idioma",
+    "errorLoading": "Error al cargar los datos del perfil. Por favor inténtalo de nuevo.",
+    "noData": "No hay datos de perfil disponibles.",
+    "edit": {
+      "title": "Editar Perfil",
+      "titleShort": "Editar Perfil",
+      "description": "Actualiza tu información personal a continuación.",
+      "firstName": "Nombre",
+      "lastName": "Apellido",
+      "phone": "Número de Teléfono",
+      "phoneOptional": "Opcional - Tu número de teléfono de contacto",
+      "saving": "Guardando...",
+      "success": "Perfil actualizado exitosamente",
+      "error": "Error al actualizar el perfil. Por favor inténtalo de nuevo.",
+      "noChanges": "No se realizaron cambios en tu perfil."
+    },
+    "roles": {
+      "SYS_ADMIN": "Administrador del Sistema",
+      "TENANT_ADMIN": "Administrador de Inquilino",
+      "CUSTOMER_ADMIN": "Administrador de Cliente",
+      "CUSTOMER_USER": "Usuario",
+      "READONLY_USER": "Usuario de Solo Lectura",
+      "SUPPORT_USER": "Usuario de Soporte"
+    }
+  },
+  "auth": {
+    "signIn": "Acceder",
+    "signOut": "Cerrar Sesión",
+    "signUp": "Registrarse",
+    "emailAddress": "Dirección de Correo Electrónico",
+    "password": "Contraseña",
+    "newPassword": "Nueva Contraseña",
+    "confirmPassword": "Confirmar Contraseña",
+    "currentPassword": "Contraseña Actual",
+    "signInMessage": "Ingresa tu correo electrónico y contraseña para acceder al panel de Aware Systems.",
+    "forgotPasswordLink": "¿Olvidaste tu contraseña?",
+    "emailRequired": "El correo electrónico es requerido",
+    "passwordRequired": "La contraseña es requerida",
+    "validEmailRequired": "Por favor ingresa una dirección de correo electrónico válida",
+    "passwordMismatch": "Las contraseñas no coinciden",
+    "passwordMinLength": "La contraseña debe tener al menos 8 caracteres",
+    "invalidCredentials": "Correo electrónico o contraseña inválidos",
+    "accountLocked": "La cuenta está bloqueada",
+    "tooManyAttempts": "Demasiados intentos fallidos",
+    "sessionExpired": "La sesión ha expirado",
+    "changePassword": {
+      "title": "Cambiar Contraseña",
+      "description": "Elige una contraseña segura para mantener tu cuenta protegida.",
+      "currentPassword": "Contraseña Actual",
+      "newPassword": "Nueva Contraseña",
+      "confirmPassword": "Confirmar Contraseña",
+      "cancel": "Cancelar",
+      "change": "Cambiar Contraseña",
+      "currentPasswordRequired": "La contraseña actual es requerida",
+      "newPasswordRequired": "La nueva contraseña es requerida",
+      "confirmPasswordRequired": "Por favor confirma tu nueva contraseña",
+      "passwordMismatch": "Las contraseñas no coinciden",
+      "minLength": "La contraseña debe tener al menos 8 caracteres",
+      "passwordMustBeDifferent": "La nueva contraseña debe ser diferente a la actual",
+      "success": "Contraseña cambiada exitosamente",
+      "error": "Error al cambiar la contraseña",
+      "passwordStrength": {
+        "label": "Fortaleza de la Contraseña:",
+        "weak": "Débil",
+        "medium": "Media", 
+        "strong": "Fuerte"
+      },
+      "passwordRequirements": {
+        "title": "Requisitos de la Contraseña:",
+        "minLength": "Al menos 8 caracteres",
+        "uppercase": "Una letra mayúscula",
+        "lowercase": "Una letra minúscula", 
+        "number": "Un número",
+        "specialChar": "Un carácter especial"
+      }
+    },
+    "forgotPassword": {
+      "title": "Restablecer Contraseña",
+      "steps": {
+        "enterEmail": "Ingresar Correo",
+        "verifyCode": "Verificar Código",
+        "newPassword": "Nueva Contraseña"
+      },
+      "step1": {
+        "title": "Ingresa tu dirección de correo electrónico",
+        "description": "Te enviaremos un código de verificación a tu dirección de correo electrónico para restablecer tu contraseña.",
+        "emailLabel": "Dirección de Correo Electrónico"
+      },
+      "step2": {
+        "title": "Ingresa el código de verificación",
+        "description": "Enviamos un código de verificación de 6 dígitos a <strong>{{email}}</strong>. Por favor revisa tu correo e ingresa el código a continuación.",
+        "codeLabel": "Código de Verificación"
+      },
+      "step3": {
+        "title": "Establece una nueva contraseña",
+        "description": "Crea una contraseña segura para tu cuenta.",
+        "passwordLabel": "Nueva Contraseña",
+        "confirmPasswordLabel": "Confirmar Nueva Contraseña"
+      },
+      "validation": {
+        "emailRequired": "El correo electrónico es requerido",
+        "validEmail": "Por favor ingresa una dirección de correo electrónico válida",
+        "codeRequired": "El código de verificación es requerido",
+        "codeLength": "El código de verificación debe tener 6 dígitos",
+        "passwordRequired": "La nueva contraseña es requerida",
+        "passwordRequirements": "La contraseña no cumple con los requisitos",
+        "confirmPasswordRequired": "Por favor confirma tu contraseña",
+        "passwordMismatch": "Las contraseñas no coinciden"
+      },
+      "buttons": {
+        "sendCode": "Enviar Código",
+        "verifyCode": "Verificar Código",
+        "resetPassword": "Restablecer Contraseña",
+        "cancel": "Cancelar"
+      },
+      "success": "¡Contraseña restablecida exitosamente! Por favor inicia sesión con tu nueva contraseña.",
+      "passwordStrength": {
+        "label": "Fortaleza de la Contraseña:",
+        "weak": "Débil",
+        "medium": "Media",
+        "strong": "Fuerte"
+      },
+      "passwordRequirements": {
+        "minLength": "Al menos 8 caracteres",
+        "uppercase": "Al menos una letra mayúscula",
+        "lowercase": "Al menos una letra minúscula",
+        "number": "Al menos un número",
+        "specialChar": "Al menos un carácter especial"
+      }
+    },
+    "otpInput": {
+      "resendCode": "Reenviar Código",
+      "codeSent": "Código Enviado"
+    },
+    "errors": {
+      "login": {
+        "missingAuthStep": "Error de inicio de sesión. Falta paso de autenticación.",
+        "unhandledChallenge": "Desafío de autenticación no manejado: {{challenge}}",
+        "loginFailed": "Error de inicio de sesión",
+        "userNotFound": "Usuario no encontrado",
+        "incorrectPassword": "Contraseña incorrecta"
+      },
+      "passwordConfirmation": {
+        "failed": "Error en la confirmación de contraseña"
+      },
+      "forgotPassword": {
+        "sendCodeFailed": "Error al enviar código de restablecimiento",
+        "resetFailed": "Error al restablecer contraseña",
+        "userNotFound": "Usuario no encontrado",
+        "limitExceeded": "Se ha excedido el límite de intentos. Por favor intenta más tarde."
+      },
+      "changePassword": {
+        "incorrectPassword": "La contraseña actual es incorrecta. Por favor inténtalo de nuevo.",
+        "changeFailed": "Error al cambiar contraseña"
+      },
+      "cognito": {
+        "codeMismatch": "El código de verificación ingresado es incorrecto. Por favor verifica tu código e inténtalo de nuevo.",
+        "expiredCode": "El código de verificación ha expirado. Por favor solicita un nuevo código.",
+        "invalidParameter": "Formato de contraseña inválido. Por favor verifica los requisitos de contraseña."
+      },
+      "auth": {
+        "logoutFailed": "Error al cerrar sesión",
+        "noUser": "No se encontró usuario autenticado",
+        "noSession": "No se encontró sesión válida"
+      }
+    }
+  },
+  "modals": {
+    "assignCustomer": {
+      "title": "Asignar Cliente",
+      "description": "Selecciona un cliente para asignar el dispositivo \"{{deviceName}}\" a.",
+      "selectCustomer": "Seleccionar Cliente",
+      "assign": "Asignar",
+      "noCustomersAvailable": "No hay clientes disponibles",
+      "noCustomersWarning": "No hay clientes disponibles para asignación. Por favor crea clientes primero o contacta a tu administrador.",
+      "success": "El dispositivo \"{{deviceName}}\" ha sido asignado exitosamente a {{customerName}}",
+      "error": "Error al asignar dispositivo al cliente. Por favor inténtalo de nuevo.",
+      "accessDenied": "No tienes permisos para asignar dispositivos a clientes.",
+      "notFound": "El cliente o dispositivo seleccionado no fue encontrado."
+    },
+    "unassignCustomer": {
+      "title": "Desasignar Cliente",
+      "description": "¿Estás seguro de que quieres desasignar el dispositivo \"{{deviceName}}\" de su cliente actual?",
+      "unassign": "Desasignar",
+      "success": "El dispositivo \"{{deviceName}}\" ha sido desasignado exitosamente del cliente",
+      "error": "Error al desasignar dispositivo del cliente. Por favor inténtalo de nuevo.",
+      "accessDenied": "No tienes permisos para desasignar dispositivos de clientes."
+    },
+    "confirmDelete": "Confirmar Eliminación",
+    "confirmAction": "Confirmar Acción",
+    "areYouSure": "¿Estás seguro?",
+    "cannotBeUndone": "Esta acción no se puede deshacer.",
+    "tenantDetails": {
+      "title": "Detalles del Inquilino",
+      "basicInformation": "Información Básica",
+      "addressInformation": "Información de Dirección",
+      "additionalInformation": "Información Adicional",
+      "metadata": "Metadatos",
+      "title_field": "Título",
+      "name": "Nombre",
+      "email": "Correo Electrónico",
+      "phone": "Teléfono",
+      "address": "Dirección",
+      "address2": "Dirección 2",
+      "city": "Ciudad",
+      "state": "Estado",
+      "zipCode": "Código Postal",
+      "country": "País",
+      "region": "Región",
+      "additionalInfo": "Información Adicional",
+      "id": "ID",
+      "searchText": "Texto de Búsqueda",
+      "createdTime": "Fecha de Creación",
+      "updatedTime": "Fecha de Actualización"
+    },
+    "customerDetails": {
+      "title": "Detalles del Cliente",
+      "basicInformation": "Información Básica",
+      "addressInformation": "Información de Dirección",
+      "additionalInformation": "Información Adicional",
+      "metadata": "Metadatos",
+      "visibility": "Visibilidad",
+      "title_field": "Título",
+      "name": "Nombre",
+      "email": "Correo Electrónico",
+      "phone": "Teléfono",
+      "address": "Dirección",
+      "address2": "Dirección 2",
+      "city": "Ciudad",
+      "state": "Estado",
+      "zipCode": "Código Postal",
+      "country": "País",
+      "additionalInfo": "Información Adicional",
+      "id": "ID",
+      "tenantId": "ID del Inquilino",
+      "searchText": "Texto de Búsqueda",
+      "createdTime": "Fecha de Creación",
+      "updatedTime": "Fecha de Actualización",
+      "publicCustomer": "Cliente Público",
+      "privateCustomer": "Cliente Privado"
+    },
+    "deviceDetails": {
+      "title": "Detalles del Dispositivo",
+      "deviceInformation": "Información del Dispositivo",
+      "assignmentInformation": "Información de Asignación",
+      "additionalInformation": "Información Adicional",
+      "metadata": "Metadatos",
+      "name": "Nombre",
+      "label": "Etiqueta",
+      "type": "Tipo",
+      "deviceProfile": "Perfil del Dispositivo",
+      "tenant": "Inquilino",
+      "customer": "Cliente",
+      "additionalInfo": "Información Adicional",
+      "deviceId": "ID del Dispositivo",
+      "searchText": "Texto de Búsqueda",
+      "createdTime": "Fecha de Creación",
+      "updatedTime": "Fecha de Actualización",
+      "unknownType": "Tipo Desconocido",
+      "unassigned": "Sin Asignar"
+    }
+  },
+  "validation": {
+    "required": "Este campo es requerido",
+    "email": "Por favor ingresa una dirección de correo electrónico válida",
+    "phone": "Por favor ingresa un número de teléfono válido",
+    "minLength": "Debe tener al menos {{min}} caracteres",
+    "maxLength": "No debe tener más de {{max}} caracteres"
+  },
+  "pagination": {
+    "rowsPerPage": "Filas por página:",
+    "of": "de",
+    "page": "página",
+    "displayedRows": "{{from}}-{{to}} de {{count}}"
+  }
+}

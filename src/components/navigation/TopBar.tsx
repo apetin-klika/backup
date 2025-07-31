@@ -1,0 +1,205 @@
+import React, { memo, useState } from 'react';
+import {
+  AppBar,
+  Toolbar,
+  IconButton,
+  Typography,
+  Box,
+  Menu,
+  MenuItem,
+  Breadcrumbs,
+  Link,
+  useTheme,
+} from '@mui/material';
+import {
+  Menu as MenuIcon,
+  Search as SearchIcon,
+  AccountCircle as AccountCircleIcon,
+  Home as HomeIcon,
+} from '@mui/icons-material';
+import { useTranslation } from 'react-i18next';
+import { useLocation, Link as RouterLink } from 'react-router-dom';
+import { ProfileModal } from '../profile/ProfileModal';
+import { useAuth } from '../../hooks/useAuth';
+import { useBreakpoints } from '../../hooks/useBreakpoints';
+import type { BreadcrumbItem } from '../../types/navigation';
+import { NAVIGATION_ITEMS, DRAWER_WIDTH } from '../../constants/navigation';
+
+interface TopBarProps {
+  onMenuClick: () => void;
+  drawerOpen: boolean;
+}
+
+const TopBarComponent: React.FC<TopBarProps> = ({ onMenuClick, drawerOpen }) => {
+  const { t } = useTranslation();
+  const { logout } = useAuth();
+  const location = useLocation();
+  const theme = useTheme();
+  const { isMobile } = useBreakpoints();
+  const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
+  const [profileModalOpen, setProfileModalOpen] = useState(false);
+
+  const handleMenuOpen = (event: React.MouseEvent<HTMLElement>) => {
+    setAnchorEl(event.currentTarget);
+  };
+
+  const handleMenuClose = () => {
+    setAnchorEl(null);
+  };
+
+  const handleProfile = () => {
+    setProfileModalOpen(true);
+    handleMenuClose();
+  };
+
+  const handleProfileModalClose = () => {
+    setProfileModalOpen(false);
+  };
+
+  const handleLogout = () => {
+    logout().catch((error) => {
+      console.error('Logout error:', error);
+    });
+    handleMenuClose();
+  };
+
+  // Generate breadcrumbs based on current path
+  const generateBreadcrumbs = (): BreadcrumbItem[] => {
+    const pathSegments = location.pathname.split('/').filter(Boolean);
+    const breadcrumbs: BreadcrumbItem[] = [
+      { label: t('common.home'), path: '/' }
+    ];
+
+    if (pathSegments.length > 0) {
+      const currentPath = `/${pathSegments[0]}`;
+      const navItem = NAVIGATION_ITEMS.find(item => item.path === currentPath);
+      
+      if (navItem) {
+        breadcrumbs.push({
+          label: t(navItem.label),
+          path: currentPath
+        });
+      }
+    }
+
+    return breadcrumbs;
+  };
+
+  const breadcrumbs = generateBreadcrumbs();
+
+  return (
+    <AppBar
+      position="fixed"
+      elevation={1}
+      sx={{
+        width: isMobile || !drawerOpen ? '100%' : `calc(100% - ${DRAWER_WIDTH}px)`,
+        ml: isMobile || !drawerOpen ? 0 : `${DRAWER_WIDTH}px`,
+        transition: theme.transitions.create(['width', 'margin'], {
+          easing: theme.transitions.easing.sharp,
+          duration: theme.transitions.duration.leavingScreen,
+        }),
+        backgroundColor: 'white',
+        color: '#333',
+        boxShadow: '0 1px 3px rgba(0,0,0,0.12)',
+      }}
+    >
+      <Toolbar>
+        {(isMobile || !drawerOpen) && (
+          <IconButton
+            color="inherit"
+            aria-label="open drawer"
+            onClick={onMenuClick}
+            edge="start"
+            sx={{ mr: 2 }}
+          >
+            <MenuIcon />
+          </IconButton>
+        )}
+
+        {/* Breadcrumbs */}
+        <Box sx={{ flexGrow: 1, display: 'flex', alignItems: 'center' }}>
+          <Breadcrumbs aria-label="breadcrumb" sx={{ color: '#666' }}>
+            {breadcrumbs.map((breadcrumb, index) => {
+              const isLast = index === breadcrumbs.length - 1;
+              
+              if (isLast) {
+                return (
+                  <Typography key={breadcrumb.label} color="text.primary" sx={{ fontWeight: 500 }}>
+                    {breadcrumb.label}
+                  </Typography>
+                );
+              }
+
+              return (
+                <Link
+                  key={breadcrumb.label}
+                  component={RouterLink}
+                  to={breadcrumb.path || '/'}
+                  underline="hover"
+                  color="inherit"
+                  sx={{ 
+                    display: 'flex', 
+                    alignItems: 'center',
+                    '&:hover': { color: theme.palette.primary.main }
+                  }}
+                >
+                  {index === 0 && <HomeIcon sx={{ mr: 0.5, fontSize: 18 }} />}
+                  {breadcrumb.label}
+                </Link>
+              );
+            })}
+          </Breadcrumbs>
+        </Box>
+
+        {/* Right side actions */}
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+          <IconButton 
+            color="inherit" 
+            aria-label="search"
+            sx={{ '&:hover': { backgroundColor: 'rgba(0,0,0,0.04)' } }}
+          >
+            <SearchIcon />
+          </IconButton>
+
+          <IconButton
+            color="inherit"
+            onClick={handleMenuOpen}
+            aria-label="account menu"
+            sx={{ '&:hover': { backgroundColor: 'rgba(0,0,0,0.04)' } }}
+          >
+            <AccountCircleIcon />
+          </IconButton>
+
+          <Menu
+            anchorEl={anchorEl}
+            open={Boolean(anchorEl)}
+            onClose={handleMenuClose}
+            anchorOrigin={{
+              vertical: 'bottom',
+              horizontal: 'right',
+            }}
+            transformOrigin={{
+              vertical: 'top',
+              horizontal: 'right',
+            }}
+          >
+            <MenuItem onClick={handleProfile}>
+              {t('common.profile')}
+            </MenuItem>
+            <MenuItem onClick={handleLogout}>
+              {t('common.logout')}
+            </MenuItem>
+          </Menu>
+        </Box>
+      </Toolbar>
+
+      <ProfileModal
+        open={profileModalOpen}
+        onClose={handleProfileModalClose}
+      />
+    </AppBar>
+  );
+};
+
+export const TopBar = memo(TopBarComponent);
+TopBar.displayName = `memo(${TopBarComponent.displayName})`;
