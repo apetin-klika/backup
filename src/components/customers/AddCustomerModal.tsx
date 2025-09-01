@@ -15,13 +15,14 @@ import {
 } from '@mui/material';
 import { Close as CloseIcon } from '@mui/icons-material';
 import type { Customer } from '../../types/customer';
+import type { UserRole } from '../../types/auth';
 
 interface AddCustomerModalProps {
   open: boolean;
   onClose: () => void;
   onSave: (customer: Omit<Customer, 'id' | 'createdTime' | 'updatedTime' | 'searchText'>) => void;
   availableTenants: Array<{ id: string; title: string }>;
-  userRole?: 'SYS_ADMIN' | 'TENANT_ADMIN';
+  userRole?: UserRole;
   userTenantId?: string;
 }
 

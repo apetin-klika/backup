@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { formatRole, getRoleStyle } from '../utils/roleUtils';
+import { formatRole, getRoleStyle } from '../utils/roleFormatUtils';
 import type { Profile } from '../types/profile';
 
 /**

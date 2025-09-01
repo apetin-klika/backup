@@ -1,26 +1,6 @@
 import type { TFunction } from 'i18next';
 
 /**
- * User role types supported by the system
- */
-export type UserRole = 
-  | 'SYS_ADMIN'
-  | 'TENANT_ADMIN' 
-  | 'CUSTOMER_USER';
-
-/**
- * Checks if a string is a valid user role
- */
-export const isValidRole = (role: string): role is UserRole => {
-  const validRoles: UserRole[] = [
-    'SYS_ADMIN',
-    'TENANT_ADMIN',
-    'CUSTOMER_USER',
-  ];
-  return validRoles.includes(role as UserRole);
-};
-
-/**
  * Formats a role string into a user-friendly label using i18n translations
  * @param role - The role string from the API
  * @param t - The translation function from react-i18next
