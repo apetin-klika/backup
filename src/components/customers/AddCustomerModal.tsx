@@ -46,7 +46,7 @@ const AddCustomerModalComponent: React.FC<AddCustomerModalProps> = ({
     zip: '',
     country: '',
     additionalInfo: '',
-    tenantId: userRole === 'TENANT_ADMIN' ? (userTenantId || '') : '',
+    tenantId: userRole === 'TENANT_ADMIN' ? userTenantId || '' : '',
     public: false,
   });
 
@@ -65,7 +65,7 @@ const AddCustomerModalComponent: React.FC<AddCustomerModalProps> = ({
         zip: '',
         country: '',
         additionalInfo: '',
-        tenantId: userRole === 'TENANT_ADMIN' ? (userTenantId || '') : '',
+        tenantId: userRole === 'TENANT_ADMIN' ? userTenantId || '' : '',
         public: false,
       });
     }
@@ -73,7 +73,7 @@ const AddCustomerModalComponent: React.FC<AddCustomerModalProps> = ({
 
   const handleChange = (field: string) => (event: React.ChangeEvent<HTMLInputElement>) => {
     const value = field === 'public' ? event.target.checked : event.target.value;
-    setFormData(prev => ({
+    setFormData((prev) => ({
       ...prev,
       [field]: value,
     }));
@@ -96,7 +96,7 @@ const AddCustomerModalComponent: React.FC<AddCustomerModalProps> = ({
       additionalInfo: formData.additionalInfo || null,
       public: formData.public,
     };
-    
+
     onSave(customerData);
     onClose();
   };
@@ -115,7 +115,7 @@ const AddCustomerModalComponent: React.FC<AddCustomerModalProps> = ({
       zip: '',
       country: '',
       additionalInfo: '',
-      tenantId: userRole === 'TENANT_ADMIN' ? (userTenantId || '') : '',
+      tenantId: userRole === 'TENANT_ADMIN' ? userTenantId || '' : '',
       public: false,
     });
     onClose();
@@ -168,7 +168,7 @@ const AddCustomerModalComponent: React.FC<AddCustomerModalProps> = ({
           <Typography variant="subtitle2" gutterBottom color="textSecondary" sx={{ mb: 1.5 }}>
             Required Information
           </Typography>
-          
+
           <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2, mb: 2 }}>
             {userRole === 'SYS_ADMIN' && (
               <TextField
@@ -189,7 +189,7 @@ const AddCustomerModalComponent: React.FC<AddCustomerModalProps> = ({
               </TextField>
             )}
           </Box>
-          
+
           <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' }, gap: 2, mb: 2 }}>
             <TextField
               label="Title"
@@ -223,15 +223,9 @@ const AddCustomerModalComponent: React.FC<AddCustomerModalProps> = ({
               variant="outlined"
             />
           </Box>
-          
+
           <FormControlLabel
-            control={
-              <Switch
-                checked={formData.public}
-                onChange={handleChange('public')}
-                color="primary"
-              />
-            }
+            control={<Switch checked={formData.public} onChange={handleChange('public')} color="primary" />}
             label="Public Customer"
             sx={{ mt: 1 }}
           />
@@ -241,7 +235,7 @@ const AddCustomerModalComponent: React.FC<AddCustomerModalProps> = ({
           <Typography variant="subtitle2" gutterBottom color="textSecondary" sx={{ mb: 1.5 }}>
             Address Information
           </Typography>
-          
+
           <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
             <TextField
               label="Address"
@@ -296,7 +290,7 @@ const AddCustomerModalComponent: React.FC<AddCustomerModalProps> = ({
           <Typography variant="subtitle2" gutterBottom color="textSecondary" sx={{ mb: 1.5 }}>
             Additional Information
           </Typography>
-          
+
           <TextField
             label="Additional Information"
             value={formData.additionalInfo}
@@ -310,19 +304,10 @@ const AddCustomerModalComponent: React.FC<AddCustomerModalProps> = ({
       </DialogContent>
 
       <DialogActions sx={{ p: 3, pt: 0 }}>
-        <Button
-          onClick={handleCancel}
-          variant="outlined"
-          sx={{ textTransform: 'none' }}
-        >
+        <Button onClick={handleCancel} variant="outlined" sx={{ textTransform: 'none' }}>
           Cancel
         </Button>
-        <Button
-          onClick={handleSave}
-          variant="contained"
-          disabled={!isFormValid}
-          sx={{ textTransform: 'none', ml: 2 }}
-        >
+        <Button onClick={handleSave} variant="contained" disabled={!isFormValid} sx={{ textTransform: 'none', ml: 2 }}>
           Add Customer
         </Button>
       </DialogActions>

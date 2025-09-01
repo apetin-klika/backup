@@ -3,42 +3,42 @@ export { baseApi } from './baseApi';
 
 // Export all API endpoints
 export { userApi, useGetUserProfileQuery, useLazyGetUserProfileQuery } from './userApi';
-export { 
-  devicesApi, 
-  useGetDevicesQuery, 
-  useLazyGetDevicesQuery, 
-  useGetDeviceByIdQuery, 
-  useSaveDeviceMutation, 
+export {
+  devicesApi,
+  useGetDevicesQuery,
+  useLazyGetDevicesQuery,
+  useGetDeviceByIdQuery,
+  useSaveDeviceMutation,
   useDeleteDeviceMutation,
   useAssignDeviceToCustomerMutation,
   useUnassignDeviceFromCustomerMutation,
   useDevicesWithCustomers,
   type DeviceWithCustomer,
-  type DevicesListResult
+  type DevicesListResult,
 } from './devicesApi';
-export { 
-  customersApi, 
+export {
+  customersApi,
   useGetCustomersQuery,
   useLazyGetCustomersQuery,
-  useGetCustomerShortInfoQuery, 
+  useGetCustomerShortInfoQuery,
   useLazyGetCustomerShortInfoQuery,
   useSaveCustomerMutation,
   useDeleteCustomerMutation,
-  type CustomerShortInfo 
+  type CustomerShortInfo,
 } from './customersApi';
-export { 
-  deviceProfilesApi, 
+export {
+  deviceProfilesApi,
   useGetDeviceProfilesQuery,
   useLazyGetDeviceProfilesQuery,
-  useGetDeviceProfileInfoQuery, 
+  useGetDeviceProfileInfoQuery,
   useLazyGetDeviceProfileInfoQuery,
-  type DeviceProfileInfo 
+  type DeviceProfileInfo,
 } from './deviceProfilesApi';
-export { 
-  tenantApi, 
+export {
+  tenantApi,
   useGetTenantsQuery,
   useLazyGetTenantsQuery,
-  useGetTenantCustomersQuery, 
+  useGetTenantCustomersQuery,
   useLazyGetTenantCustomersQuery,
-  type TenantInfo
+  type TenantInfo,
 } from './tenantApi';

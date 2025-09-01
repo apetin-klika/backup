@@ -10,16 +10,16 @@ export interface RolePermissions {
   canAccessAllTenants: boolean;
   canManageUsers: boolean;
   canManageSystem: boolean;
-  
+
   // Tenant Admin permissions
   canManageTenant: boolean;
   canManageCustomers: boolean;
   canViewTenantData: boolean;
-  
+
   // Customer User permissions
   canViewCustomerData: boolean;
   canManageOwnData: boolean;
-  
+
   // Common permissions
   isAuthenticated: boolean;
   role: UserRole | undefined;
@@ -136,27 +136,27 @@ export const useRoleUtils = () => {
 
   return {
     ...permissions,
-    
+
     // Convenience methods for common role checks
     isSysAdmin: () => permissions.role === 'SYS_ADMIN',
     isTenantAdmin: () => permissions.role === 'TENANT_ADMIN',
     isCustomerUser: () => permissions.role === 'CUSTOMER_USER',
-    
+
     // Permission-based checks
     hasRole: (requiredRoles: UserRole[]) => {
       return permissions.role ? requiredRoles.includes(permissions.role) : false;
     },
-    
+
     hasAnyRole: (roles: UserRole[]) => {
       return permissions.role ? roles.includes(permissions.role) : false;
     },
-    
+
     canAccessTenant: (tenantId?: string) => {
       if (permissions.canAccessAllTenants) return true;
       if (!tenantId || !permissions.tenantId) return false;
       return permissions.tenantId === tenantId;
     },
-    
+
     canAccessCustomer: (customerId?: string) => {
       if (permissions.canAccessAllTenants) return true;
       if (!permissions.canViewCustomerData) return false;

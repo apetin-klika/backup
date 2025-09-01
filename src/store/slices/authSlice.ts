@@ -195,9 +195,6 @@ const authSlice = createSlice({
   },
 });
 
-export const {
-  clearError,
-  clearApiCache,
-} = authSlice.actions;
+export const { clearError, clearApiCache } = authSlice.actions;
 
 export default authSlice.reducer;

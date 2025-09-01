@@ -7,13 +7,13 @@ import { envVarsLoader } from '../../utils/env-var-loader';
 const forbiddenCache = new Set<string>();
 
 // Custom base query that handles auth token refresh and errors
-const baseQueryWithAuth: BaseQueryFn<
-  string | FetchArgs,
-  unknown,
-  FetchBaseQueryError
-> = async (args, api, extraOptions) => {
+const baseQueryWithAuth: BaseQueryFn<string | FetchArgs, unknown, FetchBaseQueryError> = async (
+  args,
+  api,
+  extraOptions,
+) => {
   const url = typeof args === 'string' ? args : args.url;
-  
+
   // Check if this URL has previously returned 403 and skip the request
   if (forbiddenCache.has(url)) {
     console.warn(`Skipping request to ${url} - previously returned 403`);
@@ -32,7 +32,7 @@ const baseQueryWithAuth: BaseQueryFn<
         // Get authentication session
         const session = await AuthService.getSession();
         const accessToken = session.tokens?.idToken?.toString();
-        
+
         if (accessToken) {
           headers.set('Authorization', `Bearer ${accessToken}`);
         }
@@ -40,7 +40,7 @@ const baseQueryWithAuth: BaseQueryFn<
         // If we can't get a token, continue without it
         console.warn('Failed to get auth token for API request:', error);
       }
-      
+
       headers.set('Content-Type', 'application/json');
       return headers;
     },
@@ -67,17 +67,17 @@ const baseQueryWithAuth: BaseQueryFn<
 const baseQueryWithRetry = retry(
   async (args, api, extraOptions) => {
     const result = await baseQueryWithAuth(args, api, extraOptions);
-    
+
     // Don't retry 403 errors - throw to stop retries
     if (result.error?.status === 403) {
       throw result;
     }
-    
+
     return result;
   },
   {
     maxRetries: 3,
-  }
+  },
 );
 
 // Define the base API slice

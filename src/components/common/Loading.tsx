@@ -1,11 +1,5 @@
 import React from 'react';
-import {
-  Box,
-  CircularProgress,
-  Typography,
-  Skeleton,
-  LinearProgress,
-} from '@mui/material';
+import { Box, CircularProgress, Typography, Skeleton, LinearProgress } from '@mui/material';
 import type { SxProps, Theme } from '@mui/material/styles';
 
 interface LoadingSpinnerProps {
@@ -15,20 +9,8 @@ interface LoadingSpinnerProps {
   sx?: SxProps<Theme>;
 }
 
-export const LoadingSpinner: React.FC<LoadingSpinnerProps> = ({
-  size = 40,
-  color = 'primary',
-  message,
-  sx,
-}) => (
-  <Box
-    display="flex"
-    flexDirection="column"
-    alignItems="center"
-    justifyContent="center"
-    p={3}
-    sx={sx}
-  >
+export const LoadingSpinner: React.FC<LoadingSpinnerProps> = ({ size = 40, color = 'primary', message, sx }) => (
+  <Box display="flex" flexDirection="column" alignItems="center" justifyContent="center" p={3} sx={sx}>
     <CircularProgress size={size} color={color} />
     {message && (
       <Typography variant="body2" color="text.secondary" mt={2}>
@@ -77,10 +59,7 @@ interface LoadingPageProps {
   fullHeight?: boolean;
 }
 
-export const LoadingPage: React.FC<LoadingPageProps> = ({
-  message = 'Loading...',
-  fullHeight = true,
-}) => (
+export const LoadingPage: React.FC<LoadingPageProps> = ({ message = 'Loading...', fullHeight = true }) => (
   <Box
     display="flex"
     flexDirection="column"
@@ -98,14 +77,7 @@ interface PageLoadingBarProps {
 }
 
 export const PageLoadingBar: React.FC<PageLoadingBarProps> = ({ isLoading }) => (
-  <Box
-    position="fixed"
-    top={0}
-    left={0}
-    right={0}
-    zIndex={1301}
-    height={4}
-  >
+  <Box position="fixed" top={0} left={0} right={0} zIndex={1301} height={4}>
     {isLoading && <LinearProgress />}
   </Box>
 );
@@ -118,13 +90,7 @@ interface SkeletonLoaderProps {
   sx?: SxProps<Theme>;
 }
 
-export const SkeletonLoader: React.FC<SkeletonLoaderProps> = ({
-  variant = 'text',
-  width,
-  height,
-  count = 1,
-  sx,
-}) => (
+export const SkeletonLoader: React.FC<SkeletonLoaderProps> = ({ variant = 'text', width, height, count = 1, sx }) => (
   <Box>
     {Array.from({ length: count }).map((_, index) => (
       <Skeleton
@@ -139,20 +105,12 @@ export const SkeletonLoader: React.FC<SkeletonLoaderProps> = ({
 );
 
 // Table skeleton for loading states in lists/tables
-export const TableSkeleton: React.FC<{ rows?: number; cols?: number }> = ({
-  rows = 5,
-  cols = 4,
-}) => (
+export const TableSkeleton: React.FC<{ rows?: number; cols?: number }> = ({ rows = 5, cols = 4 }) => (
   <Box>
     {Array.from({ length: rows }).map((_, rowIndex) => (
       <Box key={rowIndex} display="flex" gap={2} mb={1}>
         {Array.from({ length: cols }).map((_, colIndex) => (
-          <Skeleton
-            key={colIndex}
-            variant="text"
-            width={`${100 / cols}%`}
-            height={40}
-          />
+          <Skeleton key={colIndex} variant="text" width={`${100 / cols}%`} height={40} />
         ))}
       </Box>
     ))}

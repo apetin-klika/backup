@@ -1,13 +1,5 @@
 import React from 'react';
-import {
-  Dialog,
-  DialogTitle,
-  DialogContent,
-  IconButton,
-  Typography,
-  Box,
-  Chip,
-} from '@mui/material';
+import { Dialog, DialogTitle, DialogContent, IconButton, Typography, Box, Chip } from '@mui/material';
 import { Close as CloseIcon } from '@mui/icons-material';
 import { useTranslation } from 'react-i18next';
 import type { Device } from '../../types/device';
@@ -25,10 +17,10 @@ const ReadOnlyField: React.FC<ReadOnlyFieldProps> = ({ label, value, multiline =
 
   return (
     <Box sx={{ mb: 1 }}>
-      <Typography 
-        variant="caption" 
-        component="label" 
-        sx={{ 
+      <Typography
+        variant="caption"
+        component="label"
+        sx={{
           display: 'block',
           color: 'text.secondary',
           fontWeight: 500,
@@ -38,9 +30,9 @@ const ReadOnlyField: React.FC<ReadOnlyFieldProps> = ({ label, value, multiline =
       >
         {label}
       </Typography>
-      <Typography 
+      <Typography
         variant="body2"
-        sx={{ 
+        sx={{
           color: isEmpty ? 'text.disabled' : 'text.primary',
           fontStyle: isEmpty ? 'italic' : 'normal',
           minHeight: multiline ? '4rem' : 'auto',
@@ -127,30 +119,20 @@ export const DeviceDetailsModal: React.FC<DeviceDetailsModalProps> = ({
           <Typography variant="subtitle2" gutterBottom color="textSecondary" sx={{ mb: 1.5 }}>
             {t('modals.deviceDetails.deviceInformation')}
           </Typography>
-          
+
           <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' }, gap: 2, mb: 2 }}>
-            <ReadOnlyField
-              label={t('modals.deviceDetails.name')}
-              value={device.name}
-            />
-            <ReadOnlyField
-              label={t('modals.deviceDetails.label')}
-              value={device.label || ''}
-            />
+            <ReadOnlyField label={t('modals.deviceDetails.name')} value={device.name} />
+            <ReadOnlyField label={t('modals.deviceDetails.label')} value={device.label || ''} />
           </Box>
-          
+
           {/* Device Type */}
           <Box sx={{ mb: 2 }}>
             <Typography variant="subtitle2" gutterBottom color="textSecondary" sx={{ mb: 1 }}>
               {t('modals.deviceDetails.type')}
             </Typography>
-            <Chip
-              label={device.type || 'Unknown Type'}
-              variant="outlined"
-              sx={{ textTransform: 'capitalize' }}
-            />
+            <Chip label={device.type || 'Unknown Type'} variant="outlined" sx={{ textTransform: 'capitalize' }} />
           </Box>
-          
+
           <ReadOnlyField
             label={t('modals.deviceDetails.deviceProfile')}
             value={deviceProfileName || device.deviceProfileId}
@@ -161,7 +143,7 @@ export const DeviceDetailsModal: React.FC<DeviceDetailsModalProps> = ({
           <Typography variant="subtitle2" gutterBottom color="textSecondary" sx={{ mb: 1.5 }}>
             {t('modals.deviceDetails.assignmentInformation')}
           </Typography>
-        
+
           <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' }, gap: 2 }}>
             <ReadOnlyField
               label={t('modals.deviceDetails.customer')}
@@ -174,7 +156,7 @@ export const DeviceDetailsModal: React.FC<DeviceDetailsModalProps> = ({
           <Typography variant="subtitle2" gutterBottom color="textSecondary" sx={{ mb: 1.5 }}>
             {t('modals.deviceDetails.additionalInformation')}
           </Typography>
-        
+
           <ReadOnlyField
             label={t('modals.deviceDetails.additionalInfo')}
             value={device.additionalInfo || ''}
@@ -186,16 +168,10 @@ export const DeviceDetailsModal: React.FC<DeviceDetailsModalProps> = ({
           <Typography variant="subtitle2" gutterBottom color="textSecondary" sx={{ mb: 1.5 }}>
             {t('modals.deviceDetails.metadata')}
           </Typography>
-          
-                    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-            <ReadOnlyField
-              label={t('modals.deviceDetails.deviceId')}
-              value={device.id}
-            />
-            <ReadOnlyField
-              label={t('modals.deviceDetails.searchText')}
-              value={device.searchText || ''}
-            />
+
+          <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+            <ReadOnlyField label={t('modals.deviceDetails.deviceId')} value={device.id} />
+            <ReadOnlyField label={t('modals.deviceDetails.searchText')} value={device.searchText || ''} />
             <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' }, gap: 2 }}>
               <ReadOnlyField
                 label={t('modals.deviceDetails.createdTime')}

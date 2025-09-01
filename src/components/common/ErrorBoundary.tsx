@@ -50,11 +50,11 @@ export class ErrorBoundary extends Component<Props, State> {
           textAlign="center"
         >
           <ErrorOutline sx={{ fontSize: 64, color: 'error.main', mb: 2 }} />
-          
+
           <Typography variant="h5" gutterBottom>
             Something went wrong
           </Typography>
-          
+
           <Typography variant="body1" color="text.secondary" mb={3}>
             We're sorry, but something unexpected happened. Please try again.
           </Typography>
@@ -70,12 +70,7 @@ export class ErrorBoundary extends Component<Props, State> {
             </Alert>
           )}
 
-          <Button
-            variant="contained"
-            startIcon={<Refresh />}
-            onClick={this.handleRetry}
-            size="large"
-          >
+          <Button variant="contained" startIcon={<Refresh />} onClick={this.handleRetry} size="large">
             Try Again
           </Button>
         </Box>
@@ -87,10 +82,7 @@ export class ErrorBoundary extends Component<Props, State> {
 }
 
 // Higher-order component for easy wrapping
-export const withErrorBoundary = <P extends object>(
-  WrappedComponent: React.ComponentType<P>,
-  fallback?: ReactNode
-) => {
+export const withErrorBoundary = <P extends object>(WrappedComponent: React.ComponentType<P>, fallback?: ReactNode) => {
   const WithErrorBoundaryComponent = (props: P) => (
     <ErrorBoundary fallback={fallback}>
       <WrappedComponent {...props} />

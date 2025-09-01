@@ -89,17 +89,20 @@ function transformDevice(apiDevice: MappedDevice): Device {
 export const devicesApi = baseApi.injectEndpoints({
   endpoints: (builder) => ({
     // Get devices with pagination and filtering
-    getDevices: builder.query<{ devices: Device[]; totalElements: number; totalPages: number; hasNext: boolean }, GetDevicesParams>({
+    getDevices: builder.query<
+      { devices: Device[]; totalElements: number; totalPages: number; hasNext: boolean },
+      GetDevicesParams
+    >({
       query: (params = {}) => {
         const searchParams = new URLSearchParams();
-        
+
         // Set default values
         const page = params.page ?? 1;
         const limit = params.limit ?? 10;
-        
+
         searchParams.append('page', page.toString());
         searchParams.append('limit', limit.toString());
-        
+
         if (params.textSearch) {
           searchParams.append('textSearch', params.textSearch);
         }
@@ -115,7 +118,7 @@ export const devicesApi = baseApi.injectEndpoints({
         if (params.tenantId) {
           searchParams.append('tenantId', params.tenantId);
         }
-        
+
         return `/devices?${searchParams.toString()}`;
       },
       providesTags: ['Device'],
@@ -130,42 +133,38 @@ export const devicesApi = baseApi.injectEndpoints({
       transformErrorResponse: (response: { status: number; data?: unknown }) => {
         return response;
       },
-            // After devices are fetched, trigger parallel customer and device profile lookups for unique IDs
+      // After devices are fetched, trigger parallel customer and device profile lookups for unique IDs
       async onQueryStarted(_params, { dispatch, queryFulfilled }) {
         try {
           const { data } = await queryFulfilled;
-          
+
           // Extract unique customer IDs from the devices
           const uniqueCustomerIds = new Set(
-            data.devices
-              .map(device => device.customerId)
-              .filter((id): id is string => id !== null)
+            data.devices.map((device) => device.customerId).filter((id): id is string => id !== null),
           );
 
           // Extract unique device profile IDs from the devices
           const uniqueDeviceProfileIds = new Set(
-            data.devices
-              .map(device => device.deviceProfileId)
-              .filter((id): id is string => id !== null)
+            data.devices.map((device) => device.deviceProfileId).filter((id): id is string => id !== null),
           );
 
           // Trigger customer short info queries for each unique customer ID
-          uniqueCustomerIds.forEach(customerId => {
+          uniqueCustomerIds.forEach((customerId) => {
             dispatch(
               customersApi.endpoints.getCustomerShortInfo.initiate(customerId, {
                 forceRefetch: false, // Use cache if available
                 subscribe: false, // Don't subscribe to prevent automatic retries
-              })
+              }),
             );
           });
 
           // Trigger device profile info queries for each unique device profile ID
-          uniqueDeviceProfileIds.forEach(deviceProfileId => {
+          uniqueDeviceProfileIds.forEach((deviceProfileId) => {
             dispatch(
               deviceProfilesApi.endpoints.getDeviceProfileInfo.initiate(deviceProfileId, {
                 forceRefetch: false, // Use cache if available
                 subscribe: false, // Don't subscribe to prevent automatic retries
-              })
+              }),
             );
           });
         } catch (error) {
@@ -244,38 +243,32 @@ export const useDevicesWithCustomers = (params?: {
 }) => {
   const devicesResult = useGetDevicesQuery(params || {});
   const { data: devicesData } = devicesResult;
-  
+
   // Use selector to access the RTK Query state
-  const apiState = useAppSelector(state => state.api);
-  
+  const apiState = useAppSelector((state) => state.api);
+
   // Extract unique customer IDs from devices
   const uniqueCustomerIds = useMemo(() => {
     if (!devicesData?.devices) return [];
-    return Array.from(new Set(
-      devicesData.devices
-        .map(device => device.customerId)
-        .filter((id): id is string => id !== null)
-    ));
+    return Array.from(
+      new Set(devicesData.devices.map((device) => device.customerId).filter((id): id is string => id !== null)),
+    );
   }, [devicesData?.devices]);
 
   // Extract unique device profile IDs from devices
   const uniqueDeviceProfileIds = useMemo(() => {
     if (!devicesData?.devices) return [];
-    return Array.from(new Set(
-      devicesData.devices
-        .map(device => device.deviceProfileId)
-        .filter((id): id is string => id !== null)
-    ));
+    return Array.from(
+      new Set(devicesData.devices.map((device) => device.deviceProfileId).filter((id): id is string => id !== null)),
+    );
   }, [devicesData?.devices]);
 
   // Get customer data from cache
   const customerMap = useMemo(() => {
     const map = new Map<string, CustomerShortInfo>();
-    uniqueCustomerIds.forEach(customerId => {
-      const customerResult = customersApi.endpoints.getCustomerShortInfo.select(customerId)(
-        { api: apiState }
-      );
-      
+    uniqueCustomerIds.forEach((customerId) => {
+      const customerResult = customersApi.endpoints.getCustomerShortInfo.select(customerId)({ api: apiState });
+
       if (customerResult.data) {
         map.set(customerId, customerResult.data);
       } else if (customerResult.error) {
@@ -306,11 +299,11 @@ export const useDevicesWithCustomers = (params?: {
   // Get device profile data from cache
   const deviceProfileMap = useMemo(() => {
     const map = new Map<string, DeviceProfileInfo>();
-    uniqueDeviceProfileIds.forEach(deviceProfileId => {
-      const deviceProfileResult = deviceProfilesApi.endpoints.getDeviceProfileInfo.select(deviceProfileId)(
-        { api: apiState }
-      );
-      
+    uniqueDeviceProfileIds.forEach((deviceProfileId) => {
+      const deviceProfileResult = deviceProfilesApi.endpoints.getDeviceProfileInfo.select(deviceProfileId)({
+        api: apiState,
+      });
+
       if (deviceProfileResult.data) {
         map.set(deviceProfileId, deviceProfileResult.data);
       } else if (deviceProfileResult.error) {
@@ -345,14 +338,14 @@ export const useDevicesWithCustomers = (params?: {
   // Merge devices with customer and device profile data
   const devicesWithCustomers = useMemo(() => {
     if (!devicesData) return undefined;
-    
+
     return {
       ...devicesData,
-      devices: devicesData.devices.map(device => ({
+      devices: devicesData.devices.map((device) => ({
         ...device,
         customer: device.customerId ? customerMap.get(device.customerId) : undefined,
         deviceProfile: device.deviceProfileId ? deviceProfileMap.get(device.deviceProfileId) : undefined,
-      })) as DeviceWithCustomer[]
+      })) as DeviceWithCustomer[],
     };
   }, [devicesData, customerMap, deviceProfileMap]);
 

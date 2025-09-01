@@ -28,7 +28,8 @@ if (missingVars.length > 0) {
 /**
  * Loads and validates the presence of required environment variables for the application.
  */
-export const envVarsLoader = (): EnvVars => ({
-  ...requiredEnvVars,
-  ...optionalEnvVars,
-} as EnvVars);
+export const envVarsLoader = (): EnvVars =>
+  ({
+    ...requiredEnvVars,
+    ...optionalEnvVars,
+  } as EnvVars);

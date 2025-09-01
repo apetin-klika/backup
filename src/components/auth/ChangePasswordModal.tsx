@@ -386,21 +386,21 @@ export const ChangePasswordModal: React.FC<ChangePasswordModalProps> = ({ open, 
           />
         </DialogContent>
 
-        <DialogActions 
-          sx={{ 
-            p: 3, 
+        <DialogActions
+          sx={{
+            p: 3,
             pt: 2,
             flexDirection: { xs: 'column', sm: 'row' },
             gap: { xs: 2, sm: 2 },
-            alignItems: 'stretch'
+            alignItems: 'stretch',
           }}
         >
-          <Button 
-            onClick={handleClose} 
+          <Button
+            onClick={handleClose}
             variant="outlined"
             sx={{
               '&&': { ml: 0 },
-              order: { xs: 2, sm: 1 }
+              order: { xs: 2, sm: 1 },
             }}
           >
             {t('auth.changePassword.cancel')}
@@ -426,7 +426,7 @@ export const ChangePasswordModal: React.FC<ChangePasswordModalProps> = ({ open, 
               order: { xs: 1, sm: 2 },
               whiteSpace: 'nowrap',
               overflow: 'hidden',
-              textOverflow: 'ellipsis'
+              textOverflow: 'ellipsis',
             }}
           >
             {isLoading ? <CircularProgress size={20} color="inherit" /> : t('auth.changePassword.change')}

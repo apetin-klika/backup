@@ -1,12 +1,5 @@
 import React, { memo } from 'react';
-import {
-  ListItem,
-  ListItemButton,
-  IconButton,
-  Typography,
-  Box,
-  Chip,
-} from '@mui/material';
+import { ListItem, ListItemButton, IconButton, Typography, Box, Chip } from '@mui/material';
 import { Delete as DeleteIcon, Public as PublicIcon, Lock as PrivateIcon } from '@mui/icons-material';
 import type { Customer } from '../../types/customer';
 
@@ -16,11 +9,7 @@ interface CustomerListItemProps {
   onDelete: (customerId: string) => void;
 }
 
-const CustomerListItemComponent: React.FC<CustomerListItemProps> = ({
-  customer,
-  onClick,
-  onDelete,
-}) => {
+const CustomerListItemComponent: React.FC<CustomerListItemProps> = ({ customer, onClick, onDelete }) => {
   const handleClick = () => {
     onClick(customer);
   };

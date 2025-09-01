@@ -89,15 +89,10 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({ open, onClose }) => 
     if (error) {
       return (
         <Box sx={{ p: 2 }}>
-          <Alert 
-            severity="error" 
+          <Alert
+            severity="error"
             action={
-              <Button 
-                color="inherit" 
-                size="small" 
-                onClick={handleRefresh}
-                startIcon={<RefreshIcon />}
-              >
+              <Button color="inherit" size="small" onClick={handleRefresh} startIcon={<RefreshIcon />}>
                 {t('common.retry')}
               </Button>
             }
@@ -111,9 +106,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({ open, onClose }) => 
     if (!profile) {
       return (
         <Box sx={{ p: 2 }}>
-          <Alert severity="warning">
-            {t('profile.noData')}
-          </Alert>
+          <Alert severity="warning">{t('profile.noData')}</Alert>
         </Box>
       );
     }
@@ -122,33 +115,33 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({ open, onClose }) => 
       <DialogContent sx={{ pt: 2 }}>
         {/* Avatar and Basic Info */}
         <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', mb: 3 }}>
-        <Avatar
-          sx={{
-            width: 80,
-            height: 80,
-            mb: 2,
-            bgcolor: 'primary.main',
-            fontSize: '2rem',
-            fontWeight: 500,
-          }}
-          src={profile.avatar}
-        >
-          {initials}
-        </Avatar>
-        <Typography variant="h6" sx={{ fontWeight: 500, mb: 0.5 }}>
-          {fullName}
-        </Typography>
-        {profile.role && (
-          <Chip
-            label={displayRole}
-            size="small"
+          <Avatar
             sx={{
-              backgroundColor: roleStyle.backgroundColor,
-              color: 'white',
+              width: 80,
+              height: 80,
+              mb: 2,
+              bgcolor: 'primary.main',
+              fontSize: '2rem',
               fontWeight: 500,
             }}
-          />
-        )}
+            src={profile.avatar}
+          >
+            {initials}
+          </Avatar>
+          <Typography variant="h6" sx={{ fontWeight: 500, mb: 0.5 }}>
+            {fullName}
+          </Typography>
+          {profile.role && (
+            <Chip
+              label={displayRole}
+              size="small"
+              sx={{
+                backgroundColor: roleStyle.backgroundColor,
+                color: 'white',
+                fontWeight: 500,
+              }}
+            />
+          )}
         </Box>
 
         <Divider sx={{ mb: 3 }} />
@@ -187,7 +180,6 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({ open, onClose }) => 
               </Box>
             </Box>
 
-
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
               <PhoneIcon sx={{ color: 'action.active', fontSize: 20 }} />
               <Box>
@@ -199,7 +191,6 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({ open, onClose }) => 
                 </Typography>
               </Box>
             </Box>
-
 
             {profile.company && (
               <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
@@ -282,16 +273,16 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({ open, onClose }) => 
       >
         <Typography
           component="span"
-          variant='h6'
+          variant="h6"
           sx={{
             overflow: 'hidden',
             textOverflow: 'ellipsis',
             whiteSpace: 'nowrap',
-           }}
+          }}
         >
           {isMobile ? t('profile.titleShort') : t('profile.title')}
         </Typography>
-        <Box sx={{ display: 'flex', alignItems: 'center'}}>
+        <Box sx={{ display: 'flex', alignItems: 'center' }}>
           <LanguageSwitcher />
           {profile && (
             <IconButton

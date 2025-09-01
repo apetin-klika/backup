@@ -19,10 +19,10 @@ const tenantsSlice = createSlice({
       state.tenants.push(action.payload);
     },
     deleteTenant: (state, action: PayloadAction<string>) => {
-      state.tenants = state.tenants.filter(tenant => tenant.id !== action.payload);
+      state.tenants = state.tenants.filter((tenant) => tenant.id !== action.payload);
     },
     updateTenant: (state, action: PayloadAction<Tenant>) => {
-      const index = state.tenants.findIndex(tenant => tenant.id === action.payload.id);
+      const index = state.tenants.findIndex((tenant) => tenant.id === action.payload.id);
       if (index !== -1) {
         state.tenants[index] = action.payload;
       }

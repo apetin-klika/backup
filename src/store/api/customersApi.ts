@@ -41,21 +41,24 @@ interface CustomersListResponse {
 export const customersApi = baseApi.injectEndpoints({
   endpoints: (builder) => ({
     // Get customers with pagination and filtering
-    getCustomers: builder.query<{ customers: Customer[]; totalElements: number; totalPages: number; hasNext: boolean }, GetCustomersParams>({
+    getCustomers: builder.query<
+      { customers: Customer[]; totalElements: number; totalPages: number; hasNext: boolean },
+      GetCustomersParams
+    >({
       query: (params = {}) => {
         const searchParams = new URLSearchParams();
-        
+
         // Set default values
         const page = params.page ?? 1;
         const limit = params.limit ?? 10;
-        
+
         searchParams.append('page', page.toString());
         searchParams.append('limit', limit.toString());
-        
+
         if (params.textSearch) {
           searchParams.append('textSearch', params.textSearch);
         }
-        
+
         return `/customers?${searchParams.toString()}`;
       },
       providesTags: ['Customer'],

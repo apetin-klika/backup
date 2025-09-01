@@ -69,14 +69,22 @@ function EnhancedTableHead(props: EnhancedTableProps & { showCheckbox: boolean }
 
   const getHeaderLabel = (headCell: HeadCell) => {
     switch (headCell.id) {
-      case 'title': return t('pages.customers.title');
-      case 'name': return t('pages.customers.name');
-      case 'email': return t('pages.customers.email');
-      case 'phone': return t('pages.customers.phone');
-      case 'city': return t('pages.customers.city');
-      case 'country': return t('pages.customers.country');
-      case 'createdTime': return t('pages.customers.createdTime');
-      default: return '####';
+      case 'title':
+        return t('pages.customers.title');
+      case 'name':
+        return t('pages.customers.name');
+      case 'email':
+        return t('pages.customers.email');
+      case 'phone':
+        return t('pages.customers.phone');
+      case 'city':
+        return t('pages.customers.city');
+      case 'country':
+        return t('pages.customers.country');
+      case 'createdTime':
+        return t('pages.customers.createdTime');
+      default:
+        return '####';
     }
   };
 
@@ -97,7 +105,11 @@ function EnhancedTableHead(props: EnhancedTableProps & { showCheckbox: boolean }
           </TableCell>
         )}
         {headCells.map((headCell) => (
-          <TableCell key={headCell.id} align={headCell.numeric ? 'right' : 'left'} padding={headCell.disablePadding ? 'none' : 'normal'}>
+          <TableCell
+            key={headCell.id}
+            align={headCell.numeric ? 'right' : 'left'}
+            padding={headCell.disablePadding ? 'none' : 'normal'}
+          >
             {getHeaderLabel(headCell)}
           </TableCell>
         ))}
@@ -116,13 +128,7 @@ interface EnhancedTableToolbarProps {
 }
 
 function EnhancedTableToolbar(props: EnhancedTableToolbarProps) {
-  const {
-    numSelected,
-    onDeleteSelected,
-    onAddCustomer,
-    searchTerm,
-    onSearchChange,
-  } = props;
+  const { numSelected, onDeleteSelected, onAddCustomer, searchTerm, onSearchChange } = props;
   const { t } = useTranslation();
 
   return (
@@ -221,7 +227,7 @@ export const CustomersPage: React.FC = () => {
   useEffect(() => {
     setPage(0);
   }, [debouncedSearchTerm]);
-  
+
   const {
     data: customersData,
     error: customersError,
@@ -244,33 +250,36 @@ export const CustomersPage: React.FC = () => {
   const paginatedCustomers = customers;
 
   // Event handlers
-  const handleSelectAllClick = useCallback((event: React.ChangeEvent<HTMLInputElement>) => {
-    if (event.target.checked) {
-      const newSelected = paginatedCustomers.map((customer) => customer.id);
+  const handleSelectAllClick = useCallback(
+    (event: React.ChangeEvent<HTMLInputElement>) => {
+      if (event.target.checked) {
+        const newSelected = paginatedCustomers.map((customer) => customer.id);
+        setSelected(newSelected);
+        return;
+      }
+      setSelected([]);
+    },
+    [paginatedCustomers],
+  );
+
+  const handleCheckboxChange = useCallback(
+    (_event: React.ChangeEvent<HTMLInputElement>, id: string) => {
+      const selectedIndex = selected.indexOf(id);
+      let newSelected: readonly string[] = [];
+
+      if (selectedIndex === -1) {
+        newSelected = newSelected.concat(selected, id);
+      } else if (selectedIndex === 0) {
+        newSelected = newSelected.concat(selected.slice(1));
+      } else if (selectedIndex === selected.length - 1) {
+        newSelected = newSelected.concat(selected.slice(0, -1));
+      } else if (selectedIndex > 0) {
+        newSelected = newSelected.concat(selected.slice(0, selectedIndex), selected.slice(selectedIndex + 1));
+      }
       setSelected(newSelected);
-      return;
-    }
-    setSelected([]);
-  }, [paginatedCustomers]);
-
-  const handleCheckboxChange = useCallback((_event: React.ChangeEvent<HTMLInputElement>, id: string) => {
-    const selectedIndex = selected.indexOf(id);
-    let newSelected: readonly string[] = [];
-
-    if (selectedIndex === -1) {
-      newSelected = newSelected.concat(selected, id);
-    } else if (selectedIndex === 0) {
-      newSelected = newSelected.concat(selected.slice(1));
-    } else if (selectedIndex === selected.length - 1) {
-      newSelected = newSelected.concat(selected.slice(0, -1));
-    } else if (selectedIndex > 0) {
-      newSelected = newSelected.concat(
-        selected.slice(0, selectedIndex),
-        selected.slice(selectedIndex + 1),
-      );
-    }
-    setSelected(newSelected);
-  }, [selected]);
+    },
+    [selected],
+  );
 
   const handleChangePage = useCallback((_event: unknown, newPage: number) => {
     setPage(newPage);
@@ -303,8 +312,8 @@ export const CustomersPage: React.FC = () => {
       // TODO: Implement bulk delete API endpoint
       // For now, delete one by one
       const deletedCount = selected.length;
-      await Promise.all(selected.map(customerId => deleteCustomerMutation(customerId).unwrap()));
-      
+      await Promise.all(selected.map((customerId) => deleteCustomerMutation(customerId).unwrap()));
+
       setSelected([]);
       showSuccess(t('pages.customers.customersDeleted', { count: deletedCount }));
       setBulkDeleteConfirmOpen(false);
@@ -340,7 +349,7 @@ export const CustomersPage: React.FC = () => {
 
   const handleViewCustomer = useCallback(() => {
     if (selectedRowId) {
-      const customer = customers.find(c => c.id === selectedRowId);
+      const customer = customers.find((c) => c.id === selectedRowId);
       if (customer) {
         handleCustomerClick(customer);
       }
@@ -350,7 +359,7 @@ export const CustomersPage: React.FC = () => {
 
   const handleDeleteCustomer = useCallback(() => {
     if (selectedRowId) {
-      const customer = customers.find(c => c.id === selectedRowId);
+      const customer = customers.find((c) => c.id === selectedRowId);
       if (customer) {
         setCustomerToDelete(customer);
         setDeleteConfirmOpen(true);
@@ -363,7 +372,9 @@ export const CustomersPage: React.FC = () => {
     if (customerToDelete) {
       try {
         await deleteCustomerMutation(customerToDelete.id).unwrap();
-        showSuccess(t('pages.customers.customerDeleted', { name: customerToDelete.title || customerToDelete.name || 'Untitled' }));
+        showSuccess(
+          t('pages.customers.customerDeleted', { name: customerToDelete.title || customerToDelete.name || 'Untitled' }),
+        );
         setCustomerToDelete(null);
         refetchCustomers();
       } catch (error) {
@@ -379,17 +390,22 @@ export const CustomersPage: React.FC = () => {
     setCustomerToDelete(null);
   }, []);
 
-  const handleAddCustomerSave = useCallback(async (customerData: Omit<Customer, 'id' | 'createdTime' | 'searchText' | 'updatedTime'>) => {
-    try {
-      await saveCustomerMutation(customerData).unwrap();
-      setAddModalOpen(false);
-      showSuccess(t('pages.customers.customerAdded', { name: customerData.title || customerData.name || 'Untitled' }));
-      refetchCustomers();
-    } catch (error) {
-      console.error('Failed to add customer:', error);
-      showError(t('pages.customers.addError'));
-    }
-  }, [saveCustomerMutation, showSuccess, showError, t, refetchCustomers]);
+  const handleAddCustomerSave = useCallback(
+    async (customerData: Omit<Customer, 'id' | 'createdTime' | 'searchText' | 'updatedTime'>) => {
+      try {
+        await saveCustomerMutation(customerData).unwrap();
+        setAddModalOpen(false);
+        showSuccess(
+          t('pages.customers.customerAdded', { name: customerData.title || customerData.name || 'Untitled' }),
+        );
+        refetchCustomers();
+      } catch (error) {
+        console.error('Failed to add customer:', error);
+        showError(t('pages.customers.addError'));
+      }
+    },
+    [saveCustomerMutation, showSuccess, showError, t, refetchCustomers],
+  );
 
   const isSelected = useCallback((id: string) => selected.indexOf(id) !== -1, [selected]);
 
@@ -418,17 +434,16 @@ export const CustomersPage: React.FC = () => {
   const showCheckbox = isTenantAdmin();
 
   // Fetch tenants for the add modal (only for SYS_ADMIN)
-  const {
-    data: tenants,
-  } = useGetTenantsQuery(undefined, { skip: !isSysAdmin() });
+  const { data: tenants } = useGetTenantsQuery(undefined, { skip: !isSysAdmin() });
 
   // Create a list of available tenants for the add modal
-  const availableTenants = useMemo(() => 
-    tenants?.map(tenant => ({
-      id: tenant.id,
-      title: tenant.title,
-    })) || [],
-    [tenants]
+  const availableTenants = useMemo(
+    () =>
+      tenants?.map((tenant) => ({
+        id: tenant.id,
+        title: tenant.title,
+      })) || [],
+    [tenants],
   );
 
   return (
@@ -467,9 +482,7 @@ export const CustomersPage: React.FC = () => {
                 ) : customersError ? (
                   <TableRow>
                     <TableCell colSpan={showCheckbox ? headCells.length + 2 : headCells.length + 1} align="center">
-                      <Typography color="error">
-                        {t('pages.customers.loadError')}
-                      </Typography>
+                      <Typography color="error">{t('pages.customers.loadError')}</Typography>
                     </TableCell>
                   </TableRow>
                 ) : paginatedCustomers.length === 0 ? (
@@ -506,12 +519,7 @@ export const CustomersPage: React.FC = () => {
                             />
                           </TableCell>
                         )}
-                        <TableCell
-                          component="th"
-                          id={labelId}
-                          scope="row"
-                          padding="normal"
-                        >
+                        <TableCell component="th" id={labelId} scope="row" padding="normal">
                           {customer.title || '—'}
                         </TableCell>
                         <TableCell>{customer.name || '—'}</TableCell>
@@ -521,10 +529,7 @@ export const CustomersPage: React.FC = () => {
                         <TableCell>{customer.country || '—'}</TableCell>
                         <TableCell>{formatTimestamp(customer.createdTime)}</TableCell>
                         <TableCell align="right">
-                          <IconButton
-                            size="small"
-                            onClick={(event) => handleRowMenuOpen(event, customer.id)}
-                          >
+                          <IconButton size="small" onClick={(event) => handleRowMenuOpen(event, customer.id)}>
                             <MoreVertIcon />
                           </IconButton>
                         </TableCell>
@@ -546,11 +551,7 @@ export const CustomersPage: React.FC = () => {
           />
         </Paper>
 
-        <Menu
-          anchorEl={rowMenuAnchor}
-          open={Boolean(rowMenuAnchor)}
-          onClose={handleRowMenuClose}
-        >
+        <Menu anchorEl={rowMenuAnchor} open={Boolean(rowMenuAnchor)} onClose={handleRowMenuClose}>
           <MenuItem onClick={handleViewCustomer}>
             <ListItemIcon>
               <VisibilityIcon fontSize="small" />
@@ -565,11 +566,7 @@ export const CustomersPage: React.FC = () => {
           </MenuItem>
         </Menu>
 
-        <CustomerDetailsModal
-          open={modalOpen}
-          onClose={handleModalClose}
-          customer={selectedCustomer}
-        />
+        <CustomerDetailsModal open={modalOpen} onClose={handleModalClose} customer={selectedCustomer} />
 
         <AddCustomerModal
           open={addModalOpen}
@@ -585,7 +582,13 @@ export const CustomersPage: React.FC = () => {
           onClose={handleDeleteCancel}
           onConfirm={handleDeleteConfirm}
           title={t('pages.customers.deleteCustomer')}
-          message={customerToDelete ? t('pages.customers.deleteConfirmMessage', { name: customerToDelete.title || customerToDelete.name || 'Untitled Customer' }) : ''}
+          message={
+            customerToDelete
+              ? t('pages.customers.deleteConfirmMessage', {
+                  name: customerToDelete.title || customerToDelete.name || 'Untitled Customer',
+                })
+              : ''
+          }
           severity="error"
         />
 

@@ -110,7 +110,7 @@ const OtpInput = ({
         fullWidth
         required
         type="text"
-        inputProps={{ 
+        inputProps={{
           maxLength: 6,
           autoComplete: 'one-time-code',
           pattern: '[0-9]*',
@@ -130,7 +130,7 @@ const OtpInput = ({
           },
         }}
       />
-      
+
       <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mt: 2 }}>
         {/* <Typography variant="body2" color="text.secondary">
           Didn't receive the code?
@@ -140,7 +140,7 @@ const OtpInput = ({
           variant="text"
           onClick={handleResendCode}
           disabled={buttonDisabled || disabled}
-          sx={{ 
+          sx={{
             textTransform: 'none',
             minWidth: 'auto',
             fontWeight: 500,

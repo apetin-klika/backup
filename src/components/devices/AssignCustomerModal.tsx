@@ -44,7 +44,7 @@ export const AssignCustomerModal: React.FC<AssignCustomerModalProps> = ({
   const { t } = useTranslation();
   const { showSuccess, showError } = useNotification();
   const [assignDeviceToCustomer, { isLoading }] = useAssignDeviceToCustomerMutation();
-  
+
   const [selectedCustomerId, setSelectedCustomerId] = useState<string>('');
 
   // Reset form when modal opens/closes
@@ -63,21 +63,23 @@ export const AssignCustomerModal: React.FC<AssignCustomerModalProps> = ({
         deviceId: device.id,
       }).unwrap();
 
-      const assignedCustomer = availableCustomers.find(c => c.id === selectedCustomerId);
+      const assignedCustomer = availableCustomers.find((c) => c.id === selectedCustomerId);
       const customerName = assignedCustomer?.title || assignedCustomer?.name || 'Unknown Customer';
-      
-      showSuccess(t('modals.assignCustomer.success', { 
-        deviceName: device.name,
-        customerName
-      }));
-      
+
+      showSuccess(
+        t('modals.assignCustomer.success', {
+          deviceName: device.name,
+          customerName,
+        }),
+      );
+
       if (onSuccess) {
         onSuccess();
       }
       onClose();
     } catch (error: any) {
       console.error('Failed to assign device to customer:', error);
-      
+
       // Handle different error scenarios
       let errorMessage = t('modals.assignCustomer.error');
       if (error?.status === 403) {
@@ -87,7 +89,7 @@ export const AssignCustomerModal: React.FC<AssignCustomerModalProps> = ({
       } else if (error?.data?.message) {
         errorMessage = error.data.message;
       }
-      
+
       showError(errorMessage);
     }
   };
@@ -147,9 +149,7 @@ export const AssignCustomerModal: React.FC<AssignCustomerModalProps> = ({
         </Typography>
 
         <FormControl fullWidth variant="outlined" sx={{ mb: 3 }}>
-          <InputLabel id="customer-select-label">
-            {t('modals.assignCustomer.selectCustomer')}
-          </InputLabel>
+          <InputLabel id="customer-select-label">{t('modals.assignCustomer.selectCustomer')}</InputLabel>
           <Select
             labelId="customer-select-label"
             value={selectedCustomerId}
@@ -158,9 +158,7 @@ export const AssignCustomerModal: React.FC<AssignCustomerModalProps> = ({
             disabled={isLoading}
           >
             {availableCustomers.length === 0 ? (
-              <MenuItem disabled>
-                {t('modals.assignCustomer.noCustomersAvailable')}
-              </MenuItem>
+              <MenuItem disabled>{t('modals.assignCustomer.noCustomersAvailable')}</MenuItem>
             ) : (
               availableCustomers.map((customer) => (
                 <MenuItem key={customer.id} value={customer.id}>
@@ -188,11 +186,7 @@ export const AssignCustomerModal: React.FC<AssignCustomerModalProps> = ({
       </DialogContent>
 
       <DialogActions sx={{ px: 3, pb: 3 }}>
-        <Button
-          onClick={handleCancel}
-          disabled={isLoading}
-          color="inherit"
-        >
+        <Button onClick={handleCancel} disabled={isLoading} color="inherit">
           {t('common.cancel')}
         </Button>
         <Button

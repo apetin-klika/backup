@@ -1,12 +1,5 @@
 import React from 'react';
-import {
-  Dialog,
-  DialogTitle,
-  DialogContent,
-  DialogContentText,
-  DialogActions,
-  Button,
-} from '@mui/material';
+import { Dialog, DialogTitle, DialogContent, DialogContentText, DialogActions, Button } from '@mui/material';
 import { Warning as WarningIcon } from '@mui/icons-material';
 
 interface ConfirmationDialogProps {
@@ -63,16 +56,10 @@ export const ConfirmationDialog: React.FC<ConfirmationDialogProps> = ({
         {title}
       </DialogTitle>
       <DialogContent>
-        <DialogContentText sx={{ fontSize: '1rem' }}>
-          {message}
-        </DialogContentText>
+        <DialogContentText sx={{ fontSize: '1rem' }}>{message}</DialogContentText>
       </DialogContent>
       <DialogActions sx={{ px: 3, pb: 3 }}>
-        <Button
-          onClick={onClose}
-          variant="outlined"
-          sx={{ minWidth: 80 }}
-        >
+        <Button onClick={onClose} variant="outlined" sx={{ minWidth: 80 }}>
           {cancelText}
         </Button>
         <Button

@@ -8,30 +8,27 @@ import { useGetDevicesQuery, useGetTenantsQuery, useGetTenantCustomersQuery } fr
 export const HomePage: React.FC = () => {
   const { t } = useTranslation();
   const { role, isTenantAdmin, isSysAdmin } = useRoleUtils();
-  
+
   // Get data based on user role
   const { data: devicesData } = useGetDevicesQuery({ page: 1, limit: 100 }, { skip: !role });
   const { data: tenantsData } = useGetTenantsQuery(undefined, { skip: !isSysAdmin() });
   const { data: tenantCustomers } = useGetTenantCustomersQuery(undefined, { skip: !isTenantAdmin() });
-  
+
   // TODO: REWRITE! This is just a mockup to show some data on the demo. Should use propper API calls for counts.
   // Get counts from API (for TENANT_ADMIN and CUSTOMER_USER)
-  const devicesCount = isSysAdmin() 
-    ? 0
-    : devicesData?.totalElements || 0;  // Use total count across all pages
-  
-  const tenantsCount = isSysAdmin() 
-    ? tenantsData?.length || 0  // Use API data for SYS_ADMIN
-    : useAppSelector(state => state.tenants.tenants.length);
-  
+  const devicesCount = isSysAdmin() ? 0 : devicesData?.totalElements || 0; // Use total count across all pages
+
+  const tenantsCount = isSysAdmin()
+    ? tenantsData?.length || 0 // Use API data for SYS_ADMIN
+    : useAppSelector((state) => state.tenants.tenants.length);
+
   const customersCount = isTenantAdmin()
     ? tenantCustomers?.length || 0
-    : useAppSelector(state => state.customers.customers.length);
-  
+    : useAppSelector((state) => state.customers.customers.length);
+
   // Calculate data points (mock calculation - could be actual sensor readings)
   const dataPointsCount = devicesCount * 24;
 
-  
   const renderCards = () => {
     if (isTenantAdmin()) {
       // TENANT_ADMIN sees: Total Devices, Total Customers, Data Points, System Status

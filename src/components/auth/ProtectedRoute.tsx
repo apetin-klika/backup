@@ -10,10 +10,7 @@ interface ProtectedRouteProps {
 }
 
 export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ children }) => {
-  const {
-    isAuthenticated,
-    challengeName,
-  } = useAuth();
+  const { isAuthenticated, challengeName } = useAuth();
 
   const [isForgotPasswordModalOpen, setIsForgotPasswordModalOpen] = useState(false);
 
@@ -30,19 +27,11 @@ export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ children }) => {
 
   if (challengeName === 'PASSWORD_RESET_REQUIRED') {
     // TODO: Implement password reset modal
-    return <ForgotPasswordModal
-        open={isForgotPasswordModalOpen}
-        onClose={() => setIsForgotPasswordModalOpen(false)}
-      />
+    return <ForgotPasswordModal open={isForgotPasswordModalOpen} onClose={() => setIsForgotPasswordModalOpen(false)} />;
   }
 
   if (isForgotPasswordModalOpen) {
-    return (
-      <ForgotPasswordModal
-        open={isForgotPasswordModalOpen}
-        onClose={() => setIsForgotPasswordModalOpen(false)}
-      />
-    );
+    return <ForgotPasswordModal open={isForgotPasswordModalOpen} onClose={() => setIsForgotPasswordModalOpen(false)} />;
   }
 
   // If not authenticated, show login modal

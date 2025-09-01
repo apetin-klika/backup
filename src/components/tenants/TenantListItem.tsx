@@ -1,11 +1,5 @@
 import React, { memo } from 'react';
-import {
-  ListItem,
-  ListItemButton,
-  IconButton,
-  Typography,
-  Box,
-} from '@mui/material';
+import { ListItem, ListItemButton, IconButton, Typography, Box } from '@mui/material';
 import { Delete as DeleteIcon } from '@mui/icons-material';
 import type { Tenant } from '../../types/tenant';
 
@@ -15,11 +9,7 @@ interface TenantListItemProps {
   onDelete: (tenantId: string) => void;
 }
 
-const TenantListItemComponent: React.FC<TenantListItemProps> = ({
-  tenant,
-  onClick,
-  onDelete,
-}) => {
+const TenantListItemComponent: React.FC<TenantListItemProps> = ({ tenant, onClick, onDelete }) => {
   const handleClick = () => {
     onClick(tenant);
   };

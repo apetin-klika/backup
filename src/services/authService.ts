@@ -44,17 +44,18 @@ export class AuthService {
             challengeName: 'RESET_PASSWORD',
           };
         default:
-          throw ErrorTranslation.createError('auth.errors.login.unhandledChallenge' + ` ${JSON.stringify({ challenge: result.nextStep.signInStep })}`);
+          throw ErrorTranslation.createError(
+            'auth.errors.login.unhandledChallenge' + ` ${JSON.stringify({ challenge: result.nextStep.signInStep })}`,
+          );
       }
     } catch (error: any) {
-
       if (error.name === 'UserNotFoundException') {
         throw ErrorTranslation.createError('auth.errors.login.userNotFound');
       }
 
       if (error.name === 'NotAuthorizedException') {
         throw ErrorTranslation.createError('auth.errors.login.incorrectPassword');
-      }   
+      }
 
       // Generic error
       throw new Error(ErrorTranslation.t('auth.errors.login.loginFailed'));

@@ -67,8 +67,11 @@ export const ForgotPasswordModal: React.FC<ForgotPasswordModalProps> = ({ open, 
   const codeRef = useRef<HTMLInputElement>(null);
   const { addToast } = useToast();
 
-
-  const steps = [t('auth.forgotPassword.steps.enterEmail'), t('auth.forgotPassword.steps.verifyCode'), t('auth.forgotPassword.steps.newPassword')];
+  const steps = [
+    t('auth.forgotPassword.steps.enterEmail'),
+    t('auth.forgotPassword.steps.verifyCode'),
+    t('auth.forgotPassword.steps.newPassword'),
+  ];
 
   // Password validation rules
   const validatePassword = (password: string): PasswordValidation => {
@@ -108,7 +111,7 @@ export const ForgotPasswordModal: React.FC<ForgotPasswordModalProps> = ({ open, 
   const handleResendCode = async (event: React.MouseEvent<HTMLButtonElement>) => {
     event.preventDefault();
     if (!forgotPasswordEmail) return;
-    
+
     try {
       await forgotPassword(forgotPasswordEmail);
       // Clear any existing code when resending
@@ -211,19 +214,15 @@ export const ForgotPasswordModal: React.FC<ForgotPasswordModalProps> = ({ open, 
 
     try {
       await confirmForgotPassword(forgotPasswordEmail, confirmationCode, newPassword);
-      
+
       // Show success and close modal
       handleClose();
-      
+
       addToast(t('auth.forgotPassword.success'), 'success');
-      
     } catch (error) {
       if (error && typeof error === 'object' && 'name' in error) {
         const errorName = (error as Error).name;
-        if (
-          errorName === 'CodeMismatchException' ||
-          errorName === 'ExpiredCodeException'
-        ) {
+        if (errorName === 'CodeMismatchException' || errorName === 'ExpiredCodeException') {
           // Go back to verification step if code is invalid
           setForgotPasswordStep(1);
           setConfirmationCode('');
@@ -317,15 +316,15 @@ export const ForgotPasswordModal: React.FC<ForgotPasswordModalProps> = ({ open, 
               <EmailIcon sx={{ color: 'primary.main' }} />
               <Typography variant="h6">{t('auth.forgotPassword.step2.title')}</Typography>
             </Box>
-            <Typography 
-              variant="body2" 
-              color="text.secondary" 
+            <Typography
+              variant="body2"
+              color="text.secondary"
               sx={{ mb: 3 }}
               dangerouslySetInnerHTML={{
-                __html: t('auth.forgotPassword.step2.description', { email: forgotPasswordEmail })
+                __html: t('auth.forgotPassword.step2.description', { email: forgotPasswordEmail }),
               }}
             />
-           
+
             <OtpInput
               label={t('auth.forgotPassword.step2.codeLabel')}
               value={confirmationCode}
@@ -338,8 +337,8 @@ export const ForgotPasswordModal: React.FC<ForgotPasswordModalProps> = ({ open, 
               id="verification-code"
               autoFocus
               disabled={isLoading}
-              error={validationErrors.some(error => error.includes('code'))}
-              helperText={validationErrors.find(error => error.includes('code'))}
+              error={validationErrors.some((error) => error.includes('code'))}
+              helperText={validationErrors.find((error) => error.includes('code'))}
             />
           </Box>
         );
@@ -360,12 +359,14 @@ export const ForgotPasswordModal: React.FC<ForgotPasswordModalProps> = ({ open, 
               type={showNewPassword ? 'text' : 'password'}
               value={newPassword}
               onChange={handleNewPasswordChange}
-              onKeyPress={(e) => handleKeyPress(e, () => {
-                const confirmPasswordField = document.getElementById('confirm-password') as HTMLInputElement;
-                if (confirmPasswordField) {
-                  confirmPasswordField.focus();
-                }
-              })}
+              onKeyPress={(e) =>
+                handleKeyPress(e, () => {
+                  const confirmPasswordField = document.getElementById('confirm-password') as HTMLInputElement;
+                  if (confirmPasswordField) {
+                    confirmPasswordField.focus();
+                  }
+                })
+              }
               fullWidth
               required
               margin="normal"
@@ -394,11 +395,26 @@ export const ForgotPasswordModal: React.FC<ForgotPasswordModalProps> = ({ open, 
                 </Box>
 
                 <Box sx={{ pl: 2 }}>
-                  <ValidationItem isValid={validation.minLength} text={t('auth.forgotPassword.passwordRequirements.minLength')} />
-                  <ValidationItem isValid={validation.hasUppercase} text={t('auth.forgotPassword.passwordRequirements.uppercase')} />
-                  <ValidationItem isValid={validation.hasLowercase} text={t('auth.forgotPassword.passwordRequirements.lowercase')} />
-                  <ValidationItem isValid={validation.hasNumber} text={t('auth.forgotPassword.passwordRequirements.number')} />
-                  <ValidationItem isValid={validation.hasSpecialChar} text={t('auth.forgotPassword.passwordRequirements.specialChar')} />
+                  <ValidationItem
+                    isValid={validation.minLength}
+                    text={t('auth.forgotPassword.passwordRequirements.minLength')}
+                  />
+                  <ValidationItem
+                    isValid={validation.hasUppercase}
+                    text={t('auth.forgotPassword.passwordRequirements.uppercase')}
+                  />
+                  <ValidationItem
+                    isValid={validation.hasLowercase}
+                    text={t('auth.forgotPassword.passwordRequirements.lowercase')}
+                  />
+                  <ValidationItem
+                    isValid={validation.hasNumber}
+                    text={t('auth.forgotPassword.passwordRequirements.number')}
+                  />
+                  <ValidationItem
+                    isValid={validation.hasSpecialChar}
+                    text={t('auth.forgotPassword.passwordRequirements.specialChar')}
+                  />
                 </Box>
               </Box>
             )}
@@ -415,7 +431,11 @@ export const ForgotPasswordModal: React.FC<ForgotPasswordModalProps> = ({ open, 
               margin="normal"
               autoComplete="new-password"
               error={confirmPassword.length > 0 && !passwordsMatch}
-              helperText={confirmPassword.length > 0 && !passwordsMatch ? t('auth.forgotPassword.validation.passwordMismatch') : ''}
+              helperText={
+                confirmPassword.length > 0 && !passwordsMatch
+                  ? t('auth.forgotPassword.validation.passwordMismatch')
+                  : ''
+              }
               InputProps={{
                 endAdornment: (
                   <IconButton onClick={() => setShowConfirmPassword(!showConfirmPassword)} edge="end" size="small">
@@ -466,7 +486,11 @@ export const ForgotPasswordModal: React.FC<ForgotPasswordModalProps> = ({ open, 
             disabled={isLoading || !newPassword || !confirmPassword || !isPasswordValid || !passwordsMatch}
             sx={{ textTransform: 'none', minWidth: 120 }}
           >
-            {isLoading ? <CircularProgress size={20} color="inherit" /> : t('auth.forgotPassword.buttons.resetPassword')}
+            {isLoading ? (
+              <CircularProgress size={20} color="inherit" />
+            ) : (
+              t('auth.forgotPassword.buttons.resetPassword')
+            )}
           </Button>
         );
 

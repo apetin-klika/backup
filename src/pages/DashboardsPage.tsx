@@ -13,9 +13,7 @@ export const DashboardsPage: React.FC = () => {
       <Typography variant="subtitle1" color="text.secondary" sx={{ mb: 4 }}>
         {t('pages.dashboards.subtitle')}
       </Typography>
-      <Typography variant="body1">
-        {t('pages.dashboards.comingSoon')}
-      </Typography>
+      <Typography variant="body1">{t('pages.dashboards.comingSoon')}</Typography>
     </Box>
   );
 };

@@ -57,7 +57,7 @@ export const tenantApi = baseApi.injectEndpoints({
       query: () => '/tenants',
       providesTags: ['Tenant'],
       transformResponse: (response: TenantsListResponse): TenantInfo[] => {
-        return response.data.map(tenant => ({
+        return response.data.map((tenant) => ({
           id: tenant.id,
           title: tenant.title,
           name: tenant.name,
@@ -75,17 +75,17 @@ export const tenantApi = baseApi.injectEndpoints({
     getTenantCustomers: builder.query<CustomerShortInfo[], GetTenantCustomersParams | void>({
       query: (params) => {
         const searchParams = new URLSearchParams();
-        
+
         if (params && 'customerTitle' in params && params.customerTitle) {
           searchParams.append('customerTitle', params.customerTitle);
         }
-        
+
         const queryString = searchParams.toString();
         return `/tenant/customers${queryString ? `?${queryString}` : ''}`;
       },
       providesTags: ['Customer'],
       transformResponse: (response: TenantCustomerResponse[]): CustomerShortInfo[] => {
-        return response.map(customer => ({
+        return response.map((customer) => ({
           id: customer.id,
           title: customer.title,
           name: customer.name,

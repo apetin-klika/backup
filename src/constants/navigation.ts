@@ -10,7 +10,7 @@ export const NAVIGATION_ITEMS: NavigationItem[] = [
   },
   {
     id: 'tenants',
-    label: 'common.tenants', 
+    label: 'common.tenants',
     icon: 'Business',
     path: '/tenants',
   },

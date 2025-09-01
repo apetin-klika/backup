@@ -1,6 +1,6 @@
 import { Amplify } from 'aws-amplify';
 import type { CognitoConfig } from '../types/auth';
-import { envVarsLoader } from '../utils/env-var-loader'
+import { envVarsLoader } from '../utils/env-var-loader';
 
 const requiredEnvVars = envVarsLoader();
 

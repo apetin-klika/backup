@@ -1,14 +1,5 @@
 import React, { memo, useState } from 'react';
-import {
-  Dialog,
-  DialogTitle,
-  DialogContent,
-  DialogActions,
-  IconButton,
-  TextField,
-  Box,
-  Button,
-} from '@mui/material';
+import { Dialog, DialogTitle, DialogContent, DialogActions, IconButton, TextField, Box, Button } from '@mui/material';
 import { Close as CloseIcon } from '@mui/icons-material';
 import type { Tenant } from '../../types/tenant';
 
@@ -18,11 +9,7 @@ interface AddTenantModalProps {
   onSave: (tenant: Omit<Tenant, 'id' | 'createdTime' | 'updatedTime' | 'searchText'>) => void;
 }
 
-const AddTenantModalComponent: React.FC<AddTenantModalProps> = ({
-  open,
-  onClose,
-  onSave,
-}) => {
+const AddTenantModalComponent: React.FC<AddTenantModalProps> = ({ open, onClose, onSave }) => {
   const [formData, setFormData] = useState({
     title: '',
     name: '',
@@ -39,7 +26,7 @@ const AddTenantModalComponent: React.FC<AddTenantModalProps> = ({
   });
 
   const handleChange = (field: string) => (event: React.ChangeEvent<HTMLInputElement>) => {
-    setFormData(prev => ({
+    setFormData((prev) => ({
       ...prev,
       [field]: event.target.value,
     }));
@@ -206,11 +193,7 @@ const AddTenantModalComponent: React.FC<AddTenantModalProps> = ({
       </DialogContent>
 
       <DialogActions sx={{ p: 3, pt: 0 }}>
-        <Button
-          onClick={handleCancel}
-          variant="outlined"
-          sx={{ textTransform: 'none' }}
-        >
+        <Button onClick={handleCancel} variant="outlined" sx={{ textTransform: 'none' }}>
           Cancel
         </Button>
         <Button

@@ -12,10 +12,7 @@ import {
   CircularProgress,
   Alert,
 } from '@mui/material';
-import {
-  Close as CloseIcon,
-  Save as SaveIcon,
-} from '@mui/icons-material';
+import { Close as CloseIcon, Save as SaveIcon } from '@mui/icons-material';
 import { useTranslation } from 'react-i18next';
 import { useUpdateUserProfileMutation } from '../../store/api/userApi';
 import { useNotification } from '../../hooks/useNotification';
@@ -103,7 +100,7 @@ export const EditProfileModal: React.FC<EditProfileModalProps> = ({ open, onClos
 
   const validateForm = (): boolean => {
     const newErrors: FormErrors = {};
-    
+
     Object.keys(formData).forEach((key) => {
       const fieldName = key as keyof FormData;
       const error = validateField(fieldName, formData[fieldName]);
@@ -118,14 +115,14 @@ export const EditProfileModal: React.FC<EditProfileModalProps> = ({ open, onClos
 
   const handleInputChange = (field: keyof FormData) => (event: React.ChangeEvent<HTMLInputElement>) => {
     const value = event.target.value;
-    setFormData(prev => ({
+    setFormData((prev) => ({
       ...prev,
       [field]: value,
     }));
 
     // Clear error when user starts typing
     if (errors[field]) {
-      setErrors(prev => ({
+      setErrors((prev) => ({
         ...prev,
         [field]: undefined,
       }));
@@ -140,15 +137,15 @@ export const EditProfileModal: React.FC<EditProfileModalProps> = ({ open, onClos
     try {
       // Only send fields that have changed
       const updateData: { firstName?: string; lastName?: string; phone?: string } = {};
-      
+
       if (formData.firstName !== (profile.firstName || '')) {
         updateData.firstName = formData.firstName;
       }
-      
+
       if (formData.lastName !== (profile.lastName || '')) {
         updateData.lastName = formData.lastName;
       }
-      
+
       if (formData.phone !== (profile.phone || '')) {
         updateData.phone = formData.phone || undefined;
       }
@@ -160,9 +157,9 @@ export const EditProfileModal: React.FC<EditProfileModalProps> = ({ open, onClos
         return;
       }
 
-      await updateUserProfile({ 
-        userId: profile.id, 
-        data: updateData 
+      await updateUserProfile({
+        userId: profile.id,
+        data: updateData,
       }).unwrap();
 
       notification.showSuccess(t('profile.edit.success'));
@@ -268,12 +265,7 @@ export const EditProfileModal: React.FC<EditProfileModalProps> = ({ open, onClos
       </DialogContent>
 
       <DialogActions sx={{ p: 3, pt: 2, justifyContent: 'space-between' }}>
-        <Button
-          onClick={onClose}
-          variant="outlined"
-          sx={{ textTransform: 'none' }}
-          disabled={isUpdating}
-        >
+        <Button onClick={onClose} variant="outlined" sx={{ textTransform: 'none' }} disabled={isUpdating}>
           {t('common.cancel')}
         </Button>
         <Button

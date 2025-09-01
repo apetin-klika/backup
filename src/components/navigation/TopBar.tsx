@@ -66,18 +66,16 @@ const TopBarComponent: React.FC<TopBarProps> = ({ onMenuClick, drawerOpen }) => 
   // Generate breadcrumbs based on current path
   const generateBreadcrumbs = (): BreadcrumbItem[] => {
     const pathSegments = location.pathname.split('/').filter(Boolean);
-    const breadcrumbs: BreadcrumbItem[] = [
-      { label: t('common.home'), path: '/' }
-    ];
+    const breadcrumbs: BreadcrumbItem[] = [{ label: t('common.home'), path: '/' }];
 
     if (pathSegments.length > 0) {
       const currentPath = `/${pathSegments[0]}`;
-      const navItem = NAVIGATION_ITEMS.find(item => item.path === currentPath);
-      
+      const navItem = NAVIGATION_ITEMS.find((item) => item.path === currentPath);
+
       if (navItem) {
         breadcrumbs.push({
           label: t(navItem.label),
-          path: currentPath
+          path: currentPath,
         });
       }
     }
@@ -105,13 +103,7 @@ const TopBarComponent: React.FC<TopBarProps> = ({ onMenuClick, drawerOpen }) => 
     >
       <Toolbar>
         {(isMobile || !drawerOpen) && (
-          <IconButton
-            color="inherit"
-            aria-label="open drawer"
-            onClick={onMenuClick}
-            edge="start"
-            sx={{ mr: 2 }}
-          >
+          <IconButton color="inherit" aria-label="open drawer" onClick={onMenuClick} edge="start" sx={{ mr: 2 }}>
             <MenuIcon />
           </IconButton>
         )}
@@ -121,7 +113,7 @@ const TopBarComponent: React.FC<TopBarProps> = ({ onMenuClick, drawerOpen }) => 
           <Breadcrumbs aria-label="breadcrumb" sx={{ color: '#666' }}>
             {breadcrumbs.map((breadcrumb, index) => {
               const isLast = index === breadcrumbs.length - 1;
-              
+
               if (isLast) {
                 return (
                   <Typography key={breadcrumb.label} color="text.primary" sx={{ fontWeight: 500 }}>
@@ -137,10 +129,10 @@ const TopBarComponent: React.FC<TopBarProps> = ({ onMenuClick, drawerOpen }) => 
                   to={breadcrumb.path || '/'}
                   underline="hover"
                   color="inherit"
-                  sx={{ 
-                    display: 'flex', 
+                  sx={{
+                    display: 'flex',
                     alignItems: 'center',
-                    '&:hover': { color: theme.palette.primary.main }
+                    '&:hover': { color: theme.palette.primary.main },
                   }}
                 >
                   {index === 0 && <HomeIcon sx={{ mr: 0.5, fontSize: 18 }} />}
@@ -153,11 +145,7 @@ const TopBarComponent: React.FC<TopBarProps> = ({ onMenuClick, drawerOpen }) => 
 
         {/* Right side actions */}
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-          <IconButton 
-            color="inherit" 
-            aria-label="search"
-            sx={{ '&:hover': { backgroundColor: 'rgba(0,0,0,0.04)' } }}
-          >
+          <IconButton color="inherit" aria-label="search" sx={{ '&:hover': { backgroundColor: 'rgba(0,0,0,0.04)' } }}>
             <SearchIcon />
           </IconButton>
 
@@ -183,20 +171,13 @@ const TopBarComponent: React.FC<TopBarProps> = ({ onMenuClick, drawerOpen }) => 
               horizontal: 'right',
             }}
           >
-            <MenuItem onClick={handleProfile}>
-              {t('common.profile')}
-            </MenuItem>
-            <MenuItem onClick={handleLogout}>
-              {t('common.logout')}
-            </MenuItem>
+            <MenuItem onClick={handleProfile}>{t('common.profile')}</MenuItem>
+            <MenuItem onClick={handleLogout}>{t('common.logout')}</MenuItem>
           </Menu>
         </Box>
       </Toolbar>
 
-      <ProfileModal
-        open={profileModalOpen}
-        onClose={handleProfileModalClose}
-      />
+      <ProfileModal open={profileModalOpen} onClose={handleProfileModalClose} />
     </AppBar>
   );
 };

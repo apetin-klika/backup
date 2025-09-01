@@ -14,14 +14,14 @@ export const formatRole = (role: string | undefined, t: TFunction): string => {
   // Check if we have a translation for this role
   const translationKey = `profile.roles.${role}`;
   const translatedRole = t(translationKey);
-  
+
   // If the translation key doesn't exist, t() returns the key itself
   // In that case, return a formatted version of the original role
   if (translatedRole === translationKey) {
     // Convert SNAKE_CASE to Title Case as fallback
     return role
       .split('_')
-      .map(word => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase())
+      .map((word) => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase())
       .join(' ');
   }
 

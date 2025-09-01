@@ -1,14 +1,5 @@
 import React from 'react';
-import {
-  Dialog,
-  DialogTitle,
-  DialogContent,
-  IconButton,
-  Typography,
-  TextField,
-  Box,
-  Chip,
-} from '@mui/material';
+import { Dialog, DialogTitle, DialogContent, IconButton, Typography, TextField, Box, Chip } from '@mui/material';
 import { Close as CloseIcon, Public as PublicIcon, Lock as PrivateIcon } from '@mui/icons-material';
 import { useTranslation } from 'react-i18next';
 import type { Customer } from '../../types/customer';
@@ -19,11 +10,7 @@ interface CustomerDetailsModalProps {
   customer: Customer | null;
 }
 
-export const CustomerDetailsModal: React.FC<CustomerDetailsModalProps> = ({
-  open,
-  onClose,
-  customer,
-}) => {
+export const CustomerDetailsModal: React.FC<CustomerDetailsModalProps> = ({ open, onClose, customer }) => {
   const { t } = useTranslation();
 
   if (!customer) return null;
@@ -85,7 +72,7 @@ export const CustomerDetailsModal: React.FC<CustomerDetailsModalProps> = ({
           <Typography variant="subtitle2" gutterBottom color="textSecondary" sx={{ mb: 1.5 }}>
             {t('modals.customerDetails.basicInformation')}
           </Typography>
-          
+
           <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' }, gap: 2, mb: 2 }}>
             <TextField
               label={t('modals.customerDetails.title_field')}
@@ -116,7 +103,7 @@ export const CustomerDetailsModal: React.FC<CustomerDetailsModalProps> = ({
               InputProps={{ readOnly: true }}
             />
           </Box>
-          
+
           {/* Visibility Status */}
           <Box sx={{ mt: 2 }}>
             <Typography variant="subtitle2" gutterBottom color="textSecondary" sx={{ mb: 1 }}>
@@ -124,7 +111,11 @@ export const CustomerDetailsModal: React.FC<CustomerDetailsModalProps> = ({
             </Typography>
             <Chip
               icon={customer.public ? <PublicIcon fontSize="small" /> : <PrivateIcon fontSize="small" />}
-              label={customer.public ? t('modals.customerDetails.publicCustomer') : t('modals.customerDetails.privateCustomer')}
+              label={
+                customer.public
+                  ? t('modals.customerDetails.publicCustomer')
+                  : t('modals.customerDetails.privateCustomer')
+              }
               variant="outlined"
               sx={{
                 color: customer.public ? 'success.main' : 'warning.main',
@@ -138,7 +129,7 @@ export const CustomerDetailsModal: React.FC<CustomerDetailsModalProps> = ({
           <Typography variant="subtitle2" gutterBottom color="textSecondary" sx={{ mb: 1.5 }}>
             {t('modals.customerDetails.addressInformation')}
           </Typography>
-        
+
           <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
             <TextField
               label={t('modals.customerDetails.address')}
@@ -193,7 +184,7 @@ export const CustomerDetailsModal: React.FC<CustomerDetailsModalProps> = ({
           <Typography variant="subtitle2" gutterBottom color="textSecondary" sx={{ mb: 1.5 }}>
             {t('modals.customerDetails.additionalInformation')}
           </Typography>
-        
+
           <TextField
             label={t('modals.customerDetails.additionalInfo')}
             value={customer.additionalInfo || ''}
@@ -209,7 +200,7 @@ export const CustomerDetailsModal: React.FC<CustomerDetailsModalProps> = ({
           <Typography variant="subtitle2" gutterBottom color="textSecondary" sx={{ mb: 1.5 }}>
             {t('modals.customerDetails.metadata')}
           </Typography>
-          
+
           <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
             <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' }, gap: 2 }}>
               <TextField

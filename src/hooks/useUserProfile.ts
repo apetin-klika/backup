@@ -53,7 +53,7 @@ export const useUserProfile = () => {
       day: 'numeric',
       hour: '2-digit',
       minute: '2-digit',
-    }
+    },
   ) => {
     // TODO: Move to utility function
     return new Date(dateString).toLocaleDateString(undefined, options);

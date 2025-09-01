@@ -17,7 +17,7 @@ export const TenantsPage: React.FC = () => {
   const { t } = useTranslation();
   const { showSuccess } = useNotification();
   const dispatch = useAppDispatch();
-  const tenants = useAppSelector(state => state.tenants.tenants);
+  const tenants = useAppSelector((state) => state.tenants.tenants);
   const [selectedTenant, setSelectedTenant] = useState<Tenant | null>(null);
   const [modalOpen, setModalOpen] = useState(false);
   const [addModalOpen, setAddModalOpen] = useState(false);
@@ -34,13 +34,16 @@ export const TenantsPage: React.FC = () => {
     setSelectedTenant(null);
   }, []);
 
-  const handleTenantDelete = useCallback((tenantId: string) => {
-    const tenant = tenants.find(t => t.id === tenantId);
-    if (tenant) {
-      setTenantToDelete(tenant);
-      setDeleteConfirmOpen(true);
-    }
-  }, [tenants]);
+  const handleTenantDelete = useCallback(
+    (tenantId: string) => {
+      const tenant = tenants.find((t) => t.id === tenantId);
+      if (tenant) {
+        setTenantToDelete(tenant);
+        setDeleteConfirmOpen(true);
+      }
+    },
+    [tenants],
+  );
 
   const handleDeleteConfirm = useCallback(() => {
     if (tenantToDelete) {
@@ -64,25 +67,28 @@ export const TenantsPage: React.FC = () => {
     setAddModalOpen(false);
   }, []);
 
-  const handleAddTenantSave = useCallback((tenantData: Omit<Tenant, 'id' | 'createdTime' | 'searchText' | 'updatedTime'>) => {
-    const now = Date.now();
-    const timestamp = {
-      seconds: Math.floor(now / 1000),
-      nanoseconds: (now % 1000) * 1000000,
-    };
-    
-    const newTenant: Tenant = {
-      ...tenantData,
-      id: generateUUID(),
-      createdTime: timestamp,
-      updatedTime: timestamp,
-      searchText: `${tenantData.title} ${tenantData.name} ${tenantData.email}`.toLowerCase(),
-    };
-    
-    dispatch(addTenant(newTenant));
-    setAddModalOpen(false);
-    showSuccess(t('pages.tenants.tenantAdded', { name: newTenant.title }));
-  }, [showSuccess, dispatch, t]);
+  const handleAddTenantSave = useCallback(
+    (tenantData: Omit<Tenant, 'id' | 'createdTime' | 'searchText' | 'updatedTime'>) => {
+      const now = Date.now();
+      const timestamp = {
+        seconds: Math.floor(now / 1000),
+        nanoseconds: (now % 1000) * 1000000,
+      };
+
+      const newTenant: Tenant = {
+        ...tenantData,
+        id: generateUUID(),
+        createdTime: timestamp,
+        updatedTime: timestamp,
+        searchText: `${tenantData.title} ${tenantData.name} ${tenantData.email}`.toLowerCase(),
+      };
+
+      dispatch(addTenant(newTenant));
+      setAddModalOpen(false);
+      showSuccess(t('pages.tenants.tenantAdded', { name: newTenant.title }));
+    },
+    [showSuccess, dispatch, t],
+  );
 
   return (
     <ErrorBoundary>
@@ -137,28 +143,16 @@ export const TenantsPage: React.FC = () => {
           </Paper>
         )}
 
-        <TenantDetailsModal
-          open={modalOpen}
-          onClose={handleModalClose}
-          tenant={selectedTenant}
-        />
+        <TenantDetailsModal open={modalOpen} onClose={handleModalClose} tenant={selectedTenant} />
 
-        <AddTenantModal
-          open={addModalOpen}
-          onClose={handleAddModalClose}
-          onSave={handleAddTenantSave}
-        />
+        <AddTenantModal open={addModalOpen} onClose={handleAddModalClose} onSave={handleAddTenantSave} />
 
         <ConfirmationDialog
           open={deleteConfirmOpen}
           onClose={handleDeleteCancel}
           onConfirm={handleDeleteConfirm}
           title={t('pages.tenants.deleteTenant')}
-          message={
-            tenantToDelete
-              ? t('pages.tenants.deleteConfirmMessage', { name: tenantToDelete.title })
-              : ''
-          }
+          message={tenantToDelete ? t('pages.tenants.deleteConfirmMessage', { name: tenantToDelete.title }) : ''}
           severity="error"
         />
       </Box>

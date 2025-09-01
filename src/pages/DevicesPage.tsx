@@ -39,7 +39,13 @@ import { ErrorBoundary } from '../components/common/ErrorBoundary';
 import { ConfirmationDialog } from '../components/common/ConfirmationDialog';
 import { useNotification } from '../hooks/useNotification';
 import { useAppSelector } from '../store';
-import { useDevicesWithCustomers, useDeleteDeviceMutation, useUnassignDeviceFromCustomerMutation, useGetTenantCustomersQuery, useGetDeviceProfilesQuery } from '../store/api';
+import {
+  useDevicesWithCustomers,
+  useDeleteDeviceMutation,
+  useUnassignDeviceFromCustomerMutation,
+  useGetTenantCustomersQuery,
+  useGetDeviceProfilesQuery,
+} from '../store/api';
 import type { Device } from '../types/device';
 import { useRoleUtils } from '../hooks/useRole';
 
@@ -71,14 +77,22 @@ function EnhancedTableHead(props: EnhancedTableProps & { showCheckbox: boolean }
 
   const getHeaderLabel = (headCell: HeadCell) => {
     switch (headCell.id) {
-      case 'name': return t('pages.devices.name');
-      case 'label': return t('pages.devices.description');
-      case 'type': return t('pages.devices.type');
-      case 'deviceProfile': return t('pages.devices.profile');
-      case 'customer': return t('pages.devices.customer');
-      case 'createdTime': return t('pages.devices.createdTime');
-      case 'updatedTime': return t('pages.devices.lastUpdated');
-      default: return '####';
+      case 'name':
+        return t('pages.devices.name');
+      case 'label':
+        return t('pages.devices.description');
+      case 'type':
+        return t('pages.devices.type');
+      case 'deviceProfile':
+        return t('pages.devices.profile');
+      case 'customer':
+        return t('pages.devices.customer');
+      case 'createdTime':
+        return t('pages.devices.createdTime');
+      case 'updatedTime':
+        return t('pages.devices.lastUpdated');
+      default:
+        return '####';
     }
   };
 
@@ -122,13 +136,7 @@ interface EnhancedTableToolbarProps {
 }
 
 function EnhancedTableToolbar(props: EnhancedTableToolbarProps) {
-  const {
-    numSelected,
-    onDeleteSelected,
-    onAddDevice,
-    searchTerm,
-    onSearchChange,
-  } = props;
+  const { numSelected, onDeleteSelected, onAddDevice, searchTerm, onSearchChange } = props;
   const { t } = useTranslation();
 
   return (
@@ -201,7 +209,7 @@ function EnhancedTableToolbar(props: EnhancedTableToolbarProps) {
 export const DevicesPage: React.FC = () => {
   const { t } = useTranslation();
   const { showSuccess, showError } = useNotification();
-  const customers = useAppSelector(state => state.customers.customers);
+  const customers = useAppSelector((state) => state.customers.customers);
   const [selectedDevice, setSelectedDevice] = useState<Device | null>(null);
   const [modalOpen, setModalOpen] = useState(false);
   const [addModalOpen, setAddModalOpen] = useState(false);
@@ -236,7 +244,7 @@ export const DevicesPage: React.FC = () => {
   useEffect(() => {
     setPage(0);
   }, [debouncedSearchTerm]);
-  
+
   const {
     data: devicesData,
     error: devicesError,
@@ -256,60 +264,69 @@ export const DevicesPage: React.FC = () => {
   const totalElements = devicesData?.totalElements || 0;
 
   // Helper functions to get related data
-  const getDeviceProfileName = useCallback((device: Device & { deviceProfile?: { id: string; name: string; description: string | null } }) => {
-    if (!device.deviceProfileId) return 'Unknown Profile';
-    
-    // Use hydrated device profile data if available
-    if (device.deviceProfile) {
-      return device.deviceProfile.name || 'Untitled Profile';
-    }
-  }, []);
+  const getDeviceProfileName = useCallback(
+    (device: Device & { deviceProfile?: { id: string; name: string; description: string | null } }) => {
+      if (!device.deviceProfileId) return 'Unknown Profile';
+
+      // Use hydrated device profile data if available
+      if (device.deviceProfile) {
+        return device.deviceProfile.name || 'Untitled Profile';
+      }
+    },
+    [],
+  );
 
   // Updated getCustomerName to use hydrated customer data (prioritize title over name)
-  const getCustomerName = useCallback((device: Device & { customer?: { id: string; title: string | null; name: string | null; tenantId: string } }) => {
-    if (!device.customerId) return null;
-    
-    // Use hydrated customer data if available
-    if (device.customer) {
-      return device.customer.title || device.customer.name || 'Untitled Customer';
-    }
-    
-    // Fallback to old method for backward compatibility (prioritize title over name)
-    const customer = customers.find(customer => customer.id === device.customerId);
-    return customer ? (customer.title || customer.name || 'Untitled Customer') : device.customerId;
-  }, [customers]);
+  const getCustomerName = useCallback(
+    (device: Device & { customer?: { id: string; title: string | null; name: string | null; tenantId: string } }) => {
+      if (!device.customerId) return null;
+
+      // Use hydrated customer data if available
+      if (device.customer) {
+        return device.customer.title || device.customer.name || 'Untitled Customer';
+      }
+
+      // Fallback to old method for backward compatibility (prioritize title over name)
+      const customer = customers.find((customer) => customer.id === device.customerId);
+      return customer ? customer.title || customer.name || 'Untitled Customer' : device.customerId;
+    },
+    [customers],
+  );
 
   // Pagination is now handled by the API, no need for client-side slicing
   const paginatedDevices = devices;
 
   // Event handlers
-  const handleSelectAllClick = useCallback((event: React.ChangeEvent<HTMLInputElement>) => {
-    if (event.target.checked) {
-      const newSelected = paginatedDevices.map((device) => device.id);
+  const handleSelectAllClick = useCallback(
+    (event: React.ChangeEvent<HTMLInputElement>) => {
+      if (event.target.checked) {
+        const newSelected = paginatedDevices.map((device) => device.id);
+        setSelected(newSelected);
+        return;
+      }
+      setSelected([]);
+    },
+    [paginatedDevices],
+  );
+
+  const handleClick = useCallback(
+    (_event: React.MouseEvent<unknown>, id: string) => {
+      const selectedIndex = selected.indexOf(id);
+      let newSelected: readonly string[] = [];
+
+      if (selectedIndex === -1) {
+        newSelected = newSelected.concat(selected, id);
+      } else if (selectedIndex === 0) {
+        newSelected = newSelected.concat(selected.slice(1));
+      } else if (selectedIndex === selected.length - 1) {
+        newSelected = newSelected.concat(selected.slice(0, -1));
+      } else if (selectedIndex > 0) {
+        newSelected = newSelected.concat(selected.slice(0, selectedIndex), selected.slice(selectedIndex + 1));
+      }
       setSelected(newSelected);
-      return;
-    }
-    setSelected([]);
-  }, [paginatedDevices]);
-
-  const handleClick = useCallback((_event: React.MouseEvent<unknown>, id: string) => {
-    const selectedIndex = selected.indexOf(id);
-    let newSelected: readonly string[] = [];
-
-    if (selectedIndex === -1) {
-      newSelected = newSelected.concat(selected, id);
-    } else if (selectedIndex === 0) {
-      newSelected = newSelected.concat(selected.slice(1));
-    } else if (selectedIndex === selected.length - 1) {
-      newSelected = newSelected.concat(selected.slice(0, -1));
-    } else if (selectedIndex > 0) {
-      newSelected = newSelected.concat(
-        selected.slice(0, selectedIndex),
-        selected.slice(selectedIndex + 1),
-      );
-    }
-    setSelected(newSelected);
-  }, [selected]);
+    },
+    [selected],
+  );
 
   const handleChangePage = useCallback((_event: unknown, newPage: number) => {
     setPage(newPage);
@@ -342,8 +359,8 @@ export const DevicesPage: React.FC = () => {
       // TODO: Implement bulk delete API endpoint
       // For now, delete one by one
       const deletedCount = selected.length;
-      await Promise.all(selected.map(deviceId => deleteDeviceMutation(deviceId).unwrap()));
-      
+      await Promise.all(selected.map((deviceId) => deleteDeviceMutation(deviceId).unwrap()));
+
       setSelected([]);
       showSuccess(t('pages.devices.devicesDeleted', { count: deletedCount }));
       setBulkDeleteConfirmOpen(false);
@@ -379,7 +396,7 @@ export const DevicesPage: React.FC = () => {
 
   const handleViewDevice = useCallback(() => {
     if (selectedRowId) {
-      const device = devices.find(d => d.id === selectedRowId);
+      const device = devices.find((d) => d.id === selectedRowId);
       if (device) {
         handleDeviceClick(device);
       }
@@ -389,7 +406,7 @@ export const DevicesPage: React.FC = () => {
 
   const handleDeleteDevice = useCallback(() => {
     if (selectedRowId) {
-      const device = devices.find(d => d.id === selectedRowId);
+      const device = devices.find((d) => d.id === selectedRowId);
       if (device) {
         setDeviceToDelete(device);
         setDeleteConfirmOpen(true);
@@ -420,7 +437,7 @@ export const DevicesPage: React.FC = () => {
 
   const handleAssignCustomer = useCallback(() => {
     if (selectedRowId) {
-      const device = devices.find(d => d.id === selectedRowId);
+      const device = devices.find((d) => d.id === selectedRowId);
       if (device) {
         setDeviceToAssign(device);
         setAssignCustomerModalOpen(true);
@@ -431,7 +448,7 @@ export const DevicesPage: React.FC = () => {
 
   const handleUnassignCustomer = useCallback(() => {
     if (selectedRowId) {
-      const device = devices.find(d => d.id === selectedRowId);
+      const device = devices.find((d) => d.id === selectedRowId);
       if (device) {
         setDeviceToUnassign(device);
         setUnassignConfirmOpen(true);
@@ -479,36 +496,32 @@ export const DevicesPage: React.FC = () => {
   const showCheckbox = isTenantAdmin();
 
   // Fetch tenant customers for TENANT_ADMIN users
-  const {
-    data: tenantCustomers,
-  } = useGetTenantCustomersQuery(undefined, {
+  const { data: tenantCustomers } = useGetTenantCustomersQuery(undefined, {
     skip: !canManageCustomers, // Only fetch if user can manage customers
   });
 
   // Fetch device profiles for users with appropriate permissions
-  const {
-    data: deviceProfiles,
-  } = useGetDeviceProfilesQuery(undefined, {
+  const { data: deviceProfiles } = useGetDeviceProfilesQuery(undefined, {
     skip: !isTenantAdmin() && !useRoleUtils().isCustomerUser(), // Only fetch if user is TENANT_ADMIN or CUSTOMER_USER
   });
 
   // Create dropdown data for device profiles
   // Use device profiles API data, fallback to hydrated device data
   const availableDeviceProfiles = React.useMemo(() => {
-    const profilesMap = new Map<string, { id: string; name: string; }>();
-    
+    const profilesMap = new Map<string, { id: string; name: string }>();
+
     // If we have device profiles from API, use those first
     if (deviceProfiles) {
-      deviceProfiles.forEach(profile => {
+      deviceProfiles.forEach((profile) => {
         profilesMap.set(profile.id, {
           id: profile.id,
           name: profile.name,
         });
       });
     }
-    
+
     // Add/override with hydrated device profile data from current devices
-    devices.forEach(device => {
+    devices.forEach((device) => {
       if (device.deviceProfile) {
         profilesMap.set(device.deviceProfile.id, {
           id: device.deviceProfile.id,
@@ -516,18 +529,18 @@ export const DevicesPage: React.FC = () => {
         });
       }
     });
-    
+
     return Array.from(profilesMap.values());
   }, [devices, deviceProfiles]);
 
   // Create dropdown data for customers
   // Use tenant customers API for TENANT_ADMIN, fallback to combined sources for others
   const availableCustomers = React.useMemo(() => {
-    const customersMap = new Map<string, { id: string; title: string | null; name: string | null; }>();
-    
+    const customersMap = new Map<string, { id: string; title: string | null; name: string | null }>();
+
     // If user can manage customers and we have tenant customers data, use that
     if (canManageCustomers && tenantCustomers) {
-      tenantCustomers.forEach(customer => {
+      tenantCustomers.forEach((customer) => {
         customersMap.set(customer.id, {
           id: customer.id,
           title: customer.title,
@@ -535,9 +548,9 @@ export const DevicesPage: React.FC = () => {
         });
       });
     } else {
-      // Fallback: Add customers from Redux store 
+      // Fallback: Add customers from Redux store
       // TODO: backward compatibility for demo purposes. Remove after real API connected
-      customers.forEach(customer => {
+      customers.forEach((customer) => {
         customersMap.set(customer.id, {
           id: customer.id,
           title: customer.title,
@@ -545,9 +558,9 @@ export const DevicesPage: React.FC = () => {
         });
       });
     }
-    
+
     // Always add/override with hydrated customer data from current devices
-    devices.forEach(device => {
+    devices.forEach((device) => {
       if (device.customer) {
         customersMap.set(device.customer.id, {
           id: device.customer.id,
@@ -556,14 +569,14 @@ export const DevicesPage: React.FC = () => {
         });
       }
     });
-    
+
     return Array.from(customersMap.values());
   }, [customers, devices, canManageCustomers, tenantCustomers]);
 
   // Get the currently selected device for menu actions
   const currentSelectedDevice = useMemo(() => {
     if (!selectedRowId) return null;
-    return devices.find(device => device.id === selectedRowId) || null;
+    return devices.find((device) => device.id === selectedRowId) || null;
   }, [selectedRowId, devices]);
 
   return (
@@ -700,33 +713,35 @@ export const DevicesPage: React.FC = () => {
               <ViewIcon fontSize="small" sx={{ mr: 1 }} />
               {t('common.viewDetails')}
             </MenuItem>,
-            
+
             // Additional menu items for TENANT_ADMIN only
-            ...(isTenantAdmin() ? [
-              // Assign/Unassign Customer
-              currentSelectedDevice?.customerId ? (
-                <MenuItem key="unassign" onClick={handleUnassignCustomer}>
-                  <UnassignIcon fontSize="small" sx={{ mr: 1 }} />
-                  {t('common.unassignCustomer')}
-                </MenuItem>
-              ) : (
-                <MenuItem key="assign" onClick={handleAssignCustomer}>
-                  <AssignIcon fontSize="small" sx={{ mr: 1 }} />
-                  {t('common.assignCustomer')}
-                </MenuItem>
-              ),                            
-              // Manage Credentials
-              <MenuItem key="credentials" disabled sx={{ color: 'text.disabled' }}>
-                <CredentialsIcon fontSize="small" sx={{ mr: 1 }} />
-                {t('common.manageCredentials')}
-              </MenuItem>,
-              
-              // Delete
-              <MenuItem key="delete" onClick={handleDeleteDevice} sx={{ color: 'error.main' }}>
-                <DeleteIcon fontSize="small" sx={{ mr: 1 }} />
-                {t('common.delete')}
-              </MenuItem>
-            ] : [])
+            ...(isTenantAdmin()
+              ? [
+                  // Assign/Unassign Customer
+                  currentSelectedDevice?.customerId ? (
+                    <MenuItem key="unassign" onClick={handleUnassignCustomer}>
+                      <UnassignIcon fontSize="small" sx={{ mr: 1 }} />
+                      {t('common.unassignCustomer')}
+                    </MenuItem>
+                  ) : (
+                    <MenuItem key="assign" onClick={handleAssignCustomer}>
+                      <AssignIcon fontSize="small" sx={{ mr: 1 }} />
+                      {t('common.assignCustomer')}
+                    </MenuItem>
+                  ),
+                  // Manage Credentials
+                  <MenuItem key="credentials" disabled sx={{ color: 'text.disabled' }}>
+                    <CredentialsIcon fontSize="small" sx={{ mr: 1 }} />
+                    {t('common.manageCredentials')}
+                  </MenuItem>,
+
+                  // Delete
+                  <MenuItem key="delete" onClick={handleDeleteDevice} sx={{ color: 'error.main' }}>
+                    <DeleteIcon fontSize="small" sx={{ mr: 1 }} />
+                    {t('common.delete')}
+                  </MenuItem>,
+                ]
+              : []),
           ]}
         </Menu>
 
@@ -779,7 +794,9 @@ export const DevicesPage: React.FC = () => {
           onClose={handleUnassignCancel}
           onConfirm={handleUnassignConfirm}
           title={t('modals.unassignCustomer.title')}
-          message={deviceToUnassign ? t('modals.unassignCustomer.description', { deviceName: deviceToUnassign.name }) : ''}
+          message={
+            deviceToUnassign ? t('modals.unassignCustomer.description', { deviceName: deviceToUnassign.name }) : ''
+          }
           severity="warning"
           confirmText={t('modals.unassignCustomer.unassign')}
         />

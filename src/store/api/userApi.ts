@@ -79,8 +79,4 @@ export const userApi = baseApi.injectEndpoints({
   overrideExisting: false,
 });
 
-export const {
-  useGetUserProfileQuery,
-  useLazyGetUserProfileQuery,
-  useUpdateUserProfileMutation,
-} = userApi;
+export const { useGetUserProfileQuery, useLazyGetUserProfileQuery, useUpdateUserProfileMutation } = userApi;

@@ -34,7 +34,7 @@ export const deviceProfilesApi = baseApi.injectEndpoints({
     getDeviceProfiles: builder.query<DeviceProfileInfo[], GetDeviceProfilesParams | void>({
       query: (params) => {
         const searchParams = new URLSearchParams();
-        
+
         if (params && 'page' in params && params.page) {
           searchParams.append('page', params.page.toString());
         }
@@ -44,7 +44,7 @@ export const deviceProfilesApi = baseApi.injectEndpoints({
         if (params && 'textSearch' in params && params.textSearch) {
           searchParams.append('textSearch', params.textSearch);
         }
-        
+
         const queryString = searchParams.toString();
         return `/deviceProfileInfo${queryString ? `?${queryString}` : ''}`;
       },
@@ -59,7 +59,7 @@ export const deviceProfilesApi = baseApi.injectEndpoints({
         return response;
       },
     }),
-    
+
     // Get device profile info by ID
     getDeviceProfileInfo: builder.query<DeviceProfileInfo, string>({
       query: (deviceProfileId) => `/deviceProfileInfo/${deviceProfileId}`,

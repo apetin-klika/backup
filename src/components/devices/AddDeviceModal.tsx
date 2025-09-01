@@ -20,8 +20,8 @@ interface AddDeviceModalProps {
   open: boolean;
   onClose: () => void;
   onSuccess?: () => void; // Optional callback for when device is successfully created
-  availableCustomers: Array<{ id: string; title: string | null; name: string | null; }>;
-  availableDeviceProfiles: Array<{ id: string; name: string; }>;
+  availableCustomers: Array<{ id: string; title: string | null; name: string | null }>;
+  availableDeviceProfiles: Array<{ id: string; name: string }>;
 }
 
 const AddDeviceModalComponent: React.FC<AddDeviceModalProps> = ({
@@ -34,7 +34,7 @@ const AddDeviceModalComponent: React.FC<AddDeviceModalProps> = ({
   const { t } = useTranslation();
   const { showSuccess, showError } = useNotification();
   const [saveDevice, { isLoading: isSaving }] = useSaveDeviceMutation();
-  
+
   const [formData, setFormData] = useState({
     name: '',
     label: '',
@@ -68,13 +68,13 @@ const AddDeviceModalComponent: React.FC<AddDeviceModalProps> = ({
           return t('validation.maxLength', { max: 255 });
         }
         return '';
-      
+
       case 'label':
         if (value && value.length > 255) {
           return t('validation.maxLength', { max: 255 });
         }
         return '';
-      
+
       case 'type':
         if (!value.trim()) {
           return t('validation.required');
@@ -83,7 +83,7 @@ const AddDeviceModalComponent: React.FC<AddDeviceModalProps> = ({
           return t('validation.minLength', { min: 1 }) + ' / ' + t('validation.maxLength', { max: 255 });
         }
         return '';
-      
+
       case 'deviceProfileId':
         if (availableDeviceProfiles.length === 0) {
           return t('pages.devices.noDeviceProfiles');
@@ -92,15 +92,15 @@ const AddDeviceModalComponent: React.FC<AddDeviceModalProps> = ({
           return t('pages.devices.deviceProfileRequired');
         }
         return '';
-      
+
       case 'customerId':
         // Optional field, but if provided should be valid UUID (we'll let backend validate UUID format)
         return '';
-      
+
       case 'additionalInfo':
         // Optional field, no specific validation in schema
         return '';
-        
+
       default:
         return '';
     }
@@ -108,9 +108,9 @@ const AddDeviceModalComponent: React.FC<AddDeviceModalProps> = ({
 
   const validateForm = (): boolean => {
     const newErrors: Record<string, string> = {};
-    
+
     // Validate all fields
-    Object.keys(formData).forEach(field => {
+    Object.keys(formData).forEach((field) => {
       const error = validateField(field, formData[field as keyof typeof formData]);
       if (error) {
         newErrors[field] = error;
@@ -136,20 +136,20 @@ const AddDeviceModalComponent: React.FC<AddDeviceModalProps> = ({
 
   const handleChange = (field: string) => (event: React.ChangeEvent<HTMLInputElement>) => {
     const value = event.target.value;
-    setFormData(prev => ({
+    setFormData((prev) => ({
       ...prev,
       [field]: value,
     }));
 
     // Mark field as touched
-    setTouched(prev => ({
+    setTouched((prev) => ({
       ...prev,
       [field]: true,
     }));
 
     // Clear error when user starts typing
     if (errors[field]) {
-      setErrors(prev => ({
+      setErrors((prev) => ({
         ...prev,
         [field]: '',
       }));
@@ -157,14 +157,14 @@ const AddDeviceModalComponent: React.FC<AddDeviceModalProps> = ({
   };
 
   const handleBlur = (field: string) => () => {
-    setTouched(prev => ({
+    setTouched((prev) => ({
       ...prev,
       [field]: true,
     }));
 
     // Validate field on blur
     const error = validateField(field, formData[field as keyof typeof formData]);
-    setErrors(prev => ({
+    setErrors((prev) => ({
       ...prev,
       [field]: error,
     }));
@@ -197,18 +197,18 @@ const AddDeviceModalComponent: React.FC<AddDeviceModalProps> = ({
       };
 
       await saveDevice(deviceData).unwrap();
-      
+
       showSuccess(t('pages.devices.deviceAdded', { name: deviceData.name }));
       resetForm();
       onClose();
-      
+
       // Call success callback if provided (e.g., to refetch devices)
       if (onSuccess) {
         onSuccess();
       }
     } catch (error: any) {
       console.error('Failed to save device:', error);
-      
+
       // Handle specific validation errors from backend
       if (error?.status === 400 && error?.data?.message) {
         showError(error.data.message);
@@ -278,7 +278,7 @@ const AddDeviceModalComponent: React.FC<AddDeviceModalProps> = ({
           <Typography variant="subtitle2" gutterBottom color="textSecondary" sx={{ mb: 1.5 }}>
             {t('validation.required')} {t('pages.devices.addDeviceForm.requiredInformation')}
           </Typography>
-          
+
           <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' }, gap: 2, mb: 2 }}>
             <TextField
               label={t('pages.devices.name')}
@@ -302,7 +302,7 @@ const AddDeviceModalComponent: React.FC<AddDeviceModalProps> = ({
               helperText={getErrorText('label') || t('pages.devices.addDeviceForm.descriptionHelperText')}
             />
           </Box>
-          
+
           <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' }, gap: 2, mb: 2 }}>
             <TextField
               label={t('pages.devices.type')}
@@ -347,7 +347,7 @@ const AddDeviceModalComponent: React.FC<AddDeviceModalProps> = ({
           <Typography variant="subtitle2" gutterBottom color="textSecondary" sx={{ mb: 1.5 }}>
             {t('pages.devices.addDeviceForm.assignment')}
           </Typography>
-          
+
           <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' }, gap: 2, mb: 2 }}>
             <TextField
               select
@@ -377,7 +377,7 @@ const AddDeviceModalComponent: React.FC<AddDeviceModalProps> = ({
           <Typography variant="subtitle2" gutterBottom color="textSecondary" sx={{ mb: 1.5 }}>
             {t('pages.devices.addDeviceForm.additionalInformation')}
           </Typography>
-          
+
           <TextField
             label={t('pages.devices.addDeviceForm.additionalInformation')}
             value={formData.additionalInfo}
@@ -394,11 +394,7 @@ const AddDeviceModalComponent: React.FC<AddDeviceModalProps> = ({
       </DialogContent>
 
       <DialogActions sx={{ p: 3, pt: 0 }}>
-        <Button
-          onClick={handleCancel}
-          variant="outlined"
-          sx={{ textTransform: 'none' }}
-        >
+        <Button onClick={handleCancel} variant="outlined" sx={{ textTransform: 'none' }}>
           {t('common.cancel')}
         </Button>
         <Button

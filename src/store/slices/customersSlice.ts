@@ -19,10 +19,10 @@ const customersSlice = createSlice({
       state.customers.push(action.payload);
     },
     deleteCustomer: (state, action: PayloadAction<string>) => {
-      state.customers = state.customers.filter(customer => customer.id !== action.payload);
+      state.customers = state.customers.filter((customer) => customer.id !== action.payload);
     },
     updateCustomer: (state, action: PayloadAction<Customer>) => {
-      const index = state.customers.findIndex(customer => customer.id === action.payload.id);
+      const index = state.customers.findIndex((customer) => customer.id === action.payload.id);
       if (index !== -1) {
         state.customers[index] = action.payload;
       }

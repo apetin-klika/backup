@@ -1,13 +1,5 @@
 import React from 'react';
-import {
-  Dialog,
-  DialogTitle,
-  DialogContent,
-  IconButton,
-  Typography,
-  TextField,
-  Box
-} from '@mui/material';
+import { Dialog, DialogTitle, DialogContent, IconButton, Typography, TextField, Box } from '@mui/material';
 import { Close as CloseIcon } from '@mui/icons-material';
 import { useTranslation } from 'react-i18next';
 import type { Tenant } from '../../types/tenant';
@@ -18,11 +10,7 @@ interface TenantDetailsModalProps {
   tenant: Tenant | null;
 }
 
-export const TenantDetailsModal: React.FC<TenantDetailsModalProps> = ({
-  open,
-  onClose,
-  tenant,
-}) => {
+export const TenantDetailsModal: React.FC<TenantDetailsModalProps> = ({ open, onClose, tenant }) => {
   const { t } = useTranslation();
 
   if (!tenant) return null;
@@ -75,7 +63,7 @@ export const TenantDetailsModal: React.FC<TenantDetailsModalProps> = ({
           <Typography variant="subtitle2" gutterBottom color="textSecondary" sx={{ mb: 1.5 }}>
             {t('modals.tenantDetails.basicInformation')}
           </Typography>
-          
+
           <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' }, gap: 2, mb: 2 }}>
             <TextField
               label={t('modals.tenantDetails.title_field')}
@@ -112,8 +100,7 @@ export const TenantDetailsModal: React.FC<TenantDetailsModalProps> = ({
           <Typography variant="subtitle2" gutterBottom color="textSecondary" sx={{ mb: 1.5 }}>
             {t('modals.tenantDetails.addressInformation')}
           </Typography>
-        
-          
+
           <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
             <TextField
               label={t('modals.tenantDetails.address')}
@@ -175,8 +162,7 @@ export const TenantDetailsModal: React.FC<TenantDetailsModalProps> = ({
           <Typography variant="subtitle2" gutterBottom color="textSecondary" sx={{ mb: 1.5 }}>
             {t('modals.tenantDetails.additionalInformation')}
           </Typography>
-        
-          
+
           <TextField
             label={t('modals.tenantDetails.additionalInfo')}
             value={tenant.additionalInfo}
@@ -189,11 +175,10 @@ export const TenantDetailsModal: React.FC<TenantDetailsModalProps> = ({
         </Box>
 
         <Box sx={{ mb: 2 }}>
-         <Typography variant="subtitle2" gutterBottom color="textSecondary" sx={{ mb: 1.5 }}>
+          <Typography variant="subtitle2" gutterBottom color="textSecondary" sx={{ mb: 1.5 }}>
             {t('modals.tenantDetails.metadata')}
           </Typography>
-          
-          
+
           <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
             <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' }, gap: 2 }}>
               <TextField

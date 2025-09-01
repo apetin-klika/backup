@@ -40,12 +40,7 @@ function App() {
             dense
             preventDuplicate
             action={(snackbarId) => (
-              <IconButton
-                size="small"
-                aria-label="close"
-                color="inherit"
-                onClick={() => closeSnackbar(snackbarId)}
-              >
+              <IconButton size="small" aria-label="close" color="inherit" onClick={() => closeSnackbar(snackbarId)}>
                 <CloseIcon fontSize="small" />
               </IconButton>
             )}

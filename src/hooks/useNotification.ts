@@ -22,35 +22,35 @@ export const useNotification = () => {
     (message: string, options?: NotificationOptions) => {
       dispatch(showSuccess(options ? { message, options } : message));
     },
-    [dispatch]
+    [dispatch],
   );
 
   const showErrorNotification = useCallback(
     (message: string, options?: NotificationOptions) => {
       dispatch(showError(options ? { message, options } : message));
     },
-    [dispatch]
+    [dispatch],
   );
 
   const showWarningNotification = useCallback(
     (message: string, options?: NotificationOptions) => {
       dispatch(showWarning(options ? { message, options } : message));
     },
-    [dispatch]
+    [dispatch],
   );
 
   const showInfoNotification = useCallback(
     (message: string, options?: NotificationOptions) => {
       dispatch(showInfo(options ? { message, options } : message));
     },
-    [dispatch]
+    [dispatch],
   );
 
   const hideNotificationById = useCallback(
     (id: string | number) => {
       dispatch(hideNotification(id));
     },
-    [dispatch]
+    [dispatch],
   );
 
   const hideAllNotificationsAction = useCallback(() => {

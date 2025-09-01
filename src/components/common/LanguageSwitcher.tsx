@@ -9,10 +9,7 @@ interface LanguageSwitcherProps {
   variant?: 'outlined' | 'standard' | 'filled';
 }
 
-export const LanguageSwitcher: React.FC<LanguageSwitcherProps> = ({ 
-  size = 'small', 
-  variant = 'outlined' 
-}) => {
+export const LanguageSwitcher: React.FC<LanguageSwitcherProps> = ({ size = 'small', variant = 'outlined' }) => {
   const { i18n } = useTranslation();
 
   const handleLanguageChange = (event: SelectChangeEvent<string>) => {

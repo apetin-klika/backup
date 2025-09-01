@@ -31,12 +31,7 @@ interface LoginModalProps {
 
 export const LoginModal: React.FC<LoginModalProps> = ({ open, onClose, onForgotPasswordClick }) => {
   const { t } = useTranslation();
-  const {
-    login,
-    isLoading,
-    error,
-    clearError,
-  } = useAuth();
+  const { login, isLoading, error, clearError } = useAuth();
 
   const [credentials, setCredentials] = useState<LoginCredentials>({
     email: '',

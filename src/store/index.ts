@@ -23,9 +23,9 @@ const store = configureStore({
         ignoredActions: [],
       },
     })
-    .concat(baseApi.middleware)
-    // Auth cache middleware to clear RTK Query cache on logout
-    .concat(authCacheMiddleware),
+      .concat(baseApi.middleware)
+      // Auth cache middleware to clear RTK Query cache on logout
+      .concat(authCacheMiddleware),
 });
 
 export type RootState = ReturnType<typeof store.getState>;

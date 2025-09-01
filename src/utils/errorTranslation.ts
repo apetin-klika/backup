@@ -1,8 +1,8 @@
 import i18n from '../i18n';
 
 interface TranslatedErrorOptions {
-  translationOptions?: any,
-  errorName?: string
+  translationOptions?: any;
+  errorName?: string;
 }
 
 /**

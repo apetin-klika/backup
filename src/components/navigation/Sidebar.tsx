@@ -50,11 +50,7 @@ interface SidebarProps {
   variant?: 'permanent' | 'persistent' | 'temporary';
 }
 
-const SidebarComponent: React.FC<SidebarProps> = ({ 
-  open, 
-  onClose, 
-  variant = 'permanent' 
-}) => {
+const SidebarComponent: React.FC<SidebarProps> = ({ open, onClose, variant = 'permanent' }) => {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const location = useLocation();
@@ -63,9 +59,9 @@ const SidebarComponent: React.FC<SidebarProps> = ({
   // Filter navigation items based on user role
   const getFilteredNavigationItems = () => {
     if (!role) return [];
-    
+
     const allowedItemIds = ROLE_NAVIGATION_ITEMS[role] || [];
-    return NAVIGATION_ITEMS.filter(item => allowedItemIds.includes(item.id));
+    return NAVIGATION_ITEMS.filter((item) => allowedItemIds.includes(item.id));
   };
 
   const filteredNavigationItems = getFilteredNavigationItems();
@@ -84,12 +80,12 @@ const SidebarComponent: React.FC<SidebarProps> = ({
           AWARE
         </Typography>
       </Toolbar>
-      
+
       <List sx={{ flexGrow: 1, pt: 2 }}>
         {filteredNavigationItems.map((item) => {
           const IconComponent = iconComponents[item.icon];
           const isActive = location.pathname === item.path;
-          
+
           return (
             <ListItem key={item.id} disablePadding>
               <ListItemButton
@@ -143,10 +139,11 @@ const SidebarComponent: React.FC<SidebarProps> = ({
         width: DRAWER_WIDTH,
         flexShrink: 0,
         // Apply pointer-events fix to the entire Drawer root
-        ...(variant === 'temporary' && !open && {
-          pointerEvents: 'none',
-          visibility: 'hidden',
-        }),
+        ...(variant === 'temporary' &&
+          !open && {
+            pointerEvents: 'none',
+            visibility: 'hidden',
+          }),
         '& .MuiDrawer-paper': {
           width: DRAWER_WIDTH,
           boxSizing: 'border-box',
