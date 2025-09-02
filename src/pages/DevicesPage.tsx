@@ -133,10 +133,11 @@ interface EnhancedTableToolbarProps {
   onAddDevice: () => void;
   searchTerm: string;
   onSearchChange: (value: string) => void;
+  showAddButton?: boolean;
 }
 
 function EnhancedTableToolbar(props: EnhancedTableToolbarProps) {
-  const { numSelected, onDeleteSelected, onAddDevice, searchTerm, onSearchChange } = props;
+  const { numSelected, onDeleteSelected, onAddDevice, searchTerm, onSearchChange, showAddButton } = props;
   const { t } = useTranslation();
 
   return (
@@ -175,7 +176,7 @@ function EnhancedTableToolbar(props: EnhancedTableToolbarProps) {
       )}
 
       <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-        {numSelected === 0 && (
+        {numSelected === 0 && showAddButton && (
           <Tooltip title={t('pages.devices.addDevice')}>
             <IconButton
               onClick={onAddDevice}
@@ -492,7 +493,7 @@ export const DevicesPage: React.FC = () => {
     return new Date(timestamp.seconds * 1000).toLocaleDateString();
   }, []);
 
-  const { isTenantAdmin, canManageCustomers } = useRoleUtils();
+  const { isTenantAdmin, isCustomerUser, canManageCustomers } = useRoleUtils();
   const showCheckbox = isTenantAdmin();
 
   // Fetch tenant customers for TENANT_ADMIN users
@@ -502,7 +503,7 @@ export const DevicesPage: React.FC = () => {
 
   // Fetch device profiles for users with appropriate permissions
   const { data: deviceProfiles } = useGetDeviceProfilesQuery(undefined, {
-    skip: !isTenantAdmin() && !useRoleUtils().isCustomerUser(), // Only fetch if user is TENANT_ADMIN or CUSTOMER_USER
+    skip: !(isTenantAdmin() || isCustomerUser()), // Only fetch if user is TENANT_ADMIN or CUSTOMER_USER
   });
 
   // Create dropdown data for device profiles
@@ -596,6 +597,7 @@ export const DevicesPage: React.FC = () => {
             onAddDevice={handleAddDevice}
             searchTerm={searchTerm}
             onSearchChange={setSearchTerm}
+            showAddButton={isTenantAdmin()}
           />
 
           {devicesLoading ? (
