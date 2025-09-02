@@ -7,7 +7,7 @@ interface CustomersState {
 }
 
 const initialState: CustomersState = {
-  customers: mockCustomers,
+  customers: [],
 };
 
 const customersSlice = createSlice({

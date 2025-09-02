@@ -22,8 +22,7 @@ import type { Device } from '../../types/device';
 
 interface CustomerOption {
   id: string;
-  title: string | null;
-  name: string | null;
+  title: string;
 }
 
 interface AssignCustomerModalProps {
@@ -64,7 +63,7 @@ export const AssignCustomerModal: React.FC<AssignCustomerModalProps> = ({
       }).unwrap();
 
       const assignedCustomer = availableCustomers.find((c) => c.id === selectedCustomerId);
-      const customerName = assignedCustomer?.title || assignedCustomer?.name || 'Unknown Customer';
+      const customerName = assignedCustomer?.title || 'Unknown Customer';
 
       showSuccess(
         t('modals.assignCustomer.success', {
@@ -101,7 +100,7 @@ export const AssignCustomerModal: React.FC<AssignCustomerModalProps> = ({
   if (!device) return null;
 
   const getCustomerDisplayName = (customer: CustomerOption): string => {
-    return customer.title || customer.name || `Customer ${customer.id}`;
+    return customer.title || `Customer ${customer.id}`;
   };
 
   return (

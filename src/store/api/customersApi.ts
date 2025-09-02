@@ -3,8 +3,7 @@ import type { Customer } from '../../types/customer';
 
 export interface CustomerShortInfo {
   id: string;
-  title: string | null;
-  name: string | null;
+  title: string;
   tenantId: string;
 }
 

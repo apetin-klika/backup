@@ -32,21 +32,21 @@ const AddTenantModalComponent: React.FC<AddTenantModalProps> = ({ open, onClose,
       additionalInfo: '',
     },
     onSubmit: async (data: TenantFormData) => {
-      // Convert form data to tenant data, ensuring all required fields are strings
-      const tenantData = {
-        title: data.title || '',
-        name: data.name || '',
-        email: data.email || '',
-        phone: data.phone || '',
-        address: data.address || '',
-        address2: data.address2 || '',
-        city: data.city || '',
-        state: data.state || '',
-        zip: data.zip || '',
-        country: data.country || '',
-        region: data.region || '',
-        additionalInfo: data.additionalInfo || '',
-      };
+      // Only include fields that have actual values (non-empty strings)
+      const tenantData: any = {};
+      
+      if (data.title?.trim()) tenantData.title = data.title.trim();
+      if (data.name?.trim()) tenantData.name = data.name.trim();
+      if (data.email?.trim()) tenantData.email = data.email.trim();
+      if (data.phone?.trim()) tenantData.phone = data.phone.trim();
+      if (data.address?.trim()) tenantData.address = data.address.trim();
+      if (data.address2?.trim()) tenantData.address2 = data.address2.trim();
+      if (data.city?.trim()) tenantData.city = data.city.trim();
+      if (data.state?.trim()) tenantData.state = data.state.trim();
+      if (data.zip?.trim()) tenantData.zip = data.zip.trim();
+      if (data.country?.trim()) tenantData.country = data.country.trim();
+      if (data.region?.trim()) tenantData.region = data.region.trim();
+      if (data.additionalInfo?.trim()) tenantData.additionalInfo = data.additionalInfo.trim();
       
       onSave(tenantData);
       reset();

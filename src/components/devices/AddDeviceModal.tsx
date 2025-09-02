@@ -12,7 +12,7 @@ interface AddDeviceModalProps {
   open: boolean;
   onClose: () => void;
   onSuccess?: () => void;
-  availableCustomers: Array<{ id: string; title: string | null; name: string | null }>;
+  availableCustomers: Array<{ id: string; title: string }>;
   availableDeviceProfiles: Array<{ id: string; name: string }>;
 }
 
@@ -49,15 +49,16 @@ const AddDeviceModalComponent: React.FC<AddDeviceModalProps> = ({
     open,
     onSubmit: async (data: DeviceFormData) => {
       try {
-        const deviceData = {
+        const deviceData: DeviceFormData = {
           name: data.name.trim(),
           type: data.type.trim(),
-          // Only include optional fields if they have values
-          ...(data.label?.trim() && { label: data.label.trim() }),
-          ...(data.customerId && { customerId: data.customerId }),
-          ...(data.deviceProfileId && { deviceProfileId: data.deviceProfileId }),
-          ...(data.additionalInfo?.trim() && { additionalInfo: data.additionalInfo.trim() }),
+          deviceProfileId: data.deviceProfileId,
         };
+        
+        // Only include optional fields if they have values
+        if (data.label?.trim()) deviceData.label = data.label.trim();
+        if (data.customerId) deviceData.customerId = data.customerId;
+        if (data.additionalInfo?.trim()) deviceData.additionalInfo = data.additionalInfo.trim();
 
         await saveDevice(deviceData).unwrap();
         
@@ -94,7 +95,7 @@ const AddDeviceModalComponent: React.FC<AddDeviceModalProps> = ({
   // Prepare customer options
   const customerOptions = availableCustomers.map(customer => ({
     value: customer.id,
-    label: customer.title || customer.name || t('pages.devices.addDeviceForm.untitledCustomer'),
+    label: customer.title || t('pages.devices.addDeviceForm.untitledCustomer'),
   }));
 
   // Prepare device profile options

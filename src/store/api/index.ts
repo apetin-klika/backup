@@ -40,5 +40,6 @@ export {
   useLazyGetTenantsQuery,
   useGetTenantCustomersQuery,
   useLazyGetTenantCustomersQuery,
+  useSaveTenantMutation,
   type TenantInfo,
 } from './tenantApi';

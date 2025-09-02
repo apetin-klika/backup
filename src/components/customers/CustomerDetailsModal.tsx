@@ -1,6 +1,6 @@
 import React from 'react';
-import { Dialog, DialogTitle, DialogContent, IconButton, Typography, TextField, Box, Chip } from '@mui/material';
-import { Close as CloseIcon, Public as PublicIcon, Lock as PrivateIcon } from '@mui/icons-material';
+import { Dialog, DialogTitle, DialogContent, IconButton, Typography, TextField, Box } from '@mui/material';
+import { Close as CloseIcon } from '@mui/icons-material';
 import { useTranslation } from 'react-i18next';
 import type { Customer } from '../../types/customer';
 

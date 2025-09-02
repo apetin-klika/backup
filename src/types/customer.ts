@@ -1,8 +1,3 @@
-export interface Timestamp {
-  seconds: number;
-  nanoseconds: number;
-}
-
 export interface Customer {
   title: string;
   name?: string;

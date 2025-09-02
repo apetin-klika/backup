@@ -9,8 +9,7 @@ interface GetTenantCustomersParams {
 // Response interface for tenant customers (based on backend mapping)
 interface TenantCustomerResponse {
   id: string;
-  title: string | null;
-  name: string | null;
+  title: string;
   tenantId: string;
   createdTime: string;
   updatedTime: string;
@@ -47,6 +46,23 @@ export interface TenantInfo {
   id: string;
   title: string;
   name: string | null;
+}
+
+// Save tenant request interface
+interface SaveTenantRequest {
+  id?: string;
+  title?: string;
+  name?: string;
+  email?: string;
+  phone?: string;
+  address?: string;
+  address2?: string;
+  city?: string;
+  state?: string;
+  zip?: string;
+  country?: string;
+  region?: string;
+  additionalInfo?: string;
 }
 
 // Tenant API endpoints
@@ -88,7 +104,6 @@ export const tenantApi = baseApi.injectEndpoints({
         return response.map((customer) => ({
           id: customer.id,
           title: customer.title,
-          name: customer.name,
           tenantId: customer.tenantId,
         }));
       },
@@ -98,6 +113,16 @@ export const tenantApi = baseApi.injectEndpoints({
         }
         return response;
       },
+    }),
+
+    // Save tenant (create or update)
+    saveTenant: builder.mutation<TenantResponse, SaveTenantRequest>({
+      query: (tenant) => ({
+        url: '/tenant',
+        method: 'POST',
+        body: tenant,
+      }),
+      invalidatesTags: ['Tenant'],
     }),
   }),
   overrideExisting: false,
@@ -109,4 +134,5 @@ export const {
   useLazyGetTenantsQuery,
   useGetTenantCustomersQuery,
   useLazyGetTenantCustomersQuery,
+  useSaveTenantMutation,
 } = tenantApi;

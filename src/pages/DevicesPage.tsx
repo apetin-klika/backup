@@ -283,18 +283,18 @@ export const DevicesPage: React.FC = () => {
   );
 
   // Updated getCustomerName to use hydrated customer data (prioritize title over name)
-  const getCustomerName = useCallback(
-    (device: Device & { customer?: { id: string; title: string | null; name: string | null; tenantId: string } }) => {
+  const getCustomerTitle = useCallback(
+    (device: Device & { customer?: { id: string; title: string; tenantId: string } }) => {
       if (!device.customerId) return null;
 
       // Use hydrated customer data if available
       if (device.customer) {
-        return device.customer.title || device.customer.name || t('common.untitledCustomer');
+        return device.customer.title || t('common.untitledCustomer');
       }
 
       // Fallback to old method for backward compatibility (prioritize title over name)
       const customer = customers.find((customer) => customer.id === device.customerId);
-      return customer ? customer.title || customer.name || t('common.untitledCustomer') : t('common.untitledCustomer');
+      return customer ? customer.title || t('common.untitledCustomer') : t('common.untitledCustomer');
     },
     [customers, t],
   );
@@ -542,7 +542,7 @@ export const DevicesPage: React.FC = () => {
   // Create dropdown data for customers
   // Use tenant customers API for TENANT_ADMIN, fallback to combined sources for others
   const availableCustomers = React.useMemo(() => {
-    const customersMap = new Map<string, { id: string; title: string | null; name: string | null }>();
+    const customersMap = new Map<string, { id: string; title: string }>();
 
     // If user can manage customers and we have tenant customers data, use that
     if (canManageCustomers && tenantCustomers) {
@@ -550,28 +550,15 @@ export const DevicesPage: React.FC = () => {
         customersMap.set(customer.id, {
           id: customer.id,
           title: customer.title,
-          name: customer.name,
         });
       });
-    } else {
-      // Fallback: Add customers from Redux store
-      // TODO: backward compatibility for demo purposes. Remove after real API connected
-      customers.forEach((customer) => {
-        customersMap.set(customer.id, {
-          id: customer.id,
-          title: customer.title,
-          name: customer.name,
-        });
-      });
-    }
-
+    } 
     // Always add/override with hydrated customer data from current devices
     devices.forEach((device) => {
       if (device.customer) {
         customersMap.set(device.customer.id, {
           id: device.customer.id,
           title: device.customer.title,
-          name: device.customer.name,
         });
       }
     });
@@ -684,7 +671,7 @@ export const DevicesPage: React.FC = () => {
                               )}
                             </TableCell>
                             <TableCell>{getDeviceProfileName(device)}</TableCell>
-                            <TableCell>{getCustomerName(device) || '—'}</TableCell>
+                            <TableCell>{getCustomerTitle(device) || '—'}</TableCell>
                             <TableCell>{formatTimestamp(device.createdTime)}</TableCell>
                             <TableCell>{formatTimestamp(device.updatedTime)}</TableCell>
                             <TableCell align="right">
@@ -758,7 +745,7 @@ export const DevicesPage: React.FC = () => {
           onClose={handleModalClose}
           device={selectedDevice}
           deviceProfileName={selectedDevice ? getDeviceProfileName(selectedDevice) : undefined}
-          customerName={selectedDevice ? getCustomerName(selectedDevice) || undefined : undefined}
+          customerName={selectedDevice ? getCustomerTitle(selectedDevice) || undefined : undefined}
         />
 
         <AddDeviceModal

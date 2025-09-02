@@ -1,6 +1,6 @@
 import React, { memo } from 'react';
-import { ListItem, ListItemButton, IconButton, Typography, Box, Chip } from '@mui/material';
-import { Delete as DeleteIcon, Public as PublicIcon, Lock as PrivateIcon } from '@mui/icons-material';
+import { ListItem, ListItemButton, IconButton, Typography, Box } from '@mui/material';
+import { Delete as DeleteIcon } from '@mui/icons-material';
 import type { Customer } from '../../types/customer';
 
 interface CustomerListItemProps {

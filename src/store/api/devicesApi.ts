@@ -279,7 +279,6 @@ export const useDevicesWithCustomers = (params?: {
           map.set(customerId, {
             id: customerId,
             title: '####',
-            name: null,
             tenantId: 'unknown',
           });
         } else {
@@ -287,7 +286,6 @@ export const useDevicesWithCustomers = (params?: {
           map.set(customerId, {
             id: customerId,
             title: '####',
-            name: null,
             tenantId: 'unknown',
           });
         }
