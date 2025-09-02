@@ -33,17 +33,19 @@ const ReadOnlyField: React.FC<ReadOnlyFieldProps> = ({ label, value, multiline =
       <Typography
         variant="body2"
         sx={{
-          color: isEmpty ? 'text.disabled' : 'text.primary',
+          color: isEmpty ? 'text.disabled' : 'grey.600',
           fontStyle: isEmpty ? 'italic' : 'normal',
           minHeight: multiline ? '4rem' : 'auto',
           p: 1.5,
           border: '1px solid',
-          borderColor: 'divider',
+          borderColor: 'grey.300',
           borderRadius: 1,
-          backgroundColor: 'grey.50',
+          backgroundColor: 'grey.100',
           whiteSpace: multiline ? 'pre-wrap' : 'nowrap',
           overflow: 'hidden',
           textOverflow: 'ellipsis',
+          cursor: 'default',
+          userSelect: 'text',
         }}
       >
         {displayValue}
@@ -130,7 +132,20 @@ export const DeviceDetailsModal: React.FC<DeviceDetailsModalProps> = ({
             <Typography variant="subtitle2" gutterBottom color="textSecondary" sx={{ mb: 1 }}>
               {t('modals.deviceDetails.type')}
             </Typography>
-            <Chip label={device.type || 'Unknown Type'} variant="outlined" sx={{ textTransform: 'capitalize' }} />
+            <Chip 
+              label={device.type || 'Unknown Type'} 
+              variant="outlined" 
+              sx={{ 
+                textTransform: 'capitalize',
+                backgroundColor: 'grey.100',
+                color: 'grey.600',
+                borderColor: 'grey.300',
+                '&:hover': {
+                  backgroundColor: 'grey.100',
+                  cursor: 'default'
+                }
+              }} 
+            />
           </Box>
 
           <ReadOnlyField
