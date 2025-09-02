@@ -37,8 +37,7 @@ import { ConfirmationDialog } from '../components/common/ConfirmationDialog';
 import { useNotification } from '../hooks/useNotification';
 import { useRoleUtils } from '../hooks/useRole';
 import { useGetCustomersQuery, useDeleteCustomerMutation, useSaveCustomerMutation } from '../store/api';
-import { useGetTenantsQuery } from '../store/api';
-import type { Customer } from '../types/customer';
+import type { Customer, CustomerCreateRequest } from '../types/customer';
 
 // Define table head cells for customers
 interface HeadCell {
@@ -391,7 +390,7 @@ export const CustomersPage: React.FC = () => {
   }, []);
 
   const handleAddCustomerSave = useCallback(
-    async (customerData: Omit<Customer, 'id' | 'createdTime' | 'searchText' | 'updatedTime'>) => {
+    async (customerData: CustomerCreateRequest) => {
       try {
         await saveCustomerMutation(customerData).unwrap();
         setAddModalOpen(false);
@@ -430,21 +429,8 @@ export const CustomersPage: React.FC = () => {
     }
   }, []);
 
-  const { isTenantAdmin, isSysAdmin, tenantId } = useRoleUtils();
+  const { isTenantAdmin } = useRoleUtils();
   const showCheckbox = isTenantAdmin();
-
-  // Fetch tenants for the add modal (only for SYS_ADMIN)
-  const { data: tenants } = useGetTenantsQuery(undefined, { skip: !isSysAdmin() });
-
-  // Create a list of available tenants for the add modal
-  const availableTenants = useMemo(
-    () =>
-      tenants?.map((tenant) => ({
-        id: tenant.id,
-        title: tenant.title,
-      })) || [],
-    [tenants],
-  );
 
   return (
     <ErrorBoundary>
@@ -572,9 +558,6 @@ export const CustomersPage: React.FC = () => {
           open={addModalOpen}
           onClose={handleAddModalClose}
           onSave={handleAddCustomerSave}
-          availableTenants={availableTenants}
-          userRole={isSysAdmin() ? 'SYS_ADMIN' : 'TENANT_ADMIN'}
-          userTenantId={tenantId}
         />
 
         <ConfirmationDialog

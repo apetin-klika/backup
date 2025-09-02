@@ -4,27 +4,20 @@ import { useNotification } from '../../hooks/useNotification';
 import { useEntityForm } from '../../hooks/useEntityForm';
 import { CustomerFormSchema } from '../../schemas/validationSchemas';
 import { BaseModal } from '../common/BaseModal';
-import { FormTextField, FormSelectField, FormSection } from '../common/FormField';
+import { FormTextField, FormSection } from '../common/FormField';
 import type { CustomerFormData } from '../../schemas/validationSchemas';
-import type { Customer } from '../../types/customer';
-import type { UserRole } from '../../types/auth';
+import type { CustomerCreateRequest } from '../../types/customer';
 
 interface AddCustomerModalProps {
   open: boolean;
   onClose: () => void;
-  onSave: (customer: Omit<Customer, 'id' | 'createdTime' | 'updatedTime' | 'searchText'>) => void;
-  availableTenants: Array<{ id: string; title: string }>;
-  userRole?: UserRole;
-  userTenantId?: string;
+  onSave: (customer: CustomerCreateRequest) => void;
 }
 
 const AddCustomerModalComponent: React.FC<AddCustomerModalProps> = ({
   open,
   onClose,
   onSave,
-  availableTenants,
-  userRole = 'TENANT_ADMIN',
-  userTenantId,
 }) => {
   const { t } = useTranslation();
   const { showSuccess, showError } = useNotification();
@@ -41,7 +34,6 @@ const AddCustomerModalComponent: React.FC<AddCustomerModalProps> = ({
     zip: '',
     country: '',
     additionalInfo: '',
-    tenantId: userRole === 'TENANT_ADMIN' ? userTenantId || '' : '',
   };
 
   const {
@@ -56,24 +48,24 @@ const AddCustomerModalComponent: React.FC<AddCustomerModalProps> = ({
     open,
     onSubmit: async (data: CustomerFormData) => {
       try {
-        const customerData = {
-          ...data,
-          // Convert empty strings to null to match the database schema
-          title: data.title || null,
-          name: data.name || null,
-          email: data.email || null,
-          phone: data.phone || null,
-          address: data.address || null,
-          address2: data.address2 || null,
-          city: data.city || null,
-          state: data.state || null,
-          zip: data.zip || null,
-          country: data.country || null,
-          additionalInfo: data.additionalInfo || null,
-          tenantId: data.tenantId || '',
+        const customerData: CustomerCreateRequest = {
+          // Always include title - required
+          title: data.title.trim(),
         };
 
-        onSave(customerData as any); // Type assertion to handle the interface mismatch
+        // Only include fields that have actual values (non-empty strings)
+        if (data.name?.trim()) customerData.name = data.name.trim();
+        if (data.email?.trim()) customerData.email = data.email.trim();
+        if (data.phone?.trim()) customerData.phone = data.phone.trim();
+        if (data.address?.trim()) customerData.address = data.address.trim();
+        if (data.address2?.trim()) customerData.address2 = data.address2.trim();
+        if (data.city?.trim()) customerData.city = data.city.trim();
+        if (data.state?.trim()) customerData.state = data.state.trim();
+        if (data.zip?.trim()) customerData.zip = data.zip.trim();
+        if (data.country?.trim()) customerData.country = data.country.trim();
+        if (data.additionalInfo?.trim()) customerData.additionalInfo = data.additionalInfo.trim();
+
+        onSave(customerData);
         showSuccess(t('pages.customers.customerAdded', { name: customerData.title || customerData.name }));
         handleClose();
       } catch (error) {
@@ -90,13 +82,7 @@ const AddCustomerModalComponent: React.FC<AddCustomerModalProps> = ({
 
   // Validate form is complete - title is now required
   const formValues = watch();
-  const isFormValid = formValues.tenantId && formValues.title;
-
-  // Prepare tenant options
-  const tenantOptions = availableTenants.map(tenant => ({
-    value: tenant.id,
-    label: tenant.title,
-  }));
+  const isFormValid = formValues.title;
 
   return (
     <BaseModal
@@ -110,18 +96,6 @@ const AddCustomerModalComponent: React.FC<AddCustomerModalProps> = ({
       isLoading={isSubmitting}
     >
       <FormSection title={t('pages.customers.requiredInformation')}>
-        {userRole === 'SYS_ADMIN' && (
-          <FormSelectField
-            name="tenantId"
-            label={t('pages.customers.tenant')}
-            control={control}
-            required
-            helperText={t('pages.customers.tenantHelperText')}
-            options={tenantOptions}
-            emptyOptionLabel={t('pages.customers.selectTenant')}
-          />
-        )}
-        
         <FormTextField
           name="title"
           label={t('pages.customers.customerTitle')}

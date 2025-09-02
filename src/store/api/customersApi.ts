@@ -27,8 +27,6 @@ interface SaveCustomerRequest {
   zip?: string | null;
   country?: string | null;
   additionalInfo?: string | null;
-  public?: boolean | null;
-  tenantId?: string;
 }
 
 interface CustomersListResponse {

@@ -109,19 +109,6 @@ export const CustomerDetailsModal: React.FC<CustomerDetailsModalProps> = ({ open
             <Typography variant="subtitle2" gutterBottom color="textSecondary" sx={{ mb: 1 }}>
               {t('modals.customerDetails.visibility')}
             </Typography>
-            <Chip
-              icon={customer.public ? <PublicIcon fontSize="small" /> : <PrivateIcon fontSize="small" />}
-              label={
-                customer.public
-                  ? t('modals.customerDetails.publicCustomer')
-                  : t('modals.customerDetails.privateCustomer')
-              }
-              variant="outlined"
-              sx={{
-                color: customer.public ? 'success.main' : 'warning.main',
-                borderColor: customer.public ? 'success.main' : 'warning.main',
-              }}
-            />
           </Box>
         </Box>
 

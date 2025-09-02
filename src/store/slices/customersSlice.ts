@@ -1,6 +1,5 @@
 import { createSlice } from '@reduxjs/toolkit';
 import type { PayloadAction } from '@reduxjs/toolkit';
-import { mockCustomers } from '../../data/mockCustomers';
 import type { Customer } from '../../types/customer';
 
 interface CustomersState {

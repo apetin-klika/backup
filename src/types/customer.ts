@@ -4,21 +4,51 @@ export interface Timestamp {
 }
 
 export interface Customer {
-  additionalInfo: string | null;
-  address: string | null;
-  address2: string | null;
-  city: string | null;
-  country: string | null;
-  createdTime: string; // ISO date string from API
-  email: string | null;
+  title: string;
+  name?: string;
+  email?: string;
+  phone?: string;
+  address?: string;
+  address2?: string;
+  city?: string;
+  state?: string;
+  zip?: string;
+  country?: string;
+  additionalInfo?: string;
+
   id: string;
-  name: string | null;
-  phone: string | null;
-  public: boolean | null;
-  searchText: string | null;
-  state: string | null;
-  tenantId: string;
-  title: string | null;
+  tenantId?: string;
+  createdTime: string; // ISO date string from API
   updatedTime: string; // ISO date string from API
-  zip: string | null;
+  searchText?: string;
+}
+
+// Type for creating a new customer - excludes auto-generated fields
+export interface CustomerCreateRequest {
+  title: string; // Required field
+  name?: string;
+  email?: string;
+  phone?: string;
+  address?: string;
+  address2?: string;
+  city?: string;
+  state?: string;
+  zip?: string;
+  country?: string;
+  additionalInfo?: string;
+}
+
+// Type for customer data from forms - all fields optional except title
+export interface CustomerFormData {
+  title: string;
+  name?: string;
+  email?: string;
+  phone?: string;
+  address?: string;
+  address2?: string;
+  city?: string;
+  state?: string;
+  zip?: string;
+  country?: string;
+  additionalInfo?: string;
 }

@@ -38,8 +38,6 @@ export const CustomerFormSchema = z.object({
   zip: optionalString(20),
   country: optionalString(100),
   additionalInfo: optionalString(),
-  // Note: tenantId is a frontend-specific field not in backend schema (assignment logic)
-  tenantId: optionalString(),
 });
 
 // Tenant validation schema based on backend TenantCreateSchema

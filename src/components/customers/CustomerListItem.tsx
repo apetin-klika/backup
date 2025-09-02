@@ -50,18 +50,6 @@ const CustomerListItemComponent: React.FC<CustomerListItemProps> = ({ customer, 
             <Typography variant="h6" component="span" sx={{ fontWeight: 500, flex: 1, minWidth: 0 }}>
               {customer.title || 'Untitled Customer'}
             </Typography>
-            <Chip
-              icon={customer.public ? <PublicIcon fontSize="small" /> : <PrivateIcon fontSize="small" />}
-              label={customer.public ? 'Public' : 'Private'}
-              size="small"
-              variant="outlined"
-              sx={{
-                height: 24,
-                fontSize: '0.75rem',
-                color: customer.public ? 'success.main' : 'warning.main',
-                borderColor: customer.public ? 'success.main' : 'warning.main',
-              }}
-            />
           </Box>
           <IconButton
             onClick={handleDelete}

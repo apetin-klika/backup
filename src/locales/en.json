@@ -154,7 +154,6 @@
       "nameHelperText": "Customer name or department",
       "emailHelperText": "Customer contact email address",
       "phoneHelperText": "Customer contact phone number",
-      "publicCustomer": "Public Customer",
       "address": "Address",
       "addressHelperText": "Street address",
       "address2": "Address 2",
@@ -487,7 +486,6 @@
       "searchText": "Search Text",
       "createdTime": "Created Time",
       "updatedTime": "Updated Time",
-      "publicCustomer": "Public Customer",
       "privateCustomer": "Private Customer"
     },
     "deviceDetails": {
