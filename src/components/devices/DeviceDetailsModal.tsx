@@ -150,7 +150,7 @@ export const DeviceDetailsModal: React.FC<DeviceDetailsModalProps> = ({
 
           <ReadOnlyField
             label={t('modals.deviceDetails.deviceProfile')}
-            value={deviceProfileName || device.deviceProfileId}
+            value={deviceProfileName || t('common.unknownProfile')}
           />
         </Box>
 
@@ -162,7 +162,7 @@ export const DeviceDetailsModal: React.FC<DeviceDetailsModalProps> = ({
           <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' }, gap: 2 }}>
             <ReadOnlyField
               label={t('modals.deviceDetails.customer')}
-              value={customerName || device.customerId || 'Unassigned'}
+              value={customerName || t('common.unassigned')}
             />
           </Box>
         </Box>

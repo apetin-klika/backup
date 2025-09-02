@@ -267,14 +267,16 @@ export const DevicesPage: React.FC = () => {
   // Helper functions to get related data
   const getDeviceProfileName = useCallback(
     (device: Device & { deviceProfile?: { id: string; name: string; description: string | null } }) => {
-      if (!device.deviceProfileId) return 'Unknown Profile';
+      if (!device.deviceProfileId) return t('common.unknownProfile');
 
       // Use hydrated device profile data if available
       if (device.deviceProfile) {
-        return device.deviceProfile.name || 'Untitled Profile';
+        return device.deviceProfile.name || t('common.untitledProfile');
+      } else {
+        return t('common.unknownProfile');
       }
     },
-    [],
+    [t],
   );
 
   // Updated getCustomerName to use hydrated customer data (prioritize title over name)
@@ -284,14 +286,14 @@ export const DevicesPage: React.FC = () => {
 
       // Use hydrated customer data if available
       if (device.customer) {
-        return device.customer.title || device.customer.name || 'Untitled Customer';
+        return device.customer.title || device.customer.name || t('common.untitledCustomer');
       }
 
       // Fallback to old method for backward compatibility (prioritize title over name)
       const customer = customers.find((customer) => customer.id === device.customerId);
-      return customer ? customer.title || customer.name || 'Untitled Customer' : device.customerId;
+      return customer ? customer.title || customer.name || t('common.untitledCustomer') : t('common.untitledCustomer');
     },
-    [customers],
+    [customers, t],
   );
 
   // Pagination is now handled by the API, no need for client-side slicing

@@ -52,7 +52,11 @@
     "retry": "Retry",
     "refresh": "Refresh",
     "unknown": "Unknown",
-    "notSpecified": "Not specified"
+    "notSpecified": "Not specified",
+    "unknownProfile": "Unknown Profile",
+    "untitledProfile": "Untitled Profile",
+    "untitledCustomer": "Untitled Customer",
+    "unassigned": "Unassigned"
   },
   "navigation": {
     "breadcrumbs": {
