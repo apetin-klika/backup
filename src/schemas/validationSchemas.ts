@@ -40,13 +40,12 @@ export const CustomerFormSchema = z.object({
   additionalInfo: optionalString(),
   // Note: tenantId is a frontend-specific field not in backend schema (assignment logic)
   tenantId: optionalString(),
-  public: z.boolean().default(false),
 });
 
 // Tenant validation schema based on backend TenantCreateSchema
 export const TenantFormSchema = z.object({
-  title: optionalString(255),
-  name: optionalString(255),
+  title: requiredString(1, 255, 'Title is required'), // Required in backend
+  name: optionalString(255), // Optional in backend
   email: z.string().email('Invalid email format').max(255, 'Email must be less than 255 characters').optional().or(z.literal('')),
   phone: optionalString(50),
   region: optionalString(100),

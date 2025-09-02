@@ -1,6 +1,9 @@
-import React, { memo, useState } from 'react';
-import { Dialog, DialogTitle, DialogContent, DialogActions, IconButton, TextField, Box, Button } from '@mui/material';
-import { Close as CloseIcon } from '@mui/icons-material';
+import React, { memo } from 'react';
+import { useTranslation } from 'react-i18next';
+import { useEntityForm } from '../../hooks/useEntityForm';
+import { TenantFormSchema, type TenantFormData } from '../../schemas/validationSchemas';
+import { BaseModal } from '../common/BaseModal';
+import { FormSection, FormTextField } from '../common/FormField';
 import type { Tenant } from '../../types/tenant';
 
 interface AddTenantModalProps {
@@ -10,202 +13,151 @@ interface AddTenantModalProps {
 }
 
 const AddTenantModalComponent: React.FC<AddTenantModalProps> = ({ open, onClose, onSave }) => {
-  const [formData, setFormData] = useState({
-    title: '',
-    name: '',
-    email: '',
-    phone: '',
-    address: '',
-    address2: '',
-    city: '',
-    state: '',
-    zip: '',
-    country: '',
-    region: '',
-    additionalInfo: '',
+  const { t } = useTranslation();
+  
+  const { control, formState: { isValid }, reset, onSubmit } = useEntityForm<TenantFormData>({
+    schema: TenantFormSchema,
+    defaultValues: {
+      title: '',
+      name: '',
+      email: '',
+      phone: '',
+      address: '',
+      address2: '',
+      city: '',
+      state: '',
+      zip: '',
+      country: '',
+      region: '',
+      additionalInfo: '',
+    },
+    onSubmit: async (data: TenantFormData) => {
+      // Convert form data to tenant data, ensuring all required fields are strings
+      const tenantData = {
+        title: data.title || '',
+        name: data.name || '',
+        email: data.email || '',
+        phone: data.phone || '',
+        address: data.address || '',
+        address2: data.address2 || '',
+        city: data.city || '',
+        state: data.state || '',
+        zip: data.zip || '',
+        country: data.country || '',
+        region: data.region || '',
+        additionalInfo: data.additionalInfo || '',
+      };
+      
+      onSave(tenantData);
+      reset();
+      onClose();
+    },
   });
 
-  const handleChange = (field: string) => (event: React.ChangeEvent<HTMLInputElement>) => {
-    setFormData((prev) => ({
-      ...prev,
-      [field]: event.target.value,
-    }));
-  };
-
-  const handleSave = () => {
-    onSave(formData);
-    // Do not clear formData to allow user to reopen and continue if needed
-    onClose();
-  };
-
-  const handleCancel = () => {
+  const handleClose = () => {
+    reset();
     onClose();
   };
 
   return (
-    <Dialog
+    <BaseModal
       open={open}
-      onClose={() => {}} // Disable closing on backdrop click
-      maxWidth="md"
-      fullWidth
-      disableRestoreFocus
-      // Keep mounted to preserve entered values on rerenders/visibility toggles
-      keepMounted
-      PaperProps={{
-        sx: {
-          borderRadius: 2,
-          minHeight: '60vh',
-        },
-      }}
+      onClose={handleClose}
+      title={t('pages.tenants.addTenant')}
+      onCancel={handleClose}
+      onConfirm={onSubmit}
+      confirmText={t('pages.tenants.addTenant')}
+      cancelText={t('common.cancel')}
+      confirmDisabled={!isValid}
     >
-      <DialogTitle
-        gutterBottom={false}
-        sx={{
-          display: 'flex',
-          justifyContent: 'space-between',
-          alignItems: 'center',
-          pb: 1,
-          fontSize: '1.5rem',
-          fontWeight: 500,
-        }}
-      >
-        Add New Tenant
-        <IconButton
-          onClick={handleCancel}
-          sx={{
-            color: 'grey.500',
-            '&:hover': {
-              backgroundColor: 'grey.100',
-            },
-          }}
-        >
-          <CloseIcon />
-        </IconButton>
-      </DialogTitle>
+      <FormSection title={t('pages.tenants.requiredInformation')}>
+        <FormTextField
+          control={control}
+          name="title"
+          label={t('pages.tenants.tenantTitle')}
+          helperText={t('pages.tenants.titleHelperText')}
+          required
+        />
+        <FormTextField
+          control={control}
+          name="name"
+          label={t('pages.tenants.name')}
+          helperText={t('pages.tenants.nameHelperText')}
+        />
+        <FormTextField
+          control={control}
+          name="email"
+          label={t('pages.tenants.email')}
+          helperText={t('pages.tenants.emailHelperText')}
+          type="email"
+        />
+        <FormTextField
+          control={control}
+          name="phone"
+          label={t('pages.tenants.phone')}
+          helperText={t('pages.tenants.phoneHelperText')}
+        />
+      </FormSection>
 
-      <DialogContent sx={{ pt: 2 }}>
-        <Box sx={{ mb: 3 }}>
-          <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' }, gap: 2, mb: 2, mt: 2 }}>
-            <TextField
-              label="Title"
-              value={formData.title}
-              onChange={handleChange('title')}
-              fullWidth
-              variant="outlined"
-              required
-            />
-            <TextField
-              label="Name"
-              value={formData.name}
-              onChange={handleChange('name')}
-              fullWidth
-              variant="outlined"
-              required
-            />
-            <TextField
-              label="Email"
-              value={formData.email}
-              onChange={handleChange('email')}
-              fullWidth
-              variant="outlined"
-              type="email"
-              required
-            />
-            <TextField
-              label="Phone"
-              value={formData.phone}
-              onChange={handleChange('phone')}
-              fullWidth
-              variant="outlined"
-            />
-          </Box>
-        </Box>
+      <FormSection title={t('pages.tenants.addressInformation')}>
+        <FormTextField
+          control={control}
+          name="address"
+          label={t('pages.tenants.address')}
+          helperText={t('pages.tenants.addressHelperText')}
+          fullWidth
+        />
+        <FormTextField
+          control={control}
+          name="address2"
+          label={t('pages.tenants.address2')}
+          helperText={t('pages.tenants.address2HelperText')}
+          fullWidth
+        />
+        <FormTextField
+          control={control}
+          name="city"
+          label={t('pages.tenants.city')}
+          helperText={t('pages.tenants.cityHelperText')}
+        />
+        <FormTextField
+          control={control}
+          name="state"
+          label={t('pages.tenants.state')}
+          helperText={t('pages.tenants.stateHelperText')}
+        />
+        <FormTextField
+          control={control}
+          name="zip"
+          label={t('pages.tenants.zip')}
+          helperText={t('pages.tenants.zipHelperText')}
+        />
+        <FormTextField
+          control={control}
+          name="country"
+          label={t('pages.tenants.country')}
+          helperText={t('pages.tenants.countryHelperText')}
+        />
+        <FormTextField
+          control={control}
+          name="region"
+          label={t('pages.tenants.region')}
+          helperText={t('pages.tenants.regionHelperText')}
+        />
+      </FormSection>
 
-        <Box sx={{ mb: 3 }}>
-          <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-            <TextField
-              label="Address"
-              value={formData.address}
-              onChange={handleChange('address')}
-              fullWidth
-              variant="outlined"
-            />
-            <TextField
-              label="Address 2"
-              value={formData.address2}
-              onChange={handleChange('address2')}
-              fullWidth
-              variant="outlined"
-            />
-            <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' }, gap: 2 }}>
-              <TextField
-                label="City"
-                value={formData.city}
-                onChange={handleChange('city')}
-                fullWidth
-                variant="outlined"
-              />
-              <TextField
-                label="State"
-                value={formData.state}
-                onChange={handleChange('state')}
-                fullWidth
-                variant="outlined"
-              />
-            </Box>
-            <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr 1fr' }, gap: 2 }}>
-              <TextField
-                label="ZIP Code"
-                value={formData.zip}
-                onChange={handleChange('zip')}
-                fullWidth
-                variant="outlined"
-              />
-              <TextField
-                label="Country"
-                value={formData.country}
-                onChange={handleChange('country')}
-                fullWidth
-                variant="outlined"
-              />
-              <TextField
-                label="Region"
-                value={formData.region}
-                onChange={handleChange('region')}
-                fullWidth
-                variant="outlined"
-              />
-            </Box>
-          </Box>
-        </Box>
-
-        <Box sx={{ mb: 2 }}>
-          <TextField
-            label="Additional Information"
-            value={formData.additionalInfo}
-            onChange={handleChange('additionalInfo')}
-            fullWidth
-            multiline
-            rows={3}
-            variant="outlined"
-          />
-        </Box>
-      </DialogContent>
-
-      <DialogActions sx={{ p: 3, pt: 0 }}>
-        <Button onClick={handleCancel} variant="outlined" sx={{ textTransform: 'none' }}>
-          Cancel
-        </Button>
-        <Button
-          onClick={handleSave}
-          variant="contained"
-          disabled={!formData.title || !formData.name || !formData.email}
-          sx={{ textTransform: 'none', ml: 2 }}
-        >
-          Add Tenant
-        </Button>
-      </DialogActions>
-    </Dialog>
+      <FormSection title={t('pages.tenants.additionalInformation')}>
+        <FormTextField
+          control={control}
+          name="additionalInfo"
+          label={t('pages.tenants.additionalInfo')}
+          helperText={t('pages.tenants.additionalInfoHelperText')}
+          multiline
+          rows={3}
+          fullWidth
+        />
+      </FormSection>
+    </BaseModal>
   );
 };
 
