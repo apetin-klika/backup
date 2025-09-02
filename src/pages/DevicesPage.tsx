@@ -58,6 +58,7 @@ interface HeadCell {
 const headCells: readonly HeadCell[] = [
   { id: 'name', numeric: false, disablePadding: false },
   { id: 'label', numeric: false, disablePadding: false },
+  { id: 'additionalInfo', numeric: false, disablePadding: false },
   { id: 'type', numeric: false, disablePadding: false },
   { id: 'deviceProfile', numeric: false, disablePadding: false },
   { id: 'customer', numeric: false, disablePadding: false },
@@ -81,6 +82,8 @@ function EnhancedTableHead(props: EnhancedTableProps & { showCheckbox: boolean }
         return t('pages.devices.name');
       case 'label':
         return t('pages.devices.label');
+      case 'additionalInfo':
+        return t('pages.devices.additionalInfo');
       case 'type':
         return t('pages.devices.type');
       case 'deviceProfile':
@@ -667,6 +670,7 @@ export const DevicesPage: React.FC = () => {
                               </Box>
                             </TableCell>
                             <TableCell>{device.label || '—'}</TableCell>
+                            <TableCell>{device.additionalInfo || '—'}</TableCell>
                             <TableCell>
                               {device.type ? (
                                 <Chip
