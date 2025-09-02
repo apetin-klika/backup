@@ -292,7 +292,7 @@ const AddDeviceModalComponent: React.FC<AddDeviceModalProps> = ({
               helperText={getErrorText('name') || t('pages.devices.addDeviceForm.nameHelperText')}
             />
             <TextField
-              label={t('pages.devices.description')}
+              label={t('pages.devices.label')}
               value={formData.label}
               onChange={handleChange('label')}
               onBlur={handleBlur('label')}

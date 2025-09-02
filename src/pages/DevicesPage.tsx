@@ -80,7 +80,7 @@ function EnhancedTableHead(props: EnhancedTableProps & { showCheckbox: boolean }
       case 'name':
         return t('pages.devices.name');
       case 'label':
-        return t('pages.devices.description');
+        return t('pages.devices.label');
       case 'type':
         return t('pages.devices.type');
       case 'deviceProfile':

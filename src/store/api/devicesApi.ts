@@ -286,7 +286,7 @@ export const useDevicesWithCustomers = (params?: {
           // For other errors, provide generic fallback
           map.set(customerId, {
             id: customerId,
-            title: 'Unknown Customer',
+            title: '####',
             name: null,
             tenantId: 'unknown',
           });
@@ -323,7 +323,7 @@ export const useDevicesWithCustomers = (params?: {
           // For other errors, provide generic fallback
           map.set(deviceProfileId, {
             id: deviceProfileId,
-            name: 'Unknown Profile',
+            name: '####',
             description: null,
             isDefault: false,
             tenantId: 'unknown',
