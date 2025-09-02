@@ -54,6 +54,17 @@ const AddDeviceModalComponent: React.FC<AddDeviceModalProps> = ({
     }
   }, [open]);
 
+  // Set default device profile when availableDeviceProfiles changes
+  React.useEffect(() => {
+    const defaultProfile = availableDeviceProfiles.find(profile => profile.name === 'Default');
+    if (defaultProfile && !formData.deviceProfileId) {
+      setFormData(prev => ({
+        ...prev,
+        deviceProfileId: defaultProfile.id,
+      }));
+    }
+  }, [availableDeviceProfiles, formData.deviceProfileId]);
+
   // Validation functions based on backend SaveDeviceSchema
   const validateField = (field: string, value: string): string => {
     switch (field) {
