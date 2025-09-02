@@ -27,7 +27,7 @@ export const DeviceFormSchema = z.object({
 
 // Customer validation schema based on backend CustomerCreateSchema
 export const CustomerFormSchema = z.object({
-  title: optionalString(255),
+  title: requiredString(1, 255, 'Title is required'), // Required in backend
   name: optionalString(255),
   email: z.string().email('Invalid email format').max(255, 'Email must be less than 255 characters').optional().or(z.literal('')),
   phone: optionalString(50),
@@ -38,6 +38,7 @@ export const CustomerFormSchema = z.object({
   zip: optionalString(20),
   country: optionalString(100),
   additionalInfo: optionalString(),
+  // Note: tenantId is a frontend-specific field not in backend schema (assignment logic)
   tenantId: optionalString(),
   public: z.boolean().default(false),
 });

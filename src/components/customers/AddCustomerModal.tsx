@@ -1,19 +1,11 @@
-import React, { memo, useState, useEffect } from 'react';
-import {
-  Dialog,
-  DialogTitle,
-  DialogContent,
-  DialogActions,
-  IconButton,
-  TextField,
-  Box,
-  Button,
-  FormControlLabel,
-  Switch,
-  MenuItem,
-  Typography,
-} from '@mui/material';
-import { Close as CloseIcon } from '@mui/icons-material';
+import React, { memo } from 'react';
+import { useTranslation } from 'react-i18next';
+import { useNotification } from '../../hooks/useNotification';
+import { useEntityForm } from '../../hooks/useEntityForm';
+import { CustomerFormSchema } from '../../schemas/validationSchemas';
+import { BaseModal } from '../common/BaseModal';
+import { FormTextField, FormSelectField, FormSection } from '../common/FormField';
+import type { CustomerFormData } from '../../schemas/validationSchemas';
 import type { Customer } from '../../types/customer';
 import type { UserRole } from '../../types/auth';
 
@@ -34,7 +26,10 @@ const AddCustomerModalComponent: React.FC<AddCustomerModalProps> = ({
   userRole = 'TENANT_ADMIN',
   userTenantId,
 }) => {
-  const [formData, setFormData] = useState({
+  const { t } = useTranslation();
+  const { showSuccess, showError } = useNotification();
+
+  const defaultValues: CustomerFormData = {
     title: '',
     name: '',
     email: '',
@@ -47,271 +42,172 @@ const AddCustomerModalComponent: React.FC<AddCustomerModalProps> = ({
     country: '',
     additionalInfo: '',
     tenantId: userRole === 'TENANT_ADMIN' ? userTenantId || '' : '',
-    public: false,
+  };
+
+  const {
+    control,
+    formState: { isSubmitting },
+    reset,
+    watch,
+    onSubmit,
+  } = useEntityForm({
+    schema: CustomerFormSchema,
+    defaultValues,
+    open,
+    onSubmit: async (data: CustomerFormData) => {
+      try {
+        const customerData = {
+          ...data,
+          // Convert empty strings to null to match the database schema
+          title: data.title || null,
+          name: data.name || null,
+          email: data.email || null,
+          phone: data.phone || null,
+          address: data.address || null,
+          address2: data.address2 || null,
+          city: data.city || null,
+          state: data.state || null,
+          zip: data.zip || null,
+          country: data.country || null,
+          additionalInfo: data.additionalInfo || null,
+          tenantId: data.tenantId || '',
+        };
+
+        onSave(customerData as any); // Type assertion to handle the interface mismatch
+        showSuccess(t('pages.customers.customerAdded', { name: customerData.title || customerData.name }));
+        handleClose();
+      } catch (error) {
+        console.error('Failed to save customer:', error);
+        showError(t('pages.customers.saveError'));
+      }
+    },
   });
 
-  // Reset form when modal opens and set tenantId for TENANT_ADMIN
-  useEffect(() => {
-    if (open) {
-      setFormData({
-        title: '',
-        name: '',
-        email: '',
-        phone: '',
-        address: '',
-        address2: '',
-        city: '',
-        state: '',
-        zip: '',
-        country: '',
-        additionalInfo: '',
-        tenantId: userRole === 'TENANT_ADMIN' ? userTenantId || '' : '',
-        public: false,
-      });
-    }
-  }, [open, userRole, userTenantId]);
-
-  const handleChange = (field: string) => (event: React.ChangeEvent<HTMLInputElement>) => {
-    const value = field === 'public' ? event.target.checked : event.target.value;
-    setFormData((prev) => ({
-      ...prev,
-      [field]: value,
-    }));
-  };
-
-  const handleSave = () => {
-    const customerData = {
-      ...formData,
-      // Convert empty strings to null to match the database schema
-      title: formData.title || null,
-      name: formData.name || null,
-      email: formData.email || null,
-      phone: formData.phone || null,
-      address: formData.address || null,
-      address2: formData.address2 || null,
-      city: formData.city || null,
-      state: formData.state || null,
-      zip: formData.zip || null,
-      country: formData.country || null,
-      additionalInfo: formData.additionalInfo || null,
-      public: formData.public,
-    };
-
-    onSave(customerData);
+  const handleClose = () => {
+    reset();
     onClose();
   };
 
-  const handleCancel = () => {
-    // Reset form data
-    setFormData({
-      title: '',
-      name: '',
-      email: '',
-      phone: '',
-      address: '',
-      address2: '',
-      city: '',
-      state: '',
-      zip: '',
-      country: '',
-      additionalInfo: '',
-      tenantId: userRole === 'TENANT_ADMIN' ? userTenantId || '' : '',
-      public: false,
-    });
-    onClose();
-  };
+  // Validate form is complete - title is now required
+  const formValues = watch();
+  const isFormValid = formValues.tenantId && formValues.title;
 
-  const isFormValid = formData.tenantId && (formData.title || formData.name);
+  // Prepare tenant options
+  const tenantOptions = availableTenants.map(tenant => ({
+    value: tenant.id,
+    label: tenant.title,
+  }));
 
   return (
-    <Dialog
+    <BaseModal
       open={open}
-      onClose={() => {}} // Disable closing on backdrop click
-      maxWidth="md"
-      fullWidth
-      disableRestoreFocus
-      keepMounted
-      PaperProps={{
-        sx: {
-          borderRadius: 2,
-          minHeight: '60vh',
-        },
-      }}
+      onClose={handleClose}
+      title={t('pages.customers.addCustomer')}
+      onCancel={handleClose}
+      onConfirm={onSubmit}
+      confirmText={t('pages.customers.addCustomer')}
+      confirmDisabled={!isFormValid}
+      isLoading={isSubmitting}
     >
-      <DialogTitle
-        gutterBottom={false}
-        sx={{
-          display: 'flex',
-          justifyContent: 'space-between',
-          alignItems: 'center',
-          pb: 1,
-          fontSize: '1.5rem',
-          fontWeight: 500,
-        }}
-      >
-        Add New Customer
-        <IconButton
-          onClick={handleCancel}
-          sx={{
-            color: 'grey.500',
-            '&:hover': {
-              backgroundColor: 'grey.100',
-            },
-          }}
-        >
-          <CloseIcon />
-        </IconButton>
-      </DialogTitle>
-
-      <DialogContent sx={{ pt: 2 }}>
-        <Box sx={{ mb: 3 }}>
-          <Typography variant="subtitle2" gutterBottom color="textSecondary" sx={{ mb: 1.5 }}>
-            Required Information
-          </Typography>
-
-          <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2, mb: 2 }}>
-            {userRole === 'SYS_ADMIN' && (
-              <TextField
-                select
-                label="Tenant"
-                value={formData.tenantId}
-                onChange={handleChange('tenantId')}
-                fullWidth
-                variant="outlined"
-                required
-                helperText="Select the tenant organization this customer belongs to"
-              >
-                {availableTenants.map((tenant) => (
-                  <MenuItem key={tenant.id} value={tenant.id}>
-                    {tenant.title}
-                  </MenuItem>
-                ))}
-              </TextField>
-            )}
-          </Box>
-
-          <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' }, gap: 2, mb: 2 }}>
-            <TextField
-              label="Title"
-              value={formData.title}
-              onChange={handleChange('title')}
-              fullWidth
-              variant="outlined"
-              helperText="Organization or customer title"
-            />
-            <TextField
-              label="Name"
-              value={formData.name}
-              onChange={handleChange('name')}
-              fullWidth
-              variant="outlined"
-              helperText="Customer name or department"
-            />
-            <TextField
-              label="Email"
-              value={formData.email}
-              onChange={handleChange('email')}
-              fullWidth
-              variant="outlined"
-              type="email"
-            />
-            <TextField
-              label="Phone"
-              value={formData.phone}
-              onChange={handleChange('phone')}
-              fullWidth
-              variant="outlined"
-            />
-          </Box>
-
-          <FormControlLabel
-            control={<Switch checked={formData.public} onChange={handleChange('public')} color="primary" />}
-            label="Public Customer"
-            sx={{ mt: 1 }}
+      <FormSection title={t('pages.customers.requiredInformation')}>
+        {userRole === 'SYS_ADMIN' && (
+          <FormSelectField
+            name="tenantId"
+            label={t('pages.customers.tenant')}
+            control={control}
+            required
+            helperText={t('pages.customers.tenantHelperText')}
+            options={tenantOptions}
+            emptyOptionLabel={t('pages.customers.selectTenant')}
           />
-        </Box>
+        )}
+        
+        <FormTextField
+          name="title"
+          label={t('pages.customers.customerTitle')}
+          control={control}
+          required
+          helperText={t('pages.customers.titleHelperText')}
+        />
+        
+        <FormTextField
+          name="name"
+          label={t('pages.customers.name')}
+          control={control}
+          helperText={t('pages.customers.nameHelperText')}
+        />
+        
+        <FormTextField
+          name="email"
+          label={t('pages.customers.email')}
+          control={control}
+          type="email"
+          helperText={t('pages.customers.emailHelperText')}
+        />
+        
+        <FormTextField
+          name="phone"
+          label={t('pages.customers.phone')}
+          control={control}
+          helperText={t('pages.customers.phoneHelperText')}
+        />
+      </FormSection>
 
-        <Box sx={{ mb: 3 }}>
-          <Typography variant="subtitle2" gutterBottom color="textSecondary" sx={{ mb: 1.5 }}>
-            Address Information
-          </Typography>
+      <FormSection title={t('pages.customers.addressInformation')}>
+        <FormTextField
+          name="address"
+          label={t('pages.customers.address')}
+          control={control}
+          helperText={t('pages.customers.addressHelperText')}
+        />
+        
+        <FormTextField
+          name="address2"
+          label={t('pages.customers.address2')}
+          control={control}
+          helperText={t('pages.customers.address2HelperText')}
+        />
+        
+        <FormTextField
+          name="city"
+          label={t('pages.customers.city')}
+          control={control}
+          helperText={t('pages.customers.cityHelperText')}
+        />
+        
+        <FormTextField
+          name="state"
+          label={t('pages.customers.state')}
+          control={control}
+          helperText={t('pages.customers.stateHelperText')}
+        />
+        
+        <FormTextField
+          name="zip"
+          label={t('pages.customers.zip')}
+          control={control}
+          helperText={t('pages.customers.zipHelperText')}
+        />
+        
+        <FormTextField
+          name="country"
+          label={t('pages.customers.country')}
+          control={control}
+          helperText={t('pages.customers.countryHelperText')}
+        />
+      </FormSection>
 
-          <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-            <TextField
-              label="Address"
-              value={formData.address}
-              onChange={handleChange('address')}
-              fullWidth
-              variant="outlined"
-            />
-            <TextField
-              label="Address 2"
-              value={formData.address2}
-              onChange={handleChange('address2')}
-              fullWidth
-              variant="outlined"
-            />
-            <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' }, gap: 2 }}>
-              <TextField
-                label="City"
-                value={formData.city}
-                onChange={handleChange('city')}
-                fullWidth
-                variant="outlined"
-              />
-              <TextField
-                label="State"
-                value={formData.state}
-                onChange={handleChange('state')}
-                fullWidth
-                variant="outlined"
-              />
-            </Box>
-            <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' }, gap: 2 }}>
-              <TextField
-                label="ZIP Code"
-                value={formData.zip}
-                onChange={handleChange('zip')}
-                fullWidth
-                variant="outlined"
-              />
-              <TextField
-                label="Country"
-                value={formData.country}
-                onChange={handleChange('country')}
-                fullWidth
-                variant="outlined"
-              />
-            </Box>
-          </Box>
-        </Box>
-
-        <Box sx={{ mb: 2 }}>
-          <Typography variant="subtitle2" gutterBottom color="textSecondary" sx={{ mb: 1.5 }}>
-            Additional Information
-          </Typography>
-
-          <TextField
-            label="Additional Information"
-            value={formData.additionalInfo}
-            onChange={handleChange('additionalInfo')}
-            fullWidth
-            multiline
-            rows={3}
-            variant="outlined"
-          />
-        </Box>
-      </DialogContent>
-
-      <DialogActions sx={{ p: 3, pt: 0 }}>
-        <Button onClick={handleCancel} variant="outlined" sx={{ textTransform: 'none' }}>
-          Cancel
-        </Button>
-        <Button onClick={handleSave} variant="contained" disabled={!isFormValid} sx={{ textTransform: 'none', ml: 2 }}>
-          Add Customer
-        </Button>
-      </DialogActions>
-    </Dialog>
+      <FormSection title={t('pages.customers.additionalInformation')} columns={1}>
+        <FormTextField
+          name="additionalInfo"
+          label={t('pages.customers.additionalInformation')}
+          control={control}
+          multiline
+          rows={3}
+          helperText={t('pages.customers.additionalInfoHelperText')}
+        />
+      </FormSection>
+    </BaseModal>
   );
 };
 
