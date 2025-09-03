@@ -11,7 +11,7 @@ export const HomePage: React.FC = () => {
 
   // Get data based on user role
   const { data: devicesData } = useGetDevicesQuery({ page: 1, limit: 100 }, { skip: !role });
-  const { data: tenantsData } = useGetTenantsQuery(undefined, { skip: !isSysAdmin() });
+  const { data: tenantsData } = useGetTenantsQuery({}, { skip: !isSysAdmin() });
   const { data: tenantCustomers } = useGetTenantCustomersQuery(undefined, { skip: !isTenantAdmin() });
 
   // TODO: REWRITE! This is just a mockup to show some data on the demo. Should use propper API calls for counts.
@@ -19,7 +19,7 @@ export const HomePage: React.FC = () => {
   const devicesCount = isSysAdmin() ? 0 : devicesData?.totalElements || 0; // Use total count across all pages
 
   const tenantsCount = isSysAdmin()
-    ? tenantsData?.length || 0 // Use API data for SYS_ADMIN
+    ? tenantsData?.totalElements || 0 // Use total count from API data for SYS_ADMIN
     : useAppSelector((state) => state.tenants.tenants.length);
 
   const customersCount = isTenantAdmin()

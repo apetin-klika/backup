@@ -1,6 +1,5 @@
 import { createSlice } from '@reduxjs/toolkit';
 import type { PayloadAction } from '@reduxjs/toolkit';
-import { mockTenants } from '../../data/mockTenants';
 import type { Tenant } from '../../types/tenant';
 
 interface TenantsState {
@@ -8,7 +7,7 @@ interface TenantsState {
 }
 
 const initialState: TenantsState = {
-  tenants: mockTenants,
+  tenants: [],
 };
 
 const tenantsSlice = createSlice({

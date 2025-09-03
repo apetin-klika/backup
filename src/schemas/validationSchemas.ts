@@ -44,7 +44,7 @@ export const CustomerFormSchema = z.object({
 export const TenantFormSchema = z.object({
   title: requiredString(1, 255, 'Title is required'), // Required in backend
   name: optionalString(255), // Optional in backend
-  email: z.email('Invalid email format').max(255, 'Email must be less than 255 characters').optional(),
+  email: z.email('Invalid email format').max(255, 'Email must be less than 255 characters').optional().or(z.literal('')),
   phone: optionalString(50),
   region: optionalString(100),
   country: optionalString(100),

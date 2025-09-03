@@ -38,8 +38,11 @@ export {
   tenantApi,
   useGetTenantsQuery,
   useLazyGetTenantsQuery,
+  useGetTenantByIdQuery,
   useGetTenantCustomersQuery,
   useLazyGetTenantCustomersQuery,
   useSaveTenantMutation,
+  useUpdateTenantMutation,
+  useDeleteTenantMutation,
   type TenantInfo,
 } from './tenantApi';

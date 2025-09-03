@@ -1,5 +1,6 @@
 import { baseApi } from './baseApi';
 import type { CustomerShortInfo } from './customersApi';
+import type { Tenant } from '../../types/tenant';
 
 // Query parameters for tenant customers
 interface GetTenantCustomersParams {
@@ -15,8 +16,8 @@ interface TenantCustomerResponse {
   updatedTime: string;
 }
 
-// Response interface for tenants list
-interface TenantResponse {
+// API response interface for tenant (from backend)
+interface MappedTenant {
   id: string;
   title: string;
   name: string | null;
@@ -28,17 +29,26 @@ interface TenantResponse {
   state: string | null;
   zip: string | null;
   country: string | null;
+  region: string | null;
   additionalInfo: string | null;
-  createdTime: number;
-  updatedTime: number;
+  createdTime: string; // ISO string timestamp
+  updatedTime: string; // ISO string timestamp
 }
 
 // Tenants list response with pagination
 interface TenantsListResponse {
-  data: TenantResponse[];
+  data: MappedTenant[];
   totalPages: number;
   totalElements: number;
   hasNext: boolean;
+}
+
+// Query parameters for tenants list
+interface GetTenantsParams {
+  textSearch?: string;
+  idOffset?: string;
+  textOffset?: string;
+  limit?: number;
 }
 
 // Tenant info interface for frontend use
@@ -65,19 +75,75 @@ interface SaveTenantRequest {
   additionalInfo?: string;
 }
 
+// Transform function to convert API response to frontend Tenant type
+function transformTenant(apiTenant: MappedTenant): Tenant {
+  // Convert ISO string timestamps to milliseconds, then to our timestamp format
+  const createdTimeMs = new Date(apiTenant.createdTime).getTime();
+  const updatedTimeMs = new Date(apiTenant.updatedTime).getTime();
+
+  return {
+    id: apiTenant.id,
+    title: apiTenant.title || '',
+    name: apiTenant.name || '',
+    email: apiTenant.email || '',
+    phone: apiTenant.phone || '',
+    address: apiTenant.address || '',
+    address2: apiTenant.address2 || '',
+    city: apiTenant.city || '',
+    state: apiTenant.state || '',
+    zip: apiTenant.zip || '',
+    country: apiTenant.country || '',
+    region: apiTenant.region || '',
+    additionalInfo: apiTenant.additionalInfo || '',
+    searchText: `${apiTenant.title || ''} ${apiTenant.name || ''} ${apiTenant.email || ''} ${apiTenant.city || ''} ${apiTenant.state || ''} ${apiTenant.country || ''}`.toLowerCase(),
+    createdTime: {
+      seconds: Math.floor(createdTimeMs / 1000),
+      nanoseconds: (createdTimeMs % 1000) * 1000000,
+    },
+    updatedTime: {
+      seconds: Math.floor(updatedTimeMs / 1000),
+      nanoseconds: (updatedTimeMs % 1000) * 1000000,
+    },
+  };
+}
+
 // Tenant API endpoints
 export const tenantApi = baseApi.injectEndpoints({
   endpoints: (builder) => ({
-    // Get list of tenants (for SYS_ADMIN)
-    getTenants: builder.query<TenantInfo[], void>({
-      query: () => '/tenants',
+    // Get list of tenants with pagination and filtering (for SYS_ADMIN)
+    getTenants: builder.query<
+      { tenants: Tenant[]; totalElements: number; totalPages: number; hasNext: boolean },
+      GetTenantsParams
+    >({
+      query: (params = {}) => {
+        const searchParams = new URLSearchParams();
+
+        // Set default values
+        const limit = params.limit ?? 25;
+
+        searchParams.append('limit', limit.toString());
+
+        if (params.textSearch) {
+          searchParams.append('textSearch', params.textSearch);
+        }
+        if (params.idOffset) {
+          searchParams.append('idOffset', params.idOffset);
+        }
+        if (params.textOffset) {
+          searchParams.append('textOffset', params.textOffset);
+        }
+
+        const queryString = searchParams.toString();
+        return `/tenants${queryString ? `?${queryString}` : ''}`;
+      },
       providesTags: ['Tenant'],
-      transformResponse: (response: TenantsListResponse): TenantInfo[] => {
-        return response.data.map((tenant) => ({
-          id: tenant.id,
-          title: tenant.title,
-          name: tenant.name,
-        }));
+      transformResponse: (response: TenantsListResponse) => {
+        return {
+          tenants: response.data.map(transformTenant),
+          totalElements: response.totalElements,
+          totalPages: response.totalPages,
+          hasNext: response.hasNext,
+        };
       },
       transformErrorResponse: (response: { status: number; data?: unknown }) => {
         if (response.status === 403) {
@@ -85,6 +151,13 @@ export const tenantApi = baseApi.injectEndpoints({
         }
         return response;
       },
+    }),
+
+    // Get tenant by ID
+    getTenantById: builder.query<Tenant, string>({
+      query: (tenantId) => `/tenant/${tenantId}`,
+      providesTags: (_result, _error, tenantId) => [{ type: 'Tenant', id: tenantId }],
+      transformResponse: (response: MappedTenant) => transformTenant(response),
     }),
 
     // Get customers for the current tenant (for TENANT_ADMIN)
@@ -116,11 +189,32 @@ export const tenantApi = baseApi.injectEndpoints({
     }),
 
     // Save tenant (create or update)
-    saveTenant: builder.mutation<TenantResponse, SaveTenantRequest>({
+    saveTenant: builder.mutation<Tenant, SaveTenantRequest>({
       query: (tenant) => ({
         url: '/tenant',
         method: 'POST',
         body: tenant,
+      }),
+      invalidatesTags: ['Tenant'],
+      transformResponse: (response: MappedTenant) => transformTenant(response),
+    }),
+
+    // Update tenant
+    updateTenant: builder.mutation<Tenant, { id: string } & SaveTenantRequest>({
+      query: ({ id, ...tenant }) => ({
+        url: `/tenant/${id}`,
+        method: 'PUT',
+        body: tenant,
+      }),
+      invalidatesTags: ['Tenant'],
+      transformResponse: (response: MappedTenant) => transformTenant(response),
+    }),
+
+    // Delete tenant
+    deleteTenant: builder.mutation<void, string>({
+      query: (tenantId) => ({
+        url: `/tenant/${tenantId}`,
+        method: 'DELETE',
       }),
       invalidatesTags: ['Tenant'],
     }),
@@ -132,7 +226,10 @@ export const tenantApi = baseApi.injectEndpoints({
 export const {
   useGetTenantsQuery,
   useLazyGetTenantsQuery,
+  useGetTenantByIdQuery,
   useGetTenantCustomersQuery,
   useLazyGetTenantCustomersQuery,
   useSaveTenantMutation,
+  useUpdateTenantMutation,
+  useDeleteTenantMutation,
 } = tenantApi;
