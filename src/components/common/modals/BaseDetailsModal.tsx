@@ -1,0 +1,66 @@
+import React from 'react';
+import { Dialog, DialogTitle, DialogContent, IconButton } from '@mui/material';
+import { Close as CloseIcon } from '@mui/icons-material';
+
+interface BaseDetailsModalProps {
+  open: boolean;
+  onClose: () => void;
+  title: string;
+  children: React.ReactNode;
+  maxWidth?: 'xs' | 'sm' | 'md' | 'lg' | 'xl';
+  fullWidth?: boolean;
+}
+
+export const BaseDetailsModal: React.FC<BaseDetailsModalProps> = ({
+  open,
+  onClose,
+  title,
+  children,
+  maxWidth = 'md',
+  fullWidth = true,
+}) => {
+  return (
+    <Dialog
+      open={open}
+      onClose={() => {}} // Disable closing on backdrop click
+      maxWidth={maxWidth}
+      fullWidth={fullWidth}
+      disableRestoreFocus
+      keepMounted={false}
+      PaperProps={{
+        sx: {
+          borderRadius: 2,
+          minHeight: '60vh',
+        },
+      }}
+    >
+      <DialogTitle
+        sx={{
+          display: 'flex',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+          pb: 1,
+          fontSize: '1.5rem',
+          fontWeight: 500,
+        }}
+      >
+        {title}
+        <IconButton
+          onClick={onClose}
+          sx={{
+            color: 'grey.500',
+            '&:hover': {
+              backgroundColor: 'grey.100',
+            },
+          }}
+        >
+          <CloseIcon />
+        </IconButton>
+      </DialogTitle>
+
+      <DialogContent sx={{ pt: 2 }}>
+        {children}
+      </DialogContent>
+    </Dialog>
+  );
+};

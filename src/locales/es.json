@@ -55,7 +55,13 @@
     "unknownProfile": "Perfil Desconocido",
     "untitledProfile": "Perfil Sin Título",
     "untitledCustomer": "Cliente Sin Título",
-    "unassigned": "Sin Asignar"
+    "unassigned": "Sin Asignar",
+    "metadata": "Metadatos",
+    "id": "ID",
+    "tenantId": "ID de Inquilino",
+    "searchText": "Texto de Búsqueda",
+    "createdTime": "Fecha de Creación",
+    "updatedTime": "Fecha de Actualización"
   },
   "navigation": {
     "breadcrumbs": {

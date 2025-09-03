@@ -55,7 +55,13 @@
     "unknownProfile": "Unknown Profile",
     "untitledProfile": "Untitled Profile",
     "untitledCustomer": "Untitled Customer",
-    "unassigned": "Unassigned"
+    "unassigned": "Unassigned",
+    "metadata": "Metadata",
+    "id": "ID",
+    "tenantId": "Tenant ID",
+    "searchText": "Search Text",
+    "createdTime": "Created Time",
+    "updatedTime": "Updated Time"
   },
   "navigation": {
     "breadcrumbs": {

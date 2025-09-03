@@ -29,7 +29,7 @@ export const DeviceFormSchema = z.object({
 export const CustomerFormSchema = z.object({
   title: requiredString(1, 255, 'Title is required'), // Required in backend
   name: optionalString(255),
-  email: z.string().email('Invalid email format').max(255, 'Email must be less than 255 characters').optional().or(z.literal('')),
+  email: z.email('Invalid email format').max(255, 'Email must be less than 255 characters').optional().or(z.literal('')),
   phone: optionalString(50),
   address: optionalString(500),
   address2: optionalString(500),
@@ -44,7 +44,7 @@ export const CustomerFormSchema = z.object({
 export const TenantFormSchema = z.object({
   title: requiredString(1, 255, 'Title is required'), // Required in backend
   name: optionalString(255), // Optional in backend
-  email: z.string().email('Invalid email format').max(255, 'Email must be less than 255 characters').optional().or(z.literal('')),
+  email: z.email('Invalid email format').max(255, 'Email must be less than 255 characters').optional(),
   phone: optionalString(50),
   region: optionalString(100),
   country: optionalString(100),
