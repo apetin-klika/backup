@@ -1,0 +1,163 @@
+import React, { memo } from 'react';
+import { useTranslation } from 'react-i18next';
+import { BaseModal } from '../common/BaseModal';
+import { FormTextField, FormSelectField, FormSection } from '../common/FormField';
+import { useEntityForm } from '../../hooks/useEntityForm';
+import { useNotification } from '../../hooks/useNotification';
+import { useCreateUserMutation } from '../../store/api';
+import { UserFormSchema, type UserFormData } from '../../schemas/validationSchemas';
+import type { CreateUserRequest } from '../../types/user';
+import { useRole } from '../../hooks/useRole';
+
+interface AddUserModalProps {
+  open: boolean;
+  onClose: () => void;
+  onSuccess?: () => void;
+  availableCustomers: Array<{ id: string; title: string }>;
+}
+
+const AddUserModalComponent: React.FC<AddUserModalProps> = ({
+  open,
+  onClose,
+  onSuccess,
+  availableCustomers,
+}) => {
+  const { t } = useTranslation();
+  const { showSuccess, showError } = useNotification();
+  const { role: currentUserRole } = useRole();
+  const [createUser, { isLoading: isSaving }] = useCreateUserMutation();
+
+  const defaultValues: UserFormData = {
+    email: '',
+    customerId: '',
+    role: currentUserRole === 'SYS_ADMIN' ? 'TENANT_ADMIN' : 'CUSTOMER_USER',
+    firstName: '',
+    lastName: '',
+    phone: '',
+    preferredLanguage: 'en',
+  };
+
+  const {
+    control,
+    formState: { isSubmitting },
+    reset,
+    onSubmit,
+  } = useEntityForm({
+    schema: UserFormSchema,
+    defaultValues,
+    open,
+    onSubmit: async (data: UserFormData) => {
+      try {
+        const userData: CreateUserRequest = {
+          email: data.email.trim(),
+          role: data.role,
+          firstName: data.firstName.trim(),
+          lastName: data.lastName.trim(),
+          preferredLanguage: data.preferredLanguage,
+        };
+        
+        // Only include optional fields if they have values
+        if (data.customerId) userData.customerId = data.customerId;
+        if (data.phone?.trim()) userData.phone = data.phone.trim();
+
+        await createUser(userData).unwrap();
+        
+        showSuccess(t('pages.users.userAdded', { name: `${userData.firstName} ${userData.lastName}` }));
+        handleClose();
+        onSuccess?.();
+      } catch (error: any) {
+        console.error('Failed to create user:', error);
+        
+        if (error?.status === 400 && error?.data?.message) {
+          showError(error.data.message);
+        } else if (error?.status === 403) {
+          showError(t('pages.users.addUserForm.permissionDenied'));
+        } else {
+          showError(t('pages.users.addUserForm.createError'));
+        }
+      }
+    },
+  });
+
+  // Determine if customer field should be shown (only for CUSTOMER_USER role)
+  // Since role is determined by current user, we can derive this directly
+  const shouldShowCustomerField = currentUserRole === 'TENANT_ADMIN';
+
+  const handleClose = () => {
+    reset();
+    onClose();
+  };
+
+  // Prepare customer options
+  const customerOptions = availableCustomers.map(customer => ({
+    value: customer.id,
+    label: customer.title || t('pages.users.addUserForm.untitledCustomer'),
+  }));
+
+  // Language options
+  const languageOptions = [
+    { value: 'en', label: t('pages.users.languages.english') },
+    { value: 'es', label: t('pages.users.languages.spanish') },
+  ];
+
+  return (
+    <BaseModal
+      open={open}
+      onClose={handleClose}
+      title={t('pages.users.addUser')}
+      onCancel={handleClose}
+      onConfirm={onSubmit}
+      confirmText={t('pages.users.addUser')}
+      isLoading={isSaving || isSubmitting}
+      minHeight="auto"
+    >
+      <FormSection title={t('pages.users.addUserForm.personalInformation')} columns={2}>
+        <FormTextField
+          name="firstName"
+          label={t('pages.users.addUserForm.firstName')}
+          control={control}
+          required
+        />
+        <FormTextField
+          name="lastName"
+          label={t('pages.users.addUserForm.lastName')}
+          control={control}
+          required
+        />
+        <FormTextField
+          name="email"
+          label={t('pages.users.addUserForm.email')}
+          control={control}
+          type="email"
+          required
+        />
+        <FormTextField
+          name="phone"
+          label={t('pages.users.addUserForm.phone')}
+          control={control}
+        />
+        <FormSelectField
+          name="preferredLanguage"
+          label={t('pages.users.addUserForm.preferredLanguage')}
+          control={control}
+          options={languageOptions}
+        />
+      </FormSection>
+
+      {shouldShowCustomerField && (
+        <FormSection title={t('pages.users.addUserForm.accountInformation')} columns={2}>
+          <FormSelectField
+            name="customerId"
+            label={t('pages.users.addUserForm.customerName')}
+            control={control}
+            options={customerOptions}
+            emptyOptionLabel={t('common.unassigned')}
+          />
+        </FormSection>
+      )}
+    </BaseModal>
+  );
+};
+
+export const AddUserModal = memo(AddUserModalComponent);
+AddUserModal.displayName = 'AddUserModal';

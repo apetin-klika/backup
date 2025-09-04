@@ -5,3 +5,4 @@ export type { Customer } from './customer';
 export type { Device } from './device';
 export type { Tenant } from './tenant';
 export type { Profile } from './profile';
+export type { User, CreateUserRequest, UpdateUserRequest } from './user';

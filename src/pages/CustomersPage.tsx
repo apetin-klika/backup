@@ -451,7 +451,7 @@ export const CustomersPage: React.FC = () => {
             onSearchChange={setSearchTerm}
           />
           <TableContainer>
-            <Table sx={{ minWidth: 750 }} aria-labelledby="tableTitle" size="medium">
+            <Table sx={{ minWidth: 750 }} aria-labelledby="tableTitle" size="small">
               <EnhancedTableHead
                 numSelected={selected.length}
                 onSelectAllClick={handleSelectAllClick}

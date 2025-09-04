@@ -4,6 +4,7 @@
     "tenants": "Tenants",
     "customers": "Customers", 
     "devices": "Devices",
+    "users": "Users",
     "deviceProfile": "Device Profile",
     "command": "Command",
     "alarm": "Alarm",
@@ -61,7 +62,9 @@
     "tenantId": "Tenant ID",
     "searchText": "Search Text",
     "createdTime": "Created Time",
-    "updatedTime": "Updated Time"
+    "updatedTime": "Updated Time",
+    "yes": "Yes",
+    "no": "No"
   },
   "navigation": {
     "breadcrumbs": {
@@ -243,6 +246,58 @@
         "water_quality": "Water Quality",
         "tidal": "Tidal",
         "flow": "Flow"
+      }
+    },
+    "users": {
+      "title": "Users",
+      "subtitle": "Manage user accounts and permissions",
+      "addUser": "Add User",
+      "searchPlaceholder": "Search users...",
+      "selectedCount": "{{count}} selected",
+      "userAdded": "User {{name}} has been added successfully",
+      "userDeleted": "User {{name}} has been deleted successfully",
+      "usersDeleted": "{{count}} users have been deleted successfully",
+      "deleteConfirmTitle": "Confirm User Deletion",
+      "deleteConfirmMessage": "Are you sure you want to delete user {{name}}? This action cannot be undone.",
+      "bulkDeleteConfirmTitle": "Confirm Bulk Deletion",
+      "bulkDeleteConfirmMessage": "Are you sure you want to delete {{count}} users? This action cannot be undone.",
+      "loadError": "Failed to load users. Please try again.",
+      "deleteError": "Failed to delete user. Please try again.",
+      "bulkDeleteError": "Failed to delete selected users. Please try again.",
+      "viewDetails": "View Details",
+      "table": {
+        "firstName": "First Name",
+        "lastName": "Last Name",
+        "email": "Email",
+        "role": "Role",
+        "customer": "Customer",
+        "phone": "Phone"
+      },
+      "roles": {
+        "sysAdmin": "System Admin",
+        "tenantAdmin": "Tenant Admin",
+        "customerUser": "Customer User"
+      },
+      "languages": {
+        "english": "English",
+        "spanish": "Spanish"
+      },
+      "addUserForm": {
+        "personalInformation": "Personal Information",
+        "basicInformation": "Basic Information",
+        "roleAndAssignment": "Role & Assignment",
+        "accountInformation": "Account Information",
+        "email": "Email",
+        "firstName": "First Name",
+        "lastName": "Last Name",
+        "phone": "Phone",
+        "role": "Role",
+        "customer": "Customer",
+        "customerName": "Customer Name",
+        "preferredLanguage": "Preferred Language",
+        "untitledCustomer": "Untitled Customer",
+        "permissionDenied": "You don't have permission to create users",
+        "createError": "Failed to create user. Please try again."
       }
     },
     "dashboards": {
@@ -436,6 +491,22 @@
     }
   },
   "modals": {
+    "userDetails": {
+      "title": "User Details",
+      "personalInformation": "Personal Information",
+      "firstName": "First Name",
+      "lastName": "Last Name",
+      "email": "Email",
+      "phone": "Phone",
+      "preferredLanguage": "Preferred Language",
+      "roleAndAssignment": "Role & Assignment",
+      "role": "Role",
+      "customer": "Customer",
+      "customerName": "Customer Name",
+      "accountInformation": "Account Information",
+      "enabled": "Enabled",
+      "tenantId": "Tenant ID"
+    },
     "assignCustomer": {
       "title": "Assign Customer",
       "description": "Select a customer to assign the device \"{{deviceName}}\" to.",

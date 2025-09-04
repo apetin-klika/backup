@@ -27,6 +27,12 @@ export const NAVIGATION_ITEMS: NavigationItem[] = [
     path: '/devices',
   },
   {
+    id: 'users',
+    label: 'common.users',
+    icon: 'People',
+    path: '/users',
+  },
+  {
     id: 'deviceProfile',
     label: 'common.deviceProfile',
     icon: 'DeviceHub',
@@ -78,8 +84,8 @@ export const NAVIGATION_ITEMS: NavigationItem[] = [
 
 // Role-based navigation mapping
 export const ROLE_NAVIGATION_ITEMS: Record<UserRole, string[]> = {
-  SYS_ADMIN: ['home', 'tenants', 'widgets', 'systemSettings'],
-  TENANT_ADMIN: ['home', 'customers', 'dashboards', 'devices', 'deviceProfile', 'command', 'alarm', 'telemetry'],
+  SYS_ADMIN: ['home', 'tenants', 'users', 'widgets', 'systemSettings'],
+  TENANT_ADMIN: ['home', 'customers', 'users', 'dashboards', 'devices', 'deviceProfile', 'command', 'alarm', 'telemetry'],
   CUSTOMER_USER: ['home', 'dashboards', 'devices', 'deviceProfile', 'command', 'alarm', 'telemetry'],
 };
 

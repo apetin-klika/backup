@@ -2,7 +2,18 @@
 export { baseApi } from './baseApi';
 
 // Export all API endpoints
-export { userApi, useGetUserProfileQuery, useLazyGetUserProfileQuery } from './userApi';
+export { 
+  userApi, 
+  useGetUserProfileQuery, 
+  useLazyGetUserProfileQuery, 
+  useUpdateUserProfileMutation,
+  useGetUsersQuery,
+  useLazyGetUsersQuery,
+  useGetUserByIdQuery,
+  useCreateUserMutation,
+  useUpdateUserMutation,
+  useDeleteUserMutation,
+} from './userApi';
 export {
   devicesApi,
   useGetDevicesQuery,

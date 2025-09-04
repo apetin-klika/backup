@@ -56,7 +56,21 @@ export const TenantFormSchema = z.object({
   additionalInfo: optionalString(),
 });
 
+// User validation schema based on backend CreateUserSchema
+export const UserFormSchema = z.object({
+  email: z.string().email('Invalid email format').max(255, 'Email must be less than 255 characters'),
+  customerId: optionalString(),
+  role: z.enum(['SYS_ADMIN', 'TENANT_ADMIN', 'CUSTOMER_USER'], {
+    message: 'Role is required',
+  }),
+  firstName: requiredString(1, 255, 'First name is required'),
+  lastName: requiredString(1, 255, 'Last name is required'),
+  phone: z.string().optional().or(z.literal('')),
+  preferredLanguage: z.enum(['en', 'es']).default('en'),
+});
+
 // Define TypeScript types from schemas
 export type DeviceFormData = z.infer<typeof DeviceFormSchema>;
 export type CustomerFormData = z.infer<typeof CustomerFormSchema>;
 export type TenantFormData = z.infer<typeof TenantFormSchema>;
+export type UserFormData = z.infer<typeof UserFormSchema>;

@@ -4,6 +4,7 @@
     "tenants": "Inquilinos",
     "customers": "Clientes", 
     "devices": "Dispositivos",
+    "users": "Usuarios",
     "deviceProfile": "Perfil de Dispositivo",
     "command": "Comando",
     "alarm": "Alarma",
@@ -61,7 +62,9 @@
     "tenantId": "ID de Inquilino",
     "searchText": "Texto de Búsqueda",
     "createdTime": "Fecha de Creación",
-    "updatedTime": "Fecha de Actualización"
+    "updatedTime": "Fecha de Actualización",
+    "yes": "Sí",
+    "no": "No"
   },
   "navigation": {
     "breadcrumbs": {
@@ -243,6 +246,58 @@
         "water_quality": "Calidad del Agua",
         "tidal": "Mareal",
         "flow": "Flujo"
+      }
+    },
+    "users": {
+      "title": "Usuarios",
+      "subtitle": "Gestionar cuentas de usuario y permisos",
+      "addUser": "Agregar Usuario",
+      "searchPlaceholder": "Buscar usuarios...",
+      "selectedCount": "{{count}} seleccionados",
+      "userAdded": "El usuario {{name}} ha sido agregado exitosamente",
+      "userDeleted": "El usuario {{name}} ha sido eliminado exitosamente",
+      "usersDeleted": "{{count}} usuarios han sido eliminados exitosamente",
+      "deleteConfirmTitle": "Confirmar Eliminación de Usuario",
+      "deleteConfirmMessage": "¿Está seguro de que desea eliminar el usuario {{name}}? Esta acción no se puede deshacer.",
+      "bulkDeleteConfirmTitle": "Confirmar Eliminación Masiva",
+      "bulkDeleteConfirmMessage": "¿Está seguro de que desea eliminar {{count}} usuarios? Esta acción no se puede deshacer.",
+      "loadError": "Error al cargar usuarios. Por favor, inténtelo de nuevo.",
+      "deleteError": "Error al eliminar usuario. Por favor, inténtelo de nuevo.",
+      "bulkDeleteError": "Error al eliminar los usuarios seleccionados. Por favor, inténtelo de nuevo.",
+      "viewDetails": "Ver Detalles",
+      "table": {
+        "firstName": "Nombre",
+        "lastName": "Apellido",
+        "email": "Correo Electrónico",
+        "role": "Rol",
+        "customer": "Cliente",
+        "phone": "Teléfono"
+      },
+      "roles": {
+        "sysAdmin": "Administrador del Sistema",
+        "tenantAdmin": "Administrador de Inquilino",
+        "customerUser": "Usuario de Cliente"
+      },
+      "languages": {
+        "english": "Inglés",
+        "spanish": "Español"
+      },
+      "addUserForm": {
+        "personalInformation": "Información Personal",
+        "basicInformation": "Información Básica",
+        "roleAndAssignment": "Rol y Asignación",
+        "accountInformation": "Información de la Cuenta",
+        "email": "Correo Electrónico",
+        "firstName": "Nombre",
+        "lastName": "Apellido",
+        "phone": "Teléfono",
+        "role": "Rol",
+        "customer": "Cliente",
+        "customerName": "Nombre del Cliente",
+        "preferredLanguage": "Idioma Preferido",
+        "untitledCustomer": "Cliente Sin Título",
+        "permissionDenied": "No tiene permisos para crear usuarios",
+        "createError": "Error al crear usuario. Por favor, inténtelo de nuevo."
       }
     },
     "dashboards": {
@@ -436,6 +491,22 @@
     }
   },
   "modals": {
+    "userDetails": {
+      "title": "Detalles del Usuario",
+      "personalInformation": "Información Personal",
+      "firstName": "Nombre",
+      "lastName": "Apellido",
+      "email": "Correo Electrónico",
+      "phone": "Teléfono",
+      "preferredLanguage": "Idioma Preferido",
+      "roleAndAssignment": "Rol y Asignación",
+      "role": "Rol",
+      "customer": "Cliente",
+      "customerName": "Nombre del Cliente",
+      "accountInformation": "Información de la Cuenta",
+      "enabled": "Habilitado",
+      "tenantId": "ID de Inquilino"
+    },
     "assignCustomer": {
       "title": "Asignar Cliente",
       "description": "Selecciona un cliente para asignar el dispositivo \"{{deviceName}}\" a.",
