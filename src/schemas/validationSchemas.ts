@@ -30,12 +30,28 @@ export const CustomerFormSchema = z.object({
   title: requiredString(1, 255, 'Title is required'), // Required in backend
   name: optionalString(255),
   email: z.email('Invalid email format').max(255, 'Email must be less than 255 characters').optional().or(z.literal('')),
-  phone: optionalString(50),
+  phone: z.string()
+    .max(50)
+    .optional()
+    .or(z.literal(''))
+    .refine((val) => {
+      if (!val || val === '') return true;
+      // E.164 format validation (international phone format)
+      return z.e164().safeParse(val).success;
+    }, 'Please enter a valid phone number in international format (e.g., +12345678900)'),
   address: optionalString(500),
   address2: optionalString(500),
   city: optionalString(100),
   state: optionalString(100),
-  zip: optionalString(20),
+  zip: z.string()
+    .max(20)
+    .optional()
+    .or(z.literal(''))
+    .refine((val) => {
+      if (!val || val === '') return true;
+      // Flexible postal code format for international use
+      return /^[A-Za-z0-9\s\-]{3,10}$/.test(val);
+    }, 'Please enter a valid postal/ZIP code'),
   country: optionalString(100),
   additionalInfo: optionalString(),
 });
@@ -45,14 +61,30 @@ export const TenantFormSchema = z.object({
   title: requiredString(1, 255, 'Title is required'), // Required in backend
   name: optionalString(255), // Optional in backend
   email: z.email('Invalid email format').max(255, 'Email must be less than 255 characters').optional().or(z.literal('')),
-  phone: optionalString(50),
+  phone: z.string()
+    .max(50)
+    .optional()
+    .or(z.literal(''))
+    .refine((val) => {
+      if (!val || val === '') return true;
+      // E.164 format validation (international phone format)
+      return z.e164().safeParse(val).success;
+    }, 'Please enter a valid phone number in international format (e.g., +12345678900)'),
   region: optionalString(100),
   country: optionalString(100),
   state: optionalString(100),
   city: optionalString(100),
   address: optionalString(500),
   address2: optionalString(500),
-  zip: optionalString(20),
+  zip: z.string()
+    .max(20)
+    .optional()
+    .or(z.literal(''))
+    .refine((val) => {
+      if (!val || val === '') return true;
+      // Flexible postal code format for international use
+      return /^[A-Za-z0-9\s\-]{3,10}$/.test(val);
+    }, 'Please enter a valid postal/ZIP code'),
   additionalInfo: optionalString(),
 });
 
@@ -65,7 +97,15 @@ export const UserFormSchema = z.object({
   }),
   firstName: requiredString(1, 255, 'First name is required'),
   lastName: requiredString(1, 255, 'Last name is required'),
-  phone: z.string().optional().or(z.literal('')),
+  phone: z.string()
+    .max(50)
+    .optional()
+    .or(z.literal(''))
+    .refine((val) => {
+      if (!val || val === '') return true;
+      // E.164 format validation (international phone format)
+      return z.e164().safeParse(val).success;
+    }, 'Please enter a valid phone number in international format (e.g., +12345678900)'),
   preferredLanguage: z.enum(['en', 'es']).default('en'),
 });
 
