@@ -20,6 +20,10 @@ import {
   MenuItem,
   Tooltip,
   alpha,
+  FormControl,
+  InputLabel,
+  Select,
+  type SelectChangeEvent,
 } from '@mui/material';
 import {
   Add as AddIcon,
@@ -32,6 +36,7 @@ import {
   VpnKey as CredentialsIcon,
 } from '@mui/icons-material';
 import { useTranslation } from 'react-i18next';
+import { useSearchParams } from 'react-router-dom';
 import { DeviceDetailsModal } from '../components/devices/DeviceDetailsModal';
 import { AddDeviceModal } from '../components/devices/AddDeviceModal';
 import { AssignCustomerModal } from '../components/devices/AssignCustomerModal';
@@ -136,11 +141,24 @@ interface EnhancedTableToolbarProps {
   onAddDevice: () => void;
   searchTerm: string;
   onSearchChange: (value: string) => void;
+  customerFilter: string;
+  onCustomerFilterChange: (value: string) => void;
+  availableCustomers: Array<{ id: string; title: string }>;
   showAddButton?: boolean;
 }
 
 function EnhancedTableToolbar(props: EnhancedTableToolbarProps) {
-  const { numSelected, onDeleteSelected, onAddDevice, searchTerm, onSearchChange, showAddButton } = props;
+  const { 
+    numSelected, 
+    onDeleteSelected, 
+    onAddDevice, 
+    searchTerm, 
+    onSearchChange, 
+    customerFilter, 
+    onCustomerFilterChange, 
+    availableCustomers, 
+    showAddButton 
+  } = props;
   const { t } = useTranslation();
 
   return (
@@ -160,52 +178,145 @@ function EnhancedTableToolbar(props: EnhancedTableToolbarProps) {
           {numSelected} {t('pages.devices.selected')}
         </Typography>
       ) : (
-        <Box sx={{ flex: '1 1 100%', display: 'flex', alignItems: 'center', gap: 1 }}>
-          <TextField
-            size="small"
-            placeholder={t('pages.devices.searchDevices')}
-            value={searchTerm}
-            onChange={(e) => onSearchChange(e.target.value)}
-            InputProps={{
-              startAdornment: (
-                <InputAdornment position="start">
-                  <SearchIcon />
-                </InputAdornment>
-              ),
+        <>
+          {/* Desktop layout: All on one line */}
+          <Box 
+            sx={{ 
+              flex: '1 1 100%',
+              display: { xs: 'none', sm: 'flex' },
+              alignItems: 'center',
+              gap: 1
             }}
-            sx={{ minWidth: 200 }}
-          />
+          >
+            <TextField
+              size="small"
+              placeholder={t('pages.devices.searchDevices')}
+              value={searchTerm}
+              onChange={(e) => onSearchChange(e.target.value)}
+              InputProps={{
+                startAdornment: (
+                  <InputAdornment position="start">
+                    <SearchIcon />
+                  </InputAdornment>
+                ),
+              }}
+              sx={{ minWidth: 200 }}
+            />
+            <FormControl size="small" sx={{ minWidth: 180 }}>
+              <InputLabel id="customer-filter-label">{t('common.filterByCustomer')}</InputLabel>
+              <Select
+                labelId="customer-filter-label"
+                value={customerFilter}
+                label={t('common.filterByCustomer')}
+                onChange={(e: SelectChangeEvent) => onCustomerFilterChange(e.target.value)}
+              >
+                <MenuItem value="">{t('common.allCustomers')}</MenuItem>
+                {availableCustomers.map((customer) => (
+                  <MenuItem key={customer.id} value={customer.id}>
+                    {customer.title}
+                  </MenuItem>
+                ))}
+              </Select>
+            </FormControl>
+          </Box>
+
+          {/* Mobile layout: Search + Add on first line, Customer filter on second line */}
+          <Box sx={{ flex: '1 1 100%', display: { xs: 'block', sm: 'none' } }}>
+            {/* First row: Search + Add button */}
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 1 }}>
+              <TextField
+                size="small"
+                placeholder={t('pages.devices.searchDevices')}
+                value={searchTerm}
+                onChange={(e) => onSearchChange(e.target.value)}
+                InputProps={{
+                  startAdornment: (
+                    <InputAdornment position="start">
+                      <SearchIcon />
+                    </InputAdornment>
+                  ),
+                }}
+                sx={{ flex: 1 }}
+              />
+              {showAddButton && (
+                <Tooltip title={t('pages.devices.addDevice')}>
+                  <IconButton
+                    onClick={onAddDevice}
+                    size="small"
+                    sx={{
+                      color: 'action.disabled',
+                      flexShrink: 0,
+                      '&:hover': {
+                        backgroundColor: 'primary.light',
+                        color: 'white',
+                      },
+                    }}
+                  >
+                    <AddIcon fontSize="small" />
+                  </IconButton>
+                </Tooltip>
+              )}
+            </Box>
+            
+            {/* Second row: Customer filter */}
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+              <FormControl size="small" sx={{ flex: 1 }}>
+                <InputLabel id="customer-filter-label-mobile">{t('common.filterByCustomer')}</InputLabel>
+                <Select
+                  labelId="customer-filter-label-mobile"
+                  value={customerFilter}
+                  label={t('common.filterByCustomer')}
+                  onChange={(e: SelectChangeEvent) => onCustomerFilterChange(e.target.value)}
+                >
+                  <MenuItem value="">{t('common.allCustomers')}</MenuItem>
+                  {availableCustomers.map((customer) => (
+                    <MenuItem key={customer.id} value={customer.id}>
+                      {customer.title}
+                    </MenuItem>
+                  ))}
+                </Select>
+              </FormControl>
+              {/* Invisible spacer to match Add button width */}
+              <Box sx={{ width: 30, height: 40 }} />
+            </Box>
+          </Box>
+        </>
+      )}
+
+      {/* Add button for desktop (right-aligned) */}
+      {numSelected === 0 && (
+        <Box sx={{ display: { xs: 'none', sm: 'flex' }, alignItems: 'center', gap: 1 }}>
+          {showAddButton && (
+            <Tooltip title={t('pages.devices.addDevice')}>
+              <IconButton
+                onClick={onAddDevice}
+                size="small"
+                sx={{
+                  color: 'action.disabled',
+                  flexShrink: 0,
+                  '&:hover': {
+                    backgroundColor: 'primary.light',
+                    color: 'white',
+                  },
+                }}
+              >
+                <AddIcon fontSize="small" />
+              </IconButton>
+            </Tooltip>
+          )}
         </Box>
       )}
 
-      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-        {numSelected === 0 && showAddButton && (
-          <Tooltip title={t('pages.devices.addDevice')}>
-            <IconButton
-              onClick={onAddDevice}
-              size="small"
-              sx={{
-                color: 'action.disabled',
-                flexShrink: 0,
-                '&:hover': {
-                  backgroundColor: 'primary.light',
-                  color: 'white',
-                },
-              }}
-            >
-              <AddIcon fontSize="small" />
-            </IconButton>
-          </Tooltip>
-        )}
-
-        {numSelected > 0 && (
+      {/* Delete button for selected items */}
+      {numSelected > 0 && (
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
           <Tooltip title={t('pages.devices.deleteSelected')}>
             <IconButton onClick={onDeleteSelected}>
               <DeleteIcon />
             </IconButton>
           </Tooltip>
-        )}
-      </Box>
+        </Box>
+      )}
     </Toolbar>
   );
 }
@@ -214,6 +325,8 @@ export const DevicesPage: React.FC = () => {
   const { t } = useTranslation();
   const { showSuccess, showError } = useNotification();
   const customers = useAppSelector((state) => state.customers.customers);
+  const [searchParams, setSearchParams] = useSearchParams();
+  
   const [selectedDevice, setSelectedDevice] = useState<Device | null>(null);
   const [modalOpen, setModalOpen] = useState(false);
   const [addModalOpen, setAddModalOpen] = useState(false);
@@ -225,6 +338,11 @@ export const DevicesPage: React.FC = () => {
   });
   const [searchTerm, setSearchTerm] = useState('');
   const [debouncedSearchTerm, setDebouncedSearchTerm] = useState('');
+  const [customerFilter, setCustomerFilter] = useState(() => {
+    // Initialize from URL parameters
+    return searchParams.get('customerId') || '';
+  });
+  const [debouncedCustomerFilter, setDebouncedCustomerFilter] = useState(customerFilter);
   const [rowMenuAnchor, setRowMenuAnchor] = useState<null | HTMLElement>(null);
   const [selectedRowId, setSelectedRowId] = useState<string | null>(null);
   const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
@@ -244,10 +362,30 @@ export const DevicesPage: React.FC = () => {
     return () => clearTimeout(timer);
   }, [searchTerm]);
 
-  // Reset search when filters change to avoid confusion
+  // Debounce customer filter to avoid too many API calls
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedCustomerFilter(customerFilter);
+    }, 300);
+
+    return () => clearTimeout(timer);
+  }, [customerFilter]);
+
+  // Update URL parameters when customer filter changes
+  useEffect(() => {
+    const newSearchParams = new URLSearchParams(searchParams);
+    if (customerFilter) {
+      newSearchParams.set('customerId', customerFilter);
+    } else {
+      newSearchParams.delete('customerId');
+    }
+    setSearchParams(newSearchParams, { replace: true });
+  }, [customerFilter, searchParams, setSearchParams]);
+
+  // Reset page when filters change to avoid confusion
   useEffect(() => {
     setPage(0);
-  }, [debouncedSearchTerm]);
+  }, [debouncedSearchTerm, debouncedCustomerFilter]);
 
   const {
     data: devicesData,
@@ -258,6 +396,7 @@ export const DevicesPage: React.FC = () => {
     page: page + 1, // API uses 1-based pagination
     limit: rowsPerPage,
     textSearch: debouncedSearchTerm || undefined,
+    customerId: debouncedCustomerFilter || undefined,
   });
 
   const [deleteDeviceMutation] = useDeleteDeviceMutation();
@@ -387,6 +526,10 @@ export const DevicesPage: React.FC = () => {
 
   const handleAddModalClose = useCallback(() => {
     setAddModalOpen(false);
+  }, []);
+
+  const handleCustomerFilterChange = useCallback((value: string) => {
+    setCustomerFilter(value);
   }, []);
 
   const handleRowMenuOpen = useCallback((event: React.MouseEvent<HTMLElement>, deviceId: string) => {
@@ -589,6 +732,9 @@ export const DevicesPage: React.FC = () => {
             onAddDevice={handleAddDevice}
             searchTerm={searchTerm}
             onSearchChange={setSearchTerm}
+            customerFilter={customerFilter}
+            onCustomerFilterChange={handleCustomerFilterChange}
+            availableCustomers={availableCustomers}
             showAddButton={isTenantAdmin()}
           />
 

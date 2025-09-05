@@ -240,6 +240,7 @@ export const useDevicesWithCustomers = (params?: {
   limit?: number;
   textSearch?: string;
   type?: string;
+  customerId?: string;
 }) => {
   const devicesResult = useGetDevicesQuery(params || {});
   const { data: devicesData } = devicesResult;

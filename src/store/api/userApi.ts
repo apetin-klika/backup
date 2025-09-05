@@ -29,6 +29,7 @@ interface UpdateUserProfileRequest {
 interface GetUsersParams {
   page?: number;
   limit?: number;
+  customerId?: string;
   textSearch?: string;
   idOffset?: string;
   textOffset?: string;
@@ -121,6 +122,9 @@ export const userApi = baseApi.injectEndpoints({
       query: (params = {}) => {
         const searchParams = new URLSearchParams();
         
+        if (params.customerId) {
+          searchParams.append('customerId', params.customerId);
+        }
         if (params.textSearch) {
           searchParams.append('textSearch', params.textSearch);
         }

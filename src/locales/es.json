@@ -64,7 +64,10 @@
     "createdTime": "Fecha de Creación",
     "updatedTime": "Fecha de Actualización",
     "yes": "Sí",
-    "no": "No"
+    "no": "No",
+    "filterByCustomer": "Filtrar por Cliente",
+    "allCustomers": "Todos los Clientes",
+    "selectCustomer": "Seleccionar Cliente"
   },
   "navigation": {
     "breadcrumbs": {

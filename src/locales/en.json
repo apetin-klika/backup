@@ -64,7 +64,10 @@
     "createdTime": "Created Time",
     "updatedTime": "Updated Time",
     "yes": "Yes",
-    "no": "No"
+    "no": "No",
+    "filterByCustomer": "Filter by Customer",
+    "allCustomers": "All Customers",
+    "selectCustomer": "Select Customer"
   },
   "navigation": {
     "breadcrumbs": {
