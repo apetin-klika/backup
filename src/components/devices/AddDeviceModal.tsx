@@ -3,10 +3,10 @@ import { useTranslation } from 'react-i18next';
 import { useSaveDeviceMutation } from '../../store/api';
 import { useNotification } from '../../hooks/useNotification';
 import { useEntityForm } from '../../hooks/useEntityForm';
-import { DeviceFormSchema } from '../../schemas/validationSchemas';
+import { useValidationSchemas } from '../../hooks/useValidationSchemas';
 import { BaseModal } from '../common/BaseModal';
 import { FormTextField, FormSelectField, FormSection } from '../common/FormField';
-import type { DeviceFormData } from '../../schemas/validationSchemas';
+import type { DeviceFormData } from '../../hooks/useValidationSchemas';
 
 interface AddDeviceModalProps {
   open: boolean;
@@ -25,6 +25,7 @@ const AddDeviceModalComponent: React.FC<AddDeviceModalProps> = ({
 }) => {
   const { t } = useTranslation();
   const { showSuccess, showError } = useNotification();
+  const { DeviceFormSchema } = useValidationSchemas();
   const [saveDevice, { isLoading: isSaving }] = useSaveDeviceMutation();
 
   const defaultValues: DeviceFormData = {

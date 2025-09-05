@@ -37,7 +37,7 @@ export const CustomerFormSchema = z.object({
     .refine((val) => {
       if (!val || val === '') return true;
       // E.164 format validation (international phone format)
-      return z.e164().safeParse(val).success;
+      return z.string().e164().safeParse(val).success;
     }, 'Please enter a valid phone number in international format (e.g., +12345678900)'),
   address: optionalString(500),
   address2: optionalString(500),
@@ -68,7 +68,7 @@ export const TenantFormSchema = z.object({
     .refine((val) => {
       if (!val || val === '') return true;
       // E.164 format validation (international phone format)
-      return z.e164().safeParse(val).success;
+      return z.string().e164().safeParse(val).success;
     }, 'Please enter a valid phone number in international format (e.g., +12345678900)'),
   region: optionalString(100),
   country: optionalString(100),
@@ -104,7 +104,7 @@ export const UserFormSchema = z.object({
     .refine((val) => {
       if (!val || val === '') return true;
       // E.164 format validation (international phone format)
-      return z.e164().safeParse(val).success;
+      return z.string().e164().safeParse(val).success;
     }, 'Please enter a valid phone number in international format (e.g., +12345678900)'),
   preferredLanguage: z.enum(['en', 'es']).default('en'),
 });

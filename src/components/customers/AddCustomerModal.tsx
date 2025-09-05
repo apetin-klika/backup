@@ -2,10 +2,10 @@ import React, { memo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNotification } from '../../hooks/useNotification';
 import { useEntityForm } from '../../hooks/useEntityForm';
-import { CustomerFormSchema } from '../../schemas/validationSchemas';
+import { useValidationSchemas } from '../../hooks/useValidationSchemas';
 import { BaseModal } from '../common/BaseModal';
 import { FormTextField, FormSection } from '../common/FormField';
-import type { CustomerFormData } from '../../schemas/validationSchemas';
+import type { CustomerFormData } from '../../hooks/useValidationSchemas';
 import type { CustomerCreateRequest } from '../../types/customer';
 
 interface AddCustomerModalProps {
@@ -21,6 +21,7 @@ const AddCustomerModalComponent: React.FC<AddCustomerModalProps> = ({
 }) => {
   const { t } = useTranslation();
   const { showSuccess, showError } = useNotification();
+  const { CustomerFormSchema } = useValidationSchemas();
 
   const defaultValues: CustomerFormData = {
     title: '',

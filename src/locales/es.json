@@ -602,10 +602,20 @@
   },
   "validation": {
     "required": "Este campo es requerido",
+    "titleRequired": "El título es requerido",
     "email": "Por favor ingresa una dirección de correo electrónico válida",
+    "invalidEmailFormat": "Formato de correo electrónico inválido",
     "phone": "Por favor ingresa un número de teléfono válido",
+    "phoneFormat": "Por favor ingresa un número de teléfono válido en formato internacional (ej: +12345678900)",
+    "zipFormat": "Por favor ingresa un código postal/ZIP válido",
     "minLength": "Debe tener al menos {{min}} caracteres",
-    "maxLength": "No debe tener más de {{max}} caracteres"
+    "maxLength": "No debe tener más de {{max}} caracteres",
+    "nameMinLength": "El nombre debe tener al menos {{min}} caracteres",
+    "typeRequired": "El tipo es requerido",
+    "deviceProfileRequired": "El perfil de dispositivo es requerido",
+    "firstNameRequired": "El nombre es requerido",
+    "lastNameRequired": "El apellido es requerido",
+    "roleRequired": "El rol es requerido"
   },
   "pagination": {
     "rowsPerPage": "Filas por página:",

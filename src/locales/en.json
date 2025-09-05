@@ -602,10 +602,20 @@
   },
   "validation": {
     "required": "This field is required",
+    "titleRequired": "Title is required",
     "email": "Please enter a valid email address",
+    "invalidEmailFormat": "Invalid email format",
     "phone": "Please enter a valid phone number",
+    "phoneFormat": "Please enter a valid phone number in international format (e.g., +12345678900)",
+    "zipFormat": "Please enter a valid postal/ZIP code",
     "minLength": "Must be at least {{min}} characters",
-    "maxLength": "Must be no more than {{max}} characters"
+    "maxLength": "Must be no more than {{max}} characters",
+    "nameMinLength": "Name must be at least {{min}} characters",
+    "typeRequired": "Type is required",
+    "deviceProfileRequired": "Device profile is required",
+    "firstNameRequired": "First name is required",
+    "lastNameRequired": "Last name is required",
+    "roleRequired": "Role is required"
   },
   "pagination": {
     "rowsPerPage": "Rows per page:",

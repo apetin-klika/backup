@@ -5,7 +5,8 @@ import { FormTextField, FormSelectField, FormSection } from '../common/FormField
 import { useEntityForm } from '../../hooks/useEntityForm';
 import { useNotification } from '../../hooks/useNotification';
 import { useCreateUserMutation } from '../../store/api';
-import { UserFormSchema, type UserFormData } from '../../schemas/validationSchemas';
+import { useValidationSchemas } from '../../hooks/useValidationSchemas';
+import type { UserFormData } from '../../hooks/useValidationSchemas';
 import type { CreateUserRequest } from '../../types/user';
 import { useRole } from '../../hooks/useRole';
 
@@ -25,6 +26,7 @@ const AddUserModalComponent: React.FC<AddUserModalProps> = ({
   const { t } = useTranslation();
   const { showSuccess, showError } = useNotification();
   const { role: currentUserRole } = useRole();
+  const { UserFormSchema } = useValidationSchemas();
   const [createUser, { isLoading: isSaving }] = useCreateUserMutation();
 
   const defaultValues: UserFormData = {
