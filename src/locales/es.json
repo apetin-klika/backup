@@ -2,7 +2,7 @@
   "common": {
     "home": "Inicio",
     "tenants": "Inquilinos",
-    "customers": "Clientes", 
+    "customers": "Clientes",
     "devices": "Dispositivos",
     "users": "Usuarios",
     "deviceProfile": "Perfil de Dispositivo",
@@ -111,7 +111,7 @@
       "title_field": "Título",
       "name": "Nombre",
       "email": "Correo Electrónico",
-      "phone": "Teléfono", 
+      "phone": "Teléfono",
       "city": "Ciudad",
       "state": "Estado",
       "country": "País",
@@ -143,7 +143,7 @@
       "additionalInfoHelperText": "Cualquier nota adicional o información sobre este inquilino"
     },
     "customers": {
-      "title": "Clientes", 
+      "title": "Clientes",
       "subtitle": "Gestionar cuentas de clientes",
       "name": "Nombre",
       "email": "Correo Electrónico",
@@ -255,6 +255,7 @@
       "title": "Usuarios",
       "subtitle": "Gestionar cuentas de usuario y permisos",
       "addUser": "Agregar Usuario",
+      "selected": "seleccionados",
       "searchPlaceholder": "Buscar usuarios...",
       "selectedCount": "{{count}} seleccionados",
       "userAdded": "El usuario {{name}} ha sido agregado exitosamente",
@@ -390,14 +391,14 @@
       "passwordStrength": {
         "label": "Fortaleza de la Contraseña:",
         "weak": "Débil",
-        "medium": "Media", 
+        "medium": "Media",
         "strong": "Fuerte"
       },
       "passwordRequirements": {
         "title": "Requisitos de la Contraseña:",
         "minLength": "Al menos 8 caracteres",
         "uppercase": "Una letra mayúscula",
-        "lowercase": "Una letra minúscula", 
+        "lowercase": "Una letra minúscula",
         "number": "Un número",
         "specialChar": "Un carácter especial"
       }

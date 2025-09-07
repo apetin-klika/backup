@@ -2,7 +2,7 @@
   "common": {
     "home": "Home",
     "tenants": "Tenants",
-    "customers": "Customers", 
+    "customers": "Customers",
     "devices": "Devices",
     "users": "Users",
     "deviceProfile": "Device Profile",
@@ -110,7 +110,7 @@
       "tenantTitle": "Title",
       "title_field": "Title",
       "name": "Name",
-      "email": "Email", 
+      "email": "Email",
       "phone": "Phone",
       "city": "City",
       "state": "State",
@@ -143,7 +143,7 @@
       "additionalInfoHelperText": "Any additional notes or information about this tenant"
     },
     "customers": {
-      "title": "Customers", 
+      "title": "Customers",
       "subtitle": "Manage customer accounts",
       "name": "Name",
       "email": "Email",
@@ -176,7 +176,7 @@
       "tenantHelperText": "Select the tenant organization this customer belongs to",
       "selectTenant": "Select tenant...",
       "customerTitle": "Title",
-            "titleHelperText": "Customer title (required)",
+      "titleHelperText": "Customer title (required)",
       "nameHelperText": "Customer name or department",
       "emailHelperText": "Customer contact email address",
       "phoneHelperText": "Customer contact phone number",
@@ -255,6 +255,7 @@
       "title": "Users",
       "subtitle": "Manage user accounts and permissions",
       "addUser": "Add User",
+      "selected": "selected",
       "searchPlaceholder": "Search users...",
       "selectedCount": "{{count}} selected",
       "userAdded": "User {{name}} has been added successfully",
@@ -390,14 +391,14 @@
       "passwordStrength": {
         "label": "Password Strength:",
         "weak": "Weak",
-        "medium": "Medium", 
+        "medium": "Medium",
         "strong": "Strong"
       },
       "passwordRequirements": {
         "title": "Password Requirements:",
         "minLength": "At least 8 characters",
         "uppercase": "One uppercase letter",
-        "lowercase": "One lowercase letter", 
+        "lowercase": "One lowercase letter",
         "number": "One number",
         "specialChar": "One special character"
       }

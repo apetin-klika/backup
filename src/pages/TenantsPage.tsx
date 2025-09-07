@@ -12,28 +12,22 @@ import {
   TableRow,
   Checkbox,
   IconButton,
-  Toolbar,
-  TextField,
-  InputAdornment,
   Menu,
   MenuItem,
-  Tooltip,
-  alpha,
   Alert,
   CircularProgress,
 } from '@mui/material';
 import {
-  Add as AddIcon,
-  Delete as DeleteIcon,
-  Search as SearchIcon,
   MoreVert as MoreVertIcon,
   Visibility as ViewIcon,
+  Delete as DeleteIcon,
 } from '@mui/icons-material';
 import { useTranslation } from 'react-i18next';
 import { TenantDetailsModal } from '../components/tenants/TenantDetailsModal';
 import { AddTenantModal } from '../components/tenants/AddTenantModal';
 import { ErrorBoundary } from '../components/common/ErrorBoundary';
 import { ConfirmationDialog } from '../components/common/ConfirmationDialog';
+import { DataTableToolbar } from '../components/common/DataTable';
 import { useNotification } from '../hooks/useNotification';
 import { 
   useGetTenantsQuery, 
@@ -115,85 +109,6 @@ function EnhancedTableHead(props: EnhancedTableProps) {
         <TableCell align="right">{t('pages.tenants.actions')}</TableCell>
       </TableRow>
     </TableHead>
-  );
-}
-
-interface EnhancedTableToolbarProps {
-  numSelected: number;
-  onDeleteSelected: () => void;
-  onAddTenant: () => void;
-  searchTerm: string;
-  onSearchChange: (value: string) => void;
-}
-
-function EnhancedTableToolbar(props: EnhancedTableToolbarProps) {
-  const { numSelected, onDeleteSelected, onAddTenant, searchTerm, onSearchChange } = props;
-  const { t } = useTranslation();
-
-  return (
-    <Toolbar
-      sx={{
-        pl: { sm: 2 },
-        pt: 2,
-        pr: 2,
-        pb: 2,
-        ...(numSelected > 0 && {
-          bgcolor: (theme) => alpha(theme.palette.primary.main, theme.palette.action.activatedOpacity),
-        }),
-      }}
-    >
-      {numSelected > 0 ? (
-        <Typography sx={{ flex: '1 1 100%' }} color="inherit" variant="subtitle1" component="div">
-          {numSelected} {t('pages.tenants.selected')}
-        </Typography>
-      ) : (
-        <Box sx={{ flex: '1 1 100%', display: 'flex', alignItems: 'center', gap: 1 }}>
-          <TextField
-            size="small"
-            placeholder={t('pages.tenants.searchTenants')}
-            value={searchTerm}
-            onChange={(e) => onSearchChange(e.target.value)}
-            InputProps={{
-              startAdornment: (
-                <InputAdornment position="start">
-                  <SearchIcon />
-                </InputAdornment>
-              ),
-            }}
-            sx={{ minWidth: 200 }}
-          />
-        </Box>
-      )}
-
-      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-        {numSelected === 0 && (
-          <Tooltip title={t('pages.tenants.addTenant')}>
-            <IconButton
-              onClick={onAddTenant}
-              size="small"
-              sx={{
-                color: 'action.disabled',
-                flexShrink: 0,
-                '&:hover': {
-                  backgroundColor: 'primary.light',
-                  color: 'white',
-                },
-              }}
-            >
-              <AddIcon fontSize="small" />
-            </IconButton>
-          </Tooltip>
-        )}
-
-        {numSelected > 0 && (
-          <Tooltip title={t('pages.tenants.deleteSelected')}>
-            <IconButton onClick={onDeleteSelected}>
-              <DeleteIcon />
-            </IconButton>
-          </Tooltip>
-        )}
-      </Box>
-    </Toolbar>
   );
 }
 
@@ -425,12 +340,16 @@ export const TenantsPage: React.FC = () => {
         </Typography>
 
         <Paper sx={{ width: '100%', mb: 2 }}>
-          <EnhancedTableToolbar
-            numSelected={selected.length}
-            onDeleteSelected={handleDeleteSelected}
-            onAddTenant={handleAddTenant}
+          <DataTableToolbar
+            searchPlaceholder={t('pages.tenants.searchTenants')}
+            addButtonLabel={t('pages.tenants.addTenant')}
+            deleteSelectedLabel={t('common.delete')}
+            selectedLabel={t('pages.tenants.selected')}
             searchTerm={searchTerm}
             onSearchChange={setSearchTerm}
+            numSelected={selected.length}
+            onDeleteSelected={handleDeleteSelected}
+            onAdd={handleAddTenant}
           />
 
           {tenantsError && (

@@ -11,10 +11,6 @@ import {
   TableRow,
   TablePagination,
   IconButton,
-  Toolbar,
-  alpha,
-  TextField,
-  InputAdornment,
   CircularProgress,
   Checkbox,
   Menu,
@@ -23,8 +19,6 @@ import {
   ListItemText,
 } from '@mui/material';
 import {
-  Add as AddIcon,
-  Search as SearchIcon,
   MoreVert as MoreVertIcon,
   Visibility as VisibilityIcon,
   Delete as DeleteIcon,
@@ -34,6 +28,7 @@ import { CustomerDetailsModal } from '../components/customers/CustomerDetailsMod
 import { AddCustomerModal } from '../components/customers/AddCustomerModal';
 import { ErrorBoundary } from '../components/common/ErrorBoundary';
 import { ConfirmationDialog } from '../components/common/ConfirmationDialog';
+import { DataTableToolbar } from '../components/common/DataTable';
 import { useNotification } from '../hooks/useNotification';
 import { useRoleUtils } from '../hooks/useRole';
 import { useGetCustomersQuery, useDeleteCustomerMutation, useSaveCustomerMutation } from '../store/api';
@@ -115,81 +110,6 @@ function EnhancedTableHead(props: EnhancedTableProps & { showCheckbox: boolean }
         <TableCell align="right">Actions</TableCell>
       </TableRow>
     </TableHead>
-  );
-}
-
-interface EnhancedTableToolbarProps {
-  numSelected: number;
-  onDeleteSelected: () => void;
-  onAddCustomer: () => void;
-  searchTerm: string;
-  onSearchChange: (value: string) => void;
-}
-
-function EnhancedTableToolbar(props: EnhancedTableToolbarProps) {
-  const { numSelected, onDeleteSelected, onAddCustomer, searchTerm, onSearchChange } = props;
-  const { t } = useTranslation();
-
-  return (
-    <Toolbar
-      sx={{
-        pl: { sm: 2 },
-        pt: 2,
-        pr: 2,
-        pb: 2,
-        ...(numSelected > 0 && {
-          bgcolor: (theme) => alpha(theme.palette.primary.main, theme.palette.action.activatedOpacity),
-        }),
-      }}
-    >
-      {numSelected > 0 ? (
-        <Typography sx={{ flex: '1 1 100%' }} color="inherit" variant="subtitle1" component="div">
-          {numSelected} {t('pages.customers.selected')}
-        </Typography>
-      ) : (
-        <Box sx={{ flex: '1 1 100%', display: 'flex', alignItems: 'center', gap: 1 }}>
-          <TextField
-            size="small"
-            placeholder={t('pages.customers.searchCustomers')}
-            value={searchTerm}
-            onChange={(e) => onSearchChange(e.target.value)}
-            InputProps={{
-              startAdornment: (
-                <InputAdornment position="start">
-                  <SearchIcon />
-                </InputAdornment>
-              ),
-            }}
-            sx={{ minWidth: 200 }}
-          />
-        </Box>
-      )}
-
-      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-        {numSelected === 0 && (
-          <IconButton
-            onClick={onAddCustomer}
-            size="small"
-            sx={{
-              color: 'action.disabled',
-              flexShrink: 0,
-              '&:hover': {
-                backgroundColor: 'primary.light',
-                color: 'white',
-              },
-            }}
-          >
-            <AddIcon fontSize="small" />
-          </IconButton>
-        )}
-
-        {numSelected > 0 && (
-          <IconButton onClick={onDeleteSelected}>
-            <DeleteIcon />
-          </IconButton>
-        )}
-      </Box>
-    </Toolbar>
   );
 }
 
@@ -443,12 +363,16 @@ export const CustomersPage: React.FC = () => {
         </Typography>
 
         <Paper sx={{ width: '100%', mb: 2 }}>
-          <EnhancedTableToolbar
-            numSelected={selected.length}
-            onDeleteSelected={handleDeleteSelected}
-            onAddCustomer={handleAddCustomer}
+          <DataTableToolbar
+            searchPlaceholder={t('pages.customers.searchCustomers')}
+            addButtonLabel={t('pages.customers.addCustomer')}
+            deleteSelectedLabel={t('common.delete')}
+            selectedLabel={t('pages.customers.selected')}
             searchTerm={searchTerm}
             onSearchChange={setSearchTerm}
+            numSelected={selected.length}
+            onDeleteSelected={handleDeleteSelected}
+            onAdd={handleAddCustomer}
           />
           <TableContainer>
             <Table sx={{ minWidth: 750 }} aria-labelledby="tableTitle" size="small">
