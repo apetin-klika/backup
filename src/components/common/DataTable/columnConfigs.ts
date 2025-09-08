@@ -1,0 +1,168 @@
+import { useTranslation } from 'react-i18next';
+import type { ColumnDefinition } from './types';
+import type { Customer } from '../../../types/customer';
+import type { Device } from '../../../types/device';
+import type { User } from '../../../types/user';
+import type { Tenant } from '../../../types/tenant';
+
+/**
+ * Hook that provides column label functions for different entity types.
+ * Centralizes the translation logic for table headers.
+ */
+export function useTableColumnLabels() {
+  const { t } = useTranslation();
+
+  /**
+   * Get label for customer table columns
+   */
+  const getCustomerColumnLabel = (columnId: string): string => {
+    switch (columnId) {
+      case 'title':
+        return t('pages.customers.title');
+      case 'name':
+        return t('pages.customers.name');
+      case 'email':
+        return t('pages.customers.email');
+      case 'phone':
+        return t('pages.customers.phone');
+      case 'city':
+        return t('pages.customers.city');
+      case 'country':
+        return t('pages.customers.country');
+      case 'createdTime':
+        return t('pages.customers.createdTime');
+      default:
+        return columnId;
+    }
+  };
+
+  /**
+   * Get label for user table columns
+   */
+  const getUserColumnLabel = (columnId: string): string => {
+    switch (columnId) {
+      case 'firstName':
+        return t('pages.users.table.firstName');
+      case 'lastName':
+        return t('pages.users.table.lastName');
+      case 'email':
+        return t('pages.users.table.email');
+      case 'role':
+        return t('pages.users.table.role');
+      case 'customer':
+        return t('pages.users.table.customer');
+      case 'phone':
+        return t('pages.users.table.phone');
+      case 'createdTime':
+        return t('common.createdTime');
+      default:
+        return columnId;
+    }
+  };
+
+  /**
+   * Get label for device table columns
+   */
+  const getDeviceColumnLabel = (columnId: string): string => {
+    switch (columnId) {
+      case 'name':
+        return t('pages.devices.name');
+      case 'label':
+        return t('pages.devices.label');
+      case 'additionalInfo':
+        return t('pages.devices.additionalInfo');
+      case 'type':
+        return t('pages.devices.type');
+      case 'deviceProfile':
+        return t('pages.devices.profile');
+      case 'customer':
+        return t('pages.devices.customer');
+      case 'createdTime':
+        return t('pages.devices.createdTime');
+      case 'updatedTime':
+        return t('pages.devices.lastUpdated');
+      default:
+        return columnId;
+    }
+  };
+
+  /**
+   * Get label for tenant table columns
+   */
+  const getTenantColumnLabel = (columnId: string): string => {
+    switch (columnId) {
+      case 'title':
+        return t('pages.tenants.title_field');
+      case 'name':
+        return t('pages.tenants.name');
+      case 'email':
+        return t('pages.tenants.email');
+      case 'phone':
+        return t('pages.tenants.phone');
+      case 'city':
+        return t('pages.tenants.city');
+      case 'country':
+        return t('pages.tenants.country');
+      case 'createdTime':
+        return t('pages.tenants.createdTime');
+      default:
+        return columnId;
+    }
+  };
+
+  return {
+    getCustomerColumnLabel,
+    getUserColumnLabel,
+    getDeviceColumnLabel,
+    getTenantColumnLabel,
+  };
+}
+
+/**
+ * Predefined column configurations for different entity types
+ */
+
+// Customer table columns
+export const customerColumns: ColumnDefinition<Customer>[] = [
+  { id: 'title', numeric: false, disablePadding: false },
+  { id: 'name', numeric: false, disablePadding: false },
+  { id: 'email', numeric: false, disablePadding: false },
+  { id: 'phone', numeric: false, disablePadding: false },
+  { id: 'city', numeric: false, disablePadding: false },
+  { id: 'country', numeric: false, disablePadding: false },
+  { id: 'createdTime', numeric: false, disablePadding: false },
+];
+
+// User table columns
+export const userColumns: ColumnDefinition<User>[] = [
+  { id: 'firstName', numeric: false, disablePadding: false },
+  { id: 'lastName', numeric: false, disablePadding: false },
+  { id: 'email', numeric: false, disablePadding: false },
+  { id: 'role', numeric: false, disablePadding: false },
+  { id: 'customer', numeric: false, disablePadding: false },
+  { id: 'phone', numeric: false, disablePadding: false },
+  { id: 'createdTime', numeric: false, disablePadding: false },
+];
+
+// Device table columns
+export const deviceColumns: ColumnDefinition<Device>[] = [
+  { id: 'name', numeric: false, disablePadding: false },
+  { id: 'label', numeric: false, disablePadding: false },
+  { id: 'additionalInfo', numeric: false, disablePadding: false },
+  { id: 'type', numeric: false, disablePadding: false },
+  { id: 'deviceProfile', numeric: false, disablePadding: false },
+  { id: 'customer', numeric: false, disablePadding: false },
+  { id: 'createdTime', numeric: false, disablePadding: false },
+  { id: 'updatedTime', numeric: false, disablePadding: false },
+];
+
+// Tenant table columns
+export const tenantColumns: ColumnDefinition<Tenant>[] = [
+  { id: 'title', numeric: false, disablePadding: false },
+  { id: 'name', numeric: false, disablePadding: false },
+  { id: 'email', numeric: false, disablePadding: false },
+  { id: 'phone', numeric: false, disablePadding: false },
+  { id: 'city', numeric: false, disablePadding: false },
+  { id: 'country', numeric: false, disablePadding: false },
+  { id: 'createdTime', numeric: false, disablePadding: false },
+];

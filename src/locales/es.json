@@ -153,6 +153,7 @@
       "createdTime": "Creado",
       "selected": "seleccionados",
       "searchCustomers": "Buscar clientes...",
+      "selectAllCustomers": "seleccionar todos los clientes",
       "viewCustomer": "Ver Cliente",
       "loadError": "Error al cargar clientes",
       "deleteError": "Error al eliminar cliente",
@@ -268,6 +269,7 @@
       "loadError": "Error al cargar usuarios. Por favor, inténtelo de nuevo.",
       "deleteError": "Error al eliminar usuario. Por favor, inténtelo de nuevo.",
       "bulkDeleteError": "Error al eliminar los usuarios seleccionados. Por favor, inténtelo de nuevo.",
+      "selectAllUsers": "seleccionar todos los usuarios",
       "viewDetails": "Ver Detalles",
       "table": {
         "firstName": "Nombre",

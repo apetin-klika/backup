@@ -153,6 +153,7 @@
       "createdTime": "Created",
       "selected": "selected",
       "searchCustomers": "Search customers...",
+      "selectAllCustomers": "select all customers",
       "viewCustomer": "View Customer",
       "loadError": "Failed to load customers",
       "deleteError": "Failed to delete customer",
@@ -268,6 +269,7 @@
       "loadError": "Failed to load users. Please try again.",
       "deleteError": "Failed to delete user. Please try again.",
       "bulkDeleteError": "Failed to delete selected users. Please try again.",
+      "selectAllUsers": "select all users",
       "viewDetails": "View Details",
       "table": {
         "firstName": "First Name",

@@ -7,7 +7,6 @@ import {
   TableBody,
   TableCell,
   TableContainer,
-  TableHead,
   TablePagination,
   TableRow,
   Checkbox,
@@ -31,7 +30,7 @@ import { AddDeviceModal } from '../components/devices/AddDeviceModal';
 import { AssignCustomerModal } from '../components/devices/AssignCustomerModal';
 import { ErrorBoundary } from '../components/common/ErrorBoundary';
 import { ConfirmationDialog } from '../components/common/ConfirmationDialog';
-import { DataTableToolbar, type FilterDefinition } from '../components/common/DataTable';
+import { DataTableToolbar, DataTableHead, TableLoader, deviceColumns, useTableColumnLabels, type FilterDefinition } from '../components/common/DataTable';
 import { useNotification } from '../hooks/useNotification';
 import { useAppSelector } from '../store';
 import {
@@ -44,90 +43,10 @@ import {
 import type { Device } from '../types/device';
 import { useRoleUtils } from '../hooks/useRole';
 
-interface HeadCell {
-  disablePadding: boolean;
-  id: keyof Device | 'tenant' | 'customer' | 'deviceProfile';
-  numeric: boolean;
-}
-
-const headCells: readonly HeadCell[] = [
-  { id: 'name', numeric: false, disablePadding: false },
-  { id: 'label', numeric: false, disablePadding: false },
-  { id: 'additionalInfo', numeric: false, disablePadding: false },
-  { id: 'type', numeric: false, disablePadding: false },
-  { id: 'deviceProfile', numeric: false, disablePadding: false },
-  { id: 'customer', numeric: false, disablePadding: false },
-  { id: 'createdTime', numeric: false, disablePadding: false },
-  { id: 'updatedTime', numeric: false, disablePadding: false },
-];
-
-interface EnhancedTableProps {
-  numSelected: number;
-  onSelectAllClick: (event: React.ChangeEvent<HTMLInputElement>) => void;
-  rowCount: number;
-}
-
-function EnhancedTableHead(props: EnhancedTableProps & { showCheckbox: boolean }) {
-  const { onSelectAllClick, numSelected, rowCount, showCheckbox } = props;
-  const { t } = useTranslation();
-
-  const getHeaderLabel = (headCell: HeadCell) => {
-    switch (headCell.id) {
-      case 'name':
-        return t('pages.devices.name');
-      case 'label':
-        return t('pages.devices.label');
-      case 'additionalInfo':
-        return t('pages.devices.additionalInfo');
-      case 'type':
-        return t('pages.devices.type');
-      case 'deviceProfile':
-        return t('pages.devices.profile');
-      case 'customer':
-        return t('pages.devices.customer');
-      case 'createdTime':
-        return t('pages.devices.createdTime');
-      case 'updatedTime':
-        return t('pages.devices.lastUpdated');
-      default:
-        return '####';
-    }
-  };
-
-  return (
-    <TableHead>
-      <TableRow>
-        {showCheckbox && (
-          <TableCell padding="checkbox">
-            <Checkbox
-              color="primary"
-              indeterminate={numSelected > 0 && numSelected < rowCount}
-              checked={rowCount > 0 && numSelected === rowCount}
-              onChange={onSelectAllClick}
-              inputProps={{
-                'aria-label': t('pages.devices.selectAllDevices'),
-              }}
-            />
-          </TableCell>
-        )}
-        {headCells.map((headCell) => (
-          <TableCell
-            key={headCell.id}
-            align={headCell.numeric ? 'right' : 'left'}
-            padding={headCell.disablePadding ? 'none' : 'normal'}
-          >
-            {getHeaderLabel(headCell)}
-          </TableCell>
-        ))}
-        <TableCell align="right">{t('pages.devices.actions')}</TableCell>
-      </TableRow>
-    </TableHead>
-  );
-}
-
 export const DevicesPage: React.FC = () => {
   const { t } = useTranslation();
   const { showSuccess, showError } = useNotification();
+  const { getDeviceColumnLabel } = useTableColumnLabels();
   const customers = useAppSelector((state) => state.customers.customers);
   const [searchParams, setSearchParams] = useSearchParams();
   
@@ -203,12 +122,12 @@ export const DevicesPage: React.FC = () => {
     customerId: debouncedCustomerFilter || undefined,
   });
 
+  // Extract devices and pagination info from API response
+  const devices = devicesData?.devices || [];
+  const totalElements = devicesData?.totalElements || 0;
+
   const [deleteDeviceMutation] = useDeleteDeviceMutation();
   const [unassignDeviceFromCustomer] = useUnassignDeviceFromCustomerMutation();
-
-  // Extract devices and pagination info from API response
-  const devices = useMemo(() => devicesData?.devices || [], [devicesData?.devices]);
-  const totalElements = devicesData?.totalElements || 0;
 
   // Helper functions to get related data
   const getDeviceProfileName = useCallback(
@@ -245,7 +164,7 @@ export const DevicesPage: React.FC = () => {
   // Pagination is now handled by the API, no need for client-side slicing
   const paginatedDevices = devices;
 
-  // Event handlers
+  // #region Event handlers
   const handleSelectAllClick = useCallback(
     (event: React.ChangeEvent<HTMLInputElement>) => {
       if (event.target.checked) {
@@ -439,6 +358,8 @@ export const DevicesPage: React.FC = () => {
     setDeviceToUnassign(null);
   }, []);
 
+  // #endregion Event handlers
+
   const isSelected = useCallback((id: string) => selected.indexOf(id) !== -1, [selected]);
 
   const formatTimestamp = useCallback((timestamp: { seconds: number; nanoseconds: number }) => {
@@ -554,113 +475,104 @@ export const DevicesPage: React.FC = () => {
             showAddButton={isTenantAdmin()}
           />
 
-          {devicesLoading ? (
-            <Box sx={{ display: 'flex', justifyContent: 'center', p: 4 }}>
-              <Typography>{t('common.loading')}</Typography>
-            </Box>
-          ) : devicesError ? (
-            <Box sx={{ display: 'flex', justifyContent: 'center', p: 4 }}>
-              <Typography color="error">{t('pages.devices.loadingError')}</Typography>
-            </Box>
-          ) : (
-            <>
-              <TableContainer>
-                <Table sx={{ minWidth: 750 }} aria-labelledby="tableTitle" size="small">
-                  <EnhancedTableHead
-                    numSelected={selected.length}
-                    onSelectAllClick={handleSelectAllClick}
-                    rowCount={paginatedDevices.length}
-                    showCheckbox={showCheckbox}
-                  />
-                  <TableBody>
-                    {paginatedDevices.length === 0 ? (
-                      <TableRow>
-                        <TableCell colSpan={showCheckbox ? 8 : 7} align="center" sx={{ py: 4 }}>
-                          <Typography color="text.secondary">{t('common.noDataFound')}</Typography>
+          <TableContainer>
+            <Table sx={{ minWidth: 750 }} aria-labelledby="tableTitle" size="small">
+              <DataTableHead<Device>
+                columns={deviceColumns}
+                numSelected={selected.length}
+                onSelectAllClick={handleSelectAllClick}
+                rowCount={paginatedDevices.length}
+                showCheckbox={showCheckbox}
+                getColumnLabel={getDeviceColumnLabel}
+                selectAllAriaLabel={t('pages.devices.selectAllDevices')}
+                actionsLabel={t('pages.devices.actions')}
+              />
+              <TableBody>
+                <TableLoader
+                  isLoading={devicesLoading}
+                  isLoadingError={!!devicesError}
+                  hasAnyDataToDisplay={paginatedDevices.length > 0}
+                  colSpan={deviceColumns.length + (showCheckbox ? 2 : 1)}
+                >
+                  {paginatedDevices.map((device, index) => {
+                    const isItemSelected = isSelected(device.id);
+                    const labelId = `enhanced-table-checkbox-${index}`;
+
+                    return (
+                      <TableRow
+                        hover
+                        role="checkbox"
+                        aria-checked={isItemSelected}
+                        tabIndex={-1}
+                        key={device.id}
+                        selected={isItemSelected}
+                        sx={{ cursor: 'pointer' }}
+                      >
+                        {showCheckbox && (
+                          <TableCell padding="checkbox">
+                            <Checkbox
+                              color="primary"
+                              checked={isItemSelected}
+                              inputProps={{
+                                'aria-labelledby': labelId,
+                              }}
+                              onClick={(event) => {
+                                event.stopPropagation();
+                                handleClick(event, device.id);
+                              }}
+                            />
+                          </TableCell>
+                        )}
+                        <TableCell component="th" id={labelId} scope="row">
+                          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                            <Box>
+                              <Typography variant="body2" sx={{ fontWeight: 500 }}>
+                                {device.name}
+                              </Typography>
+                            </Box>
+                          </Box>
+                        </TableCell>
+                        <TableCell>{device.label || '—'}</TableCell>
+                        <TableCell>{device.additionalInfo || '—'}</TableCell>
+                        <TableCell>
+                          {device.type ? (
+                            <Chip
+                              label={device.type}
+                              size="small"
+                              variant="outlined"
+                              sx={{ textTransform: 'capitalize' }}
+                            />
+                          ) : (
+                            '—'
+                          )}
+                        </TableCell>
+                        <TableCell>{getDeviceProfileName(device)}</TableCell>
+                        <TableCell>{getCustomerTitle(device) || '—'}</TableCell>
+                        <TableCell>{formatTimestamp(device.createdTime)}</TableCell>
+                        <TableCell>{formatTimestamp(device.updatedTime)}</TableCell>
+                        <TableCell align="right">
+                          <IconButton size="small" onClick={(event) => handleRowMenuOpen(event, device.id)}>
+                            <MoreVertIcon />
+                          </IconButton>
                         </TableCell>
                       </TableRow>
-                    ) : (
-                      paginatedDevices.map((device, index) => {
-                        const isItemSelected = isSelected(device.id);
-                        const labelId = `enhanced-table-checkbox-${index}`;
-
-                        return (
-                          <TableRow
-                            hover
-                            role="checkbox"
-                            aria-checked={isItemSelected}
-                            tabIndex={-1}
-                            key={device.id}
-                            selected={isItemSelected}
-                            sx={{ cursor: 'pointer' }}
-                          >
-                            {showCheckbox && (
-                              <TableCell padding="checkbox">
-                                <Checkbox
-                                  color="primary"
-                                  checked={isItemSelected}
-                                  inputProps={{
-                                    'aria-labelledby': labelId,
-                                  }}
-                                  onClick={(event) => {
-                                    event.stopPropagation();
-                                    handleClick(event, device.id);
-                                  }}
-                                />
-                              </TableCell>
-                            )}
-                            <TableCell component="th" id={labelId} scope="row">
-                              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                                <Box>
-                                  <Typography variant="body2" sx={{ fontWeight: 500 }}>
-                                    {device.name}
-                                  </Typography>
-                                </Box>
-                              </Box>
-                            </TableCell>
-                            <TableCell>{device.label || '—'}</TableCell>
-                            <TableCell>{device.additionalInfo || '—'}</TableCell>
-                            <TableCell>
-                              {device.type ? (
-                                <Chip
-                                  label={device.type}
-                                  size="small"
-                                  variant="outlined"
-                                  sx={{ textTransform: 'capitalize' }}
-                                />
-                              ) : (
-                                '—'
-                              )}
-                            </TableCell>
-                            <TableCell>{getDeviceProfileName(device)}</TableCell>
-                            <TableCell>{getCustomerTitle(device) || '—'}</TableCell>
-                            <TableCell>{formatTimestamp(device.createdTime)}</TableCell>
-                            <TableCell>{formatTimestamp(device.updatedTime)}</TableCell>
-                            <TableCell align="right">
-                              <IconButton size="small" onClick={(event) => handleRowMenuOpen(event, device.id)}>
-                                <MoreVertIcon />
-                              </IconButton>
-                            </TableCell>
-                          </TableRow>
-                        );
-                      })
-                    )}
-                  </TableBody>
-                </Table>
-              </TableContainer>
-              <TablePagination
-                rowsPerPageOptions={[5, 10, 25]}
-                component="div"
-                count={totalElements}
-                rowsPerPage={rowsPerPage}
-                page={page}
-                onPageChange={handleChangePage}
-                onRowsPerPageChange={handleChangeRowsPerPage}
-                labelRowsPerPage={t('pagination.rowsPerPage')}
-                labelDisplayedRows={({ from, to, count }) => t('pagination.displayedRows', { from, to, count })}
-              />
-            </>
-          )}
+                    );
+                  })}
+                </TableLoader>
+              </TableBody>
+            </Table>
+          </TableContainer>
+          <TablePagination
+            rowsPerPageOptions={[5, 10, 25]}
+            component="div"
+            count={totalElements}
+            rowsPerPage={rowsPerPage}
+            page={page}
+            onPageChange={handleChangePage}
+            onRowsPerPageChange={handleChangeRowsPerPage}
+            labelRowsPerPage={t('pagination.rowsPerPage')}
+            labelDisplayedRows={({ from, to, count }) => t('pagination.displayedRows', { from, to, count })}
+          />
         </Paper>
 
         <Menu anchorEl={rowMenuAnchor} open={Boolean(rowMenuAnchor)} onClose={handleRowMenuClose}>

@@ -7,115 +7,37 @@ import {
   TableBody,
   TableCell,
   TableContainer,
-  TableHead,
   TableRow,
   TablePagination,
   IconButton,
-  CircularProgress,
   Checkbox,
   Menu,
   MenuItem,
   ListItemIcon,
   ListItemText,
 } from '@mui/material';
-import {
-  MoreVert as MoreVertIcon,
-  Visibility as VisibilityIcon,
-  Delete as DeleteIcon,
-} from '@mui/icons-material';
+import { MoreVert as MoreVertIcon, Visibility as VisibilityIcon, Delete as DeleteIcon } from '@mui/icons-material';
 import { useTranslation } from 'react-i18next';
 import { CustomerDetailsModal } from '../components/customers/CustomerDetailsModal';
 import { AddCustomerModal } from '../components/customers/AddCustomerModal';
 import { ErrorBoundary } from '../components/common/ErrorBoundary';
 import { ConfirmationDialog } from '../components/common/ConfirmationDialog';
-import { DataTableToolbar } from '../components/common/DataTable';
+import {
+  DataTableToolbar,
+  DataTableHead,
+  TableLoader,
+  customerColumns,
+  useTableColumnLabels,
+} from '../components/common/DataTable';
 import { useNotification } from '../hooks/useNotification';
 import { useRoleUtils } from '../hooks/useRole';
 import { useGetCustomersQuery, useDeleteCustomerMutation, useSaveCustomerMutation } from '../store/api';
 import type { Customer, CustomerCreateRequest } from '../types/customer';
 
-// Define table head cells for customers
-interface HeadCell {
-  disablePadding: boolean;
-  id: keyof Customer | 'tenant';
-  numeric: boolean;
-}
-
-const headCells: readonly HeadCell[] = [
-  { id: 'title', numeric: false, disablePadding: false },
-  { id: 'name', numeric: false, disablePadding: false },
-  { id: 'email', numeric: false, disablePadding: false },
-  { id: 'phone', numeric: false, disablePadding: false },
-  { id: 'city', numeric: false, disablePadding: false },
-  { id: 'country', numeric: false, disablePadding: false },
-  { id: 'createdTime', numeric: false, disablePadding: false },
-];
-
-interface EnhancedTableProps {
-  numSelected: number;
-  onSelectAllClick: (event: React.ChangeEvent<HTMLInputElement>) => void;
-  rowCount: number;
-}
-
-function EnhancedTableHead(props: EnhancedTableProps & { showCheckbox: boolean }) {
-  const { onSelectAllClick, numSelected, rowCount, showCheckbox } = props;
-  const { t } = useTranslation();
-
-  const getHeaderLabel = (headCell: HeadCell) => {
-    switch (headCell.id) {
-      case 'title':
-        return t('pages.customers.title');
-      case 'name':
-        return t('pages.customers.name');
-      case 'email':
-        return t('pages.customers.email');
-      case 'phone':
-        return t('pages.customers.phone');
-      case 'city':
-        return t('pages.customers.city');
-      case 'country':
-        return t('pages.customers.country');
-      case 'createdTime':
-        return t('pages.customers.createdTime');
-      default:
-        return '####';
-    }
-  };
-
-  return (
-    <TableHead>
-      <TableRow>
-        {showCheckbox && (
-          <TableCell padding="checkbox">
-            <Checkbox
-              color="primary"
-              indeterminate={numSelected > 0 && numSelected < rowCount}
-              checked={rowCount > 0 && numSelected === rowCount}
-              onChange={onSelectAllClick}
-              inputProps={{
-                'aria-label': 'select all customers',
-              }}
-            />
-          </TableCell>
-        )}
-        {headCells.map((headCell) => (
-          <TableCell
-            key={headCell.id}
-            align={headCell.numeric ? 'right' : 'left'}
-            padding={headCell.disablePadding ? 'none' : 'normal'}
-          >
-            {getHeaderLabel(headCell)}
-          </TableCell>
-        ))}
-        <TableCell align="right">Actions</TableCell>
-      </TableRow>
-    </TableHead>
-  );
-}
-
 export const CustomersPage: React.FC = () => {
   const { t } = useTranslation();
   const { showSuccess, showError } = useNotification();
+  const { getCustomerColumnLabel } = useTableColumnLabels();
   const [selectedCustomer, setSelectedCustomer] = useState<Customer | null>(null);
   const [modalOpen, setModalOpen] = useState(false);
   const [addModalOpen, setAddModalOpen] = useState(false);
@@ -168,7 +90,8 @@ export const CustomersPage: React.FC = () => {
   // Pagination is handled by the API, no need for client-side slicing
   const paginatedCustomers = customers;
 
-  // Event handlers
+  // #region Event handlers
+
   const handleSelectAllClick = useCallback(
     (event: React.ChangeEvent<HTMLInputElement>) => {
       if (event.target.checked) {
@@ -326,8 +249,11 @@ export const CustomersPage: React.FC = () => {
     [saveCustomerMutation, showSuccess, showError, t, refetchCustomers],
   );
 
+  // #endregion Event handlers
+
   const isSelected = useCallback((id: string) => selected.indexOf(id) !== -1, [selected]);
 
+  // TODO: Move to utility
   const formatTimestamp = useCallback((timestamp: { seconds: number; nanoseconds: number } | string | number) => {
     try {
       // Handle Firestore timestamp format
@@ -376,35 +302,25 @@ export const CustomersPage: React.FC = () => {
           />
           <TableContainer>
             <Table sx={{ minWidth: 750 }} aria-labelledby="tableTitle" size="small">
-              <EnhancedTableHead
+              <DataTableHead<Customer>
+                columns={customerColumns}
                 numSelected={selected.length}
                 onSelectAllClick={handleSelectAllClick}
                 rowCount={paginatedCustomers.length}
                 showCheckbox={showCheckbox}
+                getColumnLabel={getCustomerColumnLabel}
+                selectAllAriaLabel={t('pages.customers.selectAllCustomers')}
+                actionsLabel={t('common.actions')}
               />
               <TableBody>
-                {customersLoading ? (
-                  <TableRow>
-                    <TableCell colSpan={showCheckbox ? headCells.length + 2 : headCells.length + 1} align="center">
-                      <CircularProgress />
-                    </TableCell>
-                  </TableRow>
-                ) : customersError ? (
-                  <TableRow>
-                    <TableCell colSpan={showCheckbox ? headCells.length + 2 : headCells.length + 1} align="center">
-                      <Typography color="error">{t('pages.customers.loadError')}</Typography>
-                    </TableCell>
-                  </TableRow>
-                ) : paginatedCustomers.length === 0 ? (
-                  <TableRow>
-                    <TableCell colSpan={showCheckbox ? headCells.length + 2 : headCells.length + 1} align="center">
-                      <Typography color="text.secondary">
-                        {searchTerm ? t('pages.customers.noCustomersFound') : t('pages.customers.noCustomersMessage')}
-                      </Typography>
-                    </TableCell>
-                  </TableRow>
-                ) : (
-                  paginatedCustomers.map((customer) => {
+                <TableLoader
+                  isLoading={customersLoading}
+                  isLoadingError={!!customersError}
+                  hasAnyDataToDisplay={paginatedCustomers.length > 0}
+                  noDataText={t('pages.customers.noCustomers')}
+                  colSpan={customerColumns.length + (showCheckbox ? 2 : 1)}
+                >
+                  {paginatedCustomers.map((customer) => {
                     const isItemSelected = isSelected(customer.id);
                     const labelId = `enhanced-table-checkbox-${customer.id}`;
 
@@ -445,8 +361,8 @@ export const CustomersPage: React.FC = () => {
                         </TableCell>
                       </TableRow>
                     );
-                  })
-                )}
+                  })}
+                </TableLoader>
               </TableBody>
             </Table>
           </TableContainer>
@@ -478,11 +394,7 @@ export const CustomersPage: React.FC = () => {
 
         <CustomerDetailsModal open={modalOpen} onClose={handleModalClose} customer={selectedCustomer} />
 
-        <AddCustomerModal
-          open={addModalOpen}
-          onClose={handleAddModalClose}
-          onSave={handleAddCustomerSave}
-        />
+        <AddCustomerModal open={addModalOpen} onClose={handleAddModalClose} onSave={handleAddCustomerSave} />
 
         <ConfirmationDialog
           open={deleteConfirmOpen}

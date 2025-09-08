@@ -7,7 +7,6 @@ import {
   TableBody,
   TableCell,
   TableContainer,
-  TableHead,
   TableRow,
   TablePagination,
   Checkbox,
@@ -16,107 +15,33 @@ import {
   Menu,
   MenuItem,
 } from '@mui/material';
-import {
-  MoreVert as MoreVertIcon,
-  Visibility as VisibilityIcon,
-  Delete as DeleteIcon,
-} from '@mui/icons-material';
+import { MoreVert as MoreVertIcon, Visibility as VisibilityIcon, Delete as DeleteIcon } from '@mui/icons-material';
 import { useSearchParams } from 'react-router-dom';
 import { useGetUsersQuery, useDeleteUserMutation, useGetCustomersQuery } from '../store/api';
 import { useNotification } from '../hooks/useNotification';
 import { useRoleUtils } from '../hooks/useRole';
 import { useAppSelector } from '../store';
 import { ConfirmationDialog, ErrorBoundary } from '../components/common';
-import { DataTableToolbar, type FilterDefinition } from '../components/common/DataTable';
+import {
+  DataTableToolbar,
+  DataTableHead,
+  TableLoader,
+  userColumns,
+  useTableColumnLabels,
+  type FilterDefinition,
+} from '../components/common/DataTable';
 import { AddUserModal } from '../components/users/AddUserModal';
 import { UserDetailsModal } from '../components/users/UserDetailsModal';
 import type { User } from '../types/user';
-
-interface HeadCell {
-  disablePadding: boolean;
-  id: keyof User | 'customer';
-  numeric: boolean;
-}
-
-const headCells: readonly HeadCell[] = [
-  { id: 'firstName', numeric: false, disablePadding: false },
-  { id: 'lastName', numeric: false, disablePadding: false },
-  { id: 'email', numeric: false, disablePadding: false },
-  { id: 'role', numeric: false, disablePadding: false },
-  { id: 'customer', numeric: false, disablePadding: false },
-  { id: 'phone', numeric: false, disablePadding: false },
-  { id: 'createdTime', numeric: false, disablePadding: false },
-];
-
-interface EnhancedTableProps {
-  numSelected: number;
-  onSelectAllClick: (event: React.ChangeEvent<HTMLInputElement>) => void;
-  rowCount: number;
-}
-
-function EnhancedTableHead(props: EnhancedTableProps & { showCheckbox: boolean }) {
-  const { onSelectAllClick, numSelected, rowCount, showCheckbox } = props;
-  const { t } = useTranslation();
-
-  const getHeaderLabel = (headCell: HeadCell) => {
-    switch (headCell.id) {
-      case 'firstName':
-        return t('pages.users.table.firstName');
-      case 'lastName':
-        return t('pages.users.table.lastName');
-      case 'email':
-        return t('pages.users.table.email');
-      case 'role':
-        return t('pages.users.table.role');
-      case 'customer':
-        return t('pages.users.table.customer');
-      case 'phone':
-        return t('pages.users.table.phone');
-      case 'createdTime':
-        return t('common.createdTime');
-      default:
-        return headCell.id;
-    }
-  };
-
-  return (
-    <TableHead>
-      <TableRow>
-        {showCheckbox && (
-          <TableCell padding="checkbox">
-            <Checkbox
-              color="primary"
-              indeterminate={numSelected > 0 && numSelected < rowCount}
-              checked={rowCount > 0 && numSelected === rowCount}
-              onChange={onSelectAllClick}
-              inputProps={{
-                'aria-label': 'select all users',
-              }}
-            />
-          </TableCell>
-        )}
-        {headCells.map((headCell) => (
-          <TableCell
-            key={headCell.id}
-            align={headCell.numeric ? 'right' : 'left'}
-            padding={headCell.disablePadding ? 'none' : 'normal'}
-          >
-            {getHeaderLabel(headCell)}
-          </TableCell>
-        ))}
-        <TableCell align="center">{t('common.actions')}</TableCell>
-      </TableRow>
-    </TableHead>
-  );
-}
 
 export const UsersPage: React.FC = () => {
   const { t } = useTranslation();
   const { showSuccess, showError } = useNotification();
   const { canManageUsers, canManageCustomers } = useRoleUtils();
+  const { getUserColumnLabel } = useTableColumnLabels();
   const customers = useAppSelector((state) => state.customers.customers);
   const [searchParams, setSearchParams] = useSearchParams();
-  
+
   const [selectedUser, setSelectedUser] = useState<User | null>(null);
   const [modalOpen, setModalOpen] = useState(false);
   const [addModalOpen, setAddModalOpen] = useState(false);
@@ -169,6 +94,7 @@ export const UsersPage: React.FC = () => {
   const {
     data: usersData,
     error: usersError,
+    isLoading: usersLoading,
     refetch: refetchUsers,
   } = useGetUsersQuery({
     page: page + 1, // API is 1-indexed, UI is 0-indexed
@@ -178,28 +104,29 @@ export const UsersPage: React.FC = () => {
   });
 
   // Only fetch customers if user has permission to manage customers
-  const { 
-    data: customersData
-  } = useGetCustomersQuery({
-    page: 1,
-    limit: 100, // Get all customers for dropdown
-  }, {
-    skip: !canManageCustomers, // Only fetch if user can manage customers
-  });
-  
+  const { data: customersData } = useGetCustomersQuery(
+    {
+      page: 1,
+      limit: 100, // Get all customers for dropdown
+    },
+    {
+      skip: !canManageCustomers, // Only fetch if user can manage customers
+    },
+  );
+
   const [deleteUser] = useDeleteUserMutation();
 
   // Memoized calculations
   const users = useMemo(() => usersData?.users || [], [usersData]);
   const totalCount = useMemo(() => usersData?.totalElements || 0, [usersData]);
-  
+
   // Prepare customer lookup
   const customerMap = useMemo(() => {
     const map = new Map<string, string>();
-    customersData?.customers?.forEach(customer => {
+    customersData?.customers?.forEach((customer) => {
       map.set(customer.id, customer.title);
     });
-    customers.forEach(customer => {
+    customers.forEach((customer) => {
       map.set(customer.id, customer.title);
     });
     return map;
@@ -211,17 +138,12 @@ export const UsersPage: React.FC = () => {
     if (!canManageCustomers) {
       return [];
     }
-    
-    const allCustomers = [
-      ...(customersData?.customers || []),
-      ...customers,
-    ];
-    
-    const uniqueCustomers = Array.from(
-      new Map(allCustomers.map(c => [c.id, c])).values()
-    );
-    
-    return uniqueCustomers.map(customer => ({
+
+    const allCustomers = [...(customersData?.customers || []), ...customers];
+
+    const uniqueCustomers = Array.from(new Map(allCustomers.map((c) => [c.id, c])).values());
+
+    return uniqueCustomers.map((customer) => ({
       id: customer.id,
       title: customer.title,
     }));
@@ -247,7 +169,8 @@ export const UsersPage: React.FC = () => {
     onChange: handleCustomerFilterChange,
   };
 
-  // Event handlers
+  // #region Event handlers
+
   const handleSelectAllClick = (event: React.ChangeEvent<HTMLInputElement>) => {
     if (event.target.checked) {
       const newSelected = users.map((user) => user.id);
@@ -268,10 +191,7 @@ export const UsersPage: React.FC = () => {
     } else if (selectedIndex === selected.length - 1) {
       newSelected = newSelected.concat(selected.slice(0, -1));
     } else if (selectedIndex > 0) {
-      newSelected = newSelected.concat(
-        selected.slice(0, selectedIndex),
-        selected.slice(selectedIndex + 1),
-      );
+      newSelected = newSelected.concat(selected.slice(0, selectedIndex), selected.slice(selectedIndex + 1));
     }
     setSelected(newSelected);
   };
@@ -297,7 +217,7 @@ export const UsersPage: React.FC = () => {
   };
 
   const handleViewUser = () => {
-    const user = users.find(u => u.id === selectedRowId);
+    const user = users.find((u) => u.id === selectedRowId);
     if (user) {
       setSelectedUser(user);
       setModalOpen(true);
@@ -306,7 +226,7 @@ export const UsersPage: React.FC = () => {
   };
 
   const handleDeleteUser = () => {
-    const user = users.find(u => u.id === selectedRowId);
+    const user = users.find((u) => u.id === selectedRowId);
     if (user) {
       setUserToDelete(user);
       setDeleteConfirmOpen(true);
@@ -335,7 +255,7 @@ export const UsersPage: React.FC = () => {
 
   const confirmBulkDelete = async () => {
     try {
-      await Promise.all(selected.map(id => deleteUser(id).unwrap()));
+      await Promise.all(selected.map((id) => deleteUser(id).unwrap()));
       showSuccess(t('pages.users.usersDeleted', { count: selected.length }));
       setBulkDeleteConfirmOpen(false);
       setSelected([]);
@@ -345,6 +265,8 @@ export const UsersPage: React.FC = () => {
       showError(t('pages.users.bulkDeleteError'));
     }
   };
+
+  // #endregion Event handlers
 
   const getRoleName = (role: string) => {
     switch (role) {
@@ -362,16 +284,6 @@ export const UsersPage: React.FC = () => {
   const formatDate = (dateString: string) => {
     return new Date(dateString).toLocaleDateString();
   };
-
-  if (usersError) {
-    return (
-      <Box sx={{ p: 3 }}>
-        <Typography color="error">
-          {t('pages.users.loadError')}
-        </Typography>
-      </Box>
-    );
-  }
 
   return (
     <ErrorBoundary>
@@ -399,67 +311,71 @@ export const UsersPage: React.FC = () => {
           />
           <TableContainer>
             <Table sx={{ minWidth: 750 }} aria-labelledby="tableTitle" size="small">
-              <EnhancedTableHead
+              <DataTableHead<User>
+                columns={userColumns}
                 numSelected={selected.length}
                 onSelectAllClick={handleSelectAllClick}
                 rowCount={users.length}
                 showCheckbox={canManageUsers}
+                getColumnLabel={getUserColumnLabel}
+                selectAllAriaLabel={t('pages.users.selectAllUsers')}
+                actionsLabel={t('common.actions')}
               />
               <TableBody>
-                {users.map((user, index) => {
-                  const isItemSelected = selected.indexOf(user.id) !== -1;
-                  const labelId = `enhanced-table-checkbox-${index}`;
-                  const customerName = user.customerId ? customerMap.get(user.customerId) : undefined;
+                <TableLoader
+                  isLoading={usersLoading}
+                  isLoadingError={!!usersError}
+                  hasAnyDataToDisplay={users.length > 0}
+                  colSpan={userColumns.length + (canManageUsers ? 2 : 1)}
+                >
+                  {users.map((user, index) => {
+                    const isItemSelected = selected.indexOf(user.id) !== -1;
+                    const labelId = `enhanced-table-checkbox-${index}`;
+                    const customerName = user.customerId ? customerMap.get(user.customerId) : undefined;
 
-                  return (
-                    <TableRow
-                      hover
-                      role="checkbox"
-                      aria-checked={isItemSelected}
-                      tabIndex={-1}
-                      key={user.id}
-                      selected={isItemSelected}
-                      sx={{ cursor: 'default' }}
-                    >
-                      {canManageUsers && (
-                        <TableCell padding="checkbox">
-                          <Checkbox
-                            color="primary"
-                            checked={isItemSelected}
-                            inputProps={{
-                              'aria-labelledby': labelId,
-                            }}
-                            onClick={(event) => {
-                              event.stopPropagation();
-                              handleClick(event, user.id);
-                            }}
-                          />
+                    return (
+                      <TableRow
+                        hover
+                        role="checkbox"
+                        aria-checked={isItemSelected}
+                        tabIndex={-1}
+                        key={user.id}
+                        selected={isItemSelected}
+                        sx={{ cursor: 'default' }}
+                      >
+                        {canManageUsers && (
+                          <TableCell padding="checkbox">
+                            <Checkbox
+                              color="primary"
+                              checked={isItemSelected}
+                              inputProps={{
+                                'aria-labelledby': labelId,
+                              }}
+                              onClick={(event) => {
+                                event.stopPropagation();
+                                handleClick(event, user.id);
+                              }}
+                            />
+                          </TableCell>
+                        )}
+                        <TableCell component="th" id={labelId} scope="row" padding="normal">
+                          {user.firstName}
                         </TableCell>
-                      )}
-                      <TableCell component="th" id={labelId} scope="row" padding="normal">
-                        {user.firstName}
-                      </TableCell>
-                      <TableCell>{user.lastName}</TableCell>
-                      <TableCell>{user.email}</TableCell>
-                      <TableCell>
-                        {getRoleName(user.role)}
-                      </TableCell>
-                      <TableCell>
-                        {customerName || '—'}
-                      </TableCell>
-                      <TableCell>{user.phone || '—'}</TableCell>
-                      <TableCell>{formatDate(user.createdTime)}</TableCell>
-                      <TableCell align="center">
-                        <IconButton
-                          size="small"
-                          onClick={(event) => handleMenuOpen(event, user.id)}
-                        >
-                          <MoreVertIcon />
-                        </IconButton>
-                      </TableCell>
-                    </TableRow>
-                  );
-                })}
+                        <TableCell>{user.lastName}</TableCell>
+                        <TableCell>{user.email}</TableCell>
+                        <TableCell>{getRoleName(user.role)}</TableCell>
+                        <TableCell>{customerName || '—'}</TableCell>
+                        <TableCell>{user.phone || '—'}</TableCell>
+                        <TableCell>{formatDate(user.createdTime)}</TableCell>
+                        <TableCell align="center">
+                          <IconButton size="small" onClick={(event) => handleMenuOpen(event, user.id)}>
+                            <MoreVertIcon />
+                          </IconButton>
+                        </TableCell>
+                      </TableRow>
+                    );
+                  })}
+                </TableLoader>
               </TableBody>
             </Table>
           </TableContainer>
@@ -475,11 +391,7 @@ export const UsersPage: React.FC = () => {
         </Paper>
 
         {/* Row Menu */}
-        <Menu
-          anchorEl={rowMenuAnchor}
-          open={Boolean(rowMenuAnchor)}
-          onClose={handleMenuClose}
-        >
+        <Menu anchorEl={rowMenuAnchor} open={Boolean(rowMenuAnchor)} onClose={handleMenuClose}>
           <MenuItem onClick={handleViewUser}>
             <VisibilityIcon sx={{ mr: 1 }} />
             {t('pages.users.viewDetails')}

@@ -7,7 +7,6 @@ import {
   TableBody,
   TableCell,
   TableContainer,
-  TableHead,
   TablePagination,
   TableRow,
   Checkbox,
@@ -15,106 +14,28 @@ import {
   Menu,
   MenuItem,
   Alert,
-  CircularProgress,
 } from '@mui/material';
-import {
-  MoreVert as MoreVertIcon,
-  Visibility as ViewIcon,
-  Delete as DeleteIcon,
-} from '@mui/icons-material';
+import { MoreVert as MoreVertIcon, Visibility as ViewIcon, Delete as DeleteIcon } from '@mui/icons-material';
 import { useTranslation } from 'react-i18next';
 import { TenantDetailsModal } from '../components/tenants/TenantDetailsModal';
 import { AddTenantModal } from '../components/tenants/AddTenantModal';
 import { ErrorBoundary } from '../components/common/ErrorBoundary';
 import { ConfirmationDialog } from '../components/common/ConfirmationDialog';
-import { DataTableToolbar } from '../components/common/DataTable';
+import {
+  DataTableToolbar,
+  DataTableHead,
+  TableLoader,
+  tenantColumns,
+  useTableColumnLabels,
+} from '../components/common/DataTable';
 import { useNotification } from '../hooks/useNotification';
-import { 
-  useGetTenantsQuery, 
-  useDeleteTenantMutation,
-  useSaveTenantMutation 
-} from '../store/api';
+import { useGetTenantsQuery, useDeleteTenantMutation, useSaveTenantMutation } from '../store/api';
 import type { Tenant } from '../types/tenant';
-
-interface HeadCell {
-  disablePadding: boolean;
-  id: keyof Tenant;
-  numeric: boolean;
-}
-
-const headCells: readonly HeadCell[] = [
-  { id: 'title', numeric: false, disablePadding: false },
-  { id: 'email', numeric: false, disablePadding: false },
-  { id: 'phone', numeric: false, disablePadding: false },
-  { id: 'city', numeric: false, disablePadding: false },
-  { id: 'state', numeric: false, disablePadding: false },
-  { id: 'country', numeric: false, disablePadding: false },
-  { id: 'createdTime', numeric: false, disablePadding: false },
-];
-
-interface EnhancedTableProps {
-  numSelected: number;
-  onSelectAllClick: (event: React.ChangeEvent<HTMLInputElement>) => void;
-  rowCount: number;
-}
-
-function EnhancedTableHead(props: EnhancedTableProps) {
-  const { onSelectAllClick, numSelected, rowCount } = props;
-  const { t } = useTranslation();
-
-  const getHeaderLabel = (headCell: HeadCell) => {
-    switch (headCell.id) {
-      case 'title':
-        return t('pages.tenants.title_field');
-      case 'email':
-        return t('pages.tenants.email');
-      case 'phone':
-        return t('pages.tenants.phone');
-      case 'city':
-        return t('pages.tenants.city');
-      case 'state':
-        return t('pages.tenants.state');
-      case 'country':
-        return t('pages.tenants.country');
-      case 'createdTime':
-        return t('pages.tenants.createdTime');
-      default:
-        return '####';
-    }
-  };
-
-  return (
-    <TableHead>
-      <TableRow>
-        <TableCell padding="checkbox">
-          <Checkbox
-            color="primary"
-            indeterminate={numSelected > 0 && numSelected < rowCount}
-            checked={rowCount > 0 && numSelected === rowCount}
-            onChange={onSelectAllClick}
-            inputProps={{
-              'aria-label': t('pages.tenants.selectAllTenants'),
-            }}
-          />
-        </TableCell>
-        {headCells.map((headCell) => (
-          <TableCell
-            key={headCell.id}
-            align={headCell.numeric ? 'right' : 'left'}
-            padding={headCell.disablePadding ? 'none' : 'normal'}
-          >
-            {getHeaderLabel(headCell)}
-          </TableCell>
-        ))}
-        <TableCell align="right">{t('pages.tenants.actions')}</TableCell>
-      </TableRow>
-    </TableHead>
-  );
-}
 
 export const TenantsPage: React.FC = () => {
   const { t } = useTranslation();
   const { showSuccess, showError } = useNotification();
+  const { getTenantColumnLabel } = useTableColumnLabels();
   const [selectedTenant, setSelectedTenant] = useState<Tenant | null>(null);
   const [modalOpen, setModalOpen] = useState(false);
   const [addModalOpen, setAddModalOpen] = useState(false);
@@ -168,7 +89,7 @@ export const TenantsPage: React.FC = () => {
     return tenants.slice(start, start + rowsPerPage);
   }, [tenants, page, rowsPerPage]);
 
-  // Event handlers
+  // #region Event handlers
   const handleSelectAllClick = useCallback(
     (event: React.ChangeEvent<HTMLInputElement>) => {
       if (event.target.checked) {
@@ -228,12 +149,12 @@ export const TenantsPage: React.FC = () => {
   const handleBulkDeleteConfirm = useCallback(async () => {
     try {
       const deletedCount = selected.length;
-      
+
       // Delete tenants one by one
       for (const tenantId of selected) {
         await deleteTenantMutation(tenantId).unwrap();
       }
-      
+
       setSelected([]);
       showSuccess(t('pages.tenants.tenantsDeleted', { count: deletedCount }));
       setBulkDeleteConfirmOpen(false);
@@ -322,6 +243,7 @@ export const TenantsPage: React.FC = () => {
     setDeleteConfirmOpen(false);
     setTenantToDelete(null);
   }, []);
+  // #endregion Event handlers
 
   const isSelected = useCallback((id: string) => selected.indexOf(id) !== -1, [selected]);
 
@@ -351,40 +273,26 @@ export const TenantsPage: React.FC = () => {
             onDeleteSelected={handleDeleteSelected}
             onAdd={handleAddTenant}
           />
-
-          {tenantsError && (
-            <Alert severity="error" sx={{ m: 2 }}>
-              {t('pages.tenants.loadError')}
-            </Alert>
-          )}
-
           <TableContainer>
             <Table sx={{ minWidth: 750 }} aria-labelledby="tableTitle" size="small">
-              <EnhancedTableHead
+              <DataTableHead<Tenant>
+                columns={tenantColumns}
                 numSelected={selected.length}
                 onSelectAllClick={handleSelectAllClick}
                 rowCount={paginatedTenants.length}
+                showCheckbox={true}
+                getColumnLabel={getTenantColumnLabel}
+                selectAllAriaLabel={t('pages.tenants.selectAllTenants')}
+                actionsLabel={t('pages.tenants.actions')}
               />
               <TableBody>
-                {tenantsLoading ? (
-                  <TableRow>
-                    <TableCell colSpan={9} align="center" sx={{ py: 4 }}>
-                      <CircularProgress size={40} />
-                      <Typography variant="body2" color="text.secondary" sx={{ mt: 2 }}>
-                        {t('common.loading')}...
-                      </Typography>
-                    </TableCell>
-                  </TableRow>
-                ) : paginatedTenants.length === 0 ? (
-                  <TableRow>
-                    <TableCell colSpan={9} align="center" sx={{ py: 4 }}>
-                      <Typography color="text.secondary">
-                        {searchTerm ? t('pages.tenants.noSearchResults') : t('common.noDataFound')}
-                      </Typography>
-                    </TableCell>
-                  </TableRow>
-                ) : (
-                  paginatedTenants.map((tenant, index) => {
+                <TableLoader
+                  isLoading={tenantsLoading}
+                  isLoadingError={!!tenantsError}
+                  hasAnyDataToDisplay={tenants.length > 0}
+                  colSpan={tenantColumns.length + 2}
+                >
+                  {paginatedTenants.map((tenant, index) => {
                     const isItemSelected = isSelected(tenant.id);
                     const labelId = `enhanced-table-checkbox-${index}`;
 
@@ -434,8 +342,8 @@ export const TenantsPage: React.FC = () => {
                         </TableCell>
                       </TableRow>
                     );
-                  })
-                )}
+                  })}
+                </TableLoader>
               </TableBody>
             </Table>
           </TableContainer>
