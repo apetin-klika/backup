@@ -4,19 +4,14 @@ import {
   Box,
   Paper,
   Table,
-  TableBody,
-  TableCell,
   TableContainer,
-  TableRow,
   TablePagination,
-  IconButton,
-  Checkbox,
   Menu,
   MenuItem,
   ListItemIcon,
   ListItemText,
 } from '@mui/material';
-import { MoreVert as MoreVertIcon, Visibility as VisibilityIcon, Delete as DeleteIcon } from '@mui/icons-material';
+import { Visibility as VisibilityIcon, Delete as DeleteIcon } from '@mui/icons-material';
 import { useTranslation } from 'react-i18next';
 import { CustomerDetailsModal } from '../components/customers/CustomerDetailsModal';
 import { AddCustomerModal } from '../components/customers/AddCustomerModal';
@@ -25,9 +20,10 @@ import { ConfirmationDialog } from '../components/common/ConfirmationDialog';
 import {
   DataTableToolbar,
   DataTableHead,
-  TableLoader,
+  DataTableBody,
   customerColumns,
   useTableColumnLabels,
+  createCustomerCellRenderer,
 } from '../components/common/DataTable';
 import { useNotification } from '../hooks/useNotification';
 import { useRoleUtils } from '../hooks/useRole';
@@ -105,7 +101,7 @@ export const CustomersPage: React.FC = () => {
   );
 
   const handleCheckboxChange = useCallback(
-    (_event: React.ChangeEvent<HTMLInputElement>, id: string) => {
+    (_event: React.MouseEvent<unknown>, id: string) => {
       const selectedIndex = selected.indexOf(id);
       let newSelected: readonly string[] = [];
 
@@ -251,8 +247,6 @@ export const CustomersPage: React.FC = () => {
 
   // #endregion Event handlers
 
-  const isSelected = useCallback((id: string) => selected.indexOf(id) !== -1, [selected]);
-
   // TODO: Move to utility
   const formatTimestamp = useCallback((timestamp: { seconds: number; nanoseconds: number } | string | number) => {
     try {
@@ -277,6 +271,9 @@ export const CustomersPage: React.FC = () => {
 
   const { isTenantAdmin } = useRoleUtils();
   const showCheckbox = isTenantAdmin();
+
+  // Create cell renderer function
+  const renderCustomerCell = createCustomerCellRenderer(formatTimestamp);
 
   return (
     <ErrorBoundary>
@@ -312,58 +309,20 @@ export const CustomersPage: React.FC = () => {
                 selectAllAriaLabel={t('pages.customers.selectAllCustomers')}
                 actionsLabel={t('common.actions')}
               />
-              <TableBody>
-                <TableLoader
-                  isLoading={customersLoading}
-                  isLoadingError={!!customersError}
-                  hasAnyDataToDisplay={paginatedCustomers.length > 0}
-                  noDataText={t('pages.customers.noCustomers')}
-                  colSpan={customerColumns.length + (showCheckbox ? 2 : 1)}
-                >
-                  {paginatedCustomers.map((customer) => {
-                    const isItemSelected = isSelected(customer.id);
-                    const labelId = `enhanced-table-checkbox-${customer.id}`;
-
-                    return (
-                      <TableRow
-                        hover
-                        role="checkbox"
-                        aria-checked={isItemSelected}
-                        tabIndex={-1}
-                        key={customer.id}
-                        selected={isItemSelected}
-                      >
-                        {showCheckbox && (
-                          <TableCell padding="checkbox">
-                            <Checkbox
-                              color="primary"
-                              checked={isItemSelected}
-                              onChange={(event) => handleCheckboxChange(event, customer.id)}
-                              inputProps={{
-                                'aria-labelledby': labelId,
-                              }}
-                            />
-                          </TableCell>
-                        )}
-                        <TableCell component="th" id={labelId} scope="row" padding="normal">
-                          {customer.title || '—'}
-                        </TableCell>
-                        <TableCell>{customer.name || '—'}</TableCell>
-                        <TableCell>{customer.email || '—'}</TableCell>
-                        <TableCell>{customer.phone || '—'}</TableCell>
-                        <TableCell>{customer.city || '—'}</TableCell>
-                        <TableCell>{customer.country || '—'}</TableCell>
-                        <TableCell>{formatTimestamp(customer.createdTime)}</TableCell>
-                        <TableCell align="right">
-                          <IconButton size="small" onClick={(event) => handleRowMenuOpen(event, customer.id)}>
-                            <MoreVertIcon />
-                          </IconButton>
-                        </TableCell>
-                      </TableRow>
-                    );
-                  })}
-                </TableLoader>
-              </TableBody>
+              <DataTableBody<Customer>
+                data={paginatedCustomers}
+                columns={customerColumns}
+                showCheckbox={showCheckbox}
+                selected={selected}
+                onCheckboxClick={handleCheckboxChange}
+                onRowMenuClick={handleRowMenuOpen}
+                getItemId={(customer) => customer.id}
+                renderCell={renderCustomerCell}
+                showActions={true}
+                isLoading={customersLoading}
+                isError={!!customersError}
+                noDataText={t('pages.customers.noCustomers')}
+              />
             </Table>
           </TableContainer>
           <TablePagination

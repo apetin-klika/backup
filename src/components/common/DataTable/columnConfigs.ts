@@ -97,10 +97,14 @@ export function useTableColumnLabels() {
         return t('pages.tenants.name');
       case 'email':
         return t('pages.tenants.email');
+      case 'address':
+        return t('pages.tenants.address');
       case 'phone':
         return t('pages.tenants.phone');
       case 'city':
         return t('pages.tenants.city');
+      case 'state':
+        return t('pages.tenants.state');
       case 'country':
         return t('pages.tenants.country');
       case 'createdTime':
@@ -144,6 +148,15 @@ export const userColumns: ColumnDefinition<User>[] = [
   { id: 'createdTime', numeric: false, disablePadding: false },
 ];
 
+export const userForSysAdminColumns: ColumnDefinition<User>[] = [
+  { id: 'firstName', numeric: false, disablePadding: false },
+  { id: 'lastName', numeric: false, disablePadding: false },
+  { id: 'email', numeric: false, disablePadding: false },
+  { id: 'role', numeric: false, disablePadding: false },
+  { id: 'phone', numeric: false, disablePadding: false },
+  { id: 'createdTime', numeric: false, disablePadding: false },
+];
+
 // Device table columns
 export const deviceColumns: ColumnDefinition<Device>[] = [
   { id: 'name', numeric: false, disablePadding: false },
@@ -159,10 +172,11 @@ export const deviceColumns: ColumnDefinition<Device>[] = [
 // Tenant table columns
 export const tenantColumns: ColumnDefinition<Tenant>[] = [
   { id: 'title', numeric: false, disablePadding: false },
-  { id: 'name', numeric: false, disablePadding: false },
   { id: 'email', numeric: false, disablePadding: false },
   { id: 'phone', numeric: false, disablePadding: false },
+  { id: 'address', numeric: false, disablePadding: false },
   { id: 'city', numeric: false, disablePadding: false },
+  { id: 'state', numeric: false, disablePadding: false },
   { id: 'country', numeric: false, disablePadding: false },
   { id: 'createdTime', numeric: false, disablePadding: false },
 ];

@@ -36,6 +36,22 @@ export const DataTableToolbar: React.FC<DataTableToolbarProps> = ({
   showAddButton = true,
 }) => {
 
+  const filterContent = filters.map((filter) => (
+    <FormControl key={filter.id} size="small" sx={{ minWidth: 200, flex: { xs: 1, sm: 0 } }}>
+      <InputLabel>{filter.label}</InputLabel>
+      <Select value={filter.value} label={filter.label} onChange={(e) => filter.onChange(e.target.value)}>
+        <MenuItem value="">
+          <em>{filter.placeholder}</em>
+        </MenuItem>
+        {filter.options.map((option) => (
+          <MenuItem key={option.id} value={option.id}>
+            {option.title}
+          </MenuItem>
+        ))}
+      </Select>
+    </FormControl>
+  ));
+
   return (
     <Toolbar
       sx={{
@@ -85,25 +101,7 @@ export const DataTableToolbar: React.FC<DataTableToolbarProps> = ({
             />
             
             {/* Render filters for desktop */}
-            {filters.map((filter) => (
-              <FormControl key={filter.id} size="small" sx={{ minWidth: 180 }}>
-                <InputLabel>{filter.label}</InputLabel>
-                <Select
-                  value={filter.value}
-                  label={filter.label}
-                  onChange={(e) => filter.onChange(e.target.value)}
-                >
-                  <MenuItem value="">
-                    <em>{filter.placeholder}</em>
-                  </MenuItem>
-                  {filter.options.map((option) => (
-                    <MenuItem key={option.id} value={option.id}>
-                      {option.title}
-                    </MenuItem>
-                  ))}
-                </Select>
-              </FormControl>
-            ))}
+            {filterContent}
           </Box>
 
           {/* Mobile layout: Search + Add on first line, Filters on second line */}
@@ -144,29 +142,11 @@ export const DataTableToolbar: React.FC<DataTableToolbarProps> = ({
                 </Tooltip>
               )}
             </Box>
-            
-            {/* Second row: Filters */}
+
+            {/* Second row: Filters for Mobile */}
             {filters.length > 0 && (
               <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap' }}>
-                {filters.map((filter) => (
-                  <FormControl key={filter.id} size="small" sx={{ minWidth: 150, flex: 1 }}>
-                    <InputLabel>{filter.label}</InputLabel>
-                    <Select
-                      value={filter.value}
-                      label={filter.label}
-                      onChange={(e) => filter.onChange(e.target.value)}
-                    >
-                      <MenuItem value="">
-                        <em>{filter.placeholder}</em>
-                      </MenuItem>
-                      {filter.options.map((option) => (
-                        <MenuItem key={option.id} value={option.id}>
-                          {option.title}
-                        </MenuItem>
-                      ))}
-                    </Select>
-                  </FormControl>
-                ))}
+                {filterContent}
               </Box>
             )}
           </Box>

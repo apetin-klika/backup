@@ -4,18 +4,13 @@ import {
   Box,
   Paper,
   Table,
-  TableBody,
-  TableCell,
   TableContainer,
-  TableRow,
   TablePagination,
-  Checkbox,
-  IconButton,
   Typography,
   Menu,
   MenuItem,
 } from '@mui/material';
-import { MoreVert as MoreVertIcon, Visibility as VisibilityIcon, Delete as DeleteIcon } from '@mui/icons-material';
+import { Visibility as VisibilityIcon, Delete as DeleteIcon } from '@mui/icons-material';
 import { useSearchParams } from 'react-router-dom';
 import { useGetUsersQuery, useDeleteUserMutation, useGetCustomersQuery } from '../store/api';
 import { useNotification } from '../hooks/useNotification';
@@ -25,9 +20,11 @@ import { ConfirmationDialog, ErrorBoundary } from '../components/common';
 import {
   DataTableToolbar,
   DataTableHead,
-  TableLoader,
+  DataTableBody,
   userColumns,
+  userForSysAdminColumns,
   useTableColumnLabels,
+  createUserCellRenderer,
   type FilterDefinition,
 } from '../components/common/DataTable';
 import { AddUserModal } from '../components/users/AddUserModal';
@@ -160,14 +157,16 @@ export const UsersPage: React.FC = () => {
   };
 
   // Customer filter definition for DataTableToolbar
-  const customerFilterDef: FilterDefinition = {
+  const customerFilterDef: FilterDefinition | undefined = canManageCustomers ? {
     id: 'customer',
     label: t('common.filterByCustomer'),
     placeholder: t('common.allCustomers'),
     value: customerFilter,
     options: availableCustomers,
     onChange: handleCustomerFilterChange,
-  };
+  } : undefined;
+
+  const filterDefinitions = customerFilterDef ? [customerFilterDef] : [];
 
   // #region Event handlers
 
@@ -285,6 +284,10 @@ export const UsersPage: React.FC = () => {
     return new Date(dateString).toLocaleDateString();
   };
 
+  // Create cell renderer function
+  const renderUserCell = createUserCellRenderer(getRoleName, customerMap, formatDate);
+  const columnsToUse = canManageCustomers ? userColumns : userForSysAdminColumns;
+
   return (
     <ErrorBoundary>
       <Box>
@@ -306,13 +309,13 @@ export const UsersPage: React.FC = () => {
             numSelected={selected.length}
             onDeleteSelected={handleBulkDelete}
             onAdd={() => setAddModalOpen(true)}
-            filters={[customerFilterDef]}
+            filters={filterDefinitions}
             showAddButton={canManageUsers}
           />
           <TableContainer>
             <Table sx={{ minWidth: 750 }} aria-labelledby="tableTitle" size="small">
               <DataTableHead<User>
-                columns={userColumns}
+                columns={columnsToUse}
                 numSelected={selected.length}
                 onSelectAllClick={handleSelectAllClick}
                 rowCount={users.length}
@@ -321,62 +324,20 @@ export const UsersPage: React.FC = () => {
                 selectAllAriaLabel={t('pages.users.selectAllUsers')}
                 actionsLabel={t('common.actions')}
               />
-              <TableBody>
-                <TableLoader
-                  isLoading={usersLoading}
-                  isLoadingError={!!usersError}
-                  hasAnyDataToDisplay={users.length > 0}
-                  colSpan={userColumns.length + (canManageUsers ? 2 : 1)}
-                >
-                  {users.map((user, index) => {
-                    const isItemSelected = selected.indexOf(user.id) !== -1;
-                    const labelId = `enhanced-table-checkbox-${index}`;
-                    const customerName = user.customerId ? customerMap.get(user.customerId) : undefined;
-
-                    return (
-                      <TableRow
-                        hover
-                        role="checkbox"
-                        aria-checked={isItemSelected}
-                        tabIndex={-1}
-                        key={user.id}
-                        selected={isItemSelected}
-                        sx={{ cursor: 'default' }}
-                      >
-                        {canManageUsers && (
-                          <TableCell padding="checkbox">
-                            <Checkbox
-                              color="primary"
-                              checked={isItemSelected}
-                              inputProps={{
-                                'aria-labelledby': labelId,
-                              }}
-                              onClick={(event) => {
-                                event.stopPropagation();
-                                handleClick(event, user.id);
-                              }}
-                            />
-                          </TableCell>
-                        )}
-                        <TableCell component="th" id={labelId} scope="row" padding="normal">
-                          {user.firstName}
-                        </TableCell>
-                        <TableCell>{user.lastName}</TableCell>
-                        <TableCell>{user.email}</TableCell>
-                        <TableCell>{getRoleName(user.role)}</TableCell>
-                        <TableCell>{customerName || '—'}</TableCell>
-                        <TableCell>{user.phone || '—'}</TableCell>
-                        <TableCell>{formatDate(user.createdTime)}</TableCell>
-                        <TableCell align="center">
-                          <IconButton size="small" onClick={(event) => handleMenuOpen(event, user.id)}>
-                            <MoreVertIcon />
-                          </IconButton>
-                        </TableCell>
-                      </TableRow>
-                    );
-                  })}
-                </TableLoader>
-              </TableBody>
+              <DataTableBody<User>
+                data={users}
+                columns={columnsToUse}
+                showCheckbox={canManageUsers}
+                selected={selected}
+                onCheckboxClick={handleClick}
+                onRowMenuClick={handleMenuOpen}
+                getItemId={(user) => user.id}
+                renderCell={renderUserCell}
+                showActions={true}
+                isLoading={usersLoading}
+                isError={!!usersError}
+                noDataText={t('pages.users.noUsersFound')}
+              />
             </Table>
           </TableContainer>
           <TablePagination

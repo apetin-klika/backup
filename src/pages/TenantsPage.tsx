@@ -4,18 +4,12 @@ import {
   Box,
   Paper,
   Table,
-  TableBody,
-  TableCell,
   TableContainer,
   TablePagination,
-  TableRow,
-  Checkbox,
-  IconButton,
   Menu,
   MenuItem,
-  Alert,
 } from '@mui/material';
-import { MoreVert as MoreVertIcon, Visibility as ViewIcon, Delete as DeleteIcon } from '@mui/icons-material';
+import { Visibility as ViewIcon, Delete as DeleteIcon } from '@mui/icons-material';
 import { useTranslation } from 'react-i18next';
 import { TenantDetailsModal } from '../components/tenants/TenantDetailsModal';
 import { AddTenantModal } from '../components/tenants/AddTenantModal';
@@ -24,9 +18,10 @@ import { ConfirmationDialog } from '../components/common/ConfirmationDialog';
 import {
   DataTableToolbar,
   DataTableHead,
-  TableLoader,
+  DataTableBody,
   tenantColumns,
   useTableColumnLabels,
+  createTenantCellRenderer,
 } from '../components/common/DataTable';
 import { useNotification } from '../hooks/useNotification';
 import { useGetTenantsQuery, useDeleteTenantMutation, useSaveTenantMutation } from '../store/api';
@@ -245,11 +240,12 @@ export const TenantsPage: React.FC = () => {
   }, []);
   // #endregion Event handlers
 
-  const isSelected = useCallback((id: string) => selected.indexOf(id) !== -1, [selected]);
-
   const formatTimestamp = useCallback((timestamp: { seconds: number; nanoseconds: number }) => {
     return new Date(timestamp.seconds * 1000).toLocaleDateString();
   }, []);
+
+  // Create cell renderer function
+  const renderTenantCell = createTenantCellRenderer(formatTimestamp);
 
   return (
     <ErrorBoundary>
@@ -285,66 +281,20 @@ export const TenantsPage: React.FC = () => {
                 selectAllAriaLabel={t('pages.tenants.selectAllTenants')}
                 actionsLabel={t('pages.tenants.actions')}
               />
-              <TableBody>
-                <TableLoader
-                  isLoading={tenantsLoading}
-                  isLoadingError={!!tenantsError}
-                  hasAnyDataToDisplay={tenants.length > 0}
-                  colSpan={tenantColumns.length + 2}
-                >
-                  {paginatedTenants.map((tenant, index) => {
-                    const isItemSelected = isSelected(tenant.id);
-                    const labelId = `enhanced-table-checkbox-${index}`;
-
-                    return (
-                      <TableRow
-                        hover
-                        onClick={() => handleTenantClick(tenant)}
-                        role="checkbox"
-                        aria-checked={isItemSelected}
-                        tabIndex={-1}
-                        key={tenant.id}
-                        selected={isItemSelected}
-                        sx={{ cursor: 'pointer' }}
-                      >
-                        <TableCell padding="checkbox">
-                          <Checkbox
-                            color="primary"
-                            checked={isItemSelected}
-                            inputProps={{
-                              'aria-labelledby': labelId,
-                            }}
-                            onClick={(event) => {
-                              event.stopPropagation();
-                              handleClick(event, tenant.id);
-                            }}
-                          />
-                        </TableCell>
-                        <TableCell component="th" id={labelId} scope="row">
-                          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                            <Box>
-                              <Typography variant="body2" sx={{ fontWeight: 500 }}>
-                                {tenant.title}
-                              </Typography>
-                            </Box>
-                          </Box>
-                        </TableCell>
-                        <TableCell>{tenant.email || '—'}</TableCell>
-                        <TableCell>{tenant.phone || '—'}</TableCell>
-                        <TableCell>{tenant.city || '—'}</TableCell>
-                        <TableCell>{tenant.state || '—'}</TableCell>
-                        <TableCell>{tenant.country || '—'}</TableCell>
-                        <TableCell>{formatTimestamp(tenant.createdTime)}</TableCell>
-                        <TableCell align="right">
-                          <IconButton size="small" onClick={(event) => handleRowMenuOpen(event, tenant.id)}>
-                            <MoreVertIcon />
-                          </IconButton>
-                        </TableCell>
-                      </TableRow>
-                    );
-                  })}
-                </TableLoader>
-              </TableBody>
+              <DataTableBody<Tenant>
+                data={paginatedTenants}
+                columns={tenantColumns}
+                showCheckbox={true}
+                selected={selected}
+                onCheckboxClick={handleClick}
+                onRowMenuClick={handleRowMenuOpen}
+                getItemId={(tenant) => tenant.id}
+                renderCell={renderTenantCell}
+                showActions={true}
+                isLoading={tenantsLoading}
+                isError={!!tenantsError}
+                noDataText={t('pages.tenants.noTenants')}
+              />
             </Table>
           </TableContainer>
           <TablePagination

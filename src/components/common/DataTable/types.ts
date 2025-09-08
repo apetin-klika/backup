@@ -64,6 +64,42 @@ export interface DataTableHeadProps<T = any> {
   getColumnLabel?: (columnId: string) => string;
 }
 
+// Props for DataTableBody component
+export interface DataTableBodyProps<T = any> {
+  /** Array of data items to display */
+  data: T[];
+  /** Column definitions for rendering */
+  columns: ColumnDefinition<T>[];
+  /** Whether to show checkboxes for selection */
+  showCheckbox: boolean;
+  /** Array of selected item IDs */
+  selected: readonly string[];
+  /** Callback when a row is clicked for selection */
+  onRowClick?: (event: React.MouseEvent<unknown>, item: T) => void;
+  /** Callback when a checkbox is clicked */
+  onCheckboxClick?: (event: React.MouseEvent<unknown>, id: string) => void;
+  /** Callback when the row menu button is clicked */
+  onRowMenuClick?: (event: React.MouseEvent<HTMLElement>, id: string) => void;
+  /** Function to get the unique ID from an item */
+  getItemId: (item: T) => string;
+  /** Function to render a cell value for a given column */
+  renderCell: (item: T, column: ColumnDefinition<T>) => React.ReactNode;
+  /** Whether to show the actions column */
+  showActions?: boolean;
+  /** Loading state */
+  isLoading: boolean;
+  /** Error state */
+  isError: boolean;
+  /** Custom loading text */
+  loadingText?: string;
+  /** Custom error text */
+  errorText?: string;
+  /** Custom no data text */
+  noDataText?: string;
+  /** Number of columns for loader span calculation */
+  totalColumns?: number;
+}
+
 // Props for TableLoader component
 export interface TableLoaderProps {
   /** Number of columns the loader should span */

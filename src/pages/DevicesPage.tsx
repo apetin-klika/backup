@@ -4,19 +4,12 @@ import {
   Box,
   Paper,
   Table,
-  TableBody,
-  TableCell,
   TableContainer,
   TablePagination,
-  TableRow,
-  Checkbox,
-  IconButton,
-  Chip,
   Menu,
   MenuItem,
 } from '@mui/material';
 import {
-  MoreVert as MoreVertIcon,
   Visibility as ViewIcon,
   PersonAdd as AssignIcon,
   PersonRemove as UnassignIcon,
@@ -30,7 +23,7 @@ import { AddDeviceModal } from '../components/devices/AddDeviceModal';
 import { AssignCustomerModal } from '../components/devices/AssignCustomerModal';
 import { ErrorBoundary } from '../components/common/ErrorBoundary';
 import { ConfirmationDialog } from '../components/common/ConfirmationDialog';
-import { DataTableToolbar, DataTableHead, TableLoader, deviceColumns, useTableColumnLabels, type FilterDefinition } from '../components/common/DataTable';
+import { DataTableToolbar, DataTableHead, DataTableBody, deviceColumns, useTableColumnLabels, createDeviceCellRenderer, type FilterDefinition } from '../components/common/DataTable';
 import { useNotification } from '../hooks/useNotification';
 import { useAppSelector } from '../store';
 import {
@@ -360,8 +353,6 @@ export const DevicesPage: React.FC = () => {
 
   // #endregion Event handlers
 
-  const isSelected = useCallback((id: string) => selected.indexOf(id) !== -1, [selected]);
-
   const formatTimestamp = useCallback((timestamp: { seconds: number; nanoseconds: number }) => {
     return new Date(timestamp.seconds * 1000).toLocaleDateString();
   }, []);
@@ -450,6 +441,12 @@ export const DevicesPage: React.FC = () => {
     return devices.find((device) => device.id === selectedRowId) || null;
   }, [selectedRowId, devices]);
 
+  // Create cell renderer for device table
+  const renderDeviceCell = useMemo(() => 
+    createDeviceCellRenderer(getDeviceProfileName, getCustomerTitle, formatTimestamp),
+    [getDeviceProfileName, getCustomerTitle, formatTimestamp]
+  );
+
   return (
     <ErrorBoundary>
       <Box>
@@ -487,79 +484,19 @@ export const DevicesPage: React.FC = () => {
                 selectAllAriaLabel={t('pages.devices.selectAllDevices')}
                 actionsLabel={t('pages.devices.actions')}
               />
-              <TableBody>
-                <TableLoader
-                  isLoading={devicesLoading}
-                  isLoadingError={!!devicesError}
-                  hasAnyDataToDisplay={paginatedDevices.length > 0}
-                  colSpan={deviceColumns.length + (showCheckbox ? 2 : 1)}
-                >
-                  {paginatedDevices.map((device, index) => {
-                    const isItemSelected = isSelected(device.id);
-                    const labelId = `enhanced-table-checkbox-${index}`;
-
-                    return (
-                      <TableRow
-                        hover
-                        role="checkbox"
-                        aria-checked={isItemSelected}
-                        tabIndex={-1}
-                        key={device.id}
-                        selected={isItemSelected}
-                        sx={{ cursor: 'pointer' }}
-                      >
-                        {showCheckbox && (
-                          <TableCell padding="checkbox">
-                            <Checkbox
-                              color="primary"
-                              checked={isItemSelected}
-                              inputProps={{
-                                'aria-labelledby': labelId,
-                              }}
-                              onClick={(event) => {
-                                event.stopPropagation();
-                                handleClick(event, device.id);
-                              }}
-                            />
-                          </TableCell>
-                        )}
-                        <TableCell component="th" id={labelId} scope="row">
-                          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                            <Box>
-                              <Typography variant="body2" sx={{ fontWeight: 500 }}>
-                                {device.name}
-                              </Typography>
-                            </Box>
-                          </Box>
-                        </TableCell>
-                        <TableCell>{device.label || '—'}</TableCell>
-                        <TableCell>{device.additionalInfo || '—'}</TableCell>
-                        <TableCell>
-                          {device.type ? (
-                            <Chip
-                              label={device.type}
-                              size="small"
-                              variant="outlined"
-                              sx={{ textTransform: 'capitalize' }}
-                            />
-                          ) : (
-                            '—'
-                          )}
-                        </TableCell>
-                        <TableCell>{getDeviceProfileName(device)}</TableCell>
-                        <TableCell>{getCustomerTitle(device) || '—'}</TableCell>
-                        <TableCell>{formatTimestamp(device.createdTime)}</TableCell>
-                        <TableCell>{formatTimestamp(device.updatedTime)}</TableCell>
-                        <TableCell align="right">
-                          <IconButton size="small" onClick={(event) => handleRowMenuOpen(event, device.id)}>
-                            <MoreVertIcon />
-                          </IconButton>
-                        </TableCell>
-                      </TableRow>
-                    );
-                  })}
-                </TableLoader>
-              </TableBody>
+              <DataTableBody<Device>
+                data={paginatedDevices}
+                columns={deviceColumns}
+                showCheckbox={showCheckbox}
+                selected={selected}
+                onCheckboxClick={handleClick}
+                onRowMenuClick={handleRowMenuOpen}
+                getItemId={(device) => device.id}
+                renderCell={renderDeviceCell}
+                showActions={true}
+                isLoading={devicesLoading}
+                isError={!!devicesError}
+              />
             </Table>
           </TableContainer>
           <TablePagination
