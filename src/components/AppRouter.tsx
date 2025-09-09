@@ -2,6 +2,7 @@ import React from 'react';
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 import { Layout } from '../components/layout/Layout';
 import { ProtectedRoute } from '../components/auth/ProtectedRoute';
+import { RoleProtectedRoute } from '../components/auth/RoleProtectedRoute';
 import { ErrorBoundary } from '../components/common/ErrorBoundary';
 import { HomePage } from '../pages/HomePage';
 import { TenantsPage } from '../pages/TenantsPage';
@@ -18,11 +19,46 @@ export const AppRouter: React.FC = () => {
           <ErrorBoundary>
             <Routes>
               <Route path="/" element={<HomePage />} />
-              <Route path="/tenants" element={<TenantsPage />} />
-              <Route path="/customers" element={<CustomersPage />} />
-              <Route path="/devices" element={<DevicesPage />} />
-              <Route path="/users" element={<UsersPage />} />
-              <Route path="/dashboards" element={<DashboardsPage />} />
+              <Route 
+                path="/tenants" 
+                element={
+                  <RoleProtectedRoute allowedRoles={['SYS_ADMIN']}>
+                    <TenantsPage />
+                  </RoleProtectedRoute>
+                } 
+              />
+              <Route 
+                path="/customers" 
+                element={
+                  <RoleProtectedRoute allowedRoles={['TENANT_ADMIN']}>
+                    <CustomersPage />
+                  </RoleProtectedRoute>
+                } 
+              />
+              <Route 
+                path="/devices" 
+                element={
+                  <RoleProtectedRoute allowedRoles={['TENANT_ADMIN', 'CUSTOMER_USER']}>
+                    <DevicesPage />
+                  </RoleProtectedRoute>
+                } 
+              />
+              <Route 
+                path="/users" 
+                element={
+                  <RoleProtectedRoute allowedRoles={['SYS_ADMIN', 'TENANT_ADMIN']}>
+                    <UsersPage />
+                  </RoleProtectedRoute>
+                } 
+              />
+              <Route 
+                path="/dashboards" 
+                element={
+                  <RoleProtectedRoute allowedRoles={['TENANT_ADMIN', 'CUSTOMER_USER']}>
+                    <DashboardsPage />
+                  </RoleProtectedRoute>
+                } 
+              />
             </Routes>
           </ErrorBoundary>
         </Layout>
