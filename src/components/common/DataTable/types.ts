@@ -46,9 +46,9 @@ export interface ColumnDefinition<T = any> {
   numeric: boolean;
   disablePadding: boolean;
   label?: string; // Optional override for the label
-  width?: string | number;
   align?: 'left' | 'center' | 'right';
   sortable?: boolean;
+  cellStyle?: React.CSSProperties; // Custom styles for table cells
 }
 
 // Props for DataTableHead component

@@ -82,7 +82,7 @@ export function DataTableHead<T = any>({
             key={String(column.id)}
             align={getColumnAlign(column)}
             padding={column.disablePadding ? 'none' : 'normal'}
-            style={column.width ? { width: column.width } : undefined}
+            style={column.cellStyle}
           >
             {getHeaderLabel(column)}
           </TableCell>

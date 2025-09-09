@@ -128,6 +128,7 @@ export function DataTableBody<T = any>({
                   scope={column.id === columns[0]?.id ? 'row' : undefined}
                   align={column.align || (column.numeric ? 'right' : 'left')}
                   padding={column.disablePadding ? 'none' : 'normal'}
+                  style={column.cellStyle}
                 >
                   {renderCell(item, column)}
                 </TableCell>
