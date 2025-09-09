@@ -361,12 +361,18 @@ export const DevicesPage: React.FC = () => {
   const showCheckbox = isTenantAdmin();
 
   // Fetch tenant customers for TENANT_ADMIN users
-  const { data: tenantCustomers } = useGetTenantCustomersQuery(undefined, {
+  const { data: tenantCustomers } = useGetTenantCustomersQuery({
+    page: 1,
+    limit: 100
+  }, {
     skip: !canManageCustomers, // Only fetch if user can manage customers
   });
 
   // Fetch device profiles for users with appropriate permissions
-  const { data: deviceProfiles } = useGetDeviceProfilesQuery(undefined, {
+  const { data: deviceProfiles } = useGetDeviceProfilesQuery({
+    page: 1,
+    limit: 100
+  }, {
     skip: !(isTenantAdmin() || isCustomerUser()), // Only fetch if user is TENANT_ADMIN or CUSTOMER_USER
   });
 

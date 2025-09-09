@@ -30,9 +30,8 @@ interface GetUsersParams {
   page?: number;
   limit?: number;
   customerId?: string;
+  tenantId?: string;
   textSearch?: string;
-  idOffset?: string;
-  textOffset?: string;
 }
 
 interface PageDataResponse {
@@ -121,25 +120,24 @@ export const userApi = baseApi.injectEndpoints({
     >({
       query: (params = {}) => {
         const searchParams = new URLSearchParams();
+
+        const page = params.page ?? 1;
+        const limit = params.limit ?? 10;
+
+        searchParams.append('page', page.toString());
+        searchParams.append('limit', limit.toString());
         
-        if (params.customerId) {
-          searchParams.append('customerId', params.customerId);
-        }
         if (params.textSearch) {
           searchParams.append('textSearch', params.textSearch);
         }
-        if (params.limit) {
-          searchParams.append('limit', params.limit.toString());
+        if (params.customerId) {
+          searchParams.append('customerId', params.customerId);
         }
-        if (params.idOffset) {
-          searchParams.append('idOffset', params.idOffset);
-        }
-        if (params.textOffset) {
-          searchParams.append('textOffset', params.textOffset);
+        if (params.tenantId) {
+          searchParams.append('tenantId', params.tenantId);
         }
 
-        const queryString = searchParams.toString();
-        return `/user${queryString ? `?${queryString}` : ''}`;
+        return `/user?${searchParams.toString()}`;
       },
       providesTags: ['User'],
       transformResponse: (response: PageDataResponse) => {

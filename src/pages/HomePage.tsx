@@ -12,7 +12,13 @@ export const HomePage: React.FC = () => {
   // Get data based on user role
   const { data: devicesData } = useGetDevicesQuery({ page: 1, limit: 100 }, { skip: !role });
   const { data: tenantsData } = useGetTenantsQuery({}, { skip: !isSysAdmin() });
-  const { data: tenantCustomers } = useGetTenantCustomersQuery(undefined, { skip: !isTenantAdmin() });
+  const { data: tenantCustomers } = useGetTenantCustomersQuery(
+    {
+      page: 1,
+      limit: 100,
+    },
+    { skip: !isTenantAdmin() },
+  );
 
   // TODO: REWRITE! This is just a mockup to show some data on the demo. Should use propper API calls for counts.
   // Get counts from API (for TENANT_ADMIN and CUSTOMER_USER)

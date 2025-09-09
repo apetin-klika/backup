@@ -5,6 +5,8 @@ import type { Tenant } from '../../types/tenant';
 // Query parameters for tenant customers
 interface GetTenantCustomersParams {
   customerTitle?: string;
+  page?: number;
+  limit?: number;
 }
 
 // Response interface for tenant customers (based on backend mapping)
@@ -46,9 +48,8 @@ interface TenantsListResponse {
 // Query parameters for tenants list
 interface GetTenantsParams {
   textSearch?: string;
-  idOffset?: string;
-  textOffset?: string;
   limit?: number;
+  page?: number;
 }
 
 // Tenant info interface for frontend use
@@ -118,23 +119,17 @@ export const tenantApi = baseApi.injectEndpoints({
       query: (params = {}) => {
         const searchParams = new URLSearchParams();
 
-        // Set default values
-        const limit = params.limit ?? 25;
+        const page = params.page ?? 1;
+        const limit = params.limit ?? 10;
 
+        searchParams.append('page', page.toString());
         searchParams.append('limit', limit.toString());
 
         if (params.textSearch) {
           searchParams.append('textSearch', params.textSearch);
         }
-        if (params.idOffset) {
-          searchParams.append('idOffset', params.idOffset);
-        }
-        if (params.textOffset) {
-          searchParams.append('textOffset', params.textOffset);
-        }
 
-        const queryString = searchParams.toString();
-        return `/tenants${queryString ? `?${queryString}` : ''}`;
+        return `/tenants?${searchParams.toString()}`;
       },
       providesTags: ['Tenant'],
       transformResponse: (response: TenantsListResponse) => {
@@ -161,16 +156,17 @@ export const tenantApi = baseApi.injectEndpoints({
     }),
 
     // Get customers for the current tenant (for TENANT_ADMIN)
-    getTenantCustomers: builder.query<CustomerShortInfo[], GetTenantCustomersParams | void>({
+    getTenantCustomers: builder.query<CustomerShortInfo[], GetTenantCustomersParams>({
       query: (params) => {
         const searchParams = new URLSearchParams();
 
-        if (params && 'customerTitle' in params && params.customerTitle) {
-          searchParams.append('customerTitle', params.customerTitle);
-        }
+        const page = params.page ?? 1;
+        const limit = params.limit ?? 10;
 
-        const queryString = searchParams.toString();
-        return `/tenant/customers${queryString ? `?${queryString}` : ''}`;
+        searchParams.append('page', page.toString());
+        searchParams.append('limit', limit.toString());
+
+        return `/tenant/customers?${searchParams.toString()}`;
       },
       providesTags: ['Customer'],
       transformResponse: (response: TenantCustomerResponse[]): CustomerShortInfo[] => {
