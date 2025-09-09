@@ -29,7 +29,7 @@ interface UpdateUserProfileRequest {
 interface GetUsersParams {
   page?: number;
   limit?: number;
-  customerId?: string;
+  customerId?: string | null;
   tenantId?: string;
   textSearch?: string;
 }
@@ -130,8 +130,12 @@ export const userApi = baseApi.injectEndpoints({
         if (params.textSearch) {
           searchParams.append('textSearch', params.textSearch);
         }
-        if (params.customerId) {
-          searchParams.append('customerId', params.customerId);
+        if (params.customerId !== undefined) {
+          if (params.customerId === null) {
+            searchParams.append('customerIds', 'null');
+          } else {
+            searchParams.append('customerIds', params.customerId);
+          }
         }
         if (params.tenantId) {
           searchParams.append('tenantId', params.tenantId);

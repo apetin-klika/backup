@@ -321,7 +321,7 @@ export const CustomersPage: React.FC = () => {
                 showActions={true}
                 isLoading={customersLoading}
                 isError={!!customersError}
-                noDataText={t('pages.customers.noCustomers')}
+                noDataText={t('pages.customers.noCustomersFound')}
               />
             </Table>
           </TableContainer>

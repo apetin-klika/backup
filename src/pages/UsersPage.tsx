@@ -97,7 +97,9 @@ export const UsersPage: React.FC = () => {
     page: page + 1, // API is 1-indexed, UI is 0-indexed
     limit: rowsPerPage,
     textSearch: debouncedSearchTerm || undefined,
-    customerId: debouncedCustomerFilter || undefined,
+    customerId: debouncedCustomerFilter 
+      ? (debouncedCustomerFilter === 'unassigned' ? null : debouncedCustomerFilter)
+      : undefined,
   });
 
   // Only fetch customers if user has permission to manage customers
@@ -146,6 +148,22 @@ export const UsersPage: React.FC = () => {
     }));
   }, [customersData, customers, canManageCustomers]);
 
+  // Available customers for filter dropdown (includes "Unassigned" option)
+  const filterCustomerOptions = useMemo(() => {
+    if (!canManageCustomers) {
+      return [];
+    }
+
+    const baseOptions = [
+      {
+        id: 'unassigned',
+        title: t('common.unassigned'),
+      },
+    ];
+
+    return [...baseOptions, ...availableCustomers];
+  }, [availableCustomers, canManageCustomers, t]);
+
   // Save page size to localStorage
   useEffect(() => {
     localStorage.setItem('usersPageSize', rowsPerPage.toString());
@@ -162,7 +180,7 @@ export const UsersPage: React.FC = () => {
     label: t('common.filterByCustomer'),
     placeholder: t('common.allCustomers'),
     value: customerFilter,
-    options: availableCustomers,
+    options: filterCustomerOptions,
     onChange: handleCustomerFilterChange,
   } : undefined;
 

@@ -502,6 +502,7 @@ export const DevicesPage: React.FC = () => {
                 showActions={true}
                 isLoading={devicesLoading}
                 isError={!!devicesError}
+                noDataText={t('pages.devices.noDevicesFound')}
               />
             </Table>
           </TableContainer>
