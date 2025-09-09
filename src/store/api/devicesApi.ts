@@ -33,7 +33,7 @@ interface GetDevicesParams {
   textSearch?: string;
   type?: string;
   deviceProfileId?: string;
-  customerId?: string;
+  customerId?: string | null;
   tenantId?: string;
 }
 
@@ -112,8 +112,12 @@ export const devicesApi = baseApi.injectEndpoints({
         if (params.deviceProfileId) {
           searchParams.append('deviceProfileId', params.deviceProfileId);
         }
-        if (params.customerId) {
-          searchParams.append('customerId', params.customerId);
+        if (params.customerId !== undefined) {
+          if (params.customerId === null) {
+            searchParams.append('customerIds', 'null');
+          } else {
+            searchParams.append('customerIds', params.customerId);
+          }
         }
         if (params.tenantId) {
           searchParams.append('tenantId', params.tenantId);
@@ -240,7 +244,7 @@ export const useDevicesWithCustomers = (params?: {
   limit?: number;
   textSearch?: string;
   type?: string;
-  customerId?: string;
+  customerId?: string | null;
 }) => {
   const devicesResult = useGetDevicesQuery(params || {});
   const { data: devicesData } = devicesResult;

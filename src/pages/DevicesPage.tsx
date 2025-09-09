@@ -112,7 +112,9 @@ export const DevicesPage: React.FC = () => {
     page: page + 1, // API uses 1-based pagination
     limit: rowsPerPage,
     textSearch: debouncedSearchTerm || undefined,
-    customerId: debouncedCustomerFilter || undefined,
+    customerId: debouncedCustomerFilter 
+      ? (debouncedCustomerFilter === 'unassigned' ? null : debouncedCustomerFilter)
+      : undefined,
   });
 
   // Extract devices and pagination info from API response
@@ -431,13 +433,25 @@ export const DevicesPage: React.FC = () => {
     return Array.from(customersMap.values());
   }, [customers, devices, canManageCustomers, tenantCustomers]);
 
+  // Available customers for filter dropdown (includes "Unassigned" option)
+  const filterCustomerOptions = React.useMemo(() => {
+    const baseOptions = [
+      {
+        id: 'unassigned',
+        title: t('common.unassigned'),
+      },
+    ];
+
+    return [...baseOptions, ...availableCustomers];
+  }, [availableCustomers, t]);
+
   // Customer filter definition for DataTableToolbar
   const customerFilterDef: FilterDefinition = {
     id: 'customer',
     label: t('common.filterByCustomer'),
     placeholder: t('common.allCustomers'),
     value: customerFilter,
-    options: availableCustomers,
+    options: filterCustomerOptions,
     onChange: handleCustomerFilterChange,
   };
 
