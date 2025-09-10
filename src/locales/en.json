@@ -536,7 +536,8 @@
         "unknown": "Device operation failed"
       },
       "customer": {
-        "hasDependencies": "Cannot delete customer. It has associated devices or data that must be removed first.",
+        "hasDependencies": "Cannot delete customer. It has {{devices}} associated devices and {{users}} users.",
+        "hasDependenciesGeneric": "Cannot delete customer. It has associated devices or data that must be removed first.",
         "notFound": "Customer not found.",
         "titleExists": "A customer with this title already exists.",
         "titleRequired": "Customer title cannot be empty.",

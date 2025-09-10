@@ -536,7 +536,8 @@
         "unknown": "Falló la operación del dispositivo"
       },
       "customer": {
-        "hasDependencies": "No se puede eliminar el cliente. Tiene dispositivos o datos asociados que deben ser eliminados primero.",
+        "hasDependencies": "No se puede eliminar el cliente. Tiene {{devices}} dispositivos asociados y {{users}} usuarios.",
+        "hasDependenciesGeneric": "No se puede eliminar el cliente. Tiene dispositivos o datos asociados que deben ser eliminados primero.",
         "notFound": "Cliente no encontrado.",
         "titleExists": "Ya existe un cliente con este título.",
         "titleRequired": "El título del cliente no puede estar vacío.",

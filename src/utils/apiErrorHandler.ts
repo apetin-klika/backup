@@ -75,10 +75,20 @@ function handleDeviceErrorCode(errorCode: string, _relatedData: Record<string, u
 /**
  * Handles customer-specific error codes with proper i18n translations
  */
-function handleCustomerErrorCode(errorCode: string, _relatedData: Record<string, unknown> | undefined, t: TFunction): string {
+function handleCustomerErrorCode(errorCode: string, relatedData: Record<string, unknown> | undefined, t: TFunction): string {
   switch (errorCode) {
     case 'CUSTOMER_HAS_DEPENDENCIES':
-      return t('auth.api.customer.hasDependencies');
+      const devices = relatedData?.devices;
+      const users = relatedData?.users;
+      
+      if (typeof devices === 'number' && typeof users === 'number') {
+        return t('auth.api.customer.hasDependencies', {
+          devices,
+          users,
+        });
+      }
+      // Fallback if relatedData is malformed
+      return t('auth.api.customer.hasDependenciesGeneric');
 
     case 'CUSTOMER_TITLE_EXISTS':
       return t('auth.api.customer.titleExists');
