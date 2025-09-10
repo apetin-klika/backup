@@ -27,12 +27,15 @@ import {
   createTenantCellRenderer,
 } from '../components/common/DataTable';
 import { useNotification } from '../hooks/useNotification';
+import { useApiErrorNotification } from '../hooks/useApiErrorNotification';
 import { useGetTenantsQuery, useDeleteTenantMutation, useSaveTenantMutation } from '../store/api';
+import { handleTenantApiError } from '../utils/apiErrorHandler';
 import type { Tenant } from '../types/tenant';
 
 export const TenantsPage: React.FC = () => {
   const { t } = useTranslation();
   const { showSuccess, showError } = useNotification();
+  const { handleError: handleTenantError } = useApiErrorNotification('tenant');
   const { getTenantColumnLabel } = useTableColumnLabels();
   const navigate = useNavigate();
   const [selectedTenant, setSelectedTenant] = useState<Tenant | null>(null);
@@ -147,20 +150,39 @@ export const TenantsPage: React.FC = () => {
 
   const handleBulkDeleteConfirm = useCallback(async () => {
     try {
-      const deletedCount = selected.length;
+      let successCount = 0;
+      let lastError: any = null;
 
       // Delete tenants one by one
       for (const tenantId of selected) {
-        await deleteTenantMutation(tenantId).unwrap();
+        try {
+          await deleteTenantMutation(tenantId).unwrap();
+          successCount++;
+        } catch (error) {
+          console.error('Failed to delete tenant:', tenantId, error);
+          lastError = error;
+        }
       }
 
       setSelected([]);
-      showSuccess(t('pages.tenants.tenantsDeleted', { count: deletedCount }));
       setBulkDeleteConfirmOpen(false);
+
+      // Show success message if any tenants were deleted
+      if (successCount > 0) {
+        showSuccess(t('pages.tenants.tenantsDeleted', { count: successCount }));
+      }
+
+      // Show error message for the last failed deletion
+      if (lastError) {
+        const errorMessage = handleTenantApiError(lastError, t);
+        showError(errorMessage);
+      }
+
       refetchTenants();
     } catch (error) {
-      console.error('Failed to delete tenants:', error);
-      showError(t('pages.tenants.deleteError'));
+      console.error('Unexpected error during bulk delete:', error);
+      const errorMessage = handleTenantApiError(error as any, t);
+      showError(errorMessage);
     }
   }, [selected, showSuccess, showError, deleteTenantMutation, t, refetchTenants]);
 
@@ -185,10 +207,11 @@ export const TenantsPage: React.FC = () => {
         refetchTenants();
       } catch (error) {
         console.error('Failed to add tenant:', error);
-        showError(t('pages.tenants.addError'));
+        // Using the new hook for simplified error handling
+        handleTenantError(error);
       }
     },
-    [showSuccess, showError, saveTenantMutation, t, refetchTenants],
+    [showSuccess, saveTenantMutation, t, refetchTenants, handleTenantError],
   );
 
   const handleRowMenuOpen = useCallback((event: React.MouseEvent<HTMLElement>, tenantId: string) => {
@@ -241,7 +264,9 @@ export const TenantsPage: React.FC = () => {
         refetchTenants();
       } catch (error) {
         console.error('Failed to delete tenant:', error);
-        showError(t('pages.tenants.deleteError'));
+        const errorMessage = handleTenantApiError(error as any, t);
+        showError(errorMessage);
+        setDeleteConfirmOpen(false);
       }
     }
   }, [tenantToDelete, showSuccess, showError, deleteTenantMutation, t, refetchTenants]);

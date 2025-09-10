@@ -28,12 +28,14 @@ import {
 } from '../components/common/DataTable';
 import { useNotification } from '../hooks/useNotification';
 import { useRoleUtils } from '../hooks/useRole';
+import { useApiErrorNotification } from '../hooks/useApiErrorNotification';
 import { useGetCustomersQuery, useDeleteCustomerMutation, useSaveCustomerMutation } from '../store/api';
 import type { Customer, CustomerCreateRequest } from '../types/customer';
 
 export const CustomersPage: React.FC = () => {
   const { t } = useTranslation();
   const { showSuccess, showError } = useNotification();
+  const { handleError } = useApiErrorNotification('customer');
   const { getCustomerColumnLabel } = useTableColumnLabels();
   const navigate = useNavigate();
   const [selectedCustomer, setSelectedCustomer] = useState<Customer | null>(null);
@@ -160,9 +162,9 @@ export const CustomersPage: React.FC = () => {
       refetchCustomers();
     } catch (error) {
       console.error('Failed to delete customers:', error);
-      showError(t('pages.customers.deleteError'));
+      handleError(error);
     }
-  }, [selected, showSuccess, showError, deleteCustomerMutation, t, refetchCustomers]);
+  }, [selected, showSuccess, handleError, deleteCustomerMutation, t, refetchCustomers]);
 
   const handleBulkDeleteCancel = useCallback(() => {
     setBulkDeleteConfirmOpen(false);
@@ -243,11 +245,11 @@ export const CustomersPage: React.FC = () => {
         refetchCustomers();
       } catch (error) {
         console.error('Failed to delete customer:', error);
-        showError(t('pages.customers.deleteError'));
+        handleError(error);
       }
     }
     setDeleteConfirmOpen(false);
-  }, [customerToDelete, showSuccess, showError, deleteCustomerMutation, t, refetchCustomers]);
+  }, [customerToDelete, showSuccess, handleError, deleteCustomerMutation, t, refetchCustomers]);
 
   const handleDeleteCancel = useCallback(() => {
     setDeleteConfirmOpen(false);

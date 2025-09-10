@@ -501,6 +501,39 @@
         "noUser": "No se encontró usuario autenticado",
         "noSession": "No se encontró sesión válida"
       }
+    },
+    "api": {
+      "generic": {
+        "unexpected": "Ocurrió un error inesperado. Por favor inténtalo de nuevo.",
+        "network": "Error de red. Por favor verifica tu conexión e inténtalo de nuevo.",
+        "timeout": "La solicitud expiró. Por favor inténtalo de nuevo.",
+        "connection": "Error de conexión. Por favor verifica tu conexión a internet.",
+        "unauthorized": "No estás autorizado para realizar esta acción. Por favor inicia sesión de nuevo.",
+        "forbidden": "No tienes permisos para acceder a este recurso.",
+        "notFound": "El recurso solicitado no fue encontrado.",
+        "serverError": "Error del servidor. Por favor inténtalo más tarde.",
+        "withCode": "{{message}} (Código de Error: {{errorCode}})"
+      },
+      "tenant": {
+        "hasDependencies": "No se puede eliminar el inquilino. Tiene {{customers}} cliente(s) asociado(s) y {{devices}} dispositivo(s) que deben ser eliminados primero.",
+        "hasDependenciesGeneric": "No se puede eliminar el inquilino. Tiene clientes o dispositivos asociados que deben ser eliminados primero.",
+        "notFound": "Inquilino no encontrado.",
+        "titleExists": "Ya existe un inquilino con este título.",
+        "titleRequired": "El título del inquilino no puede estar vacío.",
+        "unknown": "Falló la operación del inquilino"
+      },
+      "device": {
+        "hasDependencies": "No se puede eliminar el dispositivo. Tiene datos o dependencias asociadas que deben ser eliminadas primero.",
+        "notFound": "Dispositivo no encontrado.",
+        "unknown": "Falló la operación del dispositivo"
+      },
+      "customer": {
+        "hasDependencies": "No se puede eliminar el cliente. Tiene dispositivos o datos asociados que deben ser eliminados primero.",
+        "notFound": "Cliente no encontrado.",
+        "titleExists": "Ya existe un cliente con este título.",
+        "titleRequired": "El título del cliente no puede estar vacío.",
+        "unknown": "Falló la operación del cliente"
+      }
     }
   },
   "modals": {
