@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { IconButton } from '@mui/material';
-import { Edit as EditIcon } from '@mui/icons-material';
+// import { IconButton } from '@mui/material';
+// import { Edit as EditIcon } from '@mui/icons-material';
 import type { Customer } from '../../types/customer';
 import {
   BaseDetailsModal,
@@ -11,7 +11,7 @@ import {
   MetadataSection,
 } from '../common';
 import { EditCustomerModal } from './EditCustomerModal';
-import { useRole } from '../../hooks/useRole';
+// import { useRole } from '../../hooks/useRole';
 
 interface CustomerDetailsModalProps {
   open: boolean;
@@ -27,14 +27,14 @@ export const CustomerDetailsModal: React.FC<CustomerDetailsModalProps> = ({
   onEdit,
 }) => {
   const { t } = useTranslation();
-  const { canManageCustomers } = useRole();
+  // const { canManageCustomers } = useRole();
   const [editModalOpen, setEditModalOpen] = useState(false);
 
   if (!customer) return null;
 
-  const handleEditClick = () => {
-    setEditModalOpen(true);
-  };
+  // const handleEditClick = () => {
+  //   setEditModalOpen(true);
+  // };
 
   const handleEditClose = () => {
     setEditModalOpen(false);
