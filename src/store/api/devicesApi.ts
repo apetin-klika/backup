@@ -184,11 +184,22 @@ export const devicesApi = baseApi.injectEndpoints({
       transformResponse: (response: MappedDevice) => transformDevice(response),
     }),
 
-    // Save device (create or update)
+    // Save device (create)
     saveDevice: builder.mutation<Device, SaveDeviceRequest>({
       query: (device) => ({
         url: '/device',
         method: 'POST',
+        body: device,
+      }),
+      invalidatesTags: ['Device'],
+      transformResponse: (response: MappedDevice) => transformDevice(response),
+    }),
+
+    // Update device
+    updateDevice: builder.mutation<Device, { id: string } & SaveDeviceRequest>({
+      query: ({ id, ...device }) => ({
+        url: `/device/${id}`,
+        method: 'PUT',
         body: device,
       }),
       invalidatesTags: ['Device'],
@@ -233,6 +244,7 @@ export const {
   useLazyGetDevicesQuery,
   useGetDeviceByIdQuery,
   useSaveDeviceMutation,
+  useUpdateDeviceMutation,
   useDeleteDeviceMutation,
   useAssignDeviceToCustomerMutation,
   useUnassignDeviceFromCustomerMutation,

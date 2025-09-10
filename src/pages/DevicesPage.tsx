@@ -29,6 +29,7 @@ import { useAppSelector } from '../store';
 import {
   useDevicesWithCustomers,
   useDeleteDeviceMutation,
+  useUpdateDeviceMutation,
   useUnassignDeviceFromCustomerMutation,
   useGetTenantCustomersQuery,
   useGetDeviceProfilesQuery,
@@ -122,6 +123,7 @@ export const DevicesPage: React.FC = () => {
   const totalElements = devicesData?.totalElements || 0;
 
   const [deleteDeviceMutation] = useDeleteDeviceMutation();
+  const [updateDeviceMutation] = useUpdateDeviceMutation();
   const [unassignDeviceFromCustomer] = useUnassignDeviceFromCustomerMutation();
 
   // Helper functions to get related data
@@ -301,6 +303,37 @@ export const DevicesPage: React.FC = () => {
     setDeleteConfirmOpen(false);
     setDeviceToDelete(null);
   }, []);
+
+  const handleEditDeviceSave = useCallback(
+    async (deviceData: { id: string; name: string; label?: string | null; type?: string | null; deviceProfileId?: string; customerId?: string | null; additionalInfo?: string | null }) => {
+      try {
+        // Convert the data to match SaveDeviceRequest interface (null to undefined)
+        const updateData = {
+          id: deviceData.id,
+          name: deviceData.name,
+          label: deviceData.label || undefined,
+          type: deviceData.type || undefined,
+          deviceProfileId: deviceData.deviceProfileId,
+          customerId: deviceData.customerId || undefined,
+          additionalInfo: deviceData.additionalInfo || undefined,
+        };
+        
+        const result = await updateDeviceMutation(updateData).unwrap();
+        showSuccess(t('pages.devices.deviceUpdated', { name: result.name }));
+        
+        // Update the selectedDevice state with the new data to refresh the details modal
+        if (selectedDevice && selectedDevice.id === result.id) {
+          setSelectedDevice(result);
+        }
+        
+        refetchDevices();
+      } catch (error) {
+        console.error('Failed to update device:', error);
+        showError(t('pages.devices.updateError'));
+      }
+    },
+    [showSuccess, updateDeviceMutation, t, refetchDevices, showError, selectedDevice, setSelectedDevice],
+  );
 
   const handleAssignCustomer = useCallback(() => {
     if (selectedRowId) {
@@ -578,6 +611,9 @@ export const DevicesPage: React.FC = () => {
           device={selectedDevice}
           deviceProfileName={selectedDevice ? getDeviceProfileName(selectedDevice) : undefined}
           customerName={selectedDevice ? getCustomerTitle(selectedDevice) || undefined : undefined}
+          onEdit={handleEditDeviceSave}
+          availableCustomers={availableCustomers}
+          availableDeviceProfiles={availableDeviceProfiles}
         />
 
         <AddDeviceModal

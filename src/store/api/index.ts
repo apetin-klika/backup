@@ -20,6 +20,7 @@ export {
   useLazyGetDevicesQuery,
   useGetDeviceByIdQuery,
   useSaveDeviceMutation,
+  useUpdateDeviceMutation,
   useDeleteDeviceMutation,
   useAssignDeviceToCustomerMutation,
   useUnassignDeviceFromCustomerMutation,
