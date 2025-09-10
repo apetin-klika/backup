@@ -8,8 +8,11 @@ import {
   TablePagination,
   Menu,
   MenuItem,
+  ListItemIcon,
+  ListItemText,
 } from '@mui/material';
-import { Visibility as ViewIcon, Delete as DeleteIcon } from '@mui/icons-material';
+import { Visibility as ViewIcon, Delete as DeleteIcon, People as PeopleIcon } from '@mui/icons-material';
+import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { TenantDetailsModal } from '../components/tenants/TenantDetailsModal';
 import { AddTenantModal } from '../components/tenants/AddTenantModal';
@@ -31,6 +34,7 @@ export const TenantsPage: React.FC = () => {
   const { t } = useTranslation();
   const { showSuccess, showError } = useNotification();
   const { getTenantColumnLabel } = useTableColumnLabels();
+  const navigate = useNavigate();
   const [selectedTenant, setSelectedTenant] = useState<Tenant | null>(null);
   const [modalOpen, setModalOpen] = useState(false);
   const [addModalOpen, setAddModalOpen] = useState(false);
@@ -219,6 +223,14 @@ export const TenantsPage: React.FC = () => {
     handleRowMenuClose();
   }, [selectedRowId, tenants, handleRowMenuClose]);
 
+  const handleManageUsers = useCallback(() => {
+    if (selectedRowId) {
+      const tenantId = selectedRowId;
+      handleRowMenuClose();
+      navigate(`/users?tenantId=${tenantId}`);
+    }
+  }, [selectedRowId, navigate, handleRowMenuClose]);
+
   const handleDeleteConfirm = useCallback(async () => {
     if (tenantToDelete) {
       try {
@@ -312,12 +324,22 @@ export const TenantsPage: React.FC = () => {
 
         <Menu anchorEl={rowMenuAnchor} open={Boolean(rowMenuAnchor)} onClose={handleRowMenuClose}>
           <MenuItem onClick={handleViewTenant}>
-            <ViewIcon fontSize="small" sx={{ mr: 1 }} />
-            {t('common.viewDetails')}
+            <ListItemIcon>
+              <ViewIcon fontSize="small" />
+            </ListItemIcon>
+            <ListItemText>{t('common.viewDetails')}</ListItemText>
           </MenuItem>
-          <MenuItem onClick={handleDeleteTenant} sx={{ color: 'error.main' }}>
-            <DeleteIcon fontSize="small" sx={{ mr: 1 }} />
-            {t('common.delete')}
+          <MenuItem onClick={handleManageUsers}>
+            <ListItemIcon>
+              <PeopleIcon fontSize="small" />
+            </ListItemIcon>
+            <ListItemText>{t('pages.customers.manageUsers')}</ListItemText>
+          </MenuItem>
+          <MenuItem onClick={handleDeleteTenant}>
+            <ListItemIcon>
+              <DeleteIcon fontSize="small" />
+            </ListItemIcon>
+            <ListItemText>{t('common.delete')}</ListItemText>
           </MenuItem>
         </Menu>
 

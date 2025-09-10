@@ -67,7 +67,9 @@
     "no": "No",
     "filterByCustomer": "Filtrar por Cliente",
     "allCustomers": "Todos los Clientes",
-    "selectCustomer": "Seleccionar Cliente"
+    "selectCustomer": "Seleccionar Cliente",
+    "filterByTenant": "Filtrar por Inquilino",
+    "allTenants": "Todos los Inquilinos"
   },
   "navigation": {
     "breadcrumbs": {

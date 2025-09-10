@@ -12,7 +12,7 @@ import {
 } from '@mui/material';
 import { Visibility as VisibilityIcon, Delete as DeleteIcon } from '@mui/icons-material';
 import { useSearchParams } from 'react-router-dom';
-import { useGetUsersQuery, useDeleteUserMutation, useGetCustomersQuery } from '../store/api';
+import { useGetUsersQuery, useDeleteUserMutation, useGetCustomersQuery, useGetTenantsQuery } from '../store/api';
 import { useNotification } from '../hooks/useNotification';
 import { useRoleUtils } from '../hooks/useRole';
 import { useAppSelector } from '../store';
@@ -34,9 +34,10 @@ import type { User } from '../types/user';
 export const UsersPage: React.FC = () => {
   const { t } = useTranslation();
   const { showSuccess, showError } = useNotification();
-  const { canManageUsers, canManageCustomers } = useRoleUtils();
+  const { canManageUsers, canManageCustomers, canAccessAllTenants } = useRoleUtils();
   const { getUserColumnLabel } = useTableColumnLabels();
   const customers = useAppSelector((state) => state.customers.customers);
+  const tenants = useAppSelector((state) => state.tenants.tenants);
   const [searchParams, setSearchParams] = useSearchParams();
 
   const [selectedUser, setSelectedUser] = useState<User | null>(null);
@@ -55,6 +56,12 @@ export const UsersPage: React.FC = () => {
   });
   const [debouncedCustomerFilter, setDebouncedCustomerFilter] = useState(() => {
     return searchParams.get('customerId') || '';
+  });
+  const [tenantFilter, setTenantFilter] = useState(() => {
+    return searchParams.get('tenantId') || '';
+  });
+  const [debouncedTenantFilter, setDebouncedTenantFilter] = useState(() => {
+    return searchParams.get('tenantId') || '';
   });
   const [rowMenuAnchor, setRowMenuAnchor] = useState<null | HTMLElement>(null);
   const [selectedRowId, setSelectedRowId] = useState<string | null>(null);
@@ -78,6 +85,14 @@ export const UsersPage: React.FC = () => {
     return () => clearTimeout(timer);
   }, [customerFilter]);
 
+  // Debounce tenant filter
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedTenantFilter(tenantFilter);
+    }, 300);
+    return () => clearTimeout(timer);
+  }, [tenantFilter]);
+
   // Sync customer filter with URL
   useEffect(() => {
     const currentParams = new URLSearchParams(searchParams);
@@ -95,6 +110,23 @@ export const UsersPage: React.FC = () => {
     }
   }, [debouncedCustomerFilter, searchParams, setSearchParams]);
 
+  // Sync tenant filter with URL
+  useEffect(() => {
+    const currentParams = new URLSearchParams(searchParams);
+    const currentTenantId = currentParams.get('tenantId') || '';
+    
+    // Only update URL if the parameters actually need to change
+    // This prevents infinite loops while still handling URL changes from navigation
+    if (currentTenantId !== debouncedTenantFilter) {
+      if (debouncedTenantFilter) {
+        currentParams.set('tenantId', debouncedTenantFilter);
+      } else {
+        currentParams.delete('tenantId');
+      }
+      setSearchParams(currentParams);
+    }
+  }, [debouncedTenantFilter, searchParams, setSearchParams]);
+
   // API Queries
   const {
     data: usersData,
@@ -108,6 +140,7 @@ export const UsersPage: React.FC = () => {
     customerId: debouncedCustomerFilter 
       ? (debouncedCustomerFilter === 'unassigned' ? null : debouncedCustomerFilter)
       : undefined,
+    tenantId: debouncedTenantFilter || undefined,
   });
 
   // Only fetch customers if user has permission to manage customers
@@ -118,6 +151,17 @@ export const UsersPage: React.FC = () => {
     },
     {
       skip: !canManageCustomers, // Only fetch if user can manage customers
+    },
+  );
+
+  // Only fetch tenants if user has permission to access all tenants (SYS_ADMIN)
+  const { data: tenantsData } = useGetTenantsQuery(
+    {
+      page: 1,
+      limit: 100, // Get all tenants for dropdown
+    },
+    {
+      skip: !canAccessAllTenants, // Only fetch if user can access all tenants
     },
   );
 
@@ -138,6 +182,21 @@ export const UsersPage: React.FC = () => {
     });
     return map;
   }, [customersData, customers]);
+
+  // Prepare tenant lookup (for future use when displaying tenant information in user details)
+  const tenantMap = useMemo(() => {
+    const map = new Map<string, string>();
+    tenantsData?.tenants?.forEach((tenant) => {
+      map.set(tenant.id, tenant.title);
+    });
+    tenants.forEach((tenant) => {
+      map.set(tenant.id, tenant.title);
+    });
+    return map;
+  }, [tenantsData, tenants]);
+
+  // Suppress unused variable warning - tenantMap will be used in future for displaying tenant info
+  void tenantMap;
 
   // Available customers for the add modal
   const availableCustomers = useMemo(() => {
@@ -172,6 +231,32 @@ export const UsersPage: React.FC = () => {
     return [...baseOptions, ...availableCustomers];
   }, [availableCustomers, canManageCustomers, t]);
 
+  // Available tenants for SYS_ADMIN users
+  const availableTenants = useMemo(() => {
+    // If user doesn't have permission to access all tenants, return empty array
+    if (!canAccessAllTenants) {
+      return [];
+    }
+
+    const allTenants = [...(tenantsData?.tenants || []), ...tenants];
+
+    const uniqueTenants = Array.from(new Map(allTenants.map((t) => [t.id, t])).values());
+
+    return uniqueTenants.map((tenant) => ({
+      id: tenant.id,
+      title: tenant.title,
+    }));
+  }, [tenantsData, tenants, canAccessAllTenants]);
+
+  // Available tenants for filter dropdown
+  const filterTenantOptions = useMemo(() => {
+    if (!canAccessAllTenants) {
+      return [];
+    }
+
+    return availableTenants;
+  }, [availableTenants, canAccessAllTenants]);
+
   // Save page size to localStorage
   useEffect(() => {
     localStorage.setItem('usersPageSize', rowsPerPage.toString());
@@ -182,17 +267,52 @@ export const UsersPage: React.FC = () => {
     setPage(0); // Reset to first page when filter changes
   };
 
-  // Customer filter definition for DataTableToolbar
-  const customerFilterDef: FilterDefinition | undefined = canManageCustomers ? {
-    id: 'customer',
-    label: t('common.filterByCustomer'),
-    placeholder: t('common.allCustomers'),
-    value: customerFilter,
-    options: filterCustomerOptions,
-    onChange: handleCustomerFilterChange,
-  } : undefined;
+  const handleTenantFilterChange = (tenantId: string) => {
+    setTenantFilter(tenantId);
+    setPage(0); // Reset to first page when filter changes
+  };
 
-  const filterDefinitions = customerFilterDef ? [customerFilterDef] : [];
+  // Filter definition based on user role
+  const filterDef: FilterDefinition | undefined = useMemo(() => {
+    // SYS_ADMIN users get tenant filter
+    if (canAccessAllTenants) {
+      return {
+        id: 'tenant',
+        label: t('common.filterByTenant'),
+        placeholder: t('common.allTenants'),
+        value: tenantFilter,
+        options: filterTenantOptions,
+        onChange: handleTenantFilterChange,
+      };
+    }
+    
+    // TENANT_ADMIN users get customer filter
+    if (canManageCustomers) {
+      return {
+        id: 'customer',
+        label: t('common.filterByCustomer'),
+        placeholder: t('common.allCustomers'),
+        value: customerFilter,
+        options: filterCustomerOptions,
+        onChange: handleCustomerFilterChange,
+      };
+    }
+    
+    // CUSTOMER_USER gets no filter
+    return undefined;
+  }, [
+    canAccessAllTenants,
+    canManageCustomers,
+    tenantFilter,
+    customerFilter,
+    filterTenantOptions,
+    filterCustomerOptions,
+    handleTenantFilterChange,
+    handleCustomerFilterChange,
+    t,
+  ]);
+
+  const filterDefinitions = filterDef ? [filterDef] : [];
 
   // #region Event handlers
 
