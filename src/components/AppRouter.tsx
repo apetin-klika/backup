@@ -8,6 +8,7 @@ import { TenantsPage } from '../pages/TenantsPage';
 import { CustomersPage } from '../pages/CustomersPage';
 import { DevicesPage } from '../pages/DevicesPage';
 import { DashboardsPage } from '../pages/DashboardsPage';
+import DashboardDetailsPage from '../pages/DashboardPage';
 
 export const AppRouter: React.FC = () => {
   return (
@@ -21,6 +22,7 @@ export const AppRouter: React.FC = () => {
               <Route path="/customers" element={<CustomersPage />} />
               <Route path="/devices" element={<DevicesPage />} />
               <Route path="/dashboards" element={<DashboardsPage />} />
+              <Route path="/dashboards/:id" element={<DashboardDetailsPage />} />
             </Routes>
           </ErrorBoundary>
         </Layout>

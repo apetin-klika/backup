@@ -10,8 +10,10 @@ const optionalString = (maxLength?: number) => {
 };
 
 // Helper for required strings with length constraints
-const requiredString = (minLength: number, maxLength: number, message?: string) => 
-  z.string().trim()
+const requiredString = (minLength: number, maxLength: number, message?: string) =>
+  z
+    .string()
+    .trim()
     .min(minLength, message || `Must be at least ${minLength} characters`)
     .max(maxLength, `Must be less than ${maxLength} characters`);
 
@@ -29,7 +31,11 @@ export const DeviceFormSchema = z.object({
 export const CustomerFormSchema = z.object({
   title: requiredString(1, 255, 'Title is required'), // Required in backend
   name: optionalString(255),
-  email: z.email('Invalid email format').max(255, 'Email must be less than 255 characters').optional().or(z.literal('')),
+  email: z
+    .email('Invalid email format')
+    .max(255, 'Email must be less than 255 characters')
+    .optional()
+    .or(z.literal('')),
   phone: optionalString(50),
   address: optionalString(500),
   address2: optionalString(500),
@@ -44,7 +50,11 @@ export const CustomerFormSchema = z.object({
 export const TenantFormSchema = z.object({
   title: requiredString(1, 255, 'Title is required'), // Required in backend
   name: optionalString(255), // Optional in backend
-  email: z.email('Invalid email format').max(255, 'Email must be less than 255 characters').optional().or(z.literal('')),
+  email: z
+    .email('Invalid email format')
+    .max(255, 'Email must be less than 255 characters')
+    .optional()
+    .or(z.literal('')),
   phone: optionalString(50),
   region: optionalString(100),
   country: optionalString(100),
@@ -56,7 +66,15 @@ export const TenantFormSchema = z.object({
   additionalInfo: optionalString(),
 });
 
+export const DashboardFormSchema = z.object({
+  title: requiredString(1, 255, 'Title is required'),
+  description: optionalString(500),
+  assignedCustomers: z.array(z.string()).optional(),
+  deviceProfileId: requiredString(1, 255, 'Device profile is required'),
+});
+
 // Define TypeScript types from schemas
 export type DeviceFormData = z.infer<typeof DeviceFormSchema>;
 export type CustomerFormData = z.infer<typeof CustomerFormSchema>;
 export type TenantFormData = z.infer<typeof TenantFormSchema>;
+export type DashboardFormData = z.infer<typeof DashboardFormSchema>;

@@ -2,7 +2,7 @@
   "common": {
     "home": "Home",
     "tenants": "Tenants",
-    "customers": "Customers", 
+    "customers": "Customers",
     "devices": "Devices",
     "deviceProfile": "Device Profile",
     "command": "Command",
@@ -61,7 +61,8 @@
     "tenantId": "Tenant ID",
     "searchText": "Search Text",
     "createdTime": "Created Time",
-    "updatedTime": "Updated Time"
+    "updatedTime": "Updated Time",
+    "open": "Open"
   },
   "navigation": {
     "breadcrumbs": {
@@ -104,7 +105,7 @@
       "tenantTitle": "Title",
       "title_field": "Title",
       "name": "Name",
-      "email": "Email", 
+      "email": "Email",
       "phone": "Phone",
       "city": "City",
       "state": "State",
@@ -137,7 +138,7 @@
       "additionalInfoHelperText": "Any additional notes or information about this tenant"
     },
     "customers": {
-      "title": "Customers", 
+      "title": "Customers",
       "subtitle": "Manage customer accounts",
       "name": "Name",
       "email": "Email",
@@ -170,7 +171,7 @@
       "tenantHelperText": "Select the tenant organization this customer belongs to",
       "selectTenant": "Select tenant...",
       "customerTitle": "Title",
-            "titleHelperText": "Customer title (required)",
+      "titleHelperText": "Customer title (required)",
       "nameHelperText": "Customer name or department",
       "emailHelperText": "Customer contact email address",
       "phoneHelperText": "Customer contact phone number",
@@ -248,7 +249,21 @@
     "dashboards": {
       "title": "Dashboards",
       "subtitle": "Data visualization and analytics",
-      "comingSoon": "Data visualization and analytics dashboards will be implemented here."
+      "addDashboard": "Add Dashboard",
+      "editDashboard": "Edit Dashboard",
+      "dashboardAdded": "Dashboard \"{{name}}\" has been added successfully",
+      "dashboardUpdated": "Dashboard \"{{name}}\" has been updated successfully",
+      "dashboardDeleted": "Dashboard \"{{name}}\" has been deleted",
+      "deleteTitle": "Delete Dashboard",
+      "deleteConfirm": "Are you sure you want to delete \"{{name}}\"? This action cannot be undone.",
+      "deleteError": "Failed to delete dashboard",
+      "saveError": "Failed to save dashboard",
+      "description": "Description",
+      "addDashboardForm": {
+        "titleHelperText": "Dashboard title (required)",
+        "descriptionHelperText": "Dashboard description (required)",
+        "requiredInformation": "Required Information"
+      }
     },
     "auditLogs": {
       "title": "Audit Logs",
@@ -332,14 +347,14 @@
       "passwordStrength": {
         "label": "Password Strength:",
         "weak": "Weak",
-        "medium": "Medium", 
+        "medium": "Medium",
         "strong": "Strong"
       },
       "passwordRequirements": {
         "title": "Password Requirements:",
         "minLength": "At least 8 characters",
         "uppercase": "One uppercase letter",
-        "lowercase": "One lowercase letter", 
+        "lowercase": "One lowercase letter",
         "number": "One number",
         "specialChar": "One special character"
       }

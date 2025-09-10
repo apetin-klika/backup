@@ -95,7 +95,9 @@ function transformTenant(apiTenant: MappedTenant): Tenant {
     country: apiTenant.country || '',
     region: apiTenant.region || '',
     additionalInfo: apiTenant.additionalInfo || '',
-    searchText: `${apiTenant.title || ''} ${apiTenant.name || ''} ${apiTenant.email || ''} ${apiTenant.city || ''} ${apiTenant.state || ''} ${apiTenant.country || ''}`.toLowerCase(),
+    searchText: `${apiTenant.title || ''} ${apiTenant.name || ''} ${apiTenant.email || ''} ${apiTenant.city || ''} ${
+      apiTenant.state || ''
+    } ${apiTenant.country || ''}`.toLowerCase(),
     createdTime: {
       seconds: Math.floor(createdTimeMs / 1000),
       nanoseconds: (createdTimeMs % 1000) * 1000000,

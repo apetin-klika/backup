@@ -1,9 +1,12 @@
-import React from 'react';
-import { Typography, Box } from '@mui/material';
+import React, { useState } from 'react';
+import { Typography, Box, Button } from '@mui/material';
 import { useTranslation } from 'react-i18next';
+import DashboardList from '../components/dashboards/DashboardList';
+import { AddDashboardModal } from '../components/dashboards/AddDashboardModal';
 
 export const DashboardsPage: React.FC = () => {
   const { t } = useTranslation();
+  const [isModalOpen, setModalOpen] = useState(false);
 
   return (
     <Box>
@@ -13,7 +16,13 @@ export const DashboardsPage: React.FC = () => {
       <Typography variant="subtitle1" color="text.secondary" sx={{ mb: 4 }}>
         {t('pages.dashboards.subtitle')}
       </Typography>
-      <Typography variant="body1">{t('pages.dashboards.comingSoon')}</Typography>
+      <Box sx={{ mb: 4 }}>
+        <Button variant="contained" onClick={() => setModalOpen(true)}>
+          Create Dashboard
+        </Button>
+      </Box>
+      <DashboardList />
+      <AddDashboardModal open={isModalOpen} onClose={() => setModalOpen(false)} />
     </Box>
   );
 };
