@@ -156,6 +156,7 @@
       "selectAllCustomers": "select all customers",
       "viewCustomer": "View Customer",
       "manageUsers": "Manage Users",
+      "manageDevices": "Manage Devices",
       "loadError": "Failed to load customers",
       "deleteError": "Failed to delete customer",
       "addError": "Failed to add customer",

@@ -11,7 +11,7 @@ import {
   ListItemIcon,
   ListItemText,
 } from '@mui/material';
-import { Visibility as VisibilityIcon, Delete as DeleteIcon, People as PeopleIcon } from '@mui/icons-material';
+import { Visibility as VisibilityIcon, Delete as DeleteIcon, People as PeopleIcon, Sensors as SensorsIcon } from '@mui/icons-material';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { CustomerDetailsModal } from '../components/customers/CustomerDetailsModal';
@@ -211,11 +211,18 @@ export const CustomersPage: React.FC = () => {
   const handleManageUsers = useCallback(() => {
     if (selectedRowId) {
       const customerId = selectedRowId;
-      
-      // Use navigate with state to provide additional context for routing
+      handleRowMenuClose();
       navigate(`/users?customerId=${customerId}`);
     }
-  }, [selectedRowId, navigate]);
+  }, [selectedRowId, navigate, handleRowMenuClose]);
+
+  const handleManageDevices = useCallback(() => {
+    if (selectedRowId) {
+      const customerId = selectedRowId;
+      handleRowMenuClose();
+      navigate(`/devices?customerId=${customerId}`);
+    }
+  }, [selectedRowId, navigate, handleRowMenuClose]);
 
   const handleDeleteConfirm = useCallback(async () => {
     if (customerToDelete) {
@@ -359,6 +366,12 @@ export const CustomersPage: React.FC = () => {
               <PeopleIcon fontSize="small" />
             </ListItemIcon>
             <ListItemText>{t('pages.customers.manageUsers')}</ListItemText>
+          </MenuItem>
+          <MenuItem onClick={handleManageDevices}>
+            <ListItemIcon>
+              <SensorsIcon fontSize="small" />
+            </ListItemIcon>
+            <ListItemText>{t('pages.customers.manageDevices')}</ListItemText>
           </MenuItem>
           <MenuItem onClick={handleDeleteCustomer}>
             <ListItemIcon>

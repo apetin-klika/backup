@@ -17,20 +17,20 @@ export const NAVIGATION_ITEMS: NavigationItem[] = [
   {
     id: 'customers',
     label: 'common.customers',
-    icon: 'People',
+    icon: 'Contacts',
     path: '/customers',
+  },
+    {
+    id: 'users',
+    label: 'common.users',
+    icon: 'People',
+    path: '/users',
   },
   {
     id: 'devices',
     label: 'common.devices',
     icon: 'Sensors',
     path: '/devices',
-  },
-  {
-    id: 'users',
-    label: 'common.users',
-    icon: 'People',
-    path: '/users',
   },
   {
     id: 'deviceProfile',
