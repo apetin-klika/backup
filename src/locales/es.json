@@ -155,6 +155,7 @@
       "searchCustomers": "Buscar clientes...",
       "selectAllCustomers": "seleccionar todos los clientes",
       "viewCustomer": "Ver Cliente",
+      "manageUsers": "Gestionar Usuarios",
       "loadError": "Error al cargar clientes",
       "deleteError": "Error al eliminar cliente",
       "addError": "Error al agregar cliente",

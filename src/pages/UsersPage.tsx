@@ -53,7 +53,9 @@ export const UsersPage: React.FC = () => {
   const [customerFilter, setCustomerFilter] = useState(() => {
     return searchParams.get('customerId') || '';
   });
-  const [debouncedCustomerFilter, setDebouncedCustomerFilter] = useState('');
+  const [debouncedCustomerFilter, setDebouncedCustomerFilter] = useState(() => {
+    return searchParams.get('customerId') || '';
+  });
   const [rowMenuAnchor, setRowMenuAnchor] = useState<null | HTMLElement>(null);
   const [selectedRowId, setSelectedRowId] = useState<string | null>(null);
   const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
@@ -79,12 +81,18 @@ export const UsersPage: React.FC = () => {
   // Sync customer filter with URL
   useEffect(() => {
     const currentParams = new URLSearchParams(searchParams);
-    if (debouncedCustomerFilter) {
-      currentParams.set('customerId', debouncedCustomerFilter);
-    } else {
-      currentParams.delete('customerId');
+    const currentCustomerId = currentParams.get('customerId') || '';
+    
+    // Only update URL if the parameters actually need to change
+    // This prevents infinite loops while still handling URL changes from navigation
+    if (currentCustomerId !== debouncedCustomerFilter) {
+      if (debouncedCustomerFilter) {
+        currentParams.set('customerId', debouncedCustomerFilter);
+      } else {
+        currentParams.delete('customerId');
+      }
+      setSearchParams(currentParams);
     }
-    setSearchParams(currentParams);
   }, [debouncedCustomerFilter, searchParams, setSearchParams]);
 
   // API Queries

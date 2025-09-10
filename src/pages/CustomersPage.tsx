@@ -11,7 +11,8 @@ import {
   ListItemIcon,
   ListItemText,
 } from '@mui/material';
-import { Visibility as VisibilityIcon, Delete as DeleteIcon } from '@mui/icons-material';
+import { Visibility as VisibilityIcon, Delete as DeleteIcon, People as PeopleIcon } from '@mui/icons-material';
+import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { CustomerDetailsModal } from '../components/customers/CustomerDetailsModal';
 import { AddCustomerModal } from '../components/customers/AddCustomerModal';
@@ -34,6 +35,7 @@ export const CustomersPage: React.FC = () => {
   const { t } = useTranslation();
   const { showSuccess, showError } = useNotification();
   const { getCustomerColumnLabel } = useTableColumnLabels();
+  const navigate = useNavigate();
   const [selectedCustomer, setSelectedCustomer] = useState<Customer | null>(null);
   const [modalOpen, setModalOpen] = useState(false);
   const [addModalOpen, setAddModalOpen] = useState(false);
@@ -206,6 +208,15 @@ export const CustomersPage: React.FC = () => {
     handleRowMenuClose();
   }, [selectedRowId, customers, handleRowMenuClose]);
 
+  const handleManageUsers = useCallback(() => {
+    if (selectedRowId) {
+      const customerId = selectedRowId;
+      
+      // Use navigate with state to provide additional context for routing
+      navigate(`/users?customerId=${customerId}`);
+    }
+  }, [selectedRowId, navigate]);
+
   const handleDeleteConfirm = useCallback(async () => {
     if (customerToDelete) {
       try {
@@ -342,6 +353,12 @@ export const CustomersPage: React.FC = () => {
               <VisibilityIcon fontSize="small" />
             </ListItemIcon>
             <ListItemText>{t('pages.customers.viewCustomer')}</ListItemText>
+          </MenuItem>
+          <MenuItem onClick={handleManageUsers}>
+            <ListItemIcon>
+              <PeopleIcon fontSize="small" />
+            </ListItemIcon>
+            <ListItemText>{t('pages.customers.manageUsers')}</ListItemText>
           </MenuItem>
           <MenuItem onClick={handleDeleteCustomer}>
             <ListItemIcon>
