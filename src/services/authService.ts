@@ -195,10 +195,6 @@ export class AuthService {
         }
       }
 
-      console.log('Current user attributes:', JSON.stringify(userAttributes, null, 2));
-      console.log('Current user:', JSON.stringify(user, null, 2));
-      console.log('Decoded role info:', JSON.stringify(roleInfo, null, 2));
-
       return {
         id: user.userId,
         email: userAttributes.email || '',

@@ -10,7 +10,10 @@ export const HomePage: React.FC = () => {
   const { role, isTenantAdmin, isSysAdmin } = useRoleUtils();
 
   // Get data based on user role
-  const { data: devicesData } = useGetDevicesQuery({ page: 1, limit: 100 }, { skip: !role });
+  const { data: devicesData } = useGetDevicesQuery(
+    { page: 1, limit: 100 }, 
+    { skip: !role || isSysAdmin() } // Skip for SYS_ADMIN since they don't have access to devices
+  );
   const { data: tenantsData } = useGetTenantsQuery({}, { skip: !isSysAdmin() });
   const { data: tenantCustomers } = useGetTenantCustomersQuery(
     {
