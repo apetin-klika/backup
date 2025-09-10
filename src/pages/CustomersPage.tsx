@@ -29,7 +29,7 @@ import {
 import { useNotification } from '../hooks/useNotification';
 import { useRoleUtils } from '../hooks/useRole';
 import { useApiErrorNotification } from '../hooks/useApiErrorNotification';
-import { useGetCustomersQuery, useDeleteCustomerMutation, useSaveCustomerMutation } from '../store/api';
+import { useGetCustomersQuery, useDeleteCustomerMutation, useSaveCustomerMutation, useUpdateCustomerMutation } from '../store/api';
 import type { Customer, CustomerCreateRequest } from '../types/customer';
 
 export const CustomersPage: React.FC = () => {
@@ -82,6 +82,7 @@ export const CustomersPage: React.FC = () => {
 
   const [deleteCustomerMutation] = useDeleteCustomerMutation();
   const [saveCustomerMutation] = useSaveCustomerMutation();
+  const [updateCustomerMutation] = useUpdateCustomerMutation();
 
   // Extract customers and pagination info from API response
   const customers = useMemo(() => customersData?.customers || [], [customersData?.customers]);
@@ -273,6 +274,26 @@ export const CustomersPage: React.FC = () => {
     [saveCustomerMutation, showSuccess, showError, t, refetchCustomers],
   );
 
+  const handleEditCustomerSave = useCallback(
+    async (customerData: { id: string } & Omit<Customer, 'id' | 'createdTime' | 'updatedTime' | 'searchText' | 'tenantId'>) => {
+      try {
+        const result = await updateCustomerMutation(customerData).unwrap();
+        showSuccess(t('pages.customers.customerUpdated', { name: result.title }));
+        
+        // Update the selectedCustomer state with the new data to refresh the details modal
+        if (selectedCustomer && selectedCustomer.id === result.id) {
+          setSelectedCustomer(result);
+        }
+        
+        refetchCustomers();
+      } catch (error) {
+        console.error('Failed to update customer:', error);
+        handleError(error);
+      }
+    },
+    [showSuccess, updateCustomerMutation, t, refetchCustomers, handleError, selectedCustomer, setSelectedCustomer],
+  );
+
   // #endregion Event handlers
 
   // TODO: Move to utility
@@ -397,7 +418,12 @@ export const CustomersPage: React.FC = () => {
           </MenuItem>
         </Menu>
 
-        <CustomerDetailsModal open={modalOpen} onClose={handleModalClose} customer={selectedCustomer} />
+        <CustomerDetailsModal 
+          open={modalOpen} 
+          onClose={handleModalClose} 
+          customer={selectedCustomer} 
+          onEdit={handleEditCustomerSave}
+        />
 
         <AddCustomerModal open={addModalOpen} onClose={handleAddModalClose} onSave={handleAddCustomerSave} />
 

@@ -99,10 +99,12 @@
       "noSearchResults": "No se encontraron inquilinos que coincidan con su búsqueda",
       "tenantOrganizations": "Organizaciones Inquilinas",
       "addTenant": "Agregar Inquilino",
+      "editTenant": "Editar Inquilino",
       "deleteTenant": "Eliminar Inquilino",
       "deleteConfirmMessage": "¿Estás seguro de que quieres eliminar \"{{name}}\"? Esta acción no se puede deshacer.",
       "tenantDeleted": "El inquilino \"{{name}}\" ha sido eliminado",
       "tenantAdded": "El inquilino \"{{name}}\" ha sido agregado exitosamente",
+      "tenantUpdated": "El inquilino \"{{name}}\" ha sido actualizado exitosamente",
       "loadError": "Error al cargar inquilinos",
       "deleteError": "Error al eliminar inquilino",
       "addError": "Error al agregar inquilino",
@@ -196,7 +198,10 @@
       "zip": "Código Postal",
       "zipHelperText": "Código postal o ZIP",
       "countryHelperText": "Nombre del país",
-      "additionalInfoHelperText": "Cualquier nota o información adicional sobre este cliente"
+      "additionalInfoHelperText": "Cualquier nota o información adicional sobre este cliente",
+      "editCustomer": "Editar Cliente",
+      "customerUpdated": "El cliente \"{{name}}\" ha sido actualizado exitosamente",
+      "additionalInfo": "Información Adicional"
     },
     "devices": {
       "title": "Dispositivos",

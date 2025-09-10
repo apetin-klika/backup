@@ -34,6 +34,7 @@ export {
   useGetCustomerShortInfoQuery,
   useLazyGetCustomerShortInfoQuery,
   useSaveCustomerMutation,
+  useUpdateCustomerMutation,
   useDeleteCustomerMutation,
   type CustomerShortInfo,
 } from './customersApi';

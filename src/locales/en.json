@@ -99,10 +99,12 @@
       "noSearchResults": "No tenants found matching your search",
       "tenantOrganizations": "Tenant Organizations",
       "addTenant": "Add Tenant",
+      "editTenant": "Edit Tenant",
       "deleteTenant": "Delete Tenant",
       "deleteConfirmMessage": "Are you sure you want to delete \"{{name}}\"? This action cannot be undone.",
       "tenantDeleted": "Tenant \"{{name}}\" has been deleted",
       "tenantAdded": "Tenant \"{{name}}\" has been added successfully",
+      "tenantUpdated": "Tenant \"{{name}}\" has been updated successfully",
       "loadError": "Failed to load tenants",
       "deleteError": "Failed to delete tenant",
       "addError": "Failed to add tenant",
@@ -196,7 +198,10 @@
       "zip": "ZIP Code",
       "zipHelperText": "Postal or ZIP code",
       "countryHelperText": "Country name",
-      "additionalInfoHelperText": "Any additional notes or information about this customer"
+      "additionalInfoHelperText": "Any additional notes or information about this customer",
+      "editCustomer": "Edit Customer",
+      "customerUpdated": "Customer \"{{name}}\" has been updated successfully",
+      "additionalInfo": "Additional Information"
     },
     "devices": {
       "title": "Devices",

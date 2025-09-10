@@ -28,7 +28,7 @@ import {
 } from '../components/common/DataTable';
 import { useNotification } from '../hooks/useNotification';
 import { useApiErrorNotification } from '../hooks/useApiErrorNotification';
-import { useGetTenantsQuery, useDeleteTenantMutation, useSaveTenantMutation } from '../store/api';
+import { useGetTenantsQuery, useDeleteTenantMutation, useSaveTenantMutation, useUpdateTenantMutation } from '../store/api';
 import { handleTenantApiError } from '../utils/apiErrorHandler';
 import type { Tenant } from '../types/tenant';
 
@@ -80,6 +80,7 @@ export const TenantsPage: React.FC = () => {
 
   const [deleteTenantMutation] = useDeleteTenantMutation();
   const [saveTenantMutation] = useSaveTenantMutation();
+  const [updateTenantMutation] = useUpdateTenantMutation();
 
   // Extract tenants and pagination info from API response
   const tenants = useMemo(() => tenantsData?.tenants || [], [tenantsData?.tenants]);
@@ -212,6 +213,26 @@ export const TenantsPage: React.FC = () => {
       }
     },
     [showSuccess, saveTenantMutation, t, refetchTenants, handleTenantError],
+  );
+
+  const handleEditTenantSave = useCallback(
+    async (tenantData: { id: string } & Omit<Tenant, 'id' | 'createdTime' | 'searchText' | 'updatedTime'>) => {
+      try {
+        const result = await updateTenantMutation(tenantData).unwrap();
+        showSuccess(t('pages.tenants.tenantUpdated', { name: result.title }));
+        
+        // Update the selectedTenant state with the new data to refresh the details modal
+        if (selectedTenant && selectedTenant.id === result.id) {
+          setSelectedTenant(result);
+        }
+        
+        refetchTenants();
+      } catch (error) {
+        console.error('Failed to update tenant:', error);
+        handleTenantError(error);
+      }
+    },
+    [showSuccess, updateTenantMutation, t, refetchTenants, handleTenantError, selectedTenant, setSelectedTenant],
   );
 
   const handleRowMenuOpen = useCallback((event: React.MouseEvent<HTMLElement>, tenantId: string) => {
@@ -368,7 +389,12 @@ export const TenantsPage: React.FC = () => {
           </MenuItem>
         </Menu>
 
-        <TenantDetailsModal open={modalOpen} onClose={handleModalClose} tenant={selectedTenant} />
+        <TenantDetailsModal 
+          open={modalOpen} 
+          onClose={handleModalClose} 
+          tenant={selectedTenant} 
+          onEdit={handleEditTenantSave}
+        />
 
         <AddTenantModal open={addModalOpen} onClose={handleAddModalClose} onSave={handleAddTenantSave} />
 
