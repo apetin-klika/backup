@@ -94,7 +94,7 @@
     "tenants": {
       "title": "Inquilinos",
       "subtitle": "Gestionar organizaciones inquilinas",
-      "noTenantsFound": "No se encontraron inquilinos",
+      "noTenants": "No se encontraron inquilinos",
       "noTenantsMessage": "Todos los inquilinos han sido eliminados o no se han creado aún.",
       "noSearchResults": "No se encontraron inquilinos que coincidan con su búsqueda",
       "tenantOrganizations": "Organizaciones Inquilinas",

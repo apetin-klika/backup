@@ -74,8 +74,9 @@ export const TenantsPage: React.FC = () => {
     isLoading: tenantsLoading,
     refetch: refetchTenants,
   } = useGetTenantsQuery({
-    textSearch: debouncedSearchTerm || undefined,
+    page: page + 1, // API uses 1-based pagination
     limit: rowsPerPage,
+    textSearch: debouncedSearchTerm || undefined,
   });
 
   const [deleteTenantMutation] = useDeleteTenantMutation();
@@ -86,11 +87,7 @@ export const TenantsPage: React.FC = () => {
   const tenants = useMemo(() => tenantsData?.tenants || [], [tenantsData?.tenants]);
   const totalElements = tenantsData?.totalElements || 0;
 
-  // For client-side pagination (since API might not support pagination yet)
-  const paginatedTenants = useMemo(() => {
-    const start = page * rowsPerPage;
-    return tenants.slice(start, start + rowsPerPage);
-  }, [tenants, page, rowsPerPage]);
+  const paginatedTenants = tenants;
 
   // #region Event handlers
   const handleSelectAllClick = useCallback(
@@ -356,15 +353,13 @@ export const TenantsPage: React.FC = () => {
             </Table>
           </TableContainer>
           <TablePagination
-            rowsPerPageOptions={[5, 10, 25]}
+            rowsPerPageOptions={[5, 10, 25, 50]}
             component="div"
             count={totalElements}
             rowsPerPage={rowsPerPage}
             page={page}
             onPageChange={handleChangePage}
             onRowsPerPageChange={handleChangeRowsPerPage}
-            labelRowsPerPage={t('pagination.rowsPerPage')}
-            labelDisplayedRows={({ from, to, count }) => t('pagination.displayedRows', { from, to, count })}
           />
         </Paper>
 
