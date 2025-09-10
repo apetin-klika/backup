@@ -157,6 +157,7 @@
       "viewCustomer": "View Customer",
       "manageUsers": "Manage Users",
       "manageDevices": "Manage Devices",
+      "manageDashboards": "Manage Dashboards",
       "loadError": "Failed to load customers",
       "deleteError": "Failed to delete customer",
       "addError": "Failed to add customer",

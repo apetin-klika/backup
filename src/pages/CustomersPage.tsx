@@ -11,7 +11,7 @@ import {
   ListItemIcon,
   ListItemText,
 } from '@mui/material';
-import { Visibility as VisibilityIcon, Delete as DeleteIcon, People as PeopleIcon, Sensors as SensorsIcon } from '@mui/icons-material';
+import { Visibility as VisibilityIcon, Delete as DeleteIcon, People as PeopleIcon, Sensors as SensorsIcon, Dashboard as DashboardIcon } from '@mui/icons-material';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { CustomerDetailsModal } from '../components/customers/CustomerDetailsModal';
@@ -224,6 +224,14 @@ export const CustomersPage: React.FC = () => {
     }
   }, [selectedRowId, navigate, handleRowMenuClose]);
 
+  const handleManageDashboards = useCallback(() => {
+    if (selectedRowId) {
+      const customerId = selectedRowId;
+      handleRowMenuClose();
+      navigate(`/dashboards?customerId=${customerId}`);
+    }
+  }, [selectedRowId, navigate, handleRowMenuClose]);
+
   const handleDeleteConfirm = useCallback(async () => {
     if (customerToDelete) {
       try {
@@ -372,6 +380,12 @@ export const CustomersPage: React.FC = () => {
               <SensorsIcon fontSize="small" />
             </ListItemIcon>
             <ListItemText>{t('pages.customers.manageDevices')}</ListItemText>
+          </MenuItem>
+          <MenuItem onClick={handleManageDashboards}>
+            <ListItemIcon>
+              <DashboardIcon fontSize="small" />
+            </ListItemIcon>
+            <ListItemText>{t('pages.customers.manageDashboards')}</ListItemText>
           </MenuItem>
           <MenuItem onClick={handleDeleteCustomer}>
             <ListItemIcon>

@@ -157,6 +157,7 @@
       "viewCustomer": "Ver Cliente",
       "manageUsers": "Gestionar Usuarios",
       "manageDevices": "Gestionar Dispositivos",
+      "manageDashboards": "Gestionar Tableros",
       "loadError": "Error al cargar clientes",
       "deleteError": "Error al eliminar cliente",
       "addError": "Error al agregar cliente",
