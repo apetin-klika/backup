@@ -91,11 +91,21 @@ export const customersApi = baseApi.injectEndpoints({
       },
     }),
 
-    // Save customer (create or update)
+    // Save customer (create)
     saveCustomer: builder.mutation<Customer, SaveCustomerRequest>({
       query: (customer) => ({
         url: '/customer',
         method: 'POST',
+        body: customer,
+      }),
+      invalidatesTags: ['Customer'],
+    }),
+
+    // Update customer
+    updateCustomer: builder.mutation<Customer, { id: string } & SaveCustomerRequest>({
+      query: ({ id, ...customer }) => ({
+        url: `/customer/${id}`,
+        method: 'PUT',
         body: customer,
       }),
       invalidatesTags: ['Customer'],
@@ -118,5 +128,6 @@ export const {
   useGetCustomerShortInfoQuery,
   useLazyGetCustomerShortInfoQuery,
   useSaveCustomerMutation,
+  useUpdateCustomerMutation,
   useDeleteCustomerMutation,
 } = customersApi;

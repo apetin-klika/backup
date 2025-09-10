@@ -1,0 +1,176 @@
+import { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
+import { z } from 'zod';
+
+export const useValidationSchemas = () => {
+  const { t } = useTranslation();
+
+  return useMemo(() => {
+
+    const optionalString = (maxLength?: number) => {
+      let schema = z.string().trim();
+      if (maxLength) {
+        schema = schema.max(maxLength, t('validation.maxLength', { max: maxLength }));
+      }
+      return schema.optional().or(z.literal(''));
+    };
+
+    const requiredString = (minLength: number, maxLength: number, customKey?: string) => 
+      z.string().trim()
+        .min(minLength, customKey ? t(customKey) : t('validation.minLength', { min: minLength }))
+        .max(maxLength, t('validation.maxLength', { max: maxLength }));
+
+    // Device validation schema based on backend SaveDeviceSchema
+    const DeviceFormSchema = z.object({
+      name: requiredString(3, 255, 'validation.nameMinLength'),
+      label: optionalString(255),
+      type: requiredString(1, 255, 'validation.typeRequired'),
+      customerId: optionalString(),
+      deviceProfileId: z.string().min(1, t('validation.deviceProfileRequired')),
+      additionalInfo: optionalString(),
+    });
+
+    // Customer validation schema based on backend CustomerCreateSchema
+    const CustomerFormSchema = z.object({
+      title: requiredString(1, 255, 'validation.titleRequired'),
+      name: optionalString(255),
+      email: z.string()
+        .email(t('validation.email'))
+        .max(255, t('validation.maxLength', { max: 255 }))
+        .optional()
+        .or(z.literal('')),
+      phone: z.string()
+        .max(50, t('validation.maxLength', { max: 50 }))
+        .optional()
+        .or(z.literal(''))
+        .refine((val) => {
+          if (!val || val === '') return true;
+          // E.164 format validation (international phone format)
+          return z.string().e164().safeParse(val).success;
+        }, t('validation.phoneFormat')),
+      address: optionalString(500),
+      address2: optionalString(500),
+      city: optionalString(100),
+      state: optionalString(100),
+      zip: z.string()
+        .max(20, t('validation.maxLength', { max: 20 }))
+        .optional()
+        .or(z.literal(''))
+        .refine((val) => {
+          if (!val || val === '') return true;
+          // Flexible postal code format for international use
+          return /^[A-Za-z0-9\s\-]{3,10}$/.test(val);
+        }, t('validation.zipFormat')),
+      country: optionalString(100),
+      additionalInfo: optionalString(),
+    });
+
+    // Tenant validation schema based on backend TenantCreateSchema
+    const TenantFormSchema = z.object({
+      title: requiredString(1, 255, 'validation.titleRequired'),
+      name: optionalString(255),
+      email: z.string()
+        .email(t('validation.email'))
+        .max(255, t('validation.maxLength', { max: 255 }))
+        .optional()
+        .or(z.literal('')),
+      phone: z.string()
+        .max(50, t('validation.maxLength', { max: 50 }))
+        .optional()
+        .or(z.literal(''))
+        .refine((val) => {
+          if (!val || val === '') return true;
+          // E.164 format validation (international phone format)
+          return z.string().e164().safeParse(val).success;
+        }, t('validation.phoneFormat')),
+      region: optionalString(100),
+      country: optionalString(100),
+      state: optionalString(100),
+      city: optionalString(100),
+      address: optionalString(500),
+      address2: optionalString(500),
+      zip: z.string()
+        .max(20, t('validation.maxLength', { max: 20 }))
+        .optional()
+        .or(z.literal(''))
+        .refine((val) => {
+          if (!val || val === '') return true;
+          // Flexible postal code format for international use
+          return /^[A-Za-z0-9\s\-]{3,10}$/.test(val);
+        }, t('validation.zipFormat')),
+      additionalInfo: optionalString(),
+    });
+
+    // User validation schema based on backend CreateUserSchema
+    const UserFormSchema = z.object({
+      email: z.string()
+        .email(t('validation.invalidEmailFormat'))
+        .max(255, t('validation.maxLength', { max: 255 })),
+      customerId: optionalString(),
+      role: z.enum(['SYS_ADMIN', 'TENANT_ADMIN', 'CUSTOMER_USER'], {
+        message: t('validation.roleRequired'),
+      }),
+      firstName: requiredString(1, 255, 'validation.firstNameRequired'),
+      lastName: requiredString(1, 255, 'validation.lastNameRequired'),
+      phone: z.string().optional().or(z.literal('')),
+      preferredLanguage: z.enum(['en', 'es']).default('en'),
+    });
+
+    return {
+      DeviceFormSchema,
+      CustomerFormSchema,
+      TenantFormSchema,
+      UserFormSchema,
+    };
+  }, [t]);
+};
+
+// Define TypeScript types from schemas - these need to be inferred from the static schemas
+// TODO: Think about automating this inference somehow.
+export type DeviceFormData = {
+  name: string;
+  label?: string;
+  type: string;
+  customerId?: string;
+  deviceProfileId: string;
+  additionalInfo?: string;
+};
+
+export type CustomerFormData = {
+  title: string;
+  name?: string;
+  email?: string;
+  phone?: string;
+  address?: string;
+  address2?: string;
+  city?: string;
+  state?: string;
+  zip?: string;
+  country?: string;
+  additionalInfo?: string;
+};
+
+export type TenantFormData = {
+  title: string;
+  name?: string;
+  email?: string;
+  phone?: string;
+  region?: string;
+  country?: string;
+  state?: string;
+  city?: string;
+  address?: string;
+  address2?: string;
+  zip?: string;
+  additionalInfo?: string;
+};
+
+export type UserFormData = {
+  email: string;
+  customerId?: string;
+  role: 'SYS_ADMIN' | 'TENANT_ADMIN' | 'CUSTOMER_USER';
+  firstName: string;
+  lastName: string;
+  phone?: string;
+  preferredLanguage: 'en' | 'es';
+};

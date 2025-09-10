@@ -4,6 +4,7 @@
     "tenants": "Tenants",
     "customers": "Customers",
     "devices": "Devices",
+    "users": "Users",
     "deviceProfile": "Device Profile",
     "command": "Command",
     "alarm": "Alarm",
@@ -62,7 +63,14 @@
     "searchText": "Search Text",
     "createdTime": "Created Time",
     "updatedTime": "Updated Time",
-    "open": "Open"
+    "open": "Open",
+    "yes": "Yes",
+    "no": "No",
+    "filterByCustomer": "Filter by Customer",
+    "allCustomers": "All Customers",
+    "selectCustomer": "Select Customer",
+    "filterByTenant": "Filter by Tenant",
+    "allTenants": "All Tenants"
   },
   "navigation": {
     "breadcrumbs": {
@@ -87,15 +95,17 @@
     "tenants": {
       "title": "Tenants",
       "subtitle": "Manage tenant organizations",
-      "noTenantsFound": "No tenants found",
+      "noTenants": "No tenants found",
       "noTenantsMessage": "All tenants have been removed or none have been created yet.",
       "noSearchResults": "No tenants found matching your search",
       "tenantOrganizations": "Tenant Organizations",
       "addTenant": "Add Tenant",
+      "editTenant": "Edit Tenant",
       "deleteTenant": "Delete Tenant",
       "deleteConfirmMessage": "Are you sure you want to delete \"{{name}}\"? This action cannot be undone.",
       "tenantDeleted": "Tenant \"{{name}}\" has been deleted",
       "tenantAdded": "Tenant \"{{name}}\" has been added successfully",
+      "tenantUpdated": "Tenant \"{{name}}\" has been updated successfully",
       "loadError": "Failed to load tenants",
       "deleteError": "Failed to delete tenant",
       "addError": "Failed to add tenant",
@@ -148,7 +158,11 @@
       "createdTime": "Created",
       "selected": "selected",
       "searchCustomers": "Search customers...",
+      "selectAllCustomers": "select all customers",
       "viewCustomer": "View Customer",
+      "manageUsers": "Manage Users",
+      "manageDevices": "Manage Devices",
+      "manageDashboards": "Manage Dashboards",
       "loadError": "Failed to load customers",
       "deleteError": "Failed to delete customer",
       "addError": "Failed to add customer",
@@ -185,7 +199,10 @@
       "zip": "ZIP Code",
       "zipHelperText": "Postal or ZIP code",
       "countryHelperText": "Country name",
-      "additionalInfoHelperText": "Any additional notes or information about this customer"
+      "additionalInfoHelperText": "Any additional notes or information about this customer",
+      "editCustomer": "Edit Customer",
+      "customerUpdated": "Customer \"{{name}}\" has been updated successfully",
+      "additionalInfo": "Additional Information"
     },
     "devices": {
       "title": "Devices",
@@ -218,9 +235,13 @@
       "devicesDeleted": "{{count}} device(s) have been deleted",
       "deviceAdded": "Device \"{{name}}\" has been added successfully",
       "noDeviceProfiles": "No device profiles available",
+      "noDevicesFound": "No devices found",
       "loadingError": "Failed to load devices",
       "deleteError": "Failed to delete device",
       "saveError": "Failed to save device",
+      "editDevice": "Edit Device",
+      "deviceUpdated": "Device \"{{name}}\" has been updated successfully",
+      "updateError": "Failed to update device",
       "networkError": "Network error occurred. Please check your connection and try again.",
       "unexpectedError": "An unexpected error occurred. Please try again.",
       "deviceProfileRequired": "Device profile is required",
@@ -244,6 +265,61 @@
         "water_quality": "Water Quality",
         "tidal": "Tidal",
         "flow": "Flow"
+      }
+    },
+    "users": {
+      "title": "Users",
+      "subtitle": "Manage user accounts and permissions",
+      "addUser": "Add User",
+      "selected": "selected",
+      "searchPlaceholder": "Search users...",
+      "selectedCount": "{{count}} selected",
+      "userAdded": "User {{name}} has been added successfully",
+      "userDeleted": "User {{name}} has been deleted successfully",
+      "usersDeleted": "{{count}} users have been deleted successfully",
+      "deleteConfirmTitle": "Confirm User Deletion",
+      "deleteConfirmMessage": "Are you sure you want to delete user {{name}}? This action cannot be undone.",
+      "bulkDeleteConfirmTitle": "Confirm Bulk Deletion",
+      "bulkDeleteConfirmMessage": "Are you sure you want to delete {{count}} users? This action cannot be undone.",
+      "loadError": "Failed to load users. Please try again.",
+      "noUsersFound": "No users found",
+      "deleteError": "Failed to delete user. Please try again.",
+      "bulkDeleteError": "Failed to delete selected users. Please try again.",
+      "selectAllUsers": "select all users",
+      "viewDetails": "View Details",
+      "table": {
+        "firstName": "First Name",
+        "lastName": "Last Name",
+        "email": "Email",
+        "role": "Role",
+        "customer": "Customer",
+        "phone": "Phone"
+      },
+      "roles": {
+        "sysAdmin": "System Admin",
+        "tenantAdmin": "Tenant Admin",
+        "customerUser": "Customer User"
+      },
+      "languages": {
+        "english": "English",
+        "spanish": "Spanish"
+      },
+      "addUserForm": {
+        "personalInformation": "Personal Information",
+        "basicInformation": "Basic Information",
+        "roleAndAssignment": "Role & Assignment",
+        "accountInformation": "Account Information",
+        "email": "Email",
+        "firstName": "First Name",
+        "lastName": "Last Name",
+        "phone": "Phone",
+        "role": "Role",
+        "customer": "Customer",
+        "customerName": "Customer Name",
+        "preferredLanguage": "Preferred Language",
+        "untitledCustomer": "Untitled Customer",
+        "permissionDenied": "You don't have permission to create users",
+        "createError": "Failed to create user. Please try again."
       }
     },
     "dashboards": {
@@ -448,9 +524,58 @@
         "noUser": "No authenticated user found",
         "noSession": "No valid session found"
       }
+    },
+    "api": {
+      "generic": {
+        "unexpected": "An unexpected error occurred. Please try again.",
+        "network": "Network error. Please check your connection and try again.",
+        "timeout": "Request timed out. Please try again.",
+        "connection": "Connection error. Please check your internet connection.",
+        "unauthorized": "You are not authorized to perform this action. Please log in again.",
+        "forbidden": "You don't have permission to access this resource.",
+        "notFound": "The requested resource was not found.",
+        "serverError": "Server error. Please try again later.",
+        "withCode": "{{message}} (Error Code: {{errorCode}})"
+      },
+      "tenant": {
+        "hasDependencies": "Cannot delete tenant. It has {{customers}} associated customer(s) and {{devices}} device(s) that must be removed first.",
+        "hasDependenciesGeneric": "Cannot delete tenant. It has associated customers or devices that must be removed first.",
+        "notFound": "Tenant not found.",
+        "titleExists": "A tenant with this title already exists.",
+        "titleRequired": "Tenant title cannot be empty.",
+        "unknown": "Tenant operation failed"
+      },
+      "device": {
+        "hasDependencies": "Cannot delete device. It has associated data or dependencies that must be removed first.",
+        "notFound": "Device not found.",
+        "unknown": "Device operation failed"
+      },
+      "customer": {
+        "hasDependencies": "Cannot delete customer. It has associated devices or data that must be removed first.",
+        "notFound": "Customer not found.",
+        "titleExists": "A customer with this title already exists.",
+        "titleRequired": "Customer title cannot be empty.",
+        "unknown": "Customer operation failed"
+      }
     }
   },
   "modals": {
+    "userDetails": {
+      "title": "User Details",
+      "personalInformation": "Personal Information",
+      "firstName": "First Name",
+      "lastName": "Last Name",
+      "email": "Email",
+      "phone": "Phone",
+      "preferredLanguage": "Preferred Language",
+      "roleAndAssignment": "Role & Assignment",
+      "role": "Role",
+      "customer": "Customer",
+      "customerName": "Customer Name",
+      "accountInformation": "Account Information",
+      "enabled": "Enabled",
+      "tenantId": "Tenant ID"
+    },
     "assignCustomer": {
       "title": "Assign Customer",
       "description": "Select a customer to assign the device \"{{deviceName}}\" to.",
@@ -546,10 +671,20 @@
   },
   "validation": {
     "required": "This field is required",
+    "titleRequired": "Title is required",
     "email": "Please enter a valid email address",
+    "invalidEmailFormat": "Invalid email format",
     "phone": "Please enter a valid phone number",
+    "phoneFormat": "Please enter a valid phone number in international format (e.g., +12345678900)",
+    "zipFormat": "Please enter a valid postal/ZIP code",
     "minLength": "Must be at least {{min}} characters",
-    "maxLength": "Must be no more than {{max}} characters"
+    "maxLength": "Must be no more than {{max}} characters",
+    "nameMinLength": "Name must be at least {{min}} characters",
+    "typeRequired": "Type is required",
+    "deviceProfileRequired": "Device profile is required",
+    "firstNameRequired": "First name is required",
+    "lastNameRequired": "Last name is required",
+    "roleRequired": "Role is required"
   },
   "pagination": {
     "rowsPerPage": "Rows per page:",

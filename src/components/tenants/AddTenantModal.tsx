@@ -1,7 +1,8 @@
 import React, { memo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useEntityForm } from '../../hooks/useEntityForm';
-import { TenantFormSchema, type TenantFormData } from '../../schemas/validationSchemas';
+import { useValidationSchemas } from '../../hooks/useValidationSchemas';
+import type { TenantFormData } from '../../hooks/useValidationSchemas';
 import { BaseModal } from '../common/BaseModal';
 import { FormSection, FormTextField } from '../common/FormField';
 import type { Tenant } from '../../types/tenant';
@@ -14,6 +15,7 @@ interface AddTenantModalProps {
 
 const AddTenantModalComponent: React.FC<AddTenantModalProps> = ({ open, onClose, onSave }) => {
   const { t } = useTranslation();
+  const { TenantFormSchema } = useValidationSchemas();
   
   const { control, formState: { isValid }, reset, onSubmit } = useEntityForm<TenantFormData>({
     schema: TenantFormSchema,

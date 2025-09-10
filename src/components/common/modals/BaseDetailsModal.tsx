@@ -1,5 +1,5 @@
 import React from 'react';
-import { Dialog, DialogTitle, DialogContent, IconButton } from '@mui/material';
+import { Dialog, DialogTitle, DialogContent, IconButton, Box } from '@mui/material';
 import { Close as CloseIcon } from '@mui/icons-material';
 
 interface BaseDetailsModalProps {
@@ -9,6 +9,7 @@ interface BaseDetailsModalProps {
   children: React.ReactNode;
   maxWidth?: 'xs' | 'sm' | 'md' | 'lg' | 'xl';
   fullWidth?: boolean;
+  actions?: React.ReactNode;
 }
 
 export const BaseDetailsModal: React.FC<BaseDetailsModalProps> = ({
@@ -18,6 +19,7 @@ export const BaseDetailsModal: React.FC<BaseDetailsModalProps> = ({
   children,
   maxWidth = 'md',
   fullWidth = true,
+  actions,
 }) => {
   return (
     <Dialog
@@ -45,17 +47,20 @@ export const BaseDetailsModal: React.FC<BaseDetailsModalProps> = ({
         }}
       >
         {title}
-        <IconButton
-          onClick={onClose}
-          sx={{
-            color: 'grey.500',
-            '&:hover': {
-              backgroundColor: 'grey.100',
-            },
-          }}
-        >
-          <CloseIcon />
-        </IconButton>
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+          {actions}
+          <IconButton
+            onClick={onClose}
+            sx={{
+              color: 'grey.500',
+              '&:hover': {
+                backgroundColor: 'grey.100',
+              },
+            }}
+          >
+            <CloseIcon />
+          </IconButton>
+        </Box>
       </DialogTitle>
 
       <DialogContent sx={{ pt: 2 }}>

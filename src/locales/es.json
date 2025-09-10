@@ -2,8 +2,9 @@
   "common": {
     "home": "Inicio",
     "tenants": "Inquilinos",
-    "customers": "Clientes", 
+    "customers": "Clientes",
     "devices": "Dispositivos",
+    "users": "Usuarios",
     "deviceProfile": "Perfil de Dispositivo",
     "command": "Comando",
     "alarm": "Alarma",
@@ -61,7 +62,14 @@
     "tenantId": "ID de Inquilino",
     "searchText": "Texto de Búsqueda",
     "createdTime": "Fecha de Creación",
-    "updatedTime": "Fecha de Actualización"
+    "updatedTime": "Fecha de Actualización",
+    "yes": "Sí",
+    "no": "No",
+    "filterByCustomer": "Filtrar por Cliente",
+    "allCustomers": "Todos los Clientes",
+    "selectCustomer": "Seleccionar Cliente",
+    "filterByTenant": "Filtrar por Inquilino",
+    "allTenants": "Todos los Inquilinos"
   },
   "navigation": {
     "breadcrumbs": {
@@ -86,15 +94,17 @@
     "tenants": {
       "title": "Inquilinos",
       "subtitle": "Gestionar organizaciones inquilinas",
-      "noTenantsFound": "No se encontraron inquilinos",
+      "noTenants": "No se encontraron inquilinos",
       "noTenantsMessage": "Todos los inquilinos han sido eliminados o no se han creado aún.",
       "noSearchResults": "No se encontraron inquilinos que coincidan con su búsqueda",
       "tenantOrganizations": "Organizaciones Inquilinas",
       "addTenant": "Agregar Inquilino",
+      "editTenant": "Editar Inquilino",
       "deleteTenant": "Eliminar Inquilino",
       "deleteConfirmMessage": "¿Estás seguro de que quieres eliminar \"{{name}}\"? Esta acción no se puede deshacer.",
       "tenantDeleted": "El inquilino \"{{name}}\" ha sido eliminado",
       "tenantAdded": "El inquilino \"{{name}}\" ha sido agregado exitosamente",
+      "tenantUpdated": "El inquilino \"{{name}}\" ha sido actualizado exitosamente",
       "loadError": "Error al cargar inquilinos",
       "deleteError": "Error al eliminar inquilino",
       "addError": "Error al agregar inquilino",
@@ -105,7 +115,7 @@
       "title_field": "Título",
       "name": "Nombre",
       "email": "Correo Electrónico",
-      "phone": "Teléfono", 
+      "phone": "Teléfono",
       "city": "Ciudad",
       "state": "Estado",
       "country": "País",
@@ -137,7 +147,7 @@
       "additionalInfoHelperText": "Cualquier nota adicional o información sobre este inquilino"
     },
     "customers": {
-      "title": "Clientes", 
+      "title": "Clientes",
       "subtitle": "Gestionar cuentas de clientes",
       "name": "Nombre",
       "email": "Correo Electrónico",
@@ -147,7 +157,11 @@
       "createdTime": "Creado",
       "selected": "seleccionados",
       "searchCustomers": "Buscar clientes...",
+      "selectAllCustomers": "seleccionar todos los clientes",
       "viewCustomer": "Ver Cliente",
+      "manageUsers": "Gestionar Usuarios",
+      "manageDevices": "Gestionar Dispositivos",
+      "manageDashboards": "Gestionar Tableros",
       "loadError": "Error al cargar clientes",
       "deleteError": "Error al eliminar cliente",
       "addError": "Error al agregar cliente",
@@ -184,7 +198,10 @@
       "zip": "Código Postal",
       "zipHelperText": "Código postal o ZIP",
       "countryHelperText": "Nombre del país",
-      "additionalInfoHelperText": "Cualquier nota o información adicional sobre este cliente"
+      "additionalInfoHelperText": "Cualquier nota o información adicional sobre este cliente",
+      "editCustomer": "Editar Cliente",
+      "customerUpdated": "El cliente \"{{name}}\" ha sido actualizado exitosamente",
+      "additionalInfo": "Información Adicional"
     },
     "devices": {
       "title": "Dispositivos",
@@ -217,9 +234,13 @@
       "devicesDeleted": "{{count}} dispositivo(s) han sido eliminados",
       "deviceAdded": "El dispositivo \"{{name}}\" ha sido agregado exitosamente",
       "noDeviceProfiles": "No hay perfiles de dispositivo disponibles",
+      "noDevicesFound": "No se encontraron dispositivos",
       "loadingError": "Error al cargar dispositivos",
       "deleteError": "Error al eliminar dispositivo",
       "saveError": "Error al guardar dispositivo",
+      "editDevice": "Editar Dispositivo",
+      "deviceUpdated": "El dispositivo \"{{name}}\" ha sido actualizado exitosamente",
+      "updateError": "Error al actualizar dispositivo",
       "networkError": "Ocurrió un error de red. Por favor verifica tu conexión e inténtalo de nuevo.",
       "unexpectedError": "Ocurrió un error inesperado. Por favor inténtalo de nuevo.",
       "deviceProfileRequired": "El perfil de dispositivo es requerido",
@@ -243,6 +264,61 @@
         "water_quality": "Calidad del Agua",
         "tidal": "Mareal",
         "flow": "Flujo"
+      }
+    },
+    "users": {
+      "title": "Usuarios",
+      "subtitle": "Gestionar cuentas de usuario y permisos",
+      "addUser": "Agregar Usuario",
+      "selected": "seleccionados",
+      "searchPlaceholder": "Buscar usuarios...",
+      "selectedCount": "{{count}} seleccionados",
+      "userAdded": "El usuario {{name}} ha sido agregado exitosamente",
+      "userDeleted": "El usuario {{name}} ha sido eliminado exitosamente",
+      "usersDeleted": "{{count}} usuarios han sido eliminados exitosamente",
+      "deleteConfirmTitle": "Confirmar Eliminación de Usuario",
+      "deleteConfirmMessage": "¿Está seguro de que desea eliminar el usuario {{name}}? Esta acción no se puede deshacer.",
+      "bulkDeleteConfirmTitle": "Confirmar Eliminación Masiva",
+      "bulkDeleteConfirmMessage": "¿Está seguro de que desea eliminar {{count}} usuarios? Esta acción no se puede deshacer.",
+      "loadError": "Error al cargar usuarios. Por favor, inténtelo de nuevo.",
+      "noUsersFound": "No se encontraron usuarios",
+      "deleteError": "Error al eliminar usuario. Por favor, inténtelo de nuevo.",
+      "bulkDeleteError": "Error al eliminar los usuarios seleccionados. Por favor, inténtelo de nuevo.",
+      "selectAllUsers": "seleccionar todos los usuarios",
+      "viewDetails": "Ver Detalles",
+      "table": {
+        "firstName": "Nombre",
+        "lastName": "Apellido",
+        "email": "Correo Electrónico",
+        "role": "Rol",
+        "customer": "Cliente",
+        "phone": "Teléfono"
+      },
+      "roles": {
+        "sysAdmin": "Administrador del Sistema",
+        "tenantAdmin": "Administrador de Inquilino",
+        "customerUser": "Usuario de Cliente"
+      },
+      "languages": {
+        "english": "Inglés",
+        "spanish": "Español"
+      },
+      "addUserForm": {
+        "personalInformation": "Información Personal",
+        "basicInformation": "Información Básica",
+        "roleAndAssignment": "Rol y Asignación",
+        "accountInformation": "Información de la Cuenta",
+        "email": "Correo Electrónico",
+        "firstName": "Nombre",
+        "lastName": "Apellido",
+        "phone": "Teléfono",
+        "role": "Rol",
+        "customer": "Cliente",
+        "customerName": "Nombre del Cliente",
+        "preferredLanguage": "Idioma Preferido",
+        "untitledCustomer": "Cliente Sin Título",
+        "permissionDenied": "No tiene permisos para crear usuarios",
+        "createError": "Error al crear usuario. Por favor, inténtelo de nuevo."
       }
     },
     "dashboards": {
@@ -332,14 +408,14 @@
       "passwordStrength": {
         "label": "Fortaleza de la Contraseña:",
         "weak": "Débil",
-        "medium": "Media", 
+        "medium": "Media",
         "strong": "Fuerte"
       },
       "passwordRequirements": {
         "title": "Requisitos de la Contraseña:",
         "minLength": "Al menos 8 caracteres",
         "uppercase": "Una letra mayúscula",
-        "lowercase": "Una letra minúscula", 
+        "lowercase": "Una letra minúscula",
         "number": "Un número",
         "specialChar": "Un carácter especial"
       }
@@ -433,9 +509,58 @@
         "noUser": "No se encontró usuario autenticado",
         "noSession": "No se encontró sesión válida"
       }
+    },
+    "api": {
+      "generic": {
+        "unexpected": "Ocurrió un error inesperado. Por favor inténtalo de nuevo.",
+        "network": "Error de red. Por favor verifica tu conexión e inténtalo de nuevo.",
+        "timeout": "La solicitud expiró. Por favor inténtalo de nuevo.",
+        "connection": "Error de conexión. Por favor verifica tu conexión a internet.",
+        "unauthorized": "No estás autorizado para realizar esta acción. Por favor inicia sesión de nuevo.",
+        "forbidden": "No tienes permisos para acceder a este recurso.",
+        "notFound": "El recurso solicitado no fue encontrado.",
+        "serverError": "Error del servidor. Por favor inténtalo más tarde.",
+        "withCode": "{{message}} (Código de Error: {{errorCode}})"
+      },
+      "tenant": {
+        "hasDependencies": "No se puede eliminar el inquilino. Tiene {{customers}} cliente(s) asociado(s) y {{devices}} dispositivo(s) que deben ser eliminados primero.",
+        "hasDependenciesGeneric": "No se puede eliminar el inquilino. Tiene clientes o dispositivos asociados que deben ser eliminados primero.",
+        "notFound": "Inquilino no encontrado.",
+        "titleExists": "Ya existe un inquilino con este título.",
+        "titleRequired": "El título del inquilino no puede estar vacío.",
+        "unknown": "Falló la operación del inquilino"
+      },
+      "device": {
+        "hasDependencies": "No se puede eliminar el dispositivo. Tiene datos o dependencias asociadas que deben ser eliminadas primero.",
+        "notFound": "Dispositivo no encontrado.",
+        "unknown": "Falló la operación del dispositivo"
+      },
+      "customer": {
+        "hasDependencies": "No se puede eliminar el cliente. Tiene dispositivos o datos asociados que deben ser eliminados primero.",
+        "notFound": "Cliente no encontrado.",
+        "titleExists": "Ya existe un cliente con este título.",
+        "titleRequired": "El título del cliente no puede estar vacío.",
+        "unknown": "Falló la operación del cliente"
+      }
     }
   },
   "modals": {
+    "userDetails": {
+      "title": "Detalles del Usuario",
+      "personalInformation": "Información Personal",
+      "firstName": "Nombre",
+      "lastName": "Apellido",
+      "email": "Correo Electrónico",
+      "phone": "Teléfono",
+      "preferredLanguage": "Idioma Preferido",
+      "roleAndAssignment": "Rol y Asignación",
+      "role": "Rol",
+      "customer": "Cliente",
+      "customerName": "Nombre del Cliente",
+      "accountInformation": "Información de la Cuenta",
+      "enabled": "Habilitado",
+      "tenantId": "ID de Inquilino"
+    },
     "assignCustomer": {
       "title": "Asignar Cliente",
       "description": "Selecciona un cliente para asignar el dispositivo \"{{deviceName}}\" a.",
@@ -531,10 +656,20 @@
   },
   "validation": {
     "required": "Este campo es requerido",
+    "titleRequired": "El título es requerido",
     "email": "Por favor ingresa una dirección de correo electrónico válida",
+    "invalidEmailFormat": "Formato de correo electrónico inválido",
     "phone": "Por favor ingresa un número de teléfono válido",
+    "phoneFormat": "Por favor ingresa un número de teléfono válido en formato internacional (ej: +12345678900)",
+    "zipFormat": "Por favor ingresa un código postal/ZIP válido",
     "minLength": "Debe tener al menos {{min}} caracteres",
-    "maxLength": "No debe tener más de {{max}} caracteres"
+    "maxLength": "No debe tener más de {{max}} caracteres",
+    "nameMinLength": "El nombre debe tener al menos {{min}} caracteres",
+    "typeRequired": "El tipo es requerido",
+    "deviceProfileRequired": "El perfil de dispositivo es requerido",
+    "firstNameRequired": "El nombre es requerido",
+    "lastNameRequired": "El apellido es requerido",
+    "roleRequired": "El rol es requerido"
   },
   "pagination": {
     "rowsPerPage": "Filas por página:",

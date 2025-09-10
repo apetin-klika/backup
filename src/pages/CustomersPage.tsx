@@ -4,198 +4,40 @@ import {
   Box,
   Paper,
   Table,
-  TableBody,
-  TableCell,
   TableContainer,
-  TableHead,
-  TableRow,
   TablePagination,
-  IconButton,
-  Toolbar,
-  alpha,
-  TextField,
-  InputAdornment,
-  CircularProgress,
-  Checkbox,
   Menu,
   MenuItem,
   ListItemIcon,
   ListItemText,
 } from '@mui/material';
-import {
-  Add as AddIcon,
-  Search as SearchIcon,
-  MoreVert as MoreVertIcon,
-  Visibility as VisibilityIcon,
-  Delete as DeleteIcon,
-} from '@mui/icons-material';
+import { Visibility as VisibilityIcon, Delete as DeleteIcon, People as PeopleIcon, Sensors as SensorsIcon, Dashboard as DashboardIcon } from '@mui/icons-material';
+import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { CustomerDetailsModal } from '../components/customers/CustomerDetailsModal';
 import { AddCustomerModal } from '../components/customers/AddCustomerModal';
 import { ErrorBoundary } from '../components/common/ErrorBoundary';
 import { ConfirmationDialog } from '../components/common/ConfirmationDialog';
+import {
+  DataTableToolbar,
+  DataTableHead,
+  DataTableBody,
+  customerColumns,
+  useTableColumnLabels,
+  createCustomerCellRenderer,
+} from '../components/common/DataTable';
 import { useNotification } from '../hooks/useNotification';
 import { useRoleUtils } from '../hooks/useRole';
-import { useGetCustomersQuery, useDeleteCustomerMutation, useSaveCustomerMutation } from '../store/api';
+import { useApiErrorNotification } from '../hooks/useApiErrorNotification';
+import { useGetCustomersQuery, useDeleteCustomerMutation, useSaveCustomerMutation, useUpdateCustomerMutation } from '../store/api';
 import type { Customer, CustomerCreateRequest } from '../types/customer';
-
-// Define table head cells for customers
-interface HeadCell {
-  disablePadding: boolean;
-  id: keyof Customer | 'tenant';
-  numeric: boolean;
-}
-
-const headCells: readonly HeadCell[] = [
-  { id: 'title', numeric: false, disablePadding: false },
-  { id: 'name', numeric: false, disablePadding: false },
-  { id: 'email', numeric: false, disablePadding: false },
-  { id: 'phone', numeric: false, disablePadding: false },
-  { id: 'city', numeric: false, disablePadding: false },
-  { id: 'country', numeric: false, disablePadding: false },
-  { id: 'createdTime', numeric: false, disablePadding: false },
-];
-
-interface EnhancedTableProps {
-  numSelected: number;
-  onSelectAllClick: (event: React.ChangeEvent<HTMLInputElement>) => void;
-  rowCount: number;
-}
-
-function EnhancedTableHead(props: EnhancedTableProps & { showCheckbox: boolean }) {
-  const { onSelectAllClick, numSelected, rowCount, showCheckbox } = props;
-  const { t } = useTranslation();
-
-  const getHeaderLabel = (headCell: HeadCell) => {
-    switch (headCell.id) {
-      case 'title':
-        return t('pages.customers.title');
-      case 'name':
-        return t('pages.customers.name');
-      case 'email':
-        return t('pages.customers.email');
-      case 'phone':
-        return t('pages.customers.phone');
-      case 'city':
-        return t('pages.customers.city');
-      case 'country':
-        return t('pages.customers.country');
-      case 'createdTime':
-        return t('pages.customers.createdTime');
-      default:
-        return '####';
-    }
-  };
-
-  return (
-    <TableHead>
-      <TableRow>
-        {showCheckbox && (
-          <TableCell padding="checkbox">
-            <Checkbox
-              color="primary"
-              indeterminate={numSelected > 0 && numSelected < rowCount}
-              checked={rowCount > 0 && numSelected === rowCount}
-              onChange={onSelectAllClick}
-              inputProps={{
-                'aria-label': 'select all customers',
-              }}
-            />
-          </TableCell>
-        )}
-        {headCells.map((headCell) => (
-          <TableCell
-            key={headCell.id}
-            align={headCell.numeric ? 'right' : 'left'}
-            padding={headCell.disablePadding ? 'none' : 'normal'}
-          >
-            {getHeaderLabel(headCell)}
-          </TableCell>
-        ))}
-        <TableCell align="right">Actions</TableCell>
-      </TableRow>
-    </TableHead>
-  );
-}
-
-interface EnhancedTableToolbarProps {
-  numSelected: number;
-  onDeleteSelected: () => void;
-  onAddCustomer: () => void;
-  searchTerm: string;
-  onSearchChange: (value: string) => void;
-}
-
-function EnhancedTableToolbar(props: EnhancedTableToolbarProps) {
-  const { numSelected, onDeleteSelected, onAddCustomer, searchTerm, onSearchChange } = props;
-  const { t } = useTranslation();
-
-  return (
-    <Toolbar
-      sx={{
-        pl: { sm: 2 },
-        pt: 2,
-        pr: 2,
-        pb: 2,
-        ...(numSelected > 0 && {
-          bgcolor: (theme) => alpha(theme.palette.primary.main, theme.palette.action.activatedOpacity),
-        }),
-      }}
-    >
-      {numSelected > 0 ? (
-        <Typography sx={{ flex: '1 1 100%' }} color="inherit" variant="subtitle1" component="div">
-          {numSelected} {t('pages.customers.selected')}
-        </Typography>
-      ) : (
-        <Box sx={{ flex: '1 1 100%', display: 'flex', alignItems: 'center', gap: 1 }}>
-          <TextField
-            size="small"
-            placeholder={t('pages.customers.searchCustomers')}
-            value={searchTerm}
-            onChange={(e) => onSearchChange(e.target.value)}
-            InputProps={{
-              startAdornment: (
-                <InputAdornment position="start">
-                  <SearchIcon />
-                </InputAdornment>
-              ),
-            }}
-            sx={{ minWidth: 200 }}
-          />
-        </Box>
-      )}
-
-      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-        {numSelected === 0 && (
-          <IconButton
-            onClick={onAddCustomer}
-            size="small"
-            sx={{
-              color: 'action.disabled',
-              flexShrink: 0,
-              '&:hover': {
-                backgroundColor: 'primary.light',
-                color: 'white',
-              },
-            }}
-          >
-            <AddIcon fontSize="small" />
-          </IconButton>
-        )}
-
-        {numSelected > 0 && (
-          <IconButton onClick={onDeleteSelected}>
-            <DeleteIcon />
-          </IconButton>
-        )}
-      </Box>
-    </Toolbar>
-  );
-}
 
 export const CustomersPage: React.FC = () => {
   const { t } = useTranslation();
   const { showSuccess, showError } = useNotification();
+  const { handleError } = useApiErrorNotification('customer');
+  const { getCustomerColumnLabel } = useTableColumnLabels();
+  const navigate = useNavigate();
   const [selectedCustomer, setSelectedCustomer] = useState<Customer | null>(null);
   const [modalOpen, setModalOpen] = useState(false);
   const [addModalOpen, setAddModalOpen] = useState(false);
@@ -240,6 +82,7 @@ export const CustomersPage: React.FC = () => {
 
   const [deleteCustomerMutation] = useDeleteCustomerMutation();
   const [saveCustomerMutation] = useSaveCustomerMutation();
+  const [updateCustomerMutation] = useUpdateCustomerMutation();
 
   // Extract customers and pagination info from API response
   const customers = useMemo(() => customersData?.customers || [], [customersData?.customers]);
@@ -248,7 +91,8 @@ export const CustomersPage: React.FC = () => {
   // Pagination is handled by the API, no need for client-side slicing
   const paginatedCustomers = customers;
 
-  // Event handlers
+  // #region Event handlers
+
   const handleSelectAllClick = useCallback(
     (event: React.ChangeEvent<HTMLInputElement>) => {
       if (event.target.checked) {
@@ -262,7 +106,7 @@ export const CustomersPage: React.FC = () => {
   );
 
   const handleCheckboxChange = useCallback(
-    (_event: React.ChangeEvent<HTMLInputElement>, id: string) => {
+    (_event: React.MouseEvent<unknown>, id: string) => {
       const selectedIndex = selected.indexOf(id);
       let newSelected: readonly string[] = [];
 
@@ -319,9 +163,9 @@ export const CustomersPage: React.FC = () => {
       refetchCustomers();
     } catch (error) {
       console.error('Failed to delete customers:', error);
-      showError(t('pages.customers.deleteError'));
+      handleError(error);
     }
-  }, [selected, showSuccess, showError, deleteCustomerMutation, t, refetchCustomers]);
+  }, [selected, showSuccess, handleError, deleteCustomerMutation, t, refetchCustomers]);
 
   const handleBulkDeleteCancel = useCallback(() => {
     setBulkDeleteConfirmOpen(false);
@@ -367,6 +211,30 @@ export const CustomersPage: React.FC = () => {
     handleRowMenuClose();
   }, [selectedRowId, customers, handleRowMenuClose]);
 
+  const handleManageUsers = useCallback(() => {
+    if (selectedRowId) {
+      const customerId = selectedRowId;
+      handleRowMenuClose();
+      navigate(`/users?customerId=${customerId}`);
+    }
+  }, [selectedRowId, navigate, handleRowMenuClose]);
+
+  const handleManageDevices = useCallback(() => {
+    if (selectedRowId) {
+      const customerId = selectedRowId;
+      handleRowMenuClose();
+      navigate(`/devices?customerId=${customerId}`);
+    }
+  }, [selectedRowId, navigate, handleRowMenuClose]);
+
+  const handleManageDashboards = useCallback(() => {
+    if (selectedRowId) {
+      const customerId = selectedRowId;
+      handleRowMenuClose();
+      navigate(`/dashboards?customerId=${customerId}`);
+    }
+  }, [selectedRowId, navigate, handleRowMenuClose]);
+
   const handleDeleteConfirm = useCallback(async () => {
     if (customerToDelete) {
       try {
@@ -378,11 +246,11 @@ export const CustomersPage: React.FC = () => {
         refetchCustomers();
       } catch (error) {
         console.error('Failed to delete customer:', error);
-        showError(t('pages.customers.deleteError'));
+        handleError(error);
       }
     }
     setDeleteConfirmOpen(false);
-  }, [customerToDelete, showSuccess, showError, deleteCustomerMutation, t, refetchCustomers]);
+  }, [customerToDelete, showSuccess, handleError, deleteCustomerMutation, t, refetchCustomers]);
 
   const handleDeleteCancel = useCallback(() => {
     setDeleteConfirmOpen(false);
@@ -406,8 +274,29 @@ export const CustomersPage: React.FC = () => {
     [saveCustomerMutation, showSuccess, showError, t, refetchCustomers],
   );
 
-  const isSelected = useCallback((id: string) => selected.indexOf(id) !== -1, [selected]);
+  const handleEditCustomerSave = useCallback(
+    async (customerData: { id: string } & Omit<Customer, 'id' | 'createdTime' | 'updatedTime' | 'searchText' | 'tenantId'>) => {
+      try {
+        const result = await updateCustomerMutation(customerData).unwrap();
+        showSuccess(t('pages.customers.customerUpdated', { name: result.title }));
+        
+        // Update the selectedCustomer state with the new data to refresh the details modal
+        if (selectedCustomer && selectedCustomer.id === result.id) {
+          setSelectedCustomer(result);
+        }
+        
+        refetchCustomers();
+      } catch (error) {
+        console.error('Failed to update customer:', error);
+        handleError(error);
+      }
+    },
+    [showSuccess, updateCustomerMutation, t, refetchCustomers, handleError, selectedCustomer, setSelectedCustomer],
+  );
 
+  // #endregion Event handlers
+
+  // TODO: Move to utility
   const formatTimestamp = useCallback((timestamp: { seconds: number; nanoseconds: number } | string | number) => {
     try {
       // Handle Firestore timestamp format
@@ -432,6 +321,9 @@ export const CustomersPage: React.FC = () => {
   const { isTenantAdmin } = useRoleUtils();
   const showCheckbox = isTenantAdmin();
 
+  // Create cell renderer function
+  const renderCustomerCell = createCustomerCellRenderer(formatTimestamp);
+
   return (
     <ErrorBoundary>
       <Box>
@@ -443,87 +335,43 @@ export const CustomersPage: React.FC = () => {
         </Typography>
 
         <Paper sx={{ width: '100%', mb: 2 }}>
-          <EnhancedTableToolbar
-            numSelected={selected.length}
-            onDeleteSelected={handleDeleteSelected}
-            onAddCustomer={handleAddCustomer}
+          <DataTableToolbar
+            searchPlaceholder={t('pages.customers.searchCustomers')}
+            addButtonLabel={t('pages.customers.addCustomer')}
+            deleteSelectedLabel={t('common.delete')}
+            selectedLabel={t('pages.customers.selected')}
             searchTerm={searchTerm}
             onSearchChange={setSearchTerm}
+            numSelected={selected.length}
+            onDeleteSelected={handleDeleteSelected}
+            onAdd={handleAddCustomer}
           />
           <TableContainer>
-            <Table sx={{ minWidth: 750 }} aria-labelledby="tableTitle" size="medium">
-              <EnhancedTableHead
+            <Table sx={{ minWidth: 750 }} aria-labelledby="tableTitle" size="small">
+              <DataTableHead<Customer>
+                columns={customerColumns}
                 numSelected={selected.length}
                 onSelectAllClick={handleSelectAllClick}
                 rowCount={paginatedCustomers.length}
                 showCheckbox={showCheckbox}
+                getColumnLabel={getCustomerColumnLabel}
+                selectAllAriaLabel={t('pages.customers.selectAllCustomers')}
+                actionsLabel={t('common.actions')}
               />
-              <TableBody>
-                {customersLoading ? (
-                  <TableRow>
-                    <TableCell colSpan={showCheckbox ? headCells.length + 2 : headCells.length + 1} align="center">
-                      <CircularProgress />
-                    </TableCell>
-                  </TableRow>
-                ) : customersError ? (
-                  <TableRow>
-                    <TableCell colSpan={showCheckbox ? headCells.length + 2 : headCells.length + 1} align="center">
-                      <Typography color="error">{t('pages.customers.loadError')}</Typography>
-                    </TableCell>
-                  </TableRow>
-                ) : paginatedCustomers.length === 0 ? (
-                  <TableRow>
-                    <TableCell colSpan={showCheckbox ? headCells.length + 2 : headCells.length + 1} align="center">
-                      <Typography color="text.secondary">
-                        {searchTerm ? t('pages.customers.noCustomersFound') : t('pages.customers.noCustomersMessage')}
-                      </Typography>
-                    </TableCell>
-                  </TableRow>
-                ) : (
-                  paginatedCustomers.map((customer) => {
-                    const isItemSelected = isSelected(customer.id);
-                    const labelId = `enhanced-table-checkbox-${customer.id}`;
-
-                    return (
-                      <TableRow
-                        hover
-                        role="checkbox"
-                        aria-checked={isItemSelected}
-                        tabIndex={-1}
-                        key={customer.id}
-                        selected={isItemSelected}
-                      >
-                        {showCheckbox && (
-                          <TableCell padding="checkbox">
-                            <Checkbox
-                              color="primary"
-                              checked={isItemSelected}
-                              onChange={(event) => handleCheckboxChange(event, customer.id)}
-                              inputProps={{
-                                'aria-labelledby': labelId,
-                              }}
-                            />
-                          </TableCell>
-                        )}
-                        <TableCell component="th" id={labelId} scope="row" padding="normal">
-                          {customer.title || '—'}
-                        </TableCell>
-                        <TableCell>{customer.name || '—'}</TableCell>
-                        <TableCell>{customer.email || '—'}</TableCell>
-                        <TableCell>{customer.phone || '—'}</TableCell>
-                        <TableCell>{customer.city || '—'}</TableCell>
-                        <TableCell>{customer.country || '—'}</TableCell>
-                        <TableCell>{formatTimestamp(customer.createdTime)}</TableCell>
-                        <TableCell align="right">
-                          <IconButton size="small" onClick={(event) => handleRowMenuOpen(event, customer.id)}>
-                            <MoreVertIcon />
-                          </IconButton>
-                        </TableCell>
-                      </TableRow>
-                    );
-                  })
-                )}
-              </TableBody>
+              <DataTableBody<Customer>
+                data={paginatedCustomers}
+                columns={customerColumns}
+                showCheckbox={showCheckbox}
+                selected={selected}
+                onCheckboxClick={handleCheckboxChange}
+                onRowMenuClick={handleRowMenuOpen}
+                getItemId={(customer) => customer.id}
+                renderCell={renderCustomerCell}
+                showActions={true}
+                isLoading={customersLoading}
+                isError={!!customersError}
+                noDataText={t('pages.customers.noCustomersFound')}
+              />
             </Table>
           </TableContainer>
           <TablePagination
@@ -544,6 +392,24 @@ export const CustomersPage: React.FC = () => {
             </ListItemIcon>
             <ListItemText>{t('pages.customers.viewCustomer')}</ListItemText>
           </MenuItem>
+          <MenuItem onClick={handleManageUsers}>
+            <ListItemIcon>
+              <PeopleIcon fontSize="small" />
+            </ListItemIcon>
+            <ListItemText>{t('pages.customers.manageUsers')}</ListItemText>
+          </MenuItem>
+          <MenuItem onClick={handleManageDevices}>
+            <ListItemIcon>
+              <SensorsIcon fontSize="small" />
+            </ListItemIcon>
+            <ListItemText>{t('pages.customers.manageDevices')}</ListItemText>
+          </MenuItem>
+          <MenuItem onClick={handleManageDashboards}>
+            <ListItemIcon>
+              <DashboardIcon fontSize="small" />
+            </ListItemIcon>
+            <ListItemText>{t('pages.customers.manageDashboards')}</ListItemText>
+          </MenuItem>
           <MenuItem onClick={handleDeleteCustomer}>
             <ListItemIcon>
               <DeleteIcon fontSize="small" />
@@ -552,13 +418,14 @@ export const CustomersPage: React.FC = () => {
           </MenuItem>
         </Menu>
 
-        <CustomerDetailsModal open={modalOpen} onClose={handleModalClose} customer={selectedCustomer} />
-
-        <AddCustomerModal
-          open={addModalOpen}
-          onClose={handleAddModalClose}
-          onSave={handleAddCustomerSave}
+        <CustomerDetailsModal 
+          open={modalOpen} 
+          onClose={handleModalClose} 
+          customer={selectedCustomer} 
+          onEdit={handleEditCustomerSave}
         />
+
+        <AddCustomerModal open={addModalOpen} onClose={handleAddModalClose} onSave={handleAddCustomerSave} />
 
         <ConfirmationDialog
           open={deleteConfirmOpen}

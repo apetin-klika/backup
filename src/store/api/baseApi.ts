@@ -54,9 +54,10 @@ const baseQueryWithAuth: BaseQueryFn<string | FetchArgs, unknown, FetchBaseQuery
     console.warn(`Request to ${url} returned 403 - adding to forbidden cache`);
   }
 
-  // If we get a 401 Unauthorized or 403 Forbidden, the token might be expired or invalid
-  if (result.error && (result.error.status === 401 || result.error.status === 403)) {
-    // Dispatch action to clear cache since the user is no longer authenticated/authorized
+  // If we get a 401 Unauthorized, the token might be expired or invalid
+  // Note: 403 Forbidden means "authenticated but not authorized" - don't clear cache for that
+  if (result.error && result.error.status === 401) {
+    // Dispatch action to clear cache since the user is no longer authenticated
     api.dispatch({ type: 'auth/clearApiCache' });
   }
 

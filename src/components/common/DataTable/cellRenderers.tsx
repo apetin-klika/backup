@@ -1,0 +1,163 @@
+import React from 'react';
+import { Box, Typography, Chip } from '@mui/material';
+import type { ColumnDefinition } from './types';
+import type { Device } from '../../../types/device';
+import type { Customer } from '../../../types/customer';
+import type { User } from '../../../types/user';
+import type { Tenant } from '../../../types/tenant';
+
+/**
+ * Utility functions for rendering table cells for different entity types
+ */
+
+// Device cell renderers
+export const createDeviceCellRenderer = (
+  getDeviceProfileName: (device: Device) => string,
+  getCustomerTitle: (device: Device & { customer?: { id: string; title: string; tenantId: string } }) => string | null,
+  formatTimestamp: (timestamp: { seconds: number; nanoseconds: number }) => string
+) => {
+  return (item: Device, column: ColumnDefinition<Device>): React.ReactNode => {
+    switch (column.id) {
+      case 'name':
+        return (
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+            <Box>
+              <Typography variant="body2" sx={{ fontWeight: 500 }}>
+                {item.name}
+              </Typography>
+            </Box>
+          </Box>
+        );
+      case 'label':
+        return item.label || '—';
+      case 'additionalInfo':
+        return item.additionalInfo || '—';
+      case 'type':
+        return item.type ? (
+          <Chip
+            label={item.type}
+            size="small"
+            variant="outlined"
+            sx={{ textTransform: 'capitalize' }}
+          />
+        ) : '—';
+      case 'deviceProfile':
+        return getDeviceProfileName(item);
+      case 'customer':
+        return getCustomerTitle(item) || '—';
+      case 'createdTime':
+        return formatTimestamp(item.createdTime);
+      case 'updatedTime':
+        return formatTimestamp(item.updatedTime);
+      default:
+        return String(item[column.id as keyof Device] || '—');
+    }
+  };
+};
+
+// Customer cell renderers
+export const createCustomerCellRenderer = (
+  formatTimestamp: (timestamp: any) => string
+) => {
+  return (item: Customer, column: ColumnDefinition<Customer>): React.ReactNode => {
+    switch (column.id) {
+      case 'title':
+        return (
+          <Box>
+            <Typography variant="body2" sx={{ fontWeight: 500 }}>
+              {item.title || '—'}
+            </Typography>
+          </Box>
+        );
+      case 'name':
+        return item.name || '—';
+      case 'email':
+        return item.email || '—';
+      case 'phone':
+        return item.phone || '—';
+      case 'city':
+        return item.city || '—';
+      case 'country':
+        return item.country || '—';
+      case 'createdTime':
+        return formatTimestamp(item.createdTime);
+      default:
+        return String(item[column.id as keyof Customer] || '—');
+    }
+  };
+};
+
+// User cell renderers
+export const createUserCellRenderer = (
+  getRoleName: (role: string) => string,
+  customerMap: Map<string, string>,
+  formatDate: (dateString: string) => string
+) => {
+  return (item: User, column: ColumnDefinition<User>): React.ReactNode => {
+    switch (column.id) {
+      case 'firstName':
+        return (
+          <Box>
+            <Typography variant="body2" sx={{ fontWeight: 500 }}>
+              {item.firstName}
+            </Typography>
+          </Box>
+        );
+      case 'lastName':
+        return item.lastName;
+      case 'email':
+        return item.email;
+      case 'role':
+        return (
+          <Chip
+            label={getRoleName(item.role)}
+            size="small"
+            variant="outlined"
+            color={item.role === 'SYS_ADMIN' ? 'error' : item.role === 'TENANT_ADMIN' ? 'warning' : 'default'}
+          />
+        );
+      case 'customer':
+        return item.customerId ? customerMap.get(item.customerId) || '—' : '—';
+      case 'phone':
+        return item.phone || '—';
+      case 'createdTime':
+        return formatDate(item.createdTime);
+      default:
+        return String(item[column.id as keyof User] || '—');
+    }
+  };
+};
+
+// Tenant cell renderers
+export const createTenantCellRenderer = (
+  formatTimestamp: (timestamp: { seconds: number; nanoseconds: number }) => string
+) => {
+  return (item: Tenant, column: ColumnDefinition<Tenant>): React.ReactNode => {
+    switch (column.id) {
+      case 'title':
+        return (
+          <Box>
+            <Typography variant="body2" sx={{ fontWeight: 500 }}>
+              {item.title}
+            </Typography>
+          </Box>
+        );
+      case 'name':
+        return item.name || '—';
+      case 'email':
+        return item.email || '—';
+      case 'phone':
+        return item.phone || '—';
+      case 'city':
+        return item.city || '—';
+      case 'state':
+        return (item as any).state || '—';
+      case 'country':
+        return item.country || '—';
+      case 'createdTime':
+        return formatTimestamp(item.createdTime);
+      default:
+        return String(item[column.id as keyof Tenant] || '—');
+    }
+  };
+};

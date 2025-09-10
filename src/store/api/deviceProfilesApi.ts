@@ -31,22 +31,21 @@ interface PagedDeviceProfilesResponse {
 export const deviceProfilesApi = baseApi.injectEndpoints({
   endpoints: (builder) => ({
     // Get all device profiles for the current tenant
-    getDeviceProfiles: builder.query<DeviceProfileInfo[], GetDeviceProfilesParams | void>({
-      query: (params) => {
+    getDeviceProfiles: builder.query<DeviceProfileInfo[], GetDeviceProfilesParams>({
+      query: (params = {}) => {
         const searchParams = new URLSearchParams();
 
-        if (params && 'page' in params && params.page) {
-          searchParams.append('page', params.page.toString());
-        }
-        if (params && 'limit' in params && params.limit) {
-          searchParams.append('limit', params.limit.toString());
-        }
-        if (params && 'textSearch' in params && params.textSearch) {
+        const page = params.page ?? 1;
+        const limit = params.limit ?? 10;
+
+        searchParams.append('page', page.toString());
+        searchParams.append('limit', limit.toString());
+
+        if (params.textSearch) {
           searchParams.append('textSearch', params.textSearch);
         }
 
-        const queryString = searchParams.toString();
-        return `/deviceProfileInfo${queryString ? `?${queryString}` : ''}`;
+        return `/deviceProfileInfo?${searchParams.toString()}`;
       },
       providesTags: ['DeviceProfile'],
       transformResponse: (response: PagedDeviceProfilesResponse): DeviceProfileInfo[] => {

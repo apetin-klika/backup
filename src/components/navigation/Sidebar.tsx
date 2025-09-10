@@ -12,6 +12,7 @@ import {
 } from '@mui/material';
 import {
   Home as HomeIcon,
+  Contacts as ContactsIcon,
   Business as BusinessIcon,
   People as PeopleIcon,
   Sensors as SensorsIcon,
@@ -31,6 +32,7 @@ import { useRole } from '../../hooks/useRole';
 
 const iconComponents: Record<string, React.ComponentType> = {
   Home: HomeIcon,
+  Contacts: ContactsIcon,
   Business: BusinessIcon,
   People: PeopleIcon,
   Sensors: SensorsIcon,

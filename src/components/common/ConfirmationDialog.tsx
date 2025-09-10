@@ -1,6 +1,7 @@
 import React from 'react';
 import { Dialog, DialogTitle, DialogContent, DialogContentText, DialogActions, Button } from '@mui/material';
 import { Warning as WarningIcon } from '@mui/icons-material';
+import { useTranslation } from 'react-i18next';
 
 interface ConfirmationDialogProps {
   open: boolean;
@@ -19,10 +20,12 @@ export const ConfirmationDialog: React.FC<ConfirmationDialogProps> = ({
   onConfirm,
   title,
   message,
-  confirmText = 'Delete',
-  cancelText = 'Cancel',
+  confirmText,
+  cancelText,
   severity = 'warning',
 }) => {
+  const { t } = useTranslation();
+  
   const handleConfirm = () => {
     onConfirm();
     onClose();
@@ -60,7 +63,7 @@ export const ConfirmationDialog: React.FC<ConfirmationDialogProps> = ({
       </DialogContent>
       <DialogActions sx={{ px: 3, pb: 3 }}>
         <Button onClick={onClose} variant="outlined" sx={{ minWidth: 80 }}>
-          {cancelText}
+          {cancelText || t('common.cancel')}
         </Button>
         <Button
           onClick={handleConfirm}
@@ -68,7 +71,7 @@ export const ConfirmationDialog: React.FC<ConfirmationDialogProps> = ({
           color={severity === 'error' ? 'error' : 'warning'}
           sx={{ minWidth: 80 }}
         >
-          {confirmText}
+          {confirmText || t('common.delete')}
         </Button>
       </DialogActions>
     </Dialog>

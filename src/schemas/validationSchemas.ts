@@ -36,12 +36,30 @@ export const CustomerFormSchema = z.object({
     .max(255, 'Email must be less than 255 characters')
     .optional()
     .or(z.literal('')),
-  phone: optionalString(50),
+  phone: z
+    .string()
+    .max(50)
+    .optional()
+    .or(z.literal(''))
+    .refine((val) => {
+      if (!val || val === '') return true;
+      // E.164 format validation (international phone format)
+      return z.string().e164().safeParse(val).success;
+    }, 'Please enter a valid phone number in international format (e.g., +12345678900)'),
   address: optionalString(500),
   address2: optionalString(500),
   city: optionalString(100),
   state: optionalString(100),
-  zip: optionalString(20),
+  zip: z
+    .string()
+    .max(20)
+    .optional()
+    .or(z.literal(''))
+    .refine((val) => {
+      if (!val || val === '') return true;
+      // Flexible postal code format for international use
+      return /^[A-Za-z0-9\s\-]{3,10}$/.test(val);
+    }, 'Please enter a valid postal/ZIP code'),
   country: optionalString(100),
   additionalInfo: optionalString(),
 });
@@ -55,14 +73,32 @@ export const TenantFormSchema = z.object({
     .max(255, 'Email must be less than 255 characters')
     .optional()
     .or(z.literal('')),
-  phone: optionalString(50),
+  phone: z
+    .string()
+    .max(50)
+    .optional()
+    .or(z.literal(''))
+    .refine((val) => {
+      if (!val || val === '') return true;
+      // E.164 format validation (international phone format)
+      return z.string().e164().safeParse(val).success;
+    }, 'Please enter a valid phone number in international format (e.g., +12345678900)'),
   region: optionalString(100),
   country: optionalString(100),
   state: optionalString(100),
   city: optionalString(100),
   address: optionalString(500),
   address2: optionalString(500),
-  zip: optionalString(20),
+  zip: z
+    .string()
+    .max(20)
+    .optional()
+    .or(z.literal(''))
+    .refine((val) => {
+      if (!val || val === '') return true;
+      // Flexible postal code format for international use
+      return /^[A-Za-z0-9\s\-]{3,10}$/.test(val);
+    }, 'Please enter a valid postal/ZIP code'),
   additionalInfo: optionalString(),
 });
 
@@ -73,8 +109,31 @@ export const DashboardFormSchema = z.object({
   deviceProfileId: requiredString(1, 255, 'Device profile is required'),
 });
 
+// User validation schema based on backend CreateUserSchema
+export const UserFormSchema = z.object({
+  email: z.string().email('Invalid email format').max(255, 'Email must be less than 255 characters'),
+  customerId: optionalString(),
+  role: z.enum(['SYS_ADMIN', 'TENANT_ADMIN', 'CUSTOMER_USER'], {
+    message: 'Role is required',
+  }),
+  firstName: requiredString(1, 255, 'First name is required'),
+  lastName: requiredString(1, 255, 'Last name is required'),
+  phone: z
+    .string()
+    .max(50)
+    .optional()
+    .or(z.literal(''))
+    .refine((val) => {
+      if (!val || val === '') return true;
+      // E.164 format validation (international phone format)
+      return z.string().e164().safeParse(val).success;
+    }, 'Please enter a valid phone number in international format (e.g., +12345678900)'),
+  preferredLanguage: z.enum(['en', 'es']).default('en'),
+});
+
 // Define TypeScript types from schemas
 export type DeviceFormData = z.infer<typeof DeviceFormSchema>;
 export type CustomerFormData = z.infer<typeof CustomerFormSchema>;
 export type TenantFormData = z.infer<typeof TenantFormSchema>;
 export type DashboardFormData = z.infer<typeof DashboardFormSchema>;
+export type UserFormData = z.infer<typeof UserFormSchema>;

@@ -1,0 +1,56 @@
+import React from 'react';
+import { Navigate } from 'react-router-dom';
+import { useRole } from '../../hooks/useRole';
+import type { ReactNode } from 'react';
+import type { UserRole } from '../../types/auth';
+
+interface RoleProtectedRouteProps {
+  children: ReactNode;
+  requiredPermissions?: string[];
+  allowedRoles?: UserRole[];
+}
+
+/**
+ * Component that protects routes based on user roles and permissions
+ * Redirects to home page if user doesn't have access to the current route
+ */
+export const RoleProtectedRoute: React.FC<RoleProtectedRouteProps> = ({
+  children,
+  requiredPermissions,
+  allowedRoles,
+}) => {
+  const rolePermissions = useRole();
+  const { role, isAuthenticated } = rolePermissions;
+
+  // If not authenticated, let ProtectedRoute handle it
+  if (!isAuthenticated || !role) {
+    return <>{children}</>;
+  }
+
+  // Check if user has access to current route
+  const hasRouteAccess = () => {
+    // If specific roles are defined for this route, check against them
+    if (allowedRoles && allowedRoles.length > 0) {
+      return allowedRoles.includes(role);
+    }
+
+    // If specific permissions are required, check them
+    if (requiredPermissions && requiredPermissions.length > 0) {
+      return requiredPermissions.every((permission) => {
+        // Type assertion to access permission properties dynamically
+        return (rolePermissions as any)[permission] === true;
+      });
+    }
+
+    // If no specific rules are defined, allow access
+    return true;
+  };
+
+  // If user doesn't have access, redirect to home
+  if (!hasRouteAccess()) {
+    return <Navigate to="/" replace />;
+  }
+
+  // User has access, render the protected content
+  return <>{children}</>;
+};

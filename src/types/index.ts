@@ -15,3 +15,4 @@ export type { Device } from './device';
 export type { Tenant } from './tenant';
 export type { Profile } from './profile';
 export type { Dashboard } from './dashboard';
+export type { User, CreateUserRequest, UpdateUserRequest } from './user';

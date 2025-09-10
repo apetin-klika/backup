@@ -4,202 +4,40 @@ import {
   Box,
   Paper,
   Table,
-  TableBody,
-  TableCell,
   TableContainer,
-  TableHead,
   TablePagination,
-  TableRow,
-  Checkbox,
-  IconButton,
-  Toolbar,
-  TextField,
-  InputAdornment,
   Menu,
   MenuItem,
-  Tooltip,
-  alpha,
-  Alert,
-  CircularProgress,
+  ListItemIcon,
+  ListItemText,
 } from '@mui/material';
-import {
-  Add as AddIcon,
-  Delete as DeleteIcon,
-  Search as SearchIcon,
-  MoreVert as MoreVertIcon,
-  Visibility as ViewIcon,
-} from '@mui/icons-material';
+import { Visibility as ViewIcon, Delete as DeleteIcon, People as PeopleIcon } from '@mui/icons-material';
+import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { TenantDetailsModal } from '../components/tenants/TenantDetailsModal';
 import { AddTenantModal } from '../components/tenants/AddTenantModal';
 import { ErrorBoundary } from '../components/common/ErrorBoundary';
 import { ConfirmationDialog } from '../components/common/ConfirmationDialog';
+import {
+  DataTableToolbar,
+  DataTableHead,
+  DataTableBody,
+  tenantColumns,
+  useTableColumnLabels,
+  createTenantCellRenderer,
+} from '../components/common/DataTable';
 import { useNotification } from '../hooks/useNotification';
-import { 
-  useGetTenantsQuery, 
-  useDeleteTenantMutation,
-  useSaveTenantMutation 
-} from '../store/api';
+import { useApiErrorNotification } from '../hooks/useApiErrorNotification';
+import { useGetTenantsQuery, useDeleteTenantMutation, useSaveTenantMutation, useUpdateTenantMutation } from '../store/api';
+import { handleTenantApiError } from '../utils/apiErrorHandler';
 import type { Tenant } from '../types/tenant';
-
-interface HeadCell {
-  disablePadding: boolean;
-  id: keyof Tenant;
-  numeric: boolean;
-}
-
-const headCells: readonly HeadCell[] = [
-  { id: 'title', numeric: false, disablePadding: false },
-  { id: 'email', numeric: false, disablePadding: false },
-  { id: 'phone', numeric: false, disablePadding: false },
-  { id: 'city', numeric: false, disablePadding: false },
-  { id: 'state', numeric: false, disablePadding: false },
-  { id: 'country', numeric: false, disablePadding: false },
-  { id: 'createdTime', numeric: false, disablePadding: false },
-];
-
-interface EnhancedTableProps {
-  numSelected: number;
-  onSelectAllClick: (event: React.ChangeEvent<HTMLInputElement>) => void;
-  rowCount: number;
-}
-
-function EnhancedTableHead(props: EnhancedTableProps) {
-  const { onSelectAllClick, numSelected, rowCount } = props;
-  const { t } = useTranslation();
-
-  const getHeaderLabel = (headCell: HeadCell) => {
-    switch (headCell.id) {
-      case 'title':
-        return t('pages.tenants.title_field');
-      case 'email':
-        return t('pages.tenants.email');
-      case 'phone':
-        return t('pages.tenants.phone');
-      case 'city':
-        return t('pages.tenants.city');
-      case 'state':
-        return t('pages.tenants.state');
-      case 'country':
-        return t('pages.tenants.country');
-      case 'createdTime':
-        return t('pages.tenants.createdTime');
-      default:
-        return '####';
-    }
-  };
-
-  return (
-    <TableHead>
-      <TableRow>
-        <TableCell padding="checkbox">
-          <Checkbox
-            color="primary"
-            indeterminate={numSelected > 0 && numSelected < rowCount}
-            checked={rowCount > 0 && numSelected === rowCount}
-            onChange={onSelectAllClick}
-            inputProps={{
-              'aria-label': t('pages.tenants.selectAllTenants'),
-            }}
-          />
-        </TableCell>
-        {headCells.map((headCell) => (
-          <TableCell
-            key={headCell.id}
-            align={headCell.numeric ? 'right' : 'left'}
-            padding={headCell.disablePadding ? 'none' : 'normal'}
-          >
-            {getHeaderLabel(headCell)}
-          </TableCell>
-        ))}
-        <TableCell align="right">{t('pages.tenants.actions')}</TableCell>
-      </TableRow>
-    </TableHead>
-  );
-}
-
-interface EnhancedTableToolbarProps {
-  numSelected: number;
-  onDeleteSelected: () => void;
-  onAddTenant: () => void;
-  searchTerm: string;
-  onSearchChange: (value: string) => void;
-}
-
-function EnhancedTableToolbar(props: EnhancedTableToolbarProps) {
-  const { numSelected, onDeleteSelected, onAddTenant, searchTerm, onSearchChange } = props;
-  const { t } = useTranslation();
-
-  return (
-    <Toolbar
-      sx={{
-        pl: { sm: 2 },
-        pt: 2,
-        pr: 2,
-        pb: 2,
-        ...(numSelected > 0 && {
-          bgcolor: (theme) => alpha(theme.palette.primary.main, theme.palette.action.activatedOpacity),
-        }),
-      }}
-    >
-      {numSelected > 0 ? (
-        <Typography sx={{ flex: '1 1 100%' }} color="inherit" variant="subtitle1" component="div">
-          {numSelected} {t('pages.tenants.selected')}
-        </Typography>
-      ) : (
-        <Box sx={{ flex: '1 1 100%', display: 'flex', alignItems: 'center', gap: 1 }}>
-          <TextField
-            size="small"
-            placeholder={t('pages.tenants.searchTenants')}
-            value={searchTerm}
-            onChange={(e) => onSearchChange(e.target.value)}
-            InputProps={{
-              startAdornment: (
-                <InputAdornment position="start">
-                  <SearchIcon />
-                </InputAdornment>
-              ),
-            }}
-            sx={{ minWidth: 200 }}
-          />
-        </Box>
-      )}
-
-      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-        {numSelected === 0 && (
-          <Tooltip title={t('pages.tenants.addTenant')}>
-            <IconButton
-              onClick={onAddTenant}
-              size="small"
-              sx={{
-                color: 'action.disabled',
-                flexShrink: 0,
-                '&:hover': {
-                  backgroundColor: 'primary.light',
-                  color: 'white',
-                },
-              }}
-            >
-              <AddIcon fontSize="small" />
-            </IconButton>
-          </Tooltip>
-        )}
-
-        {numSelected > 0 && (
-          <Tooltip title={t('pages.tenants.deleteSelected')}>
-            <IconButton onClick={onDeleteSelected}>
-              <DeleteIcon />
-            </IconButton>
-          </Tooltip>
-        )}
-      </Box>
-    </Toolbar>
-  );
-}
 
 export const TenantsPage: React.FC = () => {
   const { t } = useTranslation();
   const { showSuccess, showError } = useNotification();
+  const { handleError: handleTenantError } = useApiErrorNotification('tenant');
+  const { getTenantColumnLabel } = useTableColumnLabels();
+  const navigate = useNavigate();
   const [selectedTenant, setSelectedTenant] = useState<Tenant | null>(null);
   const [modalOpen, setModalOpen] = useState(false);
   const [addModalOpen, setAddModalOpen] = useState(false);
@@ -236,24 +74,22 @@ export const TenantsPage: React.FC = () => {
     isLoading: tenantsLoading,
     refetch: refetchTenants,
   } = useGetTenantsQuery({
-    textSearch: debouncedSearchTerm || undefined,
+    page: page + 1, // API uses 1-based pagination
     limit: rowsPerPage,
+    textSearch: debouncedSearchTerm || undefined,
   });
 
   const [deleteTenantMutation] = useDeleteTenantMutation();
   const [saveTenantMutation] = useSaveTenantMutation();
+  const [updateTenantMutation] = useUpdateTenantMutation();
 
   // Extract tenants and pagination info from API response
   const tenants = useMemo(() => tenantsData?.tenants || [], [tenantsData?.tenants]);
   const totalElements = tenantsData?.totalElements || 0;
 
-  // For client-side pagination (since API might not support pagination yet)
-  const paginatedTenants = useMemo(() => {
-    const start = page * rowsPerPage;
-    return tenants.slice(start, start + rowsPerPage);
-  }, [tenants, page, rowsPerPage]);
+  const paginatedTenants = tenants;
 
-  // Event handlers
+  // #region Event handlers
   const handleSelectAllClick = useCallback(
     (event: React.ChangeEvent<HTMLInputElement>) => {
       if (event.target.checked) {
@@ -312,20 +148,39 @@ export const TenantsPage: React.FC = () => {
 
   const handleBulkDeleteConfirm = useCallback(async () => {
     try {
-      const deletedCount = selected.length;
-      
+      let successCount = 0;
+      let lastError: any = null;
+
       // Delete tenants one by one
       for (const tenantId of selected) {
-        await deleteTenantMutation(tenantId).unwrap();
+        try {
+          await deleteTenantMutation(tenantId).unwrap();
+          successCount++;
+        } catch (error) {
+          console.error('Failed to delete tenant:', tenantId, error);
+          lastError = error;
+        }
       }
-      
+
       setSelected([]);
-      showSuccess(t('pages.tenants.tenantsDeleted', { count: deletedCount }));
       setBulkDeleteConfirmOpen(false);
+
+      // Show success message if any tenants were deleted
+      if (successCount > 0) {
+        showSuccess(t('pages.tenants.tenantsDeleted', { count: successCount }));
+      }
+
+      // Show error message for the last failed deletion
+      if (lastError) {
+        const errorMessage = handleTenantApiError(lastError, t);
+        showError(errorMessage);
+      }
+
       refetchTenants();
     } catch (error) {
-      console.error('Failed to delete tenants:', error);
-      showError(t('pages.tenants.deleteError'));
+      console.error('Unexpected error during bulk delete:', error);
+      const errorMessage = handleTenantApiError(error as any, t);
+      showError(errorMessage);
     }
   }, [selected, showSuccess, showError, deleteTenantMutation, t, refetchTenants]);
 
@@ -350,10 +205,31 @@ export const TenantsPage: React.FC = () => {
         refetchTenants();
       } catch (error) {
         console.error('Failed to add tenant:', error);
-        showError(t('pages.tenants.addError'));
+        // Using the new hook for simplified error handling
+        handleTenantError(error);
       }
     },
-    [showSuccess, showError, saveTenantMutation, t, refetchTenants],
+    [showSuccess, saveTenantMutation, t, refetchTenants, handleTenantError],
+  );
+
+  const handleEditTenantSave = useCallback(
+    async (tenantData: { id: string } & Omit<Tenant, 'id' | 'createdTime' | 'searchText' | 'updatedTime'>) => {
+      try {
+        const result = await updateTenantMutation(tenantData).unwrap();
+        showSuccess(t('pages.tenants.tenantUpdated', { name: result.title }));
+        
+        // Update the selectedTenant state with the new data to refresh the details modal
+        if (selectedTenant && selectedTenant.id === result.id) {
+          setSelectedTenant(result);
+        }
+        
+        refetchTenants();
+      } catch (error) {
+        console.error('Failed to update tenant:', error);
+        handleTenantError(error);
+      }
+    },
+    [showSuccess, updateTenantMutation, t, refetchTenants, handleTenantError, selectedTenant, setSelectedTenant],
   );
 
   const handleRowMenuOpen = useCallback((event: React.MouseEvent<HTMLElement>, tenantId: string) => {
@@ -388,6 +264,14 @@ export const TenantsPage: React.FC = () => {
     handleRowMenuClose();
   }, [selectedRowId, tenants, handleRowMenuClose]);
 
+  const handleManageUsers = useCallback(() => {
+    if (selectedRowId) {
+      const tenantId = selectedRowId;
+      handleRowMenuClose();
+      navigate(`/users?tenantId=${tenantId}`);
+    }
+  }, [selectedRowId, navigate, handleRowMenuClose]);
+
   const handleDeleteConfirm = useCallback(async () => {
     if (tenantToDelete) {
       try {
@@ -398,7 +282,9 @@ export const TenantsPage: React.FC = () => {
         refetchTenants();
       } catch (error) {
         console.error('Failed to delete tenant:', error);
-        showError(t('pages.tenants.deleteError'));
+        const errorMessage = handleTenantApiError(error as any, t);
+        showError(errorMessage);
+        setDeleteConfirmOpen(false);
       }
     }
   }, [tenantToDelete, showSuccess, showError, deleteTenantMutation, t, refetchTenants]);
@@ -407,12 +293,14 @@ export const TenantsPage: React.FC = () => {
     setDeleteConfirmOpen(false);
     setTenantToDelete(null);
   }, []);
-
-  const isSelected = useCallback((id: string) => selected.indexOf(id) !== -1, [selected]);
+  // #endregion Event handlers
 
   const formatTimestamp = useCallback((timestamp: { seconds: number; nanoseconds: number }) => {
     return new Date(timestamp.seconds * 1000).toLocaleDateString();
   }, []);
+
+  // Create cell renderer function
+  const renderTenantCell = createTenantCellRenderer(formatTimestamp);
 
   return (
     <ErrorBoundary>
@@ -425,126 +313,83 @@ export const TenantsPage: React.FC = () => {
         </Typography>
 
         <Paper sx={{ width: '100%', mb: 2 }}>
-          <EnhancedTableToolbar
-            numSelected={selected.length}
-            onDeleteSelected={handleDeleteSelected}
-            onAddTenant={handleAddTenant}
+          <DataTableToolbar
+            searchPlaceholder={t('pages.tenants.searchTenants')}
+            addButtonLabel={t('pages.tenants.addTenant')}
+            deleteSelectedLabel={t('common.delete')}
+            selectedLabel={t('pages.tenants.selected')}
             searchTerm={searchTerm}
             onSearchChange={setSearchTerm}
+            numSelected={selected.length}
+            onDeleteSelected={handleDeleteSelected}
+            onAdd={handleAddTenant}
           />
-
-          {tenantsError && (
-            <Alert severity="error" sx={{ m: 2 }}>
-              {t('pages.tenants.loadError')}
-            </Alert>
-          )}
-
           <TableContainer>
             <Table sx={{ minWidth: 750 }} aria-labelledby="tableTitle" size="small">
-              <EnhancedTableHead
+              <DataTableHead<Tenant>
+                columns={tenantColumns}
                 numSelected={selected.length}
                 onSelectAllClick={handleSelectAllClick}
                 rowCount={paginatedTenants.length}
+                showCheckbox={true}
+                getColumnLabel={getTenantColumnLabel}
+                selectAllAriaLabel={t('pages.tenants.selectAllTenants')}
+                actionsLabel={t('pages.tenants.actions')}
               />
-              <TableBody>
-                {tenantsLoading ? (
-                  <TableRow>
-                    <TableCell colSpan={9} align="center" sx={{ py: 4 }}>
-                      <CircularProgress size={40} />
-                      <Typography variant="body2" color="text.secondary" sx={{ mt: 2 }}>
-                        {t('common.loading')}...
-                      </Typography>
-                    </TableCell>
-                  </TableRow>
-                ) : paginatedTenants.length === 0 ? (
-                  <TableRow>
-                    <TableCell colSpan={9} align="center" sx={{ py: 4 }}>
-                      <Typography color="text.secondary">
-                        {searchTerm ? t('pages.tenants.noSearchResults') : t('common.noDataFound')}
-                      </Typography>
-                    </TableCell>
-                  </TableRow>
-                ) : (
-                  paginatedTenants.map((tenant, index) => {
-                    const isItemSelected = isSelected(tenant.id);
-                    const labelId = `enhanced-table-checkbox-${index}`;
-
-                    return (
-                      <TableRow
-                        hover
-                        onClick={() => handleTenantClick(tenant)}
-                        role="checkbox"
-                        aria-checked={isItemSelected}
-                        tabIndex={-1}
-                        key={tenant.id}
-                        selected={isItemSelected}
-                        sx={{ cursor: 'pointer' }}
-                      >
-                        <TableCell padding="checkbox">
-                          <Checkbox
-                            color="primary"
-                            checked={isItemSelected}
-                            inputProps={{
-                              'aria-labelledby': labelId,
-                            }}
-                            onClick={(event) => {
-                              event.stopPropagation();
-                              handleClick(event, tenant.id);
-                            }}
-                          />
-                        </TableCell>
-                        <TableCell component="th" id={labelId} scope="row">
-                          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                            <Box>
-                              <Typography variant="body2" sx={{ fontWeight: 500 }}>
-                                {tenant.title}
-                              </Typography>
-                            </Box>
-                          </Box>
-                        </TableCell>
-                        <TableCell>{tenant.email || '—'}</TableCell>
-                        <TableCell>{tenant.phone || '—'}</TableCell>
-                        <TableCell>{tenant.city || '—'}</TableCell>
-                        <TableCell>{tenant.state || '—'}</TableCell>
-                        <TableCell>{tenant.country || '—'}</TableCell>
-                        <TableCell>{formatTimestamp(tenant.createdTime)}</TableCell>
-                        <TableCell align="right">
-                          <IconButton size="small" onClick={(event) => handleRowMenuOpen(event, tenant.id)}>
-                            <MoreVertIcon />
-                          </IconButton>
-                        </TableCell>
-                      </TableRow>
-                    );
-                  })
-                )}
-              </TableBody>
+              <DataTableBody<Tenant>
+                data={paginatedTenants}
+                columns={tenantColumns}
+                showCheckbox={true}
+                selected={selected}
+                onCheckboxClick={handleClick}
+                onRowMenuClick={handleRowMenuOpen}
+                getItemId={(tenant) => tenant.id}
+                renderCell={renderTenantCell}
+                showActions={true}
+                isLoading={tenantsLoading}
+                isError={!!tenantsError}
+                noDataText={t('pages.tenants.noTenants')}
+              />
             </Table>
           </TableContainer>
           <TablePagination
-            rowsPerPageOptions={[5, 10, 25]}
+            rowsPerPageOptions={[5, 10, 25, 50]}
             component="div"
             count={totalElements}
             rowsPerPage={rowsPerPage}
             page={page}
             onPageChange={handleChangePage}
             onRowsPerPageChange={handleChangeRowsPerPage}
-            labelRowsPerPage={t('pagination.rowsPerPage')}
-            labelDisplayedRows={({ from, to, count }) => t('pagination.displayedRows', { from, to, count })}
           />
         </Paper>
 
         <Menu anchorEl={rowMenuAnchor} open={Boolean(rowMenuAnchor)} onClose={handleRowMenuClose}>
           <MenuItem onClick={handleViewTenant}>
-            <ViewIcon fontSize="small" sx={{ mr: 1 }} />
-            {t('common.viewDetails')}
+            <ListItemIcon>
+              <ViewIcon fontSize="small" />
+            </ListItemIcon>
+            <ListItemText>{t('common.viewDetails')}</ListItemText>
           </MenuItem>
-          <MenuItem onClick={handleDeleteTenant} sx={{ color: 'error.main' }}>
-            <DeleteIcon fontSize="small" sx={{ mr: 1 }} />
-            {t('common.delete')}
+          <MenuItem onClick={handleManageUsers}>
+            <ListItemIcon>
+              <PeopleIcon fontSize="small" />
+            </ListItemIcon>
+            <ListItemText>{t('pages.customers.manageUsers')}</ListItemText>
+          </MenuItem>
+          <MenuItem onClick={handleDeleteTenant}>
+            <ListItemIcon>
+              <DeleteIcon fontSize="small" />
+            </ListItemIcon>
+            <ListItemText>{t('common.delete')}</ListItemText>
           </MenuItem>
         </Menu>
 
-        <TenantDetailsModal open={modalOpen} onClose={handleModalClose} tenant={selectedTenant} />
+        <TenantDetailsModal 
+          open={modalOpen} 
+          onClose={handleModalClose} 
+          tenant={selectedTenant} 
+          onEdit={handleEditTenantSave}
+        />
 
         <AddTenantModal open={addModalOpen} onClose={handleAddModalClose} onSave={handleAddTenantSave} />
 
