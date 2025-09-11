@@ -7,7 +7,7 @@ import EditIcon from '@mui/icons-material/Edit';
 import DeleteIcon from '@mui/icons-material/Delete';
 import { useTranslation } from 'react-i18next';
 import type { Dashboard } from '../../types';
-import { Grid, Card, CardContent, CardActions, Button, IconButton } from '@mui/material';
+import { Grid, Card, CardContent, CardActions, IconButton } from '@mui/material';
 import { showSuccess, showError } from '../../store/slices/notificationSlice';
 import { ConfirmationDialog } from '../common';
 import { AddDashboardModal } from './AddDashboardModal';
@@ -64,6 +64,20 @@ const DashboardList: React.FC = () => {
     }
   };
 
+  const handleOpenDashboard = (dashboard: Dashboard) => {
+    navigate(`/dashboards/${dashboard.id}`);
+  };
+
+  const handleEditDashboard = (event: React.MouseEvent, dashboard: Dashboard) => {
+    event.stopPropagation();
+    handleEdit(dashboard);
+  };
+
+  const handleDeleteDashboard = (event: React.MouseEvent, dashboard: Dashboard) => {
+    event.stopPropagation();
+    handleDelete(dashboard);
+  };
+
   return (
     <>
       {dashboardsLoading ? (
@@ -78,7 +92,7 @@ const DashboardList: React.FC = () => {
         <Grid container spacing={2}>
           {dashboards.data.map((dashboard: Dashboard) => (
             <Grid size={{ xs: 12, md: 4, sm: 6 }} key={dashboard.id}>
-              <Card variant="outlined">
+              <Card variant="outlined" sx={{ cursor: 'pointer' }} onClick={() => handleOpenDashboard(dashboard)}>
                 <CardContent>
                   <Typography variant="h6" gutterBottom>
                     {dashboard.title}
@@ -88,13 +102,10 @@ const DashboardList: React.FC = () => {
                   </Typography>
                 </CardContent>
                 <CardActions>
-                  <Button size="small" onClick={() => navigate(`/dashboards/${dashboard.id}`)}>
-                    {t('common.open')}
-                  </Button>
-                  <IconButton aria-label="edit" onClick={() => handleEdit(dashboard)}>
+                  <IconButton aria-label="edit" onClick={(event) => handleEditDashboard(event, dashboard)}>
                     <EditIcon />
                   </IconButton>
-                  <IconButton aria-label="delete" onClick={() => handleDelete(dashboard)}>
+                  <IconButton aria-label="delete" onClick={(event) => handleDeleteDashboard(event, dashboard)}>
                     <DeleteIcon />
                   </IconButton>
                 </CardActions>
