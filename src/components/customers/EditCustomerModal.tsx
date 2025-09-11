@@ -5,6 +5,7 @@ import { useValidationSchemas } from '../../hooks/useValidationSchemas';
 import type { CustomerFormData } from '../../hooks/useValidationSchemas';
 import { BaseModal } from '../common/BaseModal';
 import { FormSection, FormTextField } from '../common/FormField';
+import { transformForUpdate } from '../../utils/formDataTransformer';
 import type { Customer } from '../../types/customer';
 
 interface EditCustomerModalProps {
@@ -83,22 +84,12 @@ const EditCustomerModalComponent: React.FC<EditCustomerModalProps> = ({
     onSubmit: async (data: CustomerFormData) => {
       if (!customer) return;
       
-      // For edit operations, include all fields (including empty ones) to allow clearing values
-      // Note: title is required and should always have a value due to validation
+      // Transform form data for update operation - empty fields become null
+      const transformedData = transformForUpdate(data, ['title']);
       const customerData = {
         id: customer.id,
-        title: data.title?.trim() || '',
-        name: data.name?.trim() || '',
-        email: data.email?.trim() || '',
-        phone: data.phone?.trim() || '',
-        address: data.address?.trim() || '',
-        address2: data.address2?.trim() || '',
-        city: data.city?.trim() || '',
-        state: data.state?.trim() || '',
-        zip: data.zip?.trim() || '',
-        country: data.country?.trim() || '',
-        additionalInfo: data.additionalInfo?.trim() || '',
-      };
+        ...transformedData,
+      } as { id: string } & Omit<Customer, 'id' | 'createdTime' | 'updatedTime' | 'searchText' | 'tenantId'>;
       
       onSave(customerData);
       reset();

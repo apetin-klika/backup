@@ -5,6 +5,7 @@ import { useValidationSchemas } from '../../hooks/useValidationSchemas';
 import type { TenantFormData } from '../../hooks/useValidationSchemas';
 import { BaseModal } from '../common/BaseModal';
 import { FormSection, FormTextField } from '../common/FormField';
+import { transformForCreate } from '../../utils/formDataTransformer';
 import type { Tenant } from '../../types/tenant';
 
 interface AddTenantModalProps {
@@ -34,21 +35,8 @@ const AddTenantModalComponent: React.FC<AddTenantModalProps> = ({ open, onClose,
       additionalInfo: '',
     },
     onSubmit: async (data: TenantFormData) => {
-      // Only include fields that have actual values (non-empty strings)
-      const tenantData: any = {};
-      
-      if (data.title?.trim()) tenantData.title = data.title.trim();
-      if (data.name?.trim()) tenantData.name = data.name.trim();
-      if (data.email?.trim()) tenantData.email = data.email.trim();
-      if (data.phone?.trim()) tenantData.phone = data.phone.trim();
-      if (data.address?.trim()) tenantData.address = data.address.trim();
-      if (data.address2?.trim()) tenantData.address2 = data.address2.trim();
-      if (data.city?.trim()) tenantData.city = data.city.trim();
-      if (data.state?.trim()) tenantData.state = data.state.trim();
-      if (data.zip?.trim()) tenantData.zip = data.zip.trim();
-      if (data.country?.trim()) tenantData.country = data.country.trim();
-      if (data.region?.trim()) tenantData.region = data.region.trim();
-      if (data.additionalInfo?.trim()) tenantData.additionalInfo = data.additionalInfo.trim();
+      // Transform form data for create operation - omit empty fields except required ones
+      const tenantData = transformForCreate(data, ['title']) as Omit<Tenant, 'id' | 'createdTime' | 'updatedTime' | 'searchText'>;
       
       onSave(tenantData);
       reset();

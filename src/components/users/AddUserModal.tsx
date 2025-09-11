@@ -6,6 +6,7 @@ import { useEntityForm } from '../../hooks/useEntityForm';
 import { useNotification } from '../../hooks/useNotification';
 import { useCreateUserMutation } from '../../store/api';
 import { useValidationSchemas } from '../../hooks/useValidationSchemas';
+import { transformForCreate } from '../../utils/formDataTransformer';
 import type { UserFormData } from '../../hooks/useValidationSchemas';
 import type { CreateUserRequest } from '../../types/user';
 import { useRole } from '../../hooks/useRole';
@@ -50,17 +51,8 @@ const AddUserModalComponent: React.FC<AddUserModalProps> = ({
     open,
     onSubmit: async (data: UserFormData) => {
       try {
-        const userData: CreateUserRequest = {
-          email: data.email.trim(),
-          role: data.role,
-          firstName: data.firstName.trim(),
-          lastName: data.lastName.trim(),
-          preferredLanguage: data.preferredLanguage,
-        };
-        
-        // Only include optional fields if they have values
-        if (data.customerId) userData.customerId = data.customerId;
-        if (data.phone?.trim()) userData.phone = data.phone.trim();
+        // Transform form data for create operation - omit empty fields except required ones
+        const userData = transformForCreate(data, ['email', 'role', 'firstName', 'lastName', 'preferredLanguage']) as CreateUserRequest;
 
         await createUser(userData).unwrap();
         

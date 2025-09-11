@@ -5,6 +5,7 @@ import { useValidationSchemas } from '../../hooks/useValidationSchemas';
 import type { TenantFormData } from '../../hooks/useValidationSchemas';
 import { BaseModal } from '../common/BaseModal';
 import { FormSection, FormTextField } from '../common/FormField';
+import { transformForUpdate } from '../../utils/formDataTransformer';
 import type { Tenant } from '../../types/tenant';
 
 interface EditTenantModalProps {
@@ -85,23 +86,12 @@ const EditTenantModalComponent: React.FC<EditTenantModalProps> = ({
     onSubmit: async (data: TenantFormData) => {
       if (!tenant) return;
       
-      // For edit operations, include all fields (including empty ones) to allow clearing values
-      // Note: title is required and should always have a value due to validation
+      // Transform form data for update operation - empty fields become null
+      const transformedData = transformForUpdate(data, ['title']);
       const tenantData = {
         id: tenant.id,
-        title: data.title?.trim() || '',
-        name: data.name?.trim() || '',
-        email: data.email?.trim() || '',
-        phone: data.phone?.trim() || '',
-        address: data.address?.trim() || '',
-        address2: data.address2?.trim() || '',
-        city: data.city?.trim() || '',
-        state: data.state?.trim() || '',
-        zip: data.zip?.trim() || '',
-        country: data.country?.trim() || '',
-        region: data.region || '',
-        additionalInfo: data.additionalInfo?.trim() || '',
-      };
+        ...transformedData,
+      } as { id: string } & Omit<Tenant, 'id' | 'createdTime' | 'updatedTime' | 'searchText'>;
       
       onSave(tenantData);
       reset();

@@ -5,6 +5,7 @@ import { useEntityForm } from '../../hooks/useEntityForm';
 import { useValidationSchemas } from '../../hooks/useValidationSchemas';
 import { BaseModal } from '../common/BaseModal';
 import { FormTextField, FormSection } from '../common/FormField';
+import { transformForCreate } from '../../utils/formDataTransformer';
 import type { CustomerFormData } from '../../hooks/useValidationSchemas';
 import type { CustomerCreateRequest } from '../../types/customer';
 
@@ -49,22 +50,8 @@ const AddCustomerModalComponent: React.FC<AddCustomerModalProps> = ({
     open,
     onSubmit: async (data: CustomerFormData) => {
       try {
-        const customerData: CustomerCreateRequest = {
-          // Always include title - required
-          title: data.title.trim(),
-        };
-
-        // Only include fields that have actual values (non-empty strings)
-        if (data.name?.trim()) customerData.name = data.name.trim();
-        if (data.email?.trim()) customerData.email = data.email.trim();
-        if (data.phone?.trim()) customerData.phone = data.phone.trim();
-        if (data.address?.trim()) customerData.address = data.address.trim();
-        if (data.address2?.trim()) customerData.address2 = data.address2.trim();
-        if (data.city?.trim()) customerData.city = data.city.trim();
-        if (data.state?.trim()) customerData.state = data.state.trim();
-        if (data.zip?.trim()) customerData.zip = data.zip.trim();
-        if (data.country?.trim()) customerData.country = data.country.trim();
-        if (data.additionalInfo?.trim()) customerData.additionalInfo = data.additionalInfo.trim();
+        // Transform form data for create operation - omit empty fields except required ones
+        const customerData = transformForCreate(data, ['title']) as CustomerCreateRequest;
 
         onSave(customerData);
         showSuccess(t('pages.customers.customerAdded', { name: customerData.title || customerData.name }));

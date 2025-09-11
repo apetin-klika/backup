@@ -6,6 +6,7 @@ import { useEntityForm } from '../../hooks/useEntityForm';
 import { useValidationSchemas } from '../../hooks/useValidationSchemas';
 import { BaseModal } from '../common/BaseModal';
 import { FormTextField, FormSelectField, FormSection } from '../common/FormField';
+import { transformForCreate } from '../../utils/formDataTransformer';
 import type { DeviceFormData } from '../../hooks/useValidationSchemas';
 
 interface AddDeviceModalProps {
@@ -50,16 +51,8 @@ const AddDeviceModalComponent: React.FC<AddDeviceModalProps> = ({
     open,
     onSubmit: async (data: DeviceFormData) => {
       try {
-        const deviceData: DeviceFormData = {
-          name: data.name.trim(),
-          type: data.type.trim(),
-          deviceProfileId: data.deviceProfileId,
-        };
-        
-        // Only include optional fields if they have values
-        if (data.label?.trim()) deviceData.label = data.label.trim();
-        if (data.customerId) deviceData.customerId = data.customerId;
-        if (data.additionalInfo?.trim()) deviceData.additionalInfo = data.additionalInfo.trim();
+        // Transform form data for create operation - omit empty fields except required ones
+        const deviceData = transformForCreate(data, ['name', 'type', 'deviceProfileId']) as DeviceFormData;
 
         await saveDevice(deviceData).unwrap();
         

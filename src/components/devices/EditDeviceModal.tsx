@@ -5,6 +5,7 @@ import { useValidationSchemas } from '../../hooks/useValidationSchemas';
 import type { DeviceFormData } from '../../hooks/useValidationSchemas';
 import { BaseModal } from '../common/BaseModal';
 import { FormSection, FormTextField, FormSelectField } from '../common/FormField';
+import { transformForUpdate } from '../../utils/formDataTransformer';
 import type { Device } from '../../types/device';
 
 interface EditDeviceModalProps {
@@ -55,17 +56,12 @@ const EditDeviceModalComponent: React.FC<EditDeviceModalProps> = ({
     onSubmit: async (data: DeviceFormData) => {
       if (!device) return;
       
-      // For edit operations, include all fields (including empty ones) to allow clearing values
-      // Note: name, type, and deviceProfileId are required and should always have values due to validation
+      // Transform form data for update operation - empty fields become null
+      const transformedData = transformForUpdate(data, ['name', 'type', 'deviceProfileId']);
       const deviceData = {
         id: device.id,
-        name: data.name?.trim() || '',
-        label: data.label?.trim() || '',
-        type: data.type?.trim() || '',
-        customerId: data.customerId || '',
-        deviceProfileId: data.deviceProfileId || '',
-        additionalInfo: data.additionalInfo?.trim() || '',
-      };
+        ...transformedData,
+      } as { id: string } & Omit<Device, 'id' | 'createdTime' | 'updatedTime' | 'searchText'>;
       
       onSave(deviceData);
       reset();
