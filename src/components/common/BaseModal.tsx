@@ -1,13 +1,5 @@
 import React from 'react';
-import {
-  Dialog,
-  DialogTitle,
-  DialogContent,
-  DialogActions,
-  IconButton,
-  Button,
-  CircularProgress,
-} from '@mui/material';
+import { Dialog, DialogTitle, DialogContent, DialogActions, IconButton, Button, CircularProgress } from '@mui/material';
 import { Close as CloseIcon } from '@mui/icons-material';
 import { useTranslation } from 'react-i18next';
 
@@ -51,12 +43,7 @@ export const BaseModal: React.FC<BaseModalProps> = ({
   const defaultActions = (onCancel || onConfirm) && (
     <>
       {onCancel && (
-        <Button 
-          onClick={onCancel} 
-          variant="outlined" 
-          disabled={isLoading}
-          sx={{ textTransform: 'none' }}
-        >
+        <Button onClick={onCancel} variant="outlined" disabled={isLoading} sx={{ textTransform: 'none' }}>
           {cancelText || t('common.cancel')}
         </Button>
       )}
@@ -68,7 +55,7 @@ export const BaseModal: React.FC<BaseModalProps> = ({
           sx={{ textTransform: 'none', ml: 2 }}
           startIcon={isLoading ? <CircularProgress size={16} /> : undefined}
         >
-          {isLoading ? t('common.loading') : (confirmText || t('common.confirm'))}
+          {isLoading ? t('common.loading') : confirmText || t('common.confirm')}
         </Button>
       )}
     </>
@@ -120,13 +107,11 @@ export const BaseModal: React.FC<BaseModalProps> = ({
         </IconButton>
       </DialogTitle>
 
-      <DialogContent sx={{ pt: 2 }}>
+      <DialogContent sx={{ pt: 2 }} style={{ paddingTop: '16px' }}>
         {children}
       </DialogContent>
 
-      <DialogActions sx={{ p: 3, pt: 0 }}>
-        {actions || defaultActions}
-      </DialogActions>
+      <DialogActions sx={{ p: 3, pt: 0 }}>{actions || defaultActions}</DialogActions>
     </Dialog>
   );
 };

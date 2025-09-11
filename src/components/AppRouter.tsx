@@ -10,6 +10,7 @@ import { CustomersPage } from '../pages/CustomersPage';
 import { DevicesPage } from '../pages/DevicesPage';
 import { UsersPage } from '../pages/UsersPage';
 import { DashboardsPage } from '../pages/DashboardsPage';
+import DashboardDetailsPage from '../pages/DashboardPage';
 
 export const AppRouter: React.FC = () => {
   return (
@@ -19,45 +20,53 @@ export const AppRouter: React.FC = () => {
           <ErrorBoundary>
             <Routes>
               <Route path="/" element={<HomePage />} />
-              <Route 
-                path="/tenants" 
+              <Route
+                path="/tenants"
                 element={
                   <RoleProtectedRoute allowedRoles={['SYS_ADMIN']}>
                     <TenantsPage />
                   </RoleProtectedRoute>
-                } 
+                }
               />
-              <Route 
-                path="/customers" 
+              <Route
+                path="/customers"
                 element={
                   <RoleProtectedRoute allowedRoles={['TENANT_ADMIN']}>
                     <CustomersPage />
                   </RoleProtectedRoute>
-                } 
+                }
               />
-              <Route 
-                path="/devices" 
+              <Route
+                path="/devices"
                 element={
                   <RoleProtectedRoute allowedRoles={['TENANT_ADMIN', 'CUSTOMER_USER']}>
                     <DevicesPage />
                   </RoleProtectedRoute>
-                } 
+                }
               />
-              <Route 
-                path="/users" 
+              <Route
+                path="/users"
                 element={
                   <RoleProtectedRoute allowedRoles={['SYS_ADMIN', 'TENANT_ADMIN']}>
                     <UsersPage />
                   </RoleProtectedRoute>
-                } 
+                }
               />
-              <Route 
-                path="/dashboards" 
+              <Route
+                path="/dashboards"
                 element={
                   <RoleProtectedRoute allowedRoles={['TENANT_ADMIN', 'CUSTOMER_USER']}>
                     <DashboardsPage />
                   </RoleProtectedRoute>
-                } 
+                }
+              />
+              <Route
+                path="/dashboards/:id"
+                element={
+                  <RoleProtectedRoute allowedRoles={['TENANT_ADMIN', 'CUSTOMER_USER']}>
+                    <DashboardDetailsPage />
+                  </RoleProtectedRoute>
+                }
               />
             </Routes>
           </ErrorBoundary>

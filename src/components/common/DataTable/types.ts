@@ -25,14 +25,14 @@ export interface ActionDefinition {
 
 export interface DataTableToolbarConfig {
   searchPlaceholder: string;
-  addButtonLabel: string;
-  deleteSelectedLabel: string;
-  selectedLabel: string;
+  addButtonLabel?: string;
+  deleteSelectedLabel?: string;
+  selectedLabel?: string;
   searchTerm: string;
   onSearchChange: (value: string) => void;
-  numSelected: number;
-  onDeleteSelected: () => void;
-  onAdd: () => void;
+  numSelected?: number;
+  onDeleteSelected?: () => void;
+  onAdd?: () => void;
   filters?: FilterDefinition[];
   actions?: ActionDefinition[];
   showAddButton?: boolean;
@@ -55,9 +55,9 @@ export interface ColumnDefinition<T = any> {
 export interface DataTableHeadProps<T = any> {
   columns: ColumnDefinition<T>[];
   showCheckbox: boolean;
-  numSelected: number;
+  numSelected?: number;
   rowCount: number;
-  onSelectAllClick: (event: React.ChangeEvent<HTMLInputElement>) => void;
+  onSelectAllClick?: (event: React.ChangeEvent<HTMLInputElement>) => void;
   showActions?: boolean;
   actionsLabel?: string;
   selectAllAriaLabel?: string;

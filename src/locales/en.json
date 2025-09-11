@@ -63,6 +63,7 @@
     "searchText": "Search Text",
     "createdTime": "Created Time",
     "updatedTime": "Updated Time",
+    "open": "Open",
     "yes": "Yes",
     "no": "No",
     "filterByCustomer": "Filter by Customer",
@@ -324,7 +325,21 @@
     "dashboards": {
       "title": "Dashboards",
       "subtitle": "Data visualization and analytics",
-      "comingSoon": "Data visualization and analytics dashboards will be implemented here."
+      "addDashboard": "Add Dashboard",
+      "editDashboard": "Edit Dashboard",
+      "dashboardAdded": "Dashboard \"{{name}}\" has been added successfully",
+      "dashboardUpdated": "Dashboard \"{{name}}\" has been updated successfully",
+      "dashboardDeleted": "Dashboard \"{{name}}\" has been deleted",
+      "deleteTitle": "Delete Dashboard",
+      "deleteConfirm": "Are you sure you want to delete \"{{name}}\"? This action cannot be undone.",
+      "deleteError": "Failed to delete dashboard",
+      "saveError": "Failed to save dashboard",
+      "description": "Description",
+      "addDashboardForm": {
+        "titleHelperText": "Dashboard title (required)",
+        "descriptionHelperText": "Dashboard description (required)",
+        "requiredInformation": "Required Information"
+      }
     },
     "auditLogs": {
       "title": "Audit Logs",

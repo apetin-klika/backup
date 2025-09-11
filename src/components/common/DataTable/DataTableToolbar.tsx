@@ -14,11 +14,7 @@ import {
   Button,
   alpha,
 } from '@mui/material';
-import {
-  Search as SearchIcon,
-  Add as AddIcon,
-  Delete as DeleteIcon,
-} from '@mui/icons-material';
+import { Search as SearchIcon, Add as AddIcon, Delete as DeleteIcon } from '@mui/icons-material';
 import type { DataTableToolbarProps } from './types';
 
 export const DataTableToolbar: React.FC<DataTableToolbarProps> = ({
@@ -28,14 +24,13 @@ export const DataTableToolbar: React.FC<DataTableToolbarProps> = ({
   selectedLabel,
   searchTerm,
   onSearchChange,
-  numSelected,
+  numSelected = 0,
   onDeleteSelected,
   onAdd,
   filters = [],
   actions = [],
   showAddButton = true,
 }) => {
-
   const filterContent = filters.map((filter) => (
     <FormControl key={filter.id} size="small" sx={{ minWidth: 200, flex: { xs: 1, sm: 0 } }}>
       <InputLabel>{filter.label}</InputLabel>
@@ -60,29 +55,23 @@ export const DataTableToolbar: React.FC<DataTableToolbarProps> = ({
         pr: 2,
         pb: 2,
         ...(numSelected > 0 && {
-          bgcolor: (theme) =>
-            alpha(theme.palette.primary.main, theme.palette.action.activatedOpacity),
+          bgcolor: (theme) => alpha(theme.palette.primary.main, theme.palette.action.activatedOpacity),
         }),
       }}
     >
       {numSelected > 0 ? (
-        <Typography
-          sx={{ flex: '1 1 100%' }}
-          color="inherit"
-          variant="subtitle1"
-          component="div"
-        >
+        <Typography sx={{ flex: '1 1 100%' }} color="inherit" variant="subtitle1" component="div">
           {numSelected} {selectedLabel}
         </Typography>
       ) : (
         <>
           {/* Desktop layout: All on one line */}
-          <Box 
-            sx={{ 
+          <Box
+            sx={{
               flex: '1 1 100%',
               display: { xs: 'none', sm: 'flex' },
               alignItems: 'center',
-              gap: 1
+              gap: 1,
             }}
           >
             <TextField
@@ -99,7 +88,7 @@ export const DataTableToolbar: React.FC<DataTableToolbarProps> = ({
               }}
               sx={{ minWidth: 200 }}
             />
-            
+
             {/* Render filters for desktop */}
             {filterContent}
           </Box>
@@ -122,7 +111,7 @@ export const DataTableToolbar: React.FC<DataTableToolbarProps> = ({
                 }}
                 sx={{ flex: 1, minWidth: 0 }}
               />
-              
+
               {showAddButton && (
                 <Tooltip title={addButtonLabel}>
                   <IconButton
@@ -144,11 +133,7 @@ export const DataTableToolbar: React.FC<DataTableToolbarProps> = ({
             </Box>
 
             {/* Second row: Filters for Mobile */}
-            {filters.length > 0 && (
-              <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap' }}>
-                {filterContent}
-              </Box>
-            )}
+            {filters.length > 0 && <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap' }}>{filterContent}</Box>}
           </Box>
         </>
       )}
@@ -173,7 +158,7 @@ export const DataTableToolbar: React.FC<DataTableToolbarProps> = ({
               </span>
             </Tooltip>
           ))}
-          
+
           {/* Add button */}
           {showAddButton && (
             <Tooltip title={addButtonLabel}>

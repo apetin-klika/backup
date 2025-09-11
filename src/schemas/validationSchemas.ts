@@ -10,8 +10,10 @@ const optionalString = (maxLength?: number) => {
 };
 
 // Helper for required strings with length constraints
-const requiredString = (minLength: number, maxLength: number, message?: string) => 
-  z.string().trim()
+const requiredString = (minLength: number, maxLength: number, message?: string) =>
+  z
+    .string()
+    .trim()
     .min(minLength, message || `Must be at least ${minLength} characters`)
     .max(maxLength, `Must be less than ${maxLength} characters`);
 
@@ -29,8 +31,13 @@ export const DeviceFormSchema = z.object({
 export const CustomerFormSchema = z.object({
   title: requiredString(1, 255, 'Title is required'), // Required in backend
   name: optionalString(255),
-  email: z.email('Invalid email format').max(255, 'Email must be less than 255 characters').optional().or(z.literal('')),
-  phone: z.string()
+  email: z
+    .email('Invalid email format')
+    .max(255, 'Email must be less than 255 characters')
+    .optional()
+    .or(z.literal('')),
+  phone: z
+    .string()
     .max(50)
     .optional()
     .or(z.literal(''))
@@ -43,7 +50,8 @@ export const CustomerFormSchema = z.object({
   address2: optionalString(500),
   city: optionalString(100),
   state: optionalString(100),
-  zip: z.string()
+  zip: z
+    .string()
     .max(20)
     .optional()
     .or(z.literal(''))
@@ -60,8 +68,13 @@ export const CustomerFormSchema = z.object({
 export const TenantFormSchema = z.object({
   title: requiredString(1, 255, 'Title is required'), // Required in backend
   name: optionalString(255), // Optional in backend
-  email: z.email('Invalid email format').max(255, 'Email must be less than 255 characters').optional().or(z.literal('')),
-  phone: z.string()
+  email: z
+    .email('Invalid email format')
+    .max(255, 'Email must be less than 255 characters')
+    .optional()
+    .or(z.literal('')),
+  phone: z
+    .string()
     .max(50)
     .optional()
     .or(z.literal(''))
@@ -76,7 +89,8 @@ export const TenantFormSchema = z.object({
   city: optionalString(100),
   address: optionalString(500),
   address2: optionalString(500),
-  zip: z.string()
+  zip: z
+    .string()
     .max(20)
     .optional()
     .or(z.literal(''))
@@ -88,6 +102,13 @@ export const TenantFormSchema = z.object({
   additionalInfo: optionalString(),
 });
 
+export const DashboardFormSchema = z.object({
+  title: requiredString(1, 255, 'Title is required'),
+  description: optionalString(500),
+  assignedCustomers: z.array(z.string()).optional(),
+  deviceProfileId: requiredString(1, 255, 'Device profile is required'),
+});
+
 // User validation schema based on backend CreateUserSchema
 export const UserFormSchema = z.object({
   email: z.string().email('Invalid email format').max(255, 'Email must be less than 255 characters'),
@@ -97,7 +118,8 @@ export const UserFormSchema = z.object({
   }),
   firstName: requiredString(1, 255, 'First name is required'),
   lastName: requiredString(1, 255, 'Last name is required'),
-  phone: z.string()
+  phone: z
+    .string()
     .max(50)
     .optional()
     .or(z.literal(''))
@@ -113,4 +135,5 @@ export const UserFormSchema = z.object({
 export type DeviceFormData = z.infer<typeof DeviceFormSchema>;
 export type CustomerFormData = z.infer<typeof CustomerFormSchema>;
 export type TenantFormData = z.infer<typeof TenantFormSchema>;
+export type DashboardFormData = z.infer<typeof DashboardFormSchema>;
 export type UserFormData = z.infer<typeof UserFormSchema>;

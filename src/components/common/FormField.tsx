@@ -1,5 +1,5 @@
 import React from 'react';
-import { TextField, MenuItem, Box, Typography, FormControlLabel, Switch } from '@mui/material';
+import { TextField, MenuItem, Box, Typography, FormControlLabel, Switch, CircularProgress } from '@mui/material';
 import { Controller } from 'react-hook-form';
 import type { Control, FieldPath, FieldValues } from 'react-hook-form';
 
@@ -24,6 +24,7 @@ interface TextFieldProps extends BaseFieldProps {
 interface SelectFieldProps extends BaseFieldProps {
   options: Array<{ value: string; label: string; disabled?: boolean }>;
   emptyOptionLabel?: string;
+  multiple?: boolean;
 }
 
 interface SwitchFieldProps extends Omit<BaseFieldProps, 'fullWidth'> {
@@ -63,11 +64,7 @@ export const FormTextField = <T extends FieldValues>({
         required={required}
         disabled={disabled}
         error={error || fieldState.invalid}
-        helperText={
-          error || fieldState.error ? 
-            (fieldState.error?.message || helperText) : 
-            helperText
-        }
+        helperText={error || fieldState.error ? fieldState.error?.message || helperText : helperText}
       />
     )}
   />
@@ -84,9 +81,12 @@ export const FormSelectField = <T extends FieldValues>({
   fullWidth = true,
   options,
   emptyOptionLabel,
+  loading,
+  multiple,
 }: SelectFieldProps & {
   name: FieldPath<T>;
   control: Control<T>;
+  loading?: boolean;
 }) => (
   <Controller
     name={name}
@@ -101,11 +101,15 @@ export const FormSelectField = <T extends FieldValues>({
         required={required}
         disabled={disabled}
         error={error || fieldState.invalid}
-        helperText={
-          error || fieldState.error ? 
-            (fieldState.error?.message || helperText) : 
-            helperText
-        }
+        helperText={error || fieldState.error ? fieldState.error?.message || helperText : helperText}
+        slotProps={{
+          input: {
+            endAdornment: <>{loading ? <CircularProgress color="inherit" size={20} /> : null}</>,
+          },
+          select: {
+            multiple,
+          },
+        }}
       >
         {emptyOptionLabel && (
           <MenuItem value="">
@@ -137,14 +141,7 @@ export const FormSwitchField = <T extends FieldValues>({
     control={control}
     render={({ field }) => (
       <FormControlLabel
-        control={
-          <Switch 
-            {...field}
-            checked={field.value || false}
-            disabled={disabled}
-            color={color} 
-          />
-        }
+        control={<Switch {...field} checked={field.value || false} disabled={disabled} color={color} />}
         label={label}
       />
     )}
@@ -158,12 +155,7 @@ interface FormSectionProps {
   spacing?: number;
 }
 
-export const FormSection: React.FC<FormSectionProps> = ({
-  title,
-  children,
-  columns = 2,
-  spacing = 2,
-}) => {
+export const FormSection: React.FC<FormSectionProps> = ({ title, children, columns = 2, spacing = 2 }) => {
   const gridColumns = {
     1: '1fr',
     2: { xs: '1fr', sm: '1fr 1fr' },
@@ -177,9 +169,7 @@ export const FormSection: React.FC<FormSectionProps> = ({
           {title}
         </Typography>
       )}
-      <Box sx={{ display: 'grid', gridTemplateColumns: gridColumns[columns], gap: spacing }}>
-        {children}
-      </Box>
+      <Box sx={{ display: 'grid', gridTemplateColumns: gridColumns[columns], gap: spacing }}>{children}</Box>
     </Box>
   );
 };

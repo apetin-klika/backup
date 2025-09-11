@@ -5,6 +5,7 @@ import type { Device } from '../../../types/device';
 import type { Customer } from '../../../types/customer';
 import type { User } from '../../../types/user';
 import type { Tenant } from '../../../types/tenant';
+import type { DeviceSnapshot } from '../../devices/map/utils';
 
 /**
  * Utility functions for rendering table cells for different entity types
@@ -14,7 +15,7 @@ import type { Tenant } from '../../../types/tenant';
 export const createDeviceCellRenderer = (
   getDeviceProfileName: (device: Device) => string,
   getCustomerTitle: (device: Device & { customer?: { id: string; title: string; tenantId: string } }) => string | null,
-  formatTimestamp: (timestamp: { seconds: number; nanoseconds: number }) => string
+  formatTimestamp: (timestamp: { seconds: number; nanoseconds: number }) => string,
 ) => {
   return (item: Device, column: ColumnDefinition<Device>): React.ReactNode => {
     switch (column.id) {
@@ -34,13 +35,10 @@ export const createDeviceCellRenderer = (
         return item.additionalInfo || '—';
       case 'type':
         return item.type ? (
-          <Chip
-            label={item.type}
-            size="small"
-            variant="outlined"
-            sx={{ textTransform: 'capitalize' }}
-          />
-        ) : '—';
+          <Chip label={item.type} size="small" variant="outlined" sx={{ textTransform: 'capitalize' }} />
+        ) : (
+          '—'
+        );
       case 'deviceProfile':
         return getDeviceProfileName(item);
       case 'customer':
@@ -56,9 +54,7 @@ export const createDeviceCellRenderer = (
 };
 
 // Customer cell renderers
-export const createCustomerCellRenderer = (
-  formatTimestamp: (timestamp: any) => string
-) => {
+export const createCustomerCellRenderer = (formatTimestamp: (timestamp: any) => string) => {
   return (item: Customer, column: ColumnDefinition<Customer>): React.ReactNode => {
     switch (column.id) {
       case 'title':
@@ -91,7 +87,7 @@ export const createCustomerCellRenderer = (
 export const createUserCellRenderer = (
   getRoleName: (role: string) => string,
   customerMap: Map<string, string>,
-  formatDate: (dateString: string) => string
+  formatDate: (dateString: string) => string,
 ) => {
   return (item: User, column: ColumnDefinition<User>): React.ReactNode => {
     switch (column.id) {
@@ -130,7 +126,7 @@ export const createUserCellRenderer = (
 
 // Tenant cell renderers
 export const createTenantCellRenderer = (
-  formatTimestamp: (timestamp: { seconds: number; nanoseconds: number }) => string
+  formatTimestamp: (timestamp: { seconds: number; nanoseconds: number }) => string,
 ) => {
   return (item: Tenant, column: ColumnDefinition<Tenant>): React.ReactNode => {
     switch (column.id) {
@@ -158,6 +154,19 @@ export const createTenantCellRenderer = (
         return formatTimestamp(item.createdTime);
       default:
         return String(item[column.id as keyof Tenant] || '—');
+    }
+  };
+};
+
+export const createTelemetryCellRenderer = () => {
+  return (item: DeviceSnapshot, column: ColumnDefinition<DeviceSnapshot>): React.ReactNode => {
+    switch (column.id) {
+      case 'name':
+        return item.name || '—';
+      case 'timestamp':
+        return item.timestamp || '-';
+      default:
+        return String(item[column.id as keyof DeviceSnapshot] || '—');
     }
   };
 };
