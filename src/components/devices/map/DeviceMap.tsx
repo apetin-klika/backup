@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo } from 'react';
+import React, { useEffect } from 'react';
 import { MapContainer, TileLayer } from 'react-leaflet';
 import { useMap } from 'react-leaflet';
 import 'leaflet/dist/leaflet.css';
@@ -6,8 +6,7 @@ import 'leaflet.markercluster/dist/MarkerCluster.css';
 import 'leaflet.markercluster/dist/MarkerCluster.Default.css';
 import L from 'leaflet';
 import 'leaflet.markercluster';
-import type { TelemetryForDevice } from '../../../types/telemetry';
-import { getDeviceSnapshot, type DeviceSnapshot } from './utils';
+import { type DeviceSnapshot } from './utils';
 import { DevicePopup } from './DevicePopup';
 import { createRoot } from 'react-dom/client';
 
@@ -43,7 +42,7 @@ function MarkerCluster({ data, map }: { data: DeviceSnapshot[]; map: L.Map }) {
 }
 
 interface DeviceMapProps {
-  data: TelemetryForDevice[];
+  data: DeviceSnapshot[];
 }
 
 const DeviceMapContainer: React.FC<DeviceMapProps> = ({ data }) => {
@@ -56,15 +55,14 @@ const DeviceMapContainer: React.FC<DeviceMapProps> = ({ data }) => {
 
 const DeviceMap: React.FC<DeviceMapProps> = ({ data }) => {
   const map = useMap();
-  const deviceSnapshots = useMemo(() => data.map(getDeviceSnapshot), [data]);
-  console.log(deviceSnapshots);
+
   return (
     <>
       <TileLayer
         url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
         attribution="&copy; OpenStreetMap contributors"
       />
-      <MarkerCluster map={map} data={deviceSnapshots} />
+      <MarkerCluster map={map} data={data} />
     </>
   );
 };

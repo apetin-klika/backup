@@ -12,7 +12,7 @@ export interface DataTableBodyProps<T = any> {
   /** Whether to show checkboxes for selection */
   showCheckbox: boolean;
   /** Array of selected item IDs */
-  selected: readonly string[];
+  selected?: readonly string[];
   /** Callback when a row is clicked for selection */
   onRowClick?: (event: React.MouseEvent<unknown>, item: T) => void;
   /** Callback when a checkbox is clicked */
@@ -50,7 +50,7 @@ export function DataTableBody<T = any>({
   data,
   columns,
   showCheckbox,
-  selected,
+  selected = [],
   onRowClick,
   onCheckboxClick,
   onRowMenuClick,
@@ -64,13 +64,8 @@ export function DataTableBody<T = any>({
   noDataText,
   totalColumns,
 }: DataTableBodyProps<T>) {
-  
   // Calculate total columns for loader span
-  const colSpan = totalColumns || (
-    columns.length + 
-    (showCheckbox ? 1 : 0) + 
-    (showActions ? 1 : 0)
-  );
+  const colSpan = totalColumns || columns.length + (showCheckbox ? 1 : 0) + (showActions ? 1 : 0);
 
   // Check if an item is selected
   const isSelected = (id: string): boolean => selected.indexOf(id) !== -1;
@@ -111,10 +106,14 @@ export function DataTableBody<T = any>({
                     inputProps={{
                       'aria-labelledby': labelId,
                     }}
-                    onClick={onCheckboxClick ? (event) => {
-                      event.stopPropagation();
-                      onCheckboxClick(event, itemId);
-                    } : undefined}
+                    onClick={
+                      onCheckboxClick
+                        ? (event) => {
+                            event.stopPropagation();
+                            onCheckboxClick(event, itemId);
+                          }
+                        : undefined
+                    }
                   />
                 </TableCell>
               )}
@@ -137,8 +136,8 @@ export function DataTableBody<T = any>({
               {/* Actions column */}
               {showActions && onRowMenuClick && (
                 <TableCell align="right">
-                  <IconButton 
-                    size="small" 
+                  <IconButton
+                    size="small"
                     onClick={(event) => {
                       event.stopPropagation();
                       onRowMenuClick(event, itemId);

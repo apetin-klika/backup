@@ -1,9 +1,11 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useMemo } from 'react';
 import { useParams } from 'react-router-dom';
 import { useGetDashboardByIdQuery } from '../store/api/dashboardsApi';
-import { Box, CircularProgress, Typography } from '@mui/material';
+import { Box, CircularProgress, Grid, Typography } from '@mui/material';
 import DeviceMap from '../components/devices/map/DeviceMap';
 import { useLazyGetLatestTelemetryForDevicesQuery } from '../store/api/telemetryApi';
+import DeviceSnapshotsTable from '../components/devices/DeviceSnapshotsTable';
+import { getDeviceSnapshot } from '../components/devices/map/utils';
 
 const DashboardDetailsPage: React.FC = () => {
   const { id } = useParams<{ id: string }>();
@@ -13,6 +15,8 @@ const DashboardDetailsPage: React.FC = () => {
     fetchTelemetryForDevices,
     { data: telemetryData, isLoading: telemetryLoading, isFetching: telemetryFetching },
   ] = useLazyGetLatestTelemetryForDevicesQuery({});
+
+  const deviceSnapshots = useMemo(() => telemetryData?.map(getDeviceSnapshot), [telemetryData]);
 
   useEffect(() => {
     if (dashboard) {
@@ -41,8 +45,15 @@ const DashboardDetailsPage: React.FC = () => {
           <Box sx={{ height: 500, mt: 2 }}>
             {telemetryLoading || telemetryFetching ? (
               <CircularProgress />
-            ) : telemetryData ? (
-              <DeviceMap data={telemetryData} />
+            ) : deviceSnapshots ? (
+              <Grid container spacing={2}>
+                <Grid size={{ xs: 12, md: 8 }}>
+                  <DeviceMap data={deviceSnapshots} />
+                </Grid>
+                <Grid size={{ xs: 12, md: 4 }}>
+                  <DeviceSnapshotsTable data={deviceSnapshots} />
+                </Grid>
+              </Grid>
             ) : (
               <Typography color="error">No telemetry data found</Typography>
             )}

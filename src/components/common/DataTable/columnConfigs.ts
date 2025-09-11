@@ -4,6 +4,7 @@ import type { Customer } from '../../../types/customer';
 import type { Device } from '../../../types/device';
 import type { User } from '../../../types/user';
 import type { Tenant } from '../../../types/tenant';
+import type { DeviceSnapshot } from '../../devices/map/utils';
 
 /**
  * Hook that provides column label functions for different entity types.
@@ -131,7 +132,12 @@ export const customerColumns: ColumnDefinition<Customer>[] = [
   { id: 'title', numeric: false, disablePadding: false },
   { id: 'name', numeric: false, disablePadding: false },
   { id: 'email', numeric: false, disablePadding: false },
-  { id: 'phone', numeric: false, disablePadding: false, cellStyle: { whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' } },
+  {
+    id: 'phone',
+    numeric: false,
+    disablePadding: false,
+    cellStyle: { whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' },
+  },
   { id: 'city', numeric: false, disablePadding: false },
   { id: 'country', numeric: false, disablePadding: false },
   { id: 'createdTime', numeric: false, disablePadding: false },
@@ -144,7 +150,12 @@ export const userColumns: ColumnDefinition<User>[] = [
   { id: 'email', numeric: false, disablePadding: false },
   { id: 'role', numeric: false, disablePadding: false },
   { id: 'customer', numeric: false, disablePadding: false },
-  { id: 'phone', numeric: false, disablePadding: false, cellStyle: { whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' } },
+  {
+    id: 'phone',
+    numeric: false,
+    disablePadding: false,
+    cellStyle: { whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' },
+  },
   { id: 'createdTime', numeric: false, disablePadding: false },
 ];
 
@@ -153,7 +164,12 @@ export const userForSysAdminColumns: ColumnDefinition<User>[] = [
   { id: 'lastName', numeric: false, disablePadding: false },
   { id: 'email', numeric: false, disablePadding: false },
   { id: 'role', numeric: false, disablePadding: false },
-  { id: 'phone', numeric: false, disablePadding: false, cellStyle: { whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' } },
+  {
+    id: 'phone',
+    numeric: false,
+    disablePadding: false,
+    cellStyle: { whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' },
+  },
   { id: 'createdTime', numeric: false, disablePadding: false },
 ];
 
@@ -173,10 +189,20 @@ export const deviceColumns: ColumnDefinition<Device>[] = [
 export const tenantColumns: ColumnDefinition<Tenant>[] = [
   { id: 'title', numeric: false, disablePadding: false },
   { id: 'email', numeric: false, disablePadding: false },
-  { id: 'phone', numeric: false, disablePadding: false, cellStyle: { whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' } },
+  {
+    id: 'phone',
+    numeric: false,
+    disablePadding: false,
+    cellStyle: { whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' },
+  },
   { id: 'address', numeric: false, disablePadding: false },
   { id: 'city', numeric: false, disablePadding: false },
   { id: 'state', numeric: false, disablePadding: false },
   { id: 'country', numeric: false, disablePadding: false },
   { id: 'createdTime', numeric: false, disablePadding: false },
+];
+
+export const deviceTelemetryColumns: ColumnDefinition<DeviceSnapshot>[] = [
+  { id: 'name', numeric: false, disablePadding: false },
+  { id: 'timestamp', numeric: false, disablePadding: false },
 ];
