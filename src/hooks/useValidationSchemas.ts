@@ -15,16 +15,16 @@ export const useValidationSchemas = () => {
       return schema.optional().or(z.literal(''));
     };
 
-    const requiredString = (minLength: number, maxLength: number, customKey?: string) => 
+    const requiredString = (minLength: number, maxLength: number) => 
       z.string().trim()
-        .min(minLength, customKey ? t(customKey) : t('validation.minLength', { min: minLength }))
+        .min(minLength, t('validation.minLength', { min: minLength }))
         .max(maxLength, t('validation.maxLength', { max: maxLength }));
 
     // Device validation schema based on backend SaveDeviceSchema
     const DeviceFormSchema = z.object({
-      name: requiredString(3, 255, 'validation.nameMinLength'),
+      name: requiredString(3, 255),
       label: optionalString(255),
-      type: requiredString(1, 255, 'validation.typeRequired'),
+      type: requiredString(1, 255),
       customerId: optionalString(),
       deviceProfileId: z.string().min(1, t('validation.deviceProfileRequired')),
       additionalInfo: optionalString(),
@@ -32,7 +32,7 @@ export const useValidationSchemas = () => {
 
     // Customer validation schema based on backend CustomerCreateSchema
     const CustomerFormSchema = z.object({
-      title: requiredString(1, 255, 'validation.titleRequired'),
+      title: requiredString(1, 255),
       name: optionalString(255),
       email: z.string()
         .email(t('validation.email'))
@@ -67,7 +67,7 @@ export const useValidationSchemas = () => {
 
     // Tenant validation schema based on backend TenantCreateSchema
     const TenantFormSchema = z.object({
-      title: requiredString(1, 255, 'validation.titleRequired'),
+      title: requiredString(1, 255),
       name: optionalString(255),
       email: z.string()
         .email(t('validation.email'))
@@ -110,8 +110,8 @@ export const useValidationSchemas = () => {
       role: z.enum(['SYS_ADMIN', 'TENANT_ADMIN', 'CUSTOMER_USER'], {
         message: t('validation.roleRequired'),
       }),
-      firstName: requiredString(1, 255, 'validation.firstNameRequired'),
-      lastName: requiredString(1, 255, 'validation.lastNameRequired'),
+      firstName: requiredString(1, 255),
+      lastName: requiredString(1, 255),
       phone: z.string().optional().or(z.literal('')),
       preferredLanguage: z.enum(['en', 'es']).default('en'),
     });

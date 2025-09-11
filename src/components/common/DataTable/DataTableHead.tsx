@@ -26,6 +26,8 @@ export function DataTableHead<T = any>({
 }: DataTableHeadProps<T>) {
   const { t } = useTranslation();
 
+  const numSelectedSafe = numSelected ?? 0;
+
   // Default labels
   const defaultActionsLabel = actionsLabel || t('common.actions');
   const defaultSelectAllAriaLabel = selectAllAriaLabel || t('common.selectAll');
@@ -66,8 +68,8 @@ export function DataTableHead<T = any>({
           <TableCell padding="checkbox">
             <Checkbox
               color="primary"
-              indeterminate={numSelected > 0 && numSelected < rowCount}
-              checked={rowCount > 0 && numSelected === rowCount}
+              indeterminate={numSelectedSafe > 0 && numSelectedSafe < rowCount}
+              checked={rowCount > 0 && numSelectedSafe === rowCount}
               onChange={onSelectAllClick}
               inputProps={{
                 'aria-label': defaultSelectAllAriaLabel,
