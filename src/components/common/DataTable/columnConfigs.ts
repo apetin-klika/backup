@@ -18,9 +18,7 @@ export function useTableColumnLabels() {
   const getCustomerColumnLabel = (columnId: string): string => {
     switch (columnId) {
       case 'title':
-        return t('pages.customers.title');
-      case 'name':
-        return t('pages.customers.name');
+        return t('pages.customers.customerTitle');
       case 'email':
         return t('pages.customers.email');
       case 'phone':
@@ -29,6 +27,8 @@ export function useTableColumnLabels() {
         return t('pages.customers.city');
       case 'country':
         return t('pages.customers.country');
+      case 'address':
+        return t('pages.customers.address');
       case 'createdTime':
         return t('pages.customers.createdTime');
       default:
@@ -129,11 +129,11 @@ export function useTableColumnLabels() {
 // Customer table columns
 export const customerColumns: ColumnDefinition<Customer>[] = [
   { id: 'title', numeric: false, disablePadding: false },
-  { id: 'name', numeric: false, disablePadding: false },
   { id: 'email', numeric: false, disablePadding: false },
   { id: 'phone', numeric: false, disablePadding: false, cellStyle: { whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' } },
   { id: 'city', numeric: false, disablePadding: false },
   { id: 'country', numeric: false, disablePadding: false },
+  { id: 'address', numeric: false, disablePadding: false },
   { id: 'createdTime', numeric: false, disablePadding: false },
 ];
 

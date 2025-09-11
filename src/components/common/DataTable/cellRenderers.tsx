@@ -69,8 +69,6 @@ export const createCustomerCellRenderer = (
             </Typography>
           </Box>
         );
-      case 'name':
-        return item.name || '—';
       case 'email':
         return item.email || '—';
       case 'phone':
@@ -79,6 +77,8 @@ export const createCustomerCellRenderer = (
         return item.city || '—';
       case 'country':
         return item.country || '—';
+      case 'address':
+        return item.address || '—';
       case 'createdTime':
         return formatTimestamp(item.createdTime);
       default:
