@@ -27,7 +27,7 @@ import {
 } from '@mui/icons-material';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useLocation } from 'react-router-dom';
-import { NAVIGATION_ITEMS, ROLE_NAVIGATION_ITEMS, DRAWER_WIDTH } from '../../constants/navigation';
+import { NAVIGATION_ITEMS, ROLE_NAVIGATION_ITEMS, DRAWER_WIDTH, DRAWER_COLLAPSED_WIDTH } from '../../constants/navigation';
 import { useRole } from '../../hooks/useRole';
 
 const iconComponents: Record<string, React.ComponentType> = {
@@ -50,9 +50,10 @@ interface SidebarProps {
   open: boolean;
   onClose: () => void;
   variant?: 'permanent' | 'persistent' | 'temporary';
+  collapsed?: boolean;
 }
 
-const SidebarComponent: React.FC<SidebarProps> = ({ open, onClose, variant = 'permanent' }) => {
+const SidebarComponent: React.FC<SidebarProps> = ({ open, onClose, variant = 'permanent', collapsed = false }) => {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const location = useLocation();
@@ -75,12 +76,43 @@ const SidebarComponent: React.FC<SidebarProps> = ({ open, onClose, variant = 'pe
     }
   };
 
+  // Calculate effective drawer width
+  const getEffectiveDrawerWidth = () => {
+    return collapsed ? DRAWER_COLLAPSED_WIDTH : DRAWER_WIDTH;
+  };
+
+  const effectiveDrawerWidth = getEffectiveDrawerWidth();
+
   const drawerContent = (
     <Box sx={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
       <Toolbar>
-        <Typography variant="h6" component="div" sx={{ color: 'white', fontWeight: 'bold' }}>
+        <Typography 
+          variant="h6" 
+          component="div" 
+          sx={{ 
+            color: 'white', 
+            fontWeight: 'bold',
+            display: collapsed ? 'none' : 'block',
+            transition: 'opacity 0.2s ease-in-out'
+          }}
+        >
           AWARE
         </Typography>
+        {collapsed && (
+          <Box sx={{ display: 'flex', justifyContent: 'center', width: '100%' }}>
+            <Typography 
+              variant="h6" 
+              component="div" 
+              sx={{ 
+                color: 'white', 
+                fontWeight: 'bold',
+                fontSize: '1.2rem'
+              }}
+            >
+              A
+            </Typography>
+          </Box>
+        )}
       </Toolbar>
 
       <List sx={{ flexGrow: 1, pt: 2 }}>
@@ -96,6 +128,8 @@ const SidebarComponent: React.FC<SidebarProps> = ({ open, onClose, variant = 'pe
                 sx={{
                   mx: 1,
                   borderRadius: 1,
+                  justifyContent: collapsed ? 'center' : 'flex-start',
+                  px: collapsed ? 1 : 2,
                   '&.Mui-selected': {
                     backgroundColor: 'rgba(255, 255, 255, 0.1)',
                     '&:hover': {
@@ -106,19 +140,26 @@ const SidebarComponent: React.FC<SidebarProps> = ({ open, onClose, variant = 'pe
                     backgroundColor: 'rgba(255, 255, 255, 0.08)',
                   },
                 }}
+                title={collapsed ? t(item.label) : undefined}
               >
-                <ListItemIcon sx={{ color: 'white', minWidth: 40 }}>
+                <ListItemIcon sx={{ 
+                  color: 'white', 
+                  minWidth: collapsed ? 'auto' : 40,
+                  justifyContent: 'center'
+                }}>
                   <IconComponent />
                 </ListItemIcon>
-                <ListItemText
-                  primary={t(item.label)}
-                  sx={{
-                    color: 'white',
-                    '& .MuiTypography-root': {
-                      fontWeight: isActive ? 600 : 400,
-                    },
-                  }}
-                />
+                {!collapsed && (
+                  <ListItemText
+                    primary={t(item.label)}
+                    sx={{
+                      color: 'white',
+                      '& .MuiTypography-root': {
+                        fontWeight: isActive ? 600 : 400,
+                      },
+                    }}
+                  />
+                )}
               </ListItemButton>
             </ListItem>
           );
@@ -138,7 +179,7 @@ const SidebarComponent: React.FC<SidebarProps> = ({ open, onClose, variant = 'pe
       open={open}
       onClose={onClose}
       sx={{
-        width: DRAWER_WIDTH,
+        width: effectiveDrawerWidth,
         flexShrink: 0,
         // Apply pointer-events fix to the entire Drawer root
         ...(variant === 'temporary' &&
@@ -147,10 +188,11 @@ const SidebarComponent: React.FC<SidebarProps> = ({ open, onClose, variant = 'pe
             visibility: 'hidden',
           }),
         '& .MuiDrawer-paper': {
-          width: DRAWER_WIDTH,
+          width: effectiveDrawerWidth,
           boxSizing: 'border-box',
           backgroundColor: '#1e1e1e',
           borderRight: 'none',
+          transition: 'width 0.3s ease-in-out',
         },
       }}
     >

@@ -16,6 +16,8 @@ import {
   Search as SearchIcon,
   AccountCircle as AccountCircleIcon,
   Home as HomeIcon,
+  ChevronLeft as ChevronLeftIcon,
+  ChevronRight as ChevronRightIcon,
 } from '@mui/icons-material';
 import { useTranslation } from 'react-i18next';
 import { useLocation, Link as RouterLink } from 'react-router-dom';
@@ -23,14 +25,15 @@ import { ProfileModal } from '../profile/ProfileModal';
 import { useAuth } from '../../hooks/useAuth';
 import { useBreakpoints } from '../../hooks/useBreakpoints';
 import type { BreadcrumbItem } from '../../types/navigation';
-import { NAVIGATION_ITEMS, DRAWER_WIDTH } from '../../constants/navigation';
+import { NAVIGATION_ITEMS, DRAWER_WIDTH, DRAWER_COLLAPSED_WIDTH } from '../../constants/navigation';
 
 interface TopBarProps {
   onMenuClick: () => void;
   drawerOpen: boolean;
+  drawerCollapsed?: boolean;
 }
 
-const TopBarComponent: React.FC<TopBarProps> = ({ onMenuClick, drawerOpen }) => {
+const TopBarComponent: React.FC<TopBarProps> = ({ onMenuClick, drawerOpen, drawerCollapsed = false }) => {
   const { t } = useTranslation();
   const { logout } = useAuth();
   const location = useLocation();
@@ -85,13 +88,21 @@ const TopBarComponent: React.FC<TopBarProps> = ({ onMenuClick, drawerOpen }) => 
 
   const breadcrumbs = generateBreadcrumbs();
 
+  // Calculate effective drawer width for AppBar positioning
+  const getEffectiveDrawerWidth = () => {
+    if (isMobile || !drawerOpen) return 0;
+    return drawerCollapsed ? DRAWER_COLLAPSED_WIDTH : DRAWER_WIDTH;
+  };
+
+  const effectiveDrawerWidth = getEffectiveDrawerWidth();
+
   return (
     <AppBar
       position="fixed"
       elevation={1}
       sx={{
-        width: isMobile || !drawerOpen ? '100%' : `calc(100% - ${DRAWER_WIDTH}px)`,
-        ml: isMobile || !drawerOpen ? 0 : `${DRAWER_WIDTH}px`,
+        width: `calc(100% - ${effectiveDrawerWidth}px)`,
+        ml: `${effectiveDrawerWidth}px`,
         transition: theme.transitions.create(['width', 'margin'], {
           easing: theme.transitions.easing.sharp,
           duration: theme.transitions.duration.leavingScreen,
@@ -105,6 +116,19 @@ const TopBarComponent: React.FC<TopBarProps> = ({ onMenuClick, drawerOpen }) => 
         {(isMobile || !drawerOpen) && (
           <IconButton color="inherit" aria-label="open drawer" onClick={onMenuClick} edge="start" sx={{ mr: 2 }}>
             <MenuIcon />
+          </IconButton>
+        )}
+
+        {/* Collapse/Expand button for desktop */}
+        {!isMobile && drawerOpen && (
+          <IconButton 
+            color="inherit" 
+            aria-label={drawerCollapsed ? "expand sidebar" : "collapse sidebar"} 
+            onClick={onMenuClick} 
+            edge="start" 
+            sx={{ mr: 2 }}
+          >
+            {drawerCollapsed ? <ChevronRightIcon /> : <ChevronLeftIcon />}
           </IconButton>
         )}
 

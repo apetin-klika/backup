@@ -90,3 +90,4 @@ export const ROLE_NAVIGATION_ITEMS: Record<UserRole, string[]> = {
 };
 
 export const DRAWER_WIDTH = 280;
+export const DRAWER_COLLAPSED_WIDTH = 72;
