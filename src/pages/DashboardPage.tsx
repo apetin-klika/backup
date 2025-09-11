@@ -42,7 +42,7 @@ const DashboardDetailsPage: React.FC = () => {
             {telemetryLoading || telemetryFetching ? (
               <CircularProgress />
             ) : telemetryData ? (
-              <DeviceMap data={telemetryData.data} />
+              <DeviceMap data={telemetryData} />
             ) : (
               <Typography color="error">No telemetry data found</Typography>
             )}
