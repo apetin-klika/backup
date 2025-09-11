@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useCallback, useState } from 'react';
 import { useDeleteDashboardMutation, useGetDashboardsQuery } from '../../store/api/dashboardsApi';
 import { useNavigate } from 'react-router-dom';
 import Box from '@mui/material/Box';
@@ -7,7 +7,7 @@ import EditIcon from '@mui/icons-material/Edit';
 import DeleteIcon from '@mui/icons-material/Delete';
 import { useTranslation } from 'react-i18next';
 import type { Dashboard } from '../../types';
-import { Grid, Card, CardContent, CardActions, IconButton } from '@mui/material';
+import { Grid, Card, CardContent, CardActions, IconButton, CircularProgress } from '@mui/material';
 import { showSuccess, showError } from '../../store/slices/notificationSlice';
 import { ConfirmationDialog } from '../common';
 import { AddDashboardModal } from './AddDashboardModal';
@@ -24,32 +24,16 @@ const DashboardList: React.FC = () => {
 
   const [deleteDashboard] = useDeleteDashboardMutation();
 
-  // State for editing
   const [editModalOpen, setEditModalOpen] = useState(false);
   const [editingDashboard, setEditingDashboard] = useState<DashboardFormData | null>(null);
 
-  // State for delete confirmation
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [deletingDashboard, setDeletingDashboard] = useState<Dashboard | null>(null);
 
-  const handleEdit = ({ assignedCustomers, ...rest }: Dashboard) => {
-    setEditingDashboard({
-      ...rest,
-      assignedCustomers: assignedCustomers?.map((customer) => customer.id) || [],
-      deviceProfileId: rest.config?.filters?.deviceProfileId || '',
-    });
-    setEditModalOpen(true);
-  };
-
-  const handleEditSuccess = () => {
+  const handleEditSuccess = useCallback(() => {
     setEditModalOpen(false);
     setEditingDashboard(null);
-  };
-
-  const handleDelete = (dashboard: Dashboard) => {
-    setDeletingDashboard(dashboard);
-    setDeleteDialogOpen(true);
-  };
+  }, []);
 
   const confirmDelete = async () => {
     if (deletingDashboard) {
@@ -68,21 +52,27 @@ const DashboardList: React.FC = () => {
     navigate(`/dashboards/${dashboard.id}`);
   };
 
-  const handleEditDashboard = (event: React.MouseEvent, dashboard: Dashboard) => {
+  const handleEditDashboard = useCallback((event: React.MouseEvent, { assignedCustomers, ...rest }: Dashboard) => {
     event.stopPropagation();
-    handleEdit(dashboard);
-  };
+    setEditingDashboard({
+      ...rest,
+      assignedCustomers: assignedCustomers?.map((customer) => customer.id) || [],
+      deviceProfileId: rest.config?.filters?.deviceProfileId || '',
+    });
+    setEditModalOpen(true);
+  }, []);
 
-  const handleDeleteDashboard = (event: React.MouseEvent, dashboard: Dashboard) => {
+  const handleDeleteDashboard = useCallback((event: React.MouseEvent, dashboard: Dashboard) => {
     event.stopPropagation();
-    handleDelete(dashboard);
-  };
+    setDeletingDashboard(dashboard);
+    setDeleteDialogOpen(true);
+  }, []);
 
   return (
     <>
       {dashboardsLoading ? (
         <Box sx={{ display: 'flex', justifyContent: 'center', p: 4 }}>
-          <Typography>{t('common.loading')}</Typography>
+          <CircularProgress />
         </Box>
       ) : dashboardsError ? (
         <Box sx={{ display: 'flex', justifyContent: 'center', p: 4 }}>

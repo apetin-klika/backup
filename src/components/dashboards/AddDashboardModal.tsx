@@ -1,4 +1,4 @@
-import React, { memo, useMemo } from 'react';
+import React, { memo, useCallback, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useCreateDashboardMutation, useUpdateDashboardMutation } from '../../store/api/dashboardsApi';
 import { useNotification } from '../../hooks/useNotification';
@@ -24,7 +24,7 @@ const AddDashboardModalComponent: React.FC<AddDashboardModalProps> = ({ open, on
 
   const { data: { customers = [] } = {}, isLoading: isLoadingCustomers } = useGetCustomersQuery({});
 
-  const { data: deviceProfiles = [], isLoading: isLoadingDeviceProfiles } = useGetDeviceProfilesQuery(undefined);
+  const { data: deviceProfiles = [], isLoading: isLoadingDeviceProfiles } = useGetDeviceProfilesQuery({});
 
   const defaultValues: DashboardFormData = {
     description: '',
@@ -102,10 +102,10 @@ const AddDashboardModalComponent: React.FC<AddDashboardModalProps> = ({ open, on
     },
   });
 
-  const handleClose = () => {
+  const handleClose = useCallback(() => {
     reset();
     onClose();
-  };
+  }, [reset, onClose]);
 
   return (
     <BaseModal

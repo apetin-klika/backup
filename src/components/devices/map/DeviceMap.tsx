@@ -57,7 +57,7 @@ const DeviceMapContainer: React.FC<DeviceMapProps> = ({ data }) => {
 const DeviceMap: React.FC<DeviceMapProps> = ({ data }) => {
   const map = useMap();
   const deviceSnapshots = useMemo(() => data.map(getDeviceSnapshot), [data]);
-
+  console.log(deviceSnapshots);
   return (
     <>
       <TileLayer
