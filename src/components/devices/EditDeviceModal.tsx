@@ -62,7 +62,7 @@ const EditDeviceModalComponent: React.FC<EditDeviceModalProps> = ({
       const deviceData = {
         id: device.id,
         ...transformedData,
-      } as { id: string } & Omit<Device, 'id' | 'createdTime' | 'updatedTime' | 'searchText'>;
+      } as Parameters<typeof onSave>[0];
       
       onSave(deviceData);
       reset();

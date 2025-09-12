@@ -307,15 +307,15 @@ export const DevicesPage: React.FC = () => {
   const handleEditDeviceSave = useCallback(
     async (deviceData: { id: string; name: string; label?: string | null; type?: string | null; deviceProfileId?: string; customerId?: string | null; additionalInfo?: string | null }) => {
       try {
-        // Convert the data to match SaveDeviceRequest interface (null to undefined)
+        // Convert the data to match SaveDeviceRequest interface (preserve null values for API)
         const updateData = {
           id: deviceData.id,
           name: deviceData.name,
-          label: deviceData.label || undefined,
-          type: deviceData.type || undefined,
+          label: deviceData.label,
+          type: deviceData.type,
           deviceProfileId: deviceData.deviceProfileId,
-          customerId: deviceData.customerId || undefined,
-          additionalInfo: deviceData.additionalInfo || undefined,
+          customerId: deviceData.customerId,
+          additionalInfo: deviceData.additionalInfo,
         };
         
         const result = await updateDeviceMutation(updateData).unwrap();
@@ -554,7 +554,7 @@ export const DevicesPage: React.FC = () => {
             </Table>
           </TableContainer>
           <TablePagination
-            rowsPerPageOptions={[5, 10, 25]}
+            rowsPerPageOptions={[5, 10, 25, 50]}
             component="div"
             count={totalElements}
             rowsPerPage={rowsPerPage}

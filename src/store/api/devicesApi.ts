@@ -41,11 +41,11 @@ interface GetDevicesParams {
 interface SaveDeviceRequest {
   id?: string;
   name: string;
-  label?: string;
-  type?: string;
+  label?: string | null;
+  type?: string | null;
   deviceProfileId?: string;
-  customerId?: string;
-  additionalInfo?: string;
+  customerId?: string | null;
+  additionalInfo?: string | null;
 }
 
 // Enhanced device type with customer and device profile data joined
