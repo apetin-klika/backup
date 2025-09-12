@@ -1,4 +1,4 @@
-import React, { memo } from 'react';
+import React, { memo, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNotification } from '../../hooks/useNotification';
 import { useEntityForm } from '../../hooks/useEntityForm';
@@ -23,7 +23,7 @@ const EditDeviceProfileModalComponent: React.FC<EditDeviceProfileModalProps> = (
   deviceProfile,
 }) => {
   const { t } = useTranslation();
-  const { showSuccess, showError } = useNotification();
+  const { showError } = useNotification();
   const { DeviceProfileFormSchema } = useValidationSchemas();
 
   const defaultValues: DeviceProfileFormData = {
@@ -35,9 +35,9 @@ const EditDeviceProfileModalComponent: React.FC<EditDeviceProfileModalProps> = (
 
   const {
     control,
-    formState: { isSubmitting },
+    formState: { isSubmitting, isValid },
     reset,
-    watch,
+    trigger,
     onSubmit,
   } = useEntityForm({
     schema: DeviceProfileFormSchema,
@@ -66,8 +66,6 @@ const EditDeviceProfileModalComponent: React.FC<EditDeviceProfileModalProps> = (
           isDefault: deviceProfileData.isDefault,
           profileData: deviceProfileData.profileData,
         });
-        showSuccess(t('pages.deviceProfiles.deviceProfileUpdated', { name: deviceProfileData.name }));
-        handleClose();
       } catch (error) {
         console.error('Failed to update device profile:', error);
         showError(t('pages.deviceProfiles.updateError'));
@@ -75,14 +73,33 @@ const EditDeviceProfileModalComponent: React.FC<EditDeviceProfileModalProps> = (
     },
   });
 
+  // Reset form with device profile data when modal opens
+  useEffect(() => {
+    if (deviceProfile && open) {
+      const formData: DeviceProfileFormData = {
+        name: deviceProfile.name || '',
+        description: deviceProfile.description || '',
+        isDefault: deviceProfile.isDefault || false,
+        profileData: deviceProfile.profileData ? JSON.stringify(deviceProfile.profileData, null, 2) : '',
+      };
+      
+      reset(formData, { 
+        keepDefaultValues: false,
+        keepDirty: false,
+        keepErrors: false,
+        keepTouched: false,
+        keepIsValid: false
+      });
+      
+      // Trigger validation after resetting to ensure form state is correct
+      trigger();
+    }
+  }, [open, deviceProfile, reset, trigger]);
+
   const handleClose = () => {
     reset();
     onClose();
   };
-
-  // Validate form is complete - name is required
-  const formValues = watch();
-  const isFormValid = formValues.name;
 
   return (
     <BaseModal
@@ -92,7 +109,7 @@ const EditDeviceProfileModalComponent: React.FC<EditDeviceProfileModalProps> = (
       onCancel={handleClose}
       onConfirm={onSubmit}
       confirmText={t('common.save')}
-      confirmDisabled={!isFormValid}
+      confirmDisabled={!isValid}
       isLoading={isSubmitting}
     >
       <FormSection title={t('pages.deviceProfiles.requiredInformation')} columns={1}>

@@ -276,6 +276,26 @@ export const DeviceProfilesPage: React.FC = () => {
           setSelectedDeviceProfile(result);
         }
         
+        refetchDeviceProfiles();
+      } catch (error) {
+        console.error('Failed to update device profile:', error);
+        handleDeviceProfileError(error);
+      }
+    },
+    [showSuccess, updateDeviceProfileMutation, t, refetchDeviceProfiles, handleDeviceProfileError, selectedDeviceProfile],
+  );
+
+  const handleDirectEditDeviceProfileSave = useCallback(
+    async (deviceProfileData: { id: string } & Omit<DeviceProfile, 'id' | 'createdTime' | 'updatedTime' | 'searchText' | 'tenantId'>) => {
+      try {
+        const result = await updateDeviceProfileMutation(deviceProfileData).unwrap();
+        showSuccess(t('pages.deviceProfiles.deviceProfileUpdated', { name: result.name }));
+        
+        // Update the selectedDeviceProfile state with the new data to refresh the details modal
+        if (selectedDeviceProfile?.id === result.id) {
+          setSelectedDeviceProfile(result);
+        }
+        
         setEditModalOpen(false);
         refetchDeviceProfiles();
       } catch (error) {
@@ -407,11 +427,7 @@ export const DeviceProfilesPage: React.FC = () => {
           open={modalOpen}
           onClose={handleModalClose}
           deviceProfile={selectedDeviceProfile}
-          onEdit={(deviceProfile) => {
-            setSelectedDeviceProfile(deviceProfile as DeviceProfile);
-            setEditModalOpen(true);
-            setModalOpen(false);
-          }}
+          onEdit={handleEditDeviceProfileSave}
         />
 
         <AddDeviceProfileModal
@@ -424,7 +440,7 @@ export const DeviceProfilesPage: React.FC = () => {
           <EditDeviceProfileModal
             open={editModalOpen}
             onClose={handleEditModalClose}
-            onSave={handleEditDeviceProfileSave}
+            onSave={handleDirectEditDeviceProfileSave}
             deviceProfile={selectedDeviceProfile}
           />
         )}
