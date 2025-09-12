@@ -41,12 +41,17 @@ export {
 } from './customersApi';
 export {
   deviceProfilesApi,
-  useGetDeviceProfilesQuery,
-  useLazyGetDeviceProfilesQuery,
   useGetDeviceProfileInfoQuery,
+  useGetDeviceProfileInfosQuery,
   useLazyGetDeviceProfileInfoQuery,
+  useLazyGetDeviceProfileInfosQuery,
   type DeviceProfileInfo,
-} from './deviceProfilesApi';
+  // useGetDeviceProfileQuery,
+  // useLazyGetDeviceProfileQuery,
+  // useSaveDeviceProfileMutation,
+  // useUpdateDeviceProfileMutation,
+  // useDeleteDeviceProfileMutation,
+} from './deviceProfilesInfoApi';
 export {
   tenantApi,
   useGetTenantsQuery,

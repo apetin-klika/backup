@@ -65,7 +65,13 @@ const SidebarComponent: React.FC<SidebarProps> = ({ open, onClose, variant = 'pe
 
     const allowedItemIds = ROLE_NAVIGATION_ITEMS[role] || [];
     
-    return NAVIGATION_ITEMS.filter((item) => {
+    // Create a deep copy of navigation items to avoid mutating the original array
+    const navigationItemsCopy = NAVIGATION_ITEMS.map(item => ({
+      ...item,
+      children: item.children ? [...item.children] : undefined
+    }));
+    
+    return navigationItemsCopy.filter((item) => {
       // Check if the parent item is allowed
       if (allowedItemIds.includes(item.id)) {
         // If it has children, filter them as well

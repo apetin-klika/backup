@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 import { baseApi } from './baseApi';
 import type { Device } from '../../types/device';
 import { customersApi, type CustomerShortInfo } from './customersApi';
-import { deviceProfilesApi, type DeviceProfileInfo } from './deviceProfilesApi';
+import { deviceProfilesApi, type DeviceProfileInfo } from './deviceProfilesInfoApi';
 import { useAppSelector } from '../index';
 
 // API response interfaces based on backend mappers

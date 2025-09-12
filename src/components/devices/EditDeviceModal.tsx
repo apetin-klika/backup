@@ -29,6 +29,7 @@ const EditDeviceModalComponent: React.FC<EditDeviceModalProps> = ({
   const { DeviceFormSchema } = useValidationSchemas();
   
   const getDefaultValues = (device: Device | null): DeviceFormData => {
+    // TODO: Check default values completeness
     if (!device) {
       return {
         name: '',

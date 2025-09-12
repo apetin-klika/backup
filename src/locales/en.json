@@ -4,6 +4,7 @@
     "tenants": "Tenants",
     "customers": "Customers",
     "devices": "Devices",
+    "deviceProfiles": "Device Profiles",
     "users": "Users",
     "deviceProfile": "Device Profile",
     "command": "Command",
@@ -40,6 +41,7 @@
     "required": "Required",
     "optional": "Optional",
     "name": "Name",
+    "description": "Description",
     "email": "Email",
     "phone": "Phone",
     "address": "Address",
@@ -70,7 +72,9 @@
     "allCustomers": "All Customers",
     "selectCustomer": "Select Customer",
     "filterByTenant": "Filter by Tenant",
-    "allTenants": "All Tenants"
+    "allTenants": "All Tenants",
+    "isDefault": "Is Default",
+    "profileData": "Profile Data"
   },
   "navigation": {
     "breadcrumbs": {
@@ -266,6 +270,43 @@
         "tidal": "Tidal",
         "flow": "Flow"
       }
+    },
+    "deviceProfiles": {
+      "title": "Device Profiles",
+      "subtitle": "Manage device profile templates",
+      "searchDeviceProfiles": "Search device profiles...",
+      "noDeviceProfiles": "No device profiles found",
+      "noDeviceProfilesMessage": "All device profiles have been removed or none have been created yet.",
+      "noSearchResults": "No device profiles found matching your search",
+      "addDeviceProfile": "Add Device Profile",
+      "editDeviceProfile": "Edit Device Profile",
+      "deleteDeviceProfile": "Delete Device Profile",
+      "deleteConfirmMessage": "Are you sure you want to delete \"{{name}}\"? This action cannot be undone.",
+      "deviceProfileDeleted": "Device profile \"{{name}}\" has been deleted",
+      "deviceProfileAdded": "Device profile \"{{name}}\" has been added successfully",
+      "deviceProfileUpdated": "Device profile \"{{name}}\" has been updated successfully",
+      "loadError": "Failed to load device profiles",
+      "deleteError": "Failed to delete device profile",
+      "addError": "Failed to add device profile",
+      "updateError": "Failed to update device profile",
+      "requiredInformation": "Required Information",
+      "profileInformation": "Profile Information",
+      "name": "Name",
+      "description": "Description",
+      "isDefault": "Is Default",
+      "profileData": "Profile Data",
+      "createdTime": "Created",
+      "actions": "Actions",
+      "selected": "selected",
+      "deleteSelected": "Delete Selected",
+      "bulkDeleteConfirmMessage": "Are you sure you want to delete {{count}} device profile(s)? This action cannot be undone.",
+      "deviceProfilesDeleted": "{{count}} device profile(s) have been deleted",
+      "view": "View",
+      "viewDeviceProfile": "View Device Profile",
+      "nameHelperText": "Enter a descriptive name for this device profile",
+      "descriptionHelperText": "Optional description for this device profile",
+      "isDefaultHelperText": "Set as the default device profile for new devices",
+      "profileDataHelperText": "JSON configuration data for the device profile (optional)"
     },
     "users": {
       "title": "Users",
@@ -668,6 +709,21 @@
       "updatedTime": "Updated Time",
       "unknownType": "Unknown Type",
       "unassigned": "Unassigned"
+    },
+    "deviceProfileDetails": {
+      "title": "Device Profile Details",
+      "profileInformation": "Profile Information",
+      "metadata": "Metadata",
+      "name": "Name",
+      "description": "Description",
+      "isDefault": "Is Default",
+      "profileData": "Profile Data",
+      "deviceProfileId": "Device Profile ID",
+      "tenantId": "Tenant ID",
+      "searchText": "Search Text",
+      "createdTime": "Created Time",
+      "updatedTime": "Updated Time",
+      "noDescription": "No description provided"
     }
   },
   "validation": {
@@ -685,7 +741,8 @@
     "deviceProfileRequired": "Device profile is required",
     "firstNameRequired": "First name is required",
     "lastNameRequired": "Last name is required",
-    "roleRequired": "Role is required"
+    "roleRequired": "Role is required",
+    "validJson": "Must be valid JSON format"
   },
   "pagination": {
     "rowsPerPage": "Rows per page:",

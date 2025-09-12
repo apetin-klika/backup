@@ -32,7 +32,7 @@ import {
   useUpdateDeviceMutation,
   useUnassignDeviceFromCustomerMutation,
   useGetTenantCustomersQuery,
-  useGetDeviceProfilesQuery,
+  useGetDeviceProfileInfosQuery,
 } from '../store/api';
 import type { Device } from '../types/device';
 import { useRoleUtils } from '../hooks/useRole';
@@ -404,7 +404,7 @@ export const DevicesPage: React.FC = () => {
   });
 
   // Fetch device profiles for users with appropriate permissions
-  const { data: deviceProfiles } = useGetDeviceProfilesQuery({
+  const { data: deviceProfiles } = useGetDeviceProfileInfosQuery({
     page: 1,
     limit: 100
   }, {

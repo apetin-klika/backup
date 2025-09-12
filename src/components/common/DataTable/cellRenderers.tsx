@@ -5,6 +5,7 @@ import type { Device } from '../../../types/device';
 import type { Customer } from '../../../types/customer';
 import type { User } from '../../../types/user';
 import type { Tenant } from '../../../types/tenant';
+import type { DeviceProfile } from '../../../types/deviceProfile';
 import type { DeviceSnapshot } from '../../devices/map/utils';
 
 /**
@@ -167,6 +168,33 @@ export const createTelemetryCellRenderer = () => {
         return item.timestamp || '-';
       default:
         return String(item[column.id as keyof DeviceSnapshot] || '—');
+    }
+  };
+};
+
+// Device Profile cell renderers
+export const createDeviceProfileCellRenderer = (
+  formatTimestamp: (timestamp: string) => string,
+  t: (key: string) => string,
+) => {
+  return (item: DeviceProfile, column: ColumnDefinition<DeviceProfile>): React.ReactNode => {
+    switch (column.id) {
+      case 'name':
+        return (
+          <Box>
+            <Typography variant="body2" sx={{ fontWeight: 500 }}>
+              {item.name}
+            </Typography>
+          </Box>
+        );
+      case 'description':
+        return item.description || '—';
+      case 'isDefault':
+        return item.isDefault ? t('common.yes') : t('common.no');
+      case 'createdTime':
+        return formatTimestamp(item.createdTime);
+      default:
+        return String(item[column.id as keyof DeviceProfile] || '—');
     }
   };
 };

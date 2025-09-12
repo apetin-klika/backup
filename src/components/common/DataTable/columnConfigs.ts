@@ -4,6 +4,7 @@ import type { Customer } from '../../../types/customer';
 import type { Device } from '../../../types/device';
 import type { User } from '../../../types/user';
 import type { Tenant } from '../../../types/tenant';
+import type { DeviceProfile } from '../../../types/deviceProfile';
 import type { DeviceSnapshot } from '../../devices/map/utils';
 
 /**
@@ -115,11 +116,30 @@ export function useTableColumnLabels() {
     }
   };
 
+  /**
+   * Get label for device profile table columns
+   */
+  const getDeviceProfileColumnLabel = (columnId: string): string => {
+    switch (columnId) {
+      case 'name':
+        return t('pages.deviceProfiles.name');
+      case 'description':
+        return t('pages.deviceProfiles.description');
+      case 'isDefault':
+        return t('pages.deviceProfiles.isDefault');
+      case 'createdTime':
+        return t('pages.deviceProfiles.createdTime');
+      default:
+        return columnId;
+    }
+  };
+
   return {
     getCustomerColumnLabel,
     getUserColumnLabel,
     getDeviceColumnLabel,
     getTenantColumnLabel,
+    getDeviceProfileColumnLabel,
   };
 }
 
@@ -205,4 +225,11 @@ export const tenantColumns: ColumnDefinition<Tenant>[] = [
 export const deviceTelemetryColumns: ColumnDefinition<DeviceSnapshot>[] = [
   { id: 'name', numeric: false, disablePadding: false },
   { id: 'timestamp', numeric: false, disablePadding: false },
+];
+
+export const deviceProfileColumns: ColumnDefinition<DeviceProfile>[] = [
+  { id: 'name', numeric: false, disablePadding: false },
+  { id: 'description', numeric: false, disablePadding: false },
+  { id: 'isDefault', numeric: false, disablePadding: false },
+  { id: 'createdTime', numeric: false, disablePadding: false },
 ];

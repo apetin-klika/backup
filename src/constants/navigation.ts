@@ -33,10 +33,10 @@ export const NAVIGATION_ITEMS: NavigationItem[] = [
     path: '/devices',
     children: [
       {
-        id: 'deviceProfile',
-        label: 'common.deviceProfile',
+        id: 'deviceProfiles',
+        label: 'common.deviceProfiles',
         icon: 'DeviceHub',
-        path: '/device-profile',
+        path: '/device-profiles',
       },
       {
         id: 'command',
@@ -87,8 +87,8 @@ export const NAVIGATION_ITEMS: NavigationItem[] = [
 // Role-based navigation mapping
 export const ROLE_NAVIGATION_ITEMS: Record<UserRole, string[]> = {
   SYS_ADMIN: ['home', 'tenants', 'users', 'widgets', 'systemSettings'],
-  TENANT_ADMIN: ['home', 'customers', 'users', 'dashboards', 'devices', 'deviceProfile', 'command', 'alarm', 'telemetry'],
-  CUSTOMER_USER: ['home', 'dashboards', 'devices', 'deviceProfile', 'command', 'alarm', 'telemetry'],
+  TENANT_ADMIN: ['home', 'customers', 'users', 'dashboards', 'devices', 'deviceProfiles', 'command', 'alarm', 'telemetry'],
+  CUSTOMER_USER: ['home', 'dashboards', 'devices', 'command', 'alarm', 'telemetry'],
 };
 
 export const DRAWER_WIDTH = 280;

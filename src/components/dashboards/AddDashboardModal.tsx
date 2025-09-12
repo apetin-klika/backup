@@ -7,7 +7,7 @@ import { DashboardFormSchema } from '../../schemas/validationSchemas';
 import { BaseModal } from '../common/BaseModal';
 import { FormTextField, FormSelectField, FormSection } from '../common/FormField';
 import type { DashboardFormData } from '../../schemas/validationSchemas';
-import { useGetCustomersQuery, useGetDeviceProfilesQuery } from '../../store/api';
+import { useGetCustomersQuery, useGetDeviceProfileInfosQuery } from '../../store/api';
 
 interface AddDashboardModalProps {
   open: boolean;
@@ -24,7 +24,7 @@ const AddDashboardModalComponent: React.FC<AddDashboardModalProps> = ({ open, on
 
   const { data: { customers = [] } = {}, isLoading: isLoadingCustomers } = useGetCustomersQuery({});
 
-  const { data: deviceProfiles = [], isLoading: isLoadingDeviceProfiles } = useGetDeviceProfilesQuery({});
+  const { data: deviceProfiles = [], isLoading: isLoadingDeviceProfiles } = useGetDeviceProfileInfosQuery({});
 
   const defaultValues: DashboardFormData = {
     description: '',

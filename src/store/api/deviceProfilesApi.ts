@@ -1,19 +1,5 @@
 import { baseApi } from './baseApi';
-
-export interface DeviceProfileInfo {
-  id: string;
-  name: string;
-  description: string | null;
-  isDefault: boolean;
-  tenantId: string;
-  profileData: {
-    alarms: Array<{
-      id: string;
-      alarmType: string;
-      createRules: Record<string, any>;
-    }> | null;
-  } | null;
-}
+import type { DeviceProfile } from '../../types/deviceProfile';
 
 interface GetDeviceProfilesParams {
   page?: number;
@@ -21,20 +7,35 @@ interface GetDeviceProfilesParams {
   textSearch?: string;
 }
 
-interface PagedDeviceProfilesResponse {
-  data: DeviceProfileInfo[];
-  hasNext: boolean;
-  totalElements: number;
+interface SaveDeviceProfileRequest {
+  name: string;
+  description?: string;
+  isDefault?: boolean;
+  profileData?: any; // JSON data
+}
+
+interface UpdateDeviceProfileRequest extends SaveDeviceProfileRequest {
+  id: string;
+}
+
+interface DeviceProfilesListResponse {
+  data: DeviceProfile[];
   totalPages: number;
+  totalElements: number;
+  hasNext: boolean;
 }
 
 export const deviceProfilesApi = baseApi.injectEndpoints({
   endpoints: (builder) => ({
-    // Get all device profiles for the current tenant
-    getDeviceProfiles: builder.query<DeviceProfileInfo[], GetDeviceProfilesParams>({
+    // Get device profiles with pagination and filtering
+    getDeviceProfiles: builder.query<
+      { deviceProfiles: DeviceProfile[]; totalElements: number; totalPages: number; hasNext: boolean },
+      GetDeviceProfilesParams
+    >({
       query: (params = {}) => {
         const searchParams = new URLSearchParams();
 
+        // Set default values
         const page = params.page ?? 1;
         const limit = params.limit ?? 10;
 
@@ -45,45 +46,77 @@ export const deviceProfilesApi = baseApi.injectEndpoints({
           searchParams.append('textSearch', params.textSearch);
         }
 
-        return `/deviceProfileInfo?${searchParams.toString()}`;
+        return `/deviceProfile?${searchParams.toString()}`;
       },
       providesTags: ['DeviceProfile'],
-      transformResponse: (response: PagedDeviceProfilesResponse): DeviceProfileInfo[] => {
-        return response.data;
+      transformResponse: (response: DeviceProfilesListResponse) => {
+        return {
+          deviceProfiles: response.data,
+          totalElements: response.totalElements,
+          totalPages: response.totalPages,
+          hasNext: response.hasNext,
+        };
       },
       transformErrorResponse: (response: { status: number; data?: unknown }) => {
-        if (response.status === 403) {
-          console.warn('Access denied to device profiles - user may not have proper role');
-        }
         return response;
       },
     }),
 
-    // Get device profile info by ID
-    getDeviceProfileInfo: builder.query<DeviceProfileInfo, string>({
-      query: (deviceProfileId) => `/deviceProfileInfo/${deviceProfileId}`,
+    // Get device profile by ID
+    getDeviceProfile: builder.query<DeviceProfile, string>({
+      query: (deviceProfileId) => `/deviceProfile/${deviceProfileId}`,
       providesTags: (_result, _error, deviceProfileId) => [{ type: 'DeviceProfile', id: deviceProfileId }],
-      // Transform error response to handle 403 gracefully
       transformErrorResponse: (response: { status: number; data?: unknown }, _meta, arg) => {
         if (response.status === 403) {
-          console.warn(`Device profile ${arg} access denied - using fallback data`);
-          // Return a structured error that won't cause retries
+          console.warn(`Device profile ${arg} access denied`);
           return {
             status: 403,
             data: { message: 'Access forbidden to this device profile' },
-            meta: { cached: true }, // Mark as cached to prevent retries
+            meta: { cached: true },
           };
         }
         return response;
       },
     }),
+
+    // Save device profile (create)
+    saveDeviceProfile: builder.mutation<DeviceProfile, SaveDeviceProfileRequest>({
+      query: (deviceProfile) => ({
+        url: '/deviceProfile',
+        method: 'POST',
+        body: deviceProfile,
+      }),
+      invalidatesTags: ['DeviceProfile'],
+    }),
+
+    // Update device profile
+    updateDeviceProfile: builder.mutation<DeviceProfile, UpdateDeviceProfileRequest>({
+      query: ({ id, ...deviceProfile }) => ({
+        url: `/deviceProfile/${id}`,
+        method: 'PUT',
+        body: deviceProfile,
+      }),
+      invalidatesTags: ['DeviceProfile'],
+    }),
+
+    // Delete device profile
+    deleteDeviceProfile: builder.mutation<void, string>({
+      query: (deviceProfileId) => ({
+        url: `/deviceProfile/${deviceProfileId}`,
+        method: 'DELETE',
+      }),
+      invalidatesTags: ['DeviceProfile'],
+    }),
   }),
-  overrideExisting: false,
+  overrideExisting: true, // Override existing endpoints
 });
 
 export const {
   useGetDeviceProfilesQuery,
   useLazyGetDeviceProfilesQuery,
-  useGetDeviceProfileInfoQuery,
-  useLazyGetDeviceProfileInfoQuery,
+  useGetDeviceProfileQuery,
+  useLazyGetDeviceProfileQuery,
+  useSaveDeviceProfileMutation,
+  useUpdateDeviceProfileMutation,
+  useDeleteDeviceProfileMutation,
 } = deviceProfilesApi;

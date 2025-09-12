@@ -9,12 +9,14 @@ export {
   userForSysAdminColumns,
   deviceColumns,
   tenantColumns,
+  deviceProfileColumns,
 } from './columnConfigs';
 export {
   createDeviceCellRenderer,
   createCustomerCellRenderer,
   createUserCellRenderer,
   createTenantCellRenderer,
+  createDeviceProfileCellRenderer,
 } from './cellRenderers';
 export type {
   FilterOption,

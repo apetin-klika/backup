@@ -4,6 +4,7 @@
     "tenants": "Inquilinos",
     "customers": "Clientes",
     "devices": "Dispositivos",
+    "deviceProfiles": "Perfiles de Dispositivo",
     "users": "Usuarios",
     "deviceProfile": "Perfil de Dispositivo",
     "command": "Comando",
@@ -40,6 +41,7 @@
     "required": "Requerido",
     "optional": "Opcional",
     "name": "Nombre",
+    "description": "Descripción",
     "email": "Correo Electrónico",
     "phone": "Teléfono",
     "address": "Dirección",
@@ -69,7 +71,9 @@
     "allCustomers": "Todos los Clientes",
     "selectCustomer": "Seleccionar Cliente",
     "filterByTenant": "Filtrar por Inquilino",
-    "allTenants": "Todos los Inquilinos"
+    "allTenants": "Todos los Inquilinos",
+    "isDefault": "Es Predeterminado",
+    "profileData": "Datos del Perfil"
   },
   "navigation": {
     "breadcrumbs": {
@@ -265,6 +269,43 @@
         "tidal": "Mareal",
         "flow": "Flujo"
       }
+    },
+    "deviceProfiles": {
+      "title": "Perfiles de Dispositivo",
+      "subtitle": "Gestionar plantillas de perfil de dispositivo",
+      "searchDeviceProfiles": "Buscar perfiles de dispositivo...",
+      "noDeviceProfiles": "No se encontraron perfiles de dispositivo",
+      "noDeviceProfilesMessage": "Todos los perfiles de dispositivo han sido eliminados o no se han creado aún.",
+      "noSearchResults": "No se encontraron perfiles de dispositivo que coincidan con su búsqueda",
+      "addDeviceProfile": "Agregar Perfil de Dispositivo",
+      "editDeviceProfile": "Editar Perfil de Dispositivo",
+      "deleteDeviceProfile": "Eliminar Perfil de Dispositivo",
+      "deleteConfirmMessage": "¿Estás seguro de que quieres eliminar \"{{name}}\"? Esta acción no se puede deshacer.",
+      "deviceProfileDeleted": "El perfil de dispositivo \"{{name}}\" ha sido eliminado",
+      "deviceProfileAdded": "El perfil de dispositivo \"{{name}}\" ha sido agregado exitosamente",
+      "deviceProfileUpdated": "El perfil de dispositivo \"{{name}}\" ha sido actualizado exitosamente",
+      "loadError": "Error al cargar perfiles de dispositivo",
+      "deleteError": "Error al eliminar perfil de dispositivo",
+      "addError": "Error al agregar perfil de dispositivo",
+      "updateError": "Error al actualizar perfil de dispositivo",
+      "requiredInformation": "Información Requerida",
+      "profileInformation": "Información del Perfil",
+      "name": "Nombre",
+      "description": "Descripción",
+      "isDefault": "Es Predeterminado",
+      "profileData": "Datos del Perfil",
+      "createdTime": "Creado",
+      "actions": "Acciones",
+      "selected": "seleccionado",
+      "deleteSelected": "Eliminar Seleccionados",
+      "bulkDeleteConfirmMessage": "¿Estás seguro de que quieres eliminar {{count}} perfil(es) de dispositivo? Esta acción no se puede deshacer.",
+      "deviceProfilesDeleted": "{{count}} perfil(es) de dispositivo han sido eliminados",
+      "view": "Ver",
+      "viewDeviceProfile": "Ver Perfil de Dispositivo",
+      "nameHelperText": "Ingresa un nombre descriptivo para este perfil de dispositivo",
+      "descriptionHelperText": "Descripción opcional para este perfil de dispositivo",
+      "isDefaultHelperText": "Establecer como perfil de dispositivo predeterminado para nuevos dispositivos",
+      "profileDataHelperText": "Datos de configuración JSON para el perfil de dispositivo (opcional)"
     },
     "users": {
       "title": "Usuarios",
@@ -653,6 +694,21 @@
       "updatedTime": "Fecha de Actualización",
       "unknownType": "Tipo Desconocido",
       "unassigned": "Sin Asignar"
+    },
+    "deviceProfileDetails": {
+      "title": "Detalles del Perfil de Dispositivo",
+      "profileInformation": "Información del Perfil",
+      "metadata": "Metadatos",
+      "name": "Nombre",
+      "description": "Descripción",
+      "isDefault": "Es Predeterminado",
+      "profileData": "Datos del Perfil",
+      "deviceProfileId": "ID del Perfil de Dispositivo",
+      "tenantId": "ID del Inquilino",
+      "searchText": "Texto de Búsqueda",
+      "createdTime": "Fecha de Creación",
+      "updatedTime": "Fecha de Actualización",
+      "noDescription": "No se proporcionó descripción"
     }
   },
   "validation": {
@@ -670,7 +726,8 @@
     "deviceProfileRequired": "El perfil de dispositivo es requerido",
     "firstNameRequired": "El nombre es requerido",
     "lastNameRequired": "El apellido es requerido",
-    "roleRequired": "El rol es requerido"
+    "roleRequired": "El rol es requerido",
+    "validJson": "Debe ser un formato JSON válido"
   },
   "pagination": {
     "rowsPerPage": "Filas por página:",

@@ -116,11 +116,34 @@ export const useValidationSchemas = () => {
       preferredLanguage: z.enum(['en', 'es']).default('en'),
     });
 
+    // Device Profile validation schema based on backend CreateDeviceProfileSchema
+    const DeviceProfileFormSchema = z.object({
+      name: requiredString(2, 255),
+      description: z.string()
+        .max(320, t('validation.maxLength', { max: 320 }))
+        .optional()
+        .or(z.literal('')),
+      isDefault: z.boolean().optional(),
+      profileData: z.string()
+        .optional()
+        .or(z.literal(''))
+        .refine((val) => {
+          if (!val || val === '') return true;
+          try {
+            JSON.parse(val);
+            return true;
+          } catch {
+            return false;
+          }
+        }, t('validation.validJson')),
+    });
+
     return {
       DeviceFormSchema,
       CustomerFormSchema,
       TenantFormSchema,
       UserFormSchema,
+      DeviceProfileFormSchema,
     };
   }, [t]);
 };
@@ -173,4 +196,11 @@ export type UserFormData = {
   lastName: string;
   phone?: string;
   preferredLanguage: 'en' | 'es';
+};
+
+export type DeviceProfileFormData = {
+  name: string;
+  description?: string;
+  isDefault?: boolean;
+  profileData?: string;
 };

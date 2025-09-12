@@ -12,6 +12,7 @@ export type {
 export type { NavigationItem } from './navigation';
 export type { Customer } from './customer';
 export type { Device } from './device';
+export type { DeviceProfile, DeviceProfileCreateRequest, DeviceProfileFormData, DeviceProfilesResponse } from './deviceProfile';
 export type { Tenant } from './tenant';
 export type { Profile } from './profile';
 export type { Dashboard } from './dashboard';
