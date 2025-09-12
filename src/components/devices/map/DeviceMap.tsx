@@ -4,7 +4,7 @@ import { useMap } from 'react-leaflet';
 import 'leaflet/dist/leaflet.css';
 import 'leaflet.markercluster/dist/MarkerCluster.css';
 import 'leaflet.markercluster/dist/MarkerCluster.Default.css';
-import L from 'leaflet';
+import { L } from '../../../utils/leafletConfig';
 import 'leaflet.markercluster';
 import { type DeviceSnapshot } from './utils';
 import { DevicePopup } from './DevicePopup';
