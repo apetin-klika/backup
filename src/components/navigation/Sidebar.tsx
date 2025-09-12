@@ -64,7 +64,18 @@ const SidebarComponent: React.FC<SidebarProps> = ({ open, onClose, variant = 'pe
     if (!role) return [];
 
     const allowedItemIds = ROLE_NAVIGATION_ITEMS[role] || [];
-    return NAVIGATION_ITEMS.filter((item) => allowedItemIds.includes(item.id));
+    
+    return NAVIGATION_ITEMS.filter((item) => {
+      // Check if the parent item is allowed
+      if (allowedItemIds.includes(item.id)) {
+        // If it has children, filter them as well
+        if (item.children) {
+          item.children = item.children.filter(child => allowedItemIds.includes(child.id));
+        }
+        return true;
+      }
+      return false;
+    });
   };
 
   const filteredNavigationItems = getFilteredNavigationItems();
@@ -76,12 +87,84 @@ const SidebarComponent: React.FC<SidebarProps> = ({ open, onClose, variant = 'pe
     }
   };
 
+  const handleParentClick = (item: any) => {
+    handleNavigation(item.path);
+  };
+
   // Calculate effective drawer width
   const getEffectiveDrawerWidth = () => {
     return collapsed ? DRAWER_COLLAPSED_WIDTH : DRAWER_WIDTH;
   };
 
   const effectiveDrawerWidth = getEffectiveDrawerWidth();
+
+  const renderNavigationItem = (item: any, isChild = false) => {
+    const IconComponent = iconComponents[item.icon];
+    const isActive = location.pathname === item.path;
+    const hasChildren = item.children && item.children.length > 0;
+
+    return (
+      <React.Fragment key={item.id}>
+        <ListItem disablePadding>
+          <ListItemButton
+            selected={isActive}
+            onClick={() => isChild ? handleNavigation(item.path) : handleParentClick(item)}
+            sx={{
+              mx: 1,
+              borderRadius: 1,
+              justifyContent: collapsed ? 'center' : 'flex-start',
+              px: collapsed ? 1 : isChild ? 3 : 2,
+              ml: isChild ? 0 : 1,
+              mr: isChild ? 0 : 1,
+              '&.Mui-selected': {
+                backgroundColor: 'rgba(255, 255, 255, 0.15)',
+                  
+                '&:hover': {
+                  backgroundColor: 'rgba(255, 255, 255, 0.25)'
+                },
+              },
+              '&:hover': {
+                backgroundColor: 'rgba(255, 255, 255, 0.25)',
+              },
+            }}
+            title={collapsed ? t(item.label) : undefined}
+          >
+            <ListItemIcon sx={{ 
+              color: isChild ? 'rgba(255, 255, 255, 0.8)' : 'white', 
+              minWidth: collapsed ? 'auto' : 40,
+              justifyContent: 'center'
+            }}>
+              <IconComponent />
+            </ListItemIcon>
+            {!collapsed && (
+              <ListItemText
+                primary={t(item.label)}
+                sx={{
+                  color: isChild ? 'rgba(255, 255, 255, 0.9)' : 'white',
+                  '& .MuiTypography-root': {
+                    fontWeight: isActive ? 600 : isChild ? 400 : 500,
+                    fontSize: isChild ? '0.875rem' : '1rem',
+                  },
+                }}
+              />
+            )}
+          </ListItemButton>
+        </ListItem>
+        
+        {/* Always show children if they exist */}
+        {hasChildren && (
+          <List component="div" disablePadding sx={{
+            mr: collapsed ? 1 : 3,
+            ml: collapsed ? 1 : 3,
+            backgroundColor: 'rgba(255, 255, 255, 0.05)',
+            borderRadius: 1,
+          }}>
+            {item.children.map((child: any) => renderNavigationItem(child, true))}
+          </List>
+        )}
+      </React.Fragment>
+    );
+  };
 
   const drawerContent = (
     <Box sx={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
@@ -116,54 +199,7 @@ const SidebarComponent: React.FC<SidebarProps> = ({ open, onClose, variant = 'pe
       </Toolbar>
 
       <List sx={{ flexGrow: 1, pt: 2 }}>
-        {filteredNavigationItems.map((item) => {
-          const IconComponent = iconComponents[item.icon];
-          const isActive = location.pathname === item.path;
-
-          return (
-            <ListItem key={item.id} disablePadding>
-              <ListItemButton
-                selected={isActive}
-                onClick={() => handleNavigation(item.path)}
-                sx={{
-                  mx: 1,
-                  borderRadius: 1,
-                  justifyContent: collapsed ? 'center' : 'flex-start',
-                  px: collapsed ? 1 : 2,
-                  '&.Mui-selected': {
-                    backgroundColor: 'rgba(255, 255, 255, 0.1)',
-                    '&:hover': {
-                      backgroundColor: 'rgba(255, 255, 255, 0.15)',
-                    },
-                  },
-                  '&:hover': {
-                    backgroundColor: 'rgba(255, 255, 255, 0.08)',
-                  },
-                }}
-                title={collapsed ? t(item.label) : undefined}
-              >
-                <ListItemIcon sx={{ 
-                  color: 'white', 
-                  minWidth: collapsed ? 'auto' : 40,
-                  justifyContent: 'center'
-                }}>
-                  <IconComponent />
-                </ListItemIcon>
-                {!collapsed && (
-                  <ListItemText
-                    primary={t(item.label)}
-                    sx={{
-                      color: 'white',
-                      '& .MuiTypography-root': {
-                        fontWeight: isActive ? 600 : 400,
-                      },
-                    }}
-                  />
-                )}
-              </ListItemButton>
-            </ListItem>
-          );
-        })}
+        {filteredNavigationItems.map((item) => renderNavigationItem(item))}
       </List>
     </Box>
   );

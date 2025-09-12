@@ -20,7 +20,7 @@ export const NAVIGATION_ITEMS: NavigationItem[] = [
     icon: 'Contacts',
     path: '/customers',
   },
-    {
+  {
     id: 'users',
     label: 'common.users',
     icon: 'People',
@@ -31,30 +31,32 @@ export const NAVIGATION_ITEMS: NavigationItem[] = [
     label: 'common.devices',
     icon: 'Sensors',
     path: '/devices',
-  },
-  {
-    id: 'deviceProfile',
-    label: 'common.deviceProfile',
-    icon: 'DeviceHub',
-    path: '/device-profile',
-  },
-  {
-    id: 'command',
-    label: 'common.command',
-    icon: 'Terminal',
-    path: '/command',
-  },
-  {
-    id: 'alarm',
-    label: 'common.alarm',
-    icon: 'Alarm',
-    path: '/alarm',
-  },
-  {
-    id: 'telemetry',
-    label: 'common.telemetry',
-    icon: 'Analytics',
-    path: '/telemetry',
+    children: [
+      {
+        id: 'deviceProfile',
+        label: 'common.deviceProfile',
+        icon: 'DeviceHub',
+        path: '/device-profile',
+      },
+      {
+        id: 'command',
+        label: 'common.command',
+        icon: 'Terminal',
+        path: '/command',
+      },
+      {
+        id: 'alarm',
+        label: 'common.alarm',
+        icon: 'Alarm',
+        path: '/alarm',
+      },
+      {
+        id: 'telemetry',
+        label: 'common.telemetry',
+        icon: 'Analytics',
+        path: '/telemetry',
+      },
+    ],
   },
   {
     id: 'dashboards',
