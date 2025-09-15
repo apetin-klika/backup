@@ -38,7 +38,7 @@ const AddDashboardModalComponent: React.FC<AddDashboardModalProps> = ({ open, on
     () =>
       customers.map((customer) => ({
         value: customer.id,
-        label: customer.name || '',
+        label: customer.title,
       })),
     [customers],
   );
