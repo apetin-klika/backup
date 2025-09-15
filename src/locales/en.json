@@ -299,6 +299,8 @@
       "actions": "Actions",
       "selected": "selected",
       "deleteSelected": "Delete Selected",
+      "deleteSelectedDeviceProfiles": "Delete Selected Device Profiles",
+      "deleteSelectedConfirmMessage": "Are you sure you want to delete {{count}} device profile(s)? This action cannot be undone.",
       "bulkDeleteConfirmMessage": "Are you sure you want to delete {{count}} device profile(s)? This action cannot be undone.",
       "deviceProfilesDeleted": "{{count}} device profile(s) have been deleted",
       "view": "View",
@@ -565,40 +567,6 @@
         "noUser": "No authenticated user found",
         "noSession": "No valid session found"
       }
-    },
-    "api": {
-      "generic": {
-        "unexpected": "An unexpected error occurred. Please try again.",
-        "network": "Network error. Please check your connection and try again.",
-        "timeout": "Request timed out. Please try again.",
-        "connection": "Connection error. Please check your internet connection.",
-        "unauthorized": "You are not authorized to perform this action. Please log in again.",
-        "forbidden": "You don't have permission to access this resource.",
-        "notFound": "The requested resource was not found.",
-        "serverError": "Server error. Please try again later.",
-        "withCode": "{{message}} (Error Code: {{errorCode}})"
-      },
-      "tenant": {
-        "hasDependencies": "Cannot delete tenant. It has {{customers}} associated customer(s) and {{devices}} device(s) that must be removed first.",
-        "hasDependenciesGeneric": "Cannot delete tenant. It has associated customers or devices that must be removed first.",
-        "notFound": "Tenant not found.",
-        "titleExists": "A tenant with this title already exists.",
-        "titleRequired": "Tenant title cannot be empty.",
-        "unknown": "Tenant operation failed"
-      },
-      "device": {
-        "hasDependencies": "Cannot delete device. It has associated data or dependencies that must be removed first.",
-        "notFound": "Device not found.",
-        "unknown": "Device operation failed"
-      },
-      "customer": {
-        "hasDependencies": "Cannot delete customer. It has {{devices}} associated devices and {{users}} users.",
-        "hasDependenciesGeneric": "Cannot delete customer. It has associated devices or data that must be removed first.",
-        "notFound": "Customer not found.",
-        "titleExists": "A customer with this title already exists.",
-        "titleRequired": "Customer title cannot be empty.",
-        "unknown": "Customer operation failed"
-      }
     }
   },
   "modals": {
@@ -749,5 +717,47 @@
     "of": "of",
     "page": "page",
     "displayedRows": "{{from}}-{{to}} of {{count}}"
+  },
+  "api": {
+    "generic": {
+      "unexpected": "An unexpected error occurred. Please try again.",
+      "network": "Network error. Please check your connection and try again.",
+      "timeout": "Request timed out. Please try again.",
+      "connection": "Connection error. Please check your internet connection.",
+      "unauthorized": "You are not authorized to perform this action. Please log in again.",
+      "forbidden": "You don't have permission to access this resource.",
+      "notFound": "The requested resource was not found.",
+      "serverError": "Server error. Please try again later.",
+      "withCode": "{{message}} (Error Code: {{errorCode}})"
+    },
+    "tenant": {
+      "hasDependencies": "Cannot delete tenant. It has {{customers}} associated customer(s) and {{devices}} device(s) that must be removed first.",
+      "hasDependenciesGeneric": "Cannot delete tenant. It has associated customers or devices that must be removed first.",
+      "notFound": "Tenant not found.",
+      "titleExists": "A tenant with this title already exists.",
+      "titleRequired": "Tenant title cannot be empty.",
+      "unknown": "Tenant operation failed"
+    },
+    "device": {
+      "hasDependencies": "Cannot delete device. It has associated data or dependencies that must be removed first.",
+      "notFound": "Device not found.",
+      "unknown": "Device operation failed"
+    },
+    "deviceProfile": {
+      "hasDependencies": "Cannot delete device profile. It is assigned to {{devices}} device(s). Please reassign or delete those devices first.!",
+      "hasDependenciesGeneric": "Cannot delete device profile. It is assigned to one or more devices. Please reassign or delete those devices first.",
+      "notFound": "Device profile not found.",
+      "nameExists": "A device profile with this name already exists.",
+      "nameRequired": "Device profile name cannot be empty.",
+      "unknown": "Device profile operation failed"
+    },
+    "customer": {
+      "hasDependencies": "Cannot delete customer. It has {{devices}} associated devices and {{users}} users.",
+      "hasDependenciesGeneric": "Cannot delete customer. It has associated devices or data that must be removed first.",
+      "notFound": "Customer not found.",
+      "titleExists": "A customer with this title already exists.",
+      "titleRequired": "Customer title cannot be empty.",
+      "unknown": "Customer operation failed"
+    }
   }
 }

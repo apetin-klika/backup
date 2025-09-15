@@ -30,27 +30,27 @@ function handleTenantErrorCode(errorCode: string, relatedData: Record<string, un
       const devices = relatedData?.devices;
       
       if (typeof customers === 'number' && typeof devices === 'number') {
-        return t('auth.api.tenant.hasDependencies', {
+        return t('api.tenant.hasDependencies', {
           customers,
           devices,
         });
       }
       // Fallback if relatedData is malformed
-      return t('auth.api.tenant.hasDependenciesGeneric');
+      return t('api.tenant.hasDependenciesGeneric');
 
     case 'TENANT_TITLE_EXISTS':
-      return t('auth.api.tenant.titleExists');
+      return t('api.tenant.titleExists');
 
     case 'TITLE_REQUIRED':
-      return t('auth.api.tenant.titleRequired');
+      return t('api.tenant.titleRequired');
 
     case 'TENANT_NOT_FOUND':
-      return t('auth.api.tenant.notFound');
+      return t('api.tenant.notFound');
 
     default:
       // For unknown tenant error codes, return the original message with error code
-      return t('auth.api.generic.withCode', { 
-        message: relatedData?.message || t('auth.api.tenant.unknown'),
+      return t('api.generic.withCode', { 
+        message: relatedData?.message || t('api.tenant.unknown'),
         errorCode 
       });
   }
@@ -62,13 +62,29 @@ function handleTenantErrorCode(errorCode: string, relatedData: Record<string, un
 function handleDeviceErrorCode(errorCode: string, _relatedData: Record<string, unknown> | undefined, t: TFunction): string {
   switch (errorCode) {
     case 'DEVICE_HAS_DEPENDENCIES':
-      return t('auth.api.device.hasDependencies');
+      return t('api.device.hasDependencies');
 
     case 'DEVICE_NOT_FOUND':
-      return t('auth.api.device.notFound');
+      return t('api.device.notFound');
 
     default:
-      return t('auth.api.device.unknown', { errorCode });
+      return t('api.device.unknown', { errorCode });
+  }
+}
+
+function handleDeviceProfileErrorCode(errorCode: string, relatedData: Record<string, unknown> | undefined, t: TFunction): string {
+  switch (errorCode) {
+    case 'DEVICE_PROFILE_HAS_DEPENDENCIES':
+      const devices = relatedData?.devices;
+
+      if (typeof devices === 'number') {
+        return t('api.deviceProfile.hasDependencies', { devices });
+      };
+
+      // Fallback if relatedData is malformed
+      return t('api.deviceProfile.hasDependenciesGeneric');
+    default:
+      return t('api.deviceProfile.unknown');
   }
 }
 
@@ -82,25 +98,25 @@ function handleCustomerErrorCode(errorCode: string, relatedData: Record<string, 
       const users = relatedData?.users;
       
       if (typeof devices === 'number' && typeof users === 'number') {
-        return t('auth.api.customer.hasDependencies', {
+        return t('api.customer.hasDependencies', {
           devices,
           users,
         });
       }
       // Fallback if relatedData is malformed
-      return t('auth.api.customer.hasDependenciesGeneric');
+      return t('api.customer.hasDependenciesGeneric');
 
     case 'CUSTOMER_TITLE_EXISTS':
-      return t('auth.api.customer.titleExists');
+      return t('api.customer.titleExists');
 
     case 'TITLE_REQUIRED':
-      return t('auth.api.customer.titleRequired');
+      return t('api.customer.titleRequired');
 
     case 'CUSTOMER_NOT_FOUND':
-      return t('auth.api.customer.notFound');
+      return t('api.customer.notFound');
 
     default:
-      return t('auth.api.customer.unknown', { errorCode });
+      return t('api.customer.unknown', { errorCode });
   }
 }
 
@@ -119,31 +135,31 @@ export function handleApiError(
 ): string {
   // Handle no error case
   if (!error) {
-    return t('auth.api.generic.unexpected');
+    return t('api.generic.unexpected');
   }
 
   // Handle network/connection errors
   if (!error.data) {
     if (error.status === 'FETCH_ERROR') {
-      return t('auth.api.generic.network');
+      return t('api.generic.network');
     }
     if (error.status === 'TIMEOUT_ERROR') {
-      return t('auth.api.generic.timeout');
+      return t('api.generic.timeout');
     }
-    return t('auth.api.generic.connection');
+    return t('api.generic.connection');
   }
 
   // Handle HTTP status codes
   if (typeof error.status === 'number') {
     switch (error.status) {
       case 401:
-        return t('auth.api.generic.unauthorized');
+        return t('api.generic.unauthorized');
       case 403:
-        return t('auth.api.generic.forbidden');
+        return t('api.generic.forbidden');
       case 404:
-        return t('auth.api.generic.notFound');
+        return t('api.generic.notFound');
       case 500:
-        return t('auth.api.generic.serverError');
+        return t('api.generic.serverError');
     }
   }
 
@@ -154,30 +170,39 @@ export function handleApiError(
     // If there's an error code, handle it based on context
     if (errorCode) {
       // Determine context from error code if not provided
-      const contextFromCode = context || 
-        (errorCode.includes('TENANT') ? 'tenant' : 
-         errorCode.includes('DEVICE') ? 'device' : 
-         errorCode.includes('CUSTOMER') ? 'customer' : '');
+      const contextFromCode =
+        context ||
+        (errorCode.includes('TENANT')
+          ? 'tenant'
+          : errorCode.includes('DEVICE')
+          ? 'device'
+          : errorCode.includes('DEVICE_PROFILE')
+          ? 'deviceProfile'
+          : errorCode.includes('CUSTOMER')
+          ? 'customer'
+          : '');
 
       switch (contextFromCode) {
         case 'tenant':
           return handleTenantErrorCode(errorCode, relatedData, t);
         case 'device':
           return handleDeviceErrorCode(errorCode, relatedData, t);
+        case 'deviceProfile':
+          return handleDeviceProfileErrorCode(errorCode, relatedData, t);
         case 'customer':
           return handleCustomerErrorCode(errorCode, relatedData, t);
         default:
           // Generic error code handling
-          return t('auth.api.generic.withCode', { message, errorCode });
+          return t('api.generic.withCode', { message, errorCode });
       }
     }
 
     // Return the message from the API if no error code
-    return message || t('auth.api.generic.unexpected');
+    return message || t('api.generic.unexpected');
   }
 
   // Fallback for unstructured errors
-  return t('auth.api.generic.unexpected');
+  return t('api.generic.unexpected');
 }
 
 /**
