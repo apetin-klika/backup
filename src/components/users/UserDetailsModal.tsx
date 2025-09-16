@@ -6,8 +6,8 @@ import {
   ReadOnlyField,
   FieldSection,
   GridLayout,
-  MetadataSection,
 } from '../common';
+import { getRoleNameTranslated } from '../../utils/roleFormatUtils';
 
 interface UserDetailsModalProps {
   open: boolean;
@@ -25,19 +25,6 @@ export const UserDetailsModal: React.FC<UserDetailsModalProps> = ({
   const { t } = useTranslation();
 
   if (!user) return null;
-
-  const getRoleName = (role: string) => {
-    switch (role) {
-      case 'SYS_ADMIN':
-        return t('pages.users.roles.sysAdmin');
-      case 'TENANT_ADMIN':
-        return t('pages.users.roles.tenantAdmin');
-      case 'CUSTOMER_USER':
-        return t('pages.users.roles.customerUser');
-      default:
-        return role;
-    }
-  };
 
   const getLanguageName = (language: string) => {
     switch (language) {
@@ -99,7 +86,7 @@ export const UserDetailsModal: React.FC<UserDetailsModalProps> = ({
         <GridLayout>
           <ReadOnlyField
             label={t('modals.userDetails.role')}
-            value={getRoleName(user.role)}
+            value={getRoleNameTranslated(user.role, t)}
             type="chip"
           />
           {shouldShowCustomerField && (
@@ -109,22 +96,8 @@ export const UserDetailsModal: React.FC<UserDetailsModalProps> = ({
               variant="minimal"
             />
           )}
-          <ReadOnlyField
-            label={t('modals.userDetails.enabled')}
-            value={user.enabled ? t('common.yes') : t('common.no')}
-            type="chip"
-          />
         </GridLayout>
       </FieldSection>
-
-      {/* Metadata */}
-      <MetadataSection
-        id={user.id}
-        searchText={user.searchText || undefined}
-        createdTime={user.createdTime}
-        updatedTime={user.updatedTime}
-        tenantId={user.tenantId}
-      />
     </BaseDetailsModal>
   );
 };

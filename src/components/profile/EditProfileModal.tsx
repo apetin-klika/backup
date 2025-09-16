@@ -17,12 +17,12 @@ import { useTranslation } from 'react-i18next';
 import { useUpdateUserProfileMutation } from '../../store/api/userApi';
 import { useNotification } from '../../hooks/useNotification';
 import { useBreakpoints } from '../../hooks/useBreakpoints';
-import type { Profile } from '../../types/profile';
+import type { User } from '../../types/user';
 
 interface EditProfileModalProps {
   open: boolean;
   onClose: () => void;
-  profile: Profile | null;
+  user: User;
 }
 
 interface FormData {
@@ -37,7 +37,7 @@ interface FormErrors {
   phone?: string;
 }
 
-export const EditProfileModal: React.FC<EditProfileModalProps> = ({ open, onClose, profile }) => {
+export const EditProfileModal: React.FC<EditProfileModalProps> = ({ open, onClose, user: user }) => {
   const [formData, setFormData] = useState<FormData>({
     firstName: '',
     lastName: '',
@@ -51,14 +51,14 @@ export const EditProfileModal: React.FC<EditProfileModalProps> = ({ open, onClos
 
   // Initialize form data when profile changes
   useEffect(() => {
-    if (profile) {
+    if (user) {
       setFormData({
-        firstName: profile.firstName || '',
-        lastName: profile.lastName || '',
-        phone: profile.phone || '',
+        firstName: user.firstName || '',
+        lastName: user.lastName || '',
+        phone: user.phone || '',
       });
     }
-  }, [profile]);
+  }, [user]);
 
   // Reset form when modal closes
   useEffect(() => {
@@ -130,7 +130,7 @@ export const EditProfileModal: React.FC<EditProfileModalProps> = ({ open, onClos
   };
 
   const handleSubmit = async () => {
-    if (!validateForm() || !profile) {
+    if (!validateForm() || !user) {
       return;
     }
 
@@ -138,15 +138,15 @@ export const EditProfileModal: React.FC<EditProfileModalProps> = ({ open, onClos
       // Only send fields that have changed
       const updateData: { firstName?: string; lastName?: string; phone?: string } = {};
 
-      if (formData.firstName !== (profile.firstName || '')) {
+      if (formData.firstName !== (user.firstName || '')) {
         updateData.firstName = formData.firstName;
       }
 
-      if (formData.lastName !== (profile.lastName || '')) {
+      if (formData.lastName !== (user.lastName || '')) {
         updateData.lastName = formData.lastName;
       }
 
-      if (formData.phone !== (profile.phone || '')) {
+      if (formData.phone !== (user.phone || '')) {
         updateData.phone = formData.phone || undefined;
       }
 
@@ -158,7 +158,7 @@ export const EditProfileModal: React.FC<EditProfileModalProps> = ({ open, onClos
       }
 
       await updateUserProfile({
-        userId: profile.id,
+        userId: user.id,
         data: updateData,
       }).unwrap();
 
@@ -170,7 +170,7 @@ export const EditProfileModal: React.FC<EditProfileModalProps> = ({ open, onClos
     }
   };
 
-  if (!profile) {
+  if (!user) {
     return null;
   }
 

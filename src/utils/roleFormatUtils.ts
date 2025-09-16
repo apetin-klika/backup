@@ -29,6 +29,22 @@ export const formatRole = (role: string | undefined, t: TFunction): string => {
 };
 
 /**
+ * Gets the user-friendly name for a role
+ */
+export const getRoleNameTranslated = (role: string, translator: TFunction) => {
+  switch (role) {
+    case 'SYS_ADMIN':
+      return translator('pages.users.roles.sysAdmin');
+    case 'TENANT_ADMIN':
+      return translator('pages.users.roles.tenantAdmin');
+    case 'CUSTOMER_USER':
+      return translator('pages.users.roles.customerUser');
+    default:
+      return role;
+  }
+};
+
+/**
  * Gets role-specific styling information for UI components
  * @param role - The role string from the API
  * @returns Object with color and variant information for Material-UI components
