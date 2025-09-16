@@ -1,24 +1,13 @@
 import { baseApi } from './baseApi';
-import type { Profile } from '../../types/profile';
-import type { User, CreateUserRequest, UpdateUserRequest } from '../../types/user';
+import type {
+  User,
+  CreateUserRequest,
+  UpdateUserRequest,
+  NotificationChannel,
+  NotificationPreferences,
+  PreferredLanguage,
+} from '../../types/user';
 
-// Server response interface to match the actual API response
-interface UserApiResponse {
-  id: string;
-  createdTime: string;
-  customerId?: string;
-  email: string;
-  firstName: string;
-  lastName: string;
-  phone?: string | null;
-  role?: string;
-  tenantId?: string;
-  lastLogin?: string; // Will be implemented someday on the backend side
-  preferredLanguage?: string;
-  enabled?: boolean;
-  updatedTime?: string;
-  searchText?: string;
-}
 
 interface UpdateUserProfileRequest {
   firstName?: string;
@@ -35,51 +24,40 @@ interface GetUsersParams {
 }
 
 interface PageDataResponse {
-  data: UserApiResponse[];
+  data: User[];
   totalElements: number;
   totalPages: number;
   hasNext: boolean;
 }
 
 // Transform API response to User interface
-const transformUser = (response: UserApiResponse): User => ({
+const transformUser = (response: User): User => ({
   id: response.id,
   email: response.email,
   customerId: response.customerId,
-  role: (response.role as User['role']) || 'CUSTOMER_USER',
+  role: (response.role as User['role']),
   firstName: response.firstName,
   lastName: response.lastName,
-  phone: response.phone || undefined,
-  preferredLanguage: (response.preferredLanguage as 'en' | 'es') || 'en',
-  enabled: response.enabled ?? true,
-  tenantId: response.tenantId || '',
-  createdTime: response.createdTime,
-  updatedTime: response.updatedTime || response.createdTime,
-  searchText: response.searchText,
+  phone: response.phone,
+  preferredLanguage: (response.preferredLanguage as PreferredLanguage),
+  lastLoginTs: response.lastLoginTs,
+  notificationChannels: (response.notificationChannels as NotificationChannel[]) || [],
+  notificationPreferences: (response.notificationPreferences as NotificationPreferences) || { alarms: true },
+  tenantId: response.tenantId,
+  createdTime: response.createdTime
 });
 
 // User API endpoints
 export const userApi = baseApi.injectEndpoints({
   endpoints: (builder) => ({
     // Get user profile
-    getUserProfile: builder.query<Profile, void>({
+    getUserProfile: builder.query<User, void>({
       query: () => '/auth/user',
       providesTags: ['User', 'Profile'],
-      transformResponse: (response: UserApiResponse): Profile => {
-        // Transform API response to match Profile interface
+      transformResponse: (response: User): User => {
+        // Transform API response to match User interface
         return {
-          id: response.id,
-          email: response.email,
-          firstName: response.firstName,
-          lastName: response.lastName,
-          phone: response.phone || undefined,
-          role: response.role,
-          createdTime: response.createdTime,
-          lastLogin: response.lastLogin,
-          customerId: response.customerId,
-          tenantId: response.tenantId,
-          // company field can be derived from customer/tenant info if needed
-          company: undefined, // TODO: Map from customer/tenant data when available
+          ...response,
         };
       },
       transformErrorResponse: (response: { status: number; data?: unknown }) => {
@@ -88,27 +66,17 @@ export const userApi = baseApi.injectEndpoints({
     }),
 
     // Update user profile
-    updateUserProfile: builder.mutation<Profile, { userId: string; data: UpdateUserProfileRequest }>({
+    updateUserProfile: builder.mutation<User, { userId: string; data: UpdateUserProfileRequest }>({
       query: ({ userId, data }) => ({
         url: `/user/${userId}`,
         method: 'PUT',
         body: data,
       }),
       invalidatesTags: ['User', 'Profile'],
-      transformResponse: (response: UserApiResponse): Profile => {
+      transformResponse: (response: User): User => {
         // Transform API response to match Profile interface
         return {
-          id: response.id,
-          email: response.email,
-          firstName: response.firstName,
-          lastName: response.lastName,
-          phone: response.phone || undefined,
-          role: response.role,
-          createdTime: response.createdTime,
-          lastLogin: response.lastLogin,
-          customerId: response.customerId,
-          tenantId: response.tenantId,
-          company: undefined, // TODO: Map from customer/tenant data when available
+          ...response,
         };
       },
     }),
@@ -161,7 +129,7 @@ export const userApi = baseApi.injectEndpoints({
     getUserById: builder.query<User, string>({
       query: (userId) => `/user/${userId}`,
       providesTags: (_result, _error, userId) => [{ type: 'User', id: userId }],
-      transformResponse: (response: UserApiResponse) => transformUser(response),
+      transformResponse: (response: User) => transformUser(response),
     }),
 
     // Create new user
@@ -172,7 +140,7 @@ export const userApi = baseApi.injectEndpoints({
         body: userData,
       }),
       invalidatesTags: ['User'],
-      transformResponse: (response: UserApiResponse) => transformUser(response),
+      transformResponse: (response: User) => transformUser(response),
     }),
 
     // Update existing user
@@ -183,7 +151,7 @@ export const userApi = baseApi.injectEndpoints({
         body: data,
       }),
       invalidatesTags: ['User'],
-      transformResponse: (response: UserApiResponse) => transformUser(response),
+      transformResponse: (response: User) => transformUser(response),
     }),
 
     // Delete user

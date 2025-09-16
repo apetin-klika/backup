@@ -29,6 +29,7 @@ import { useTranslation } from 'react-i18next';
 import { ChangePasswordModal } from '../auth/ChangePasswordModal';
 import { EditProfileModal } from './EditProfileModal';
 import { LanguageSwitcher } from '../common/LanguageSwitcher';
+import { CompanyName } from '../common/CompanyName';
 import { useGetUserProfileQuery } from '../../store/api/userApi';
 import { useUserProfile } from '../../hooks/useUserProfile';
 import { useBreakpoints } from '../../hooks/useBreakpoints';
@@ -47,7 +48,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({ open, onClose }) => 
 
   // Fetch user profile data using RTK Query
   const {
-    data: profile,
+    data: user,
     error,
     isLoading,
     refetch,
@@ -55,7 +56,9 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({ open, onClose }) => 
     skip: !open, // Only fetch when modal is open
   });
 
-  const { fullName, displayRole, roleStyle, initials } = getFormattedProfile(profile);
+  const { fullName, displayRole, roleStyle, initials } = getFormattedProfile(user);
+
+  // #region Handlers
 
   const handleChangePasswordClick = () => {
     setIsChangePasswordModalOpen(true);
@@ -76,6 +79,8 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({ open, onClose }) => 
   const handleRefresh = () => {
     refetch();
   };
+
+  // #endregion Handlers
 
   const renderContent = () => {
     if (isLoading) {
@@ -103,7 +108,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({ open, onClose }) => 
       );
     }
 
-    if (!profile) {
+    if (!user) {
       return (
         <Box sx={{ p: 2 }}>
           <Alert severity="warning">{t('profile.noData')}</Alert>
@@ -124,14 +129,13 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({ open, onClose }) => 
               fontSize: '2rem',
               fontWeight: 500,
             }}
-            src={profile.avatar}
           >
             {initials}
           </Avatar>
           <Typography variant="h6" sx={{ fontWeight: 500, mb: 0.5 }}>
             {fullName}
           </Typography>
-          {profile.role && (
+          {user.role && (
             <Chip
               label={displayRole}
               size="small"
@@ -175,7 +179,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({ open, onClose }) => 
                   {t('profile.email')}
                 </Typography>
                 <Typography variant="body1" sx={{ fontWeight: 500 }}>
-                  {profile.email}
+                  {user.email}
                 </Typography>
               </Box>
             </Box>
@@ -187,24 +191,10 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({ open, onClose }) => 
                   {t('profile.phone')}
                 </Typography>
                 <Typography variant="body1" sx={{ fontWeight: 500 }}>
-                  {profile.phone}
+                  {user.phone}
                 </Typography>
               </Box>
             </Box>
-
-            {profile.company && (
-              <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-                <BusinessIcon sx={{ color: 'action.active', fontSize: 20 }} />
-                <Box>
-                  <Typography variant="body2" color="text.secondary" sx={{ fontSize: '0.875rem' }}>
-                    {t('profile.company')}
-                  </Typography>
-                  <Typography variant="body1" sx={{ fontWeight: 500 }}>
-                    {profile.company}
-                  </Typography>
-                </Box>
-              </Box>
-            )}
           </Box>
         </Box>
 
@@ -217,6 +207,20 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({ open, onClose }) => 
           </Typography>
 
           <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+            {user.customerId && (
+              <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
+                <BusinessIcon sx={{ color: 'action.active', fontSize: 20 }} />
+                <Box>
+                  <Typography variant="body2" color="text.secondary" sx={{ fontSize: '0.875rem' }}>
+                    {t('profile.company')}
+                  </Typography>
+                  <Typography variant="body1" sx={{ fontWeight: 500 }}>
+                    <CompanyName customerId={user.customerId} />
+                  </Typography>
+                </Box>
+              </Box>
+            )}
+
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
               <PersonIcon sx={{ color: 'action.active', fontSize: 20 }} />
               <Box>
@@ -224,12 +228,12 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({ open, onClose }) => 
                   {t('profile.memberSince')}
                 </Typography>
                 <Typography variant="body1" sx={{ fontWeight: 500 }}>
-                  {formatDate(profile.createdTime)}
+                  {formatDate(user.createdTime)}
                 </Typography>
               </Box>
             </Box>
 
-            {profile.lastLogin && (
+            {user.lastLoginTs && (
               <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
                 <ScheduleIcon sx={{ color: 'action.active', fontSize: 20 }} />
                 <Box>
@@ -237,7 +241,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({ open, onClose }) => 
                     {t('profile.lastLogin')}
                   </Typography>
                   <Typography variant="body1" sx={{ fontWeight: 500 }}>
-                    {formatDate(profile.lastLogin)}
+                    {formatDate(user.lastLoginTs)}
                   </Typography>
                 </Box>
               </Box>
@@ -284,7 +288,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({ open, onClose }) => 
         </Typography>
         <Box sx={{ display: 'flex', alignItems: 'center' }}>
           <LanguageSwitcher />
-          {profile && (
+          {user && (
             <IconButton
               onClick={handleRefresh}
               size="small"
@@ -315,7 +319,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({ open, onClose }) => 
 
       {renderContent()}
 
-      {profile && (
+      {user && (
         <DialogActions sx={{ p: 3, pt: 0, justifyContent: 'space-between' }}>
           <Button
             onClick={handleChangePasswordClick}
@@ -332,7 +336,9 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({ open, onClose }) => 
       )}
 
       <ChangePasswordModal open={isChangePasswordModalOpen} onClose={handleChangePasswordClose} />
-      <EditProfileModal open={isEditProfileModalOpen} onClose={handleEditProfileClose} profile={profile || null} />
+      {user && (
+        <EditProfileModal open={isEditProfileModalOpen} onClose={handleEditProfileClose} user={user} />
+      )}
     </Dialog>
   );
 };

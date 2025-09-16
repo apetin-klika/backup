@@ -1,5 +1,15 @@
 import type { UserRole } from './auth';
 
+// Object with key: "alarms", value: boolean
+export type NotificationPreferences = {
+  alarms: boolean;
+};
+
+// Array with possible values: "sms", "email"
+export type NotificationChannel = 'sms' | 'email';
+
+export type PreferredLanguage = 'en' | 'es';
+
 export interface User {
   id: string;
   email: string;
@@ -8,12 +18,12 @@ export interface User {
   firstName: string;
   lastName: string;
   phone?: string;
-  preferredLanguage: 'en' | 'es';
-  enabled: boolean;
+  preferredLanguage: PreferredLanguage;
   tenantId: string;
   createdTime: string;
-  updatedTime: string;
-  searchText?: string;
+  lastLoginTs?: string;
+  notificationChannels?: NotificationChannel[];
+  notificationPreferences?: NotificationPreferences; 
 }
 
 export interface CreateUserRequest {
@@ -23,7 +33,7 @@ export interface CreateUserRequest {
   firstName: string;
   lastName: string;
   phone?: string;
-  preferredLanguage?: 'en' | 'es';
+  preferredLanguage?: PreferredLanguage;
 }
 
 export interface UpdateUserRequest {
@@ -32,5 +42,5 @@ export interface UpdateUserRequest {
   firstName?: string;
   lastName?: string;
   phone?: string;
-  preferredLanguage?: 'en' | 'es';
+  preferredLanguage?: PreferredLanguage;
 }

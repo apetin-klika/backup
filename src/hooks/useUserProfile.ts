@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { formatRole, getRoleStyle } from '../utils/roleFormatUtils';
-import type { Profile } from '../types/profile';
+import type { User } from '../types/user';
 
 /**
  * Hook for formatting user profile information consistently across the application
@@ -11,11 +11,11 @@ export const useUserProfile = () => {
 
   /**
    * Get formatted user display information
-   * @param profile - User profile data
+   * @param user - User profile data
    * @returns Object with formatted display values
    */
-  const getFormattedProfile = (profile: Profile | undefined) => {
-    if (!profile) {
+  const getFormattedProfile = (user: User | undefined) => {
+    if (!user) {
       return {
         fullName: '',
         displayRole: '',
@@ -24,11 +24,11 @@ export const useUserProfile = () => {
       };
     }
 
-    const firstName = profile.firstName || '';
-    const lastName = profile.lastName || '';
+    const firstName = user.firstName || '';
+    const lastName = user.lastName || '';
     const fullName = `${firstName} ${lastName}`.trim();
-    const displayRole = formatRole(profile.role, t);
-    const roleStyle = getRoleStyle(profile.role);
+    const displayRole = formatRole(user.role, t);
+    const roleStyle = getRoleStyle(user.role);
     const initials = `${firstName.charAt(0)}${lastName.charAt(0)}`.toUpperCase();
 
     return {

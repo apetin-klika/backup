@@ -30,6 +30,7 @@ import {
 import { AddUserModal } from '../components/users/AddUserModal';
 import { UserDetailsModal } from '../components/users/UserDetailsModal';
 import type { User } from '../types/user';
+import { getRoleNameTranslated } from '../utils/roleFormatUtils';
 
 export const UsersPage: React.FC = () => {
   const { t } = useTranslation();
@@ -143,6 +144,7 @@ export const UsersPage: React.FC = () => {
     tenantId: debouncedTenantFilter || undefined,
   });
 
+  // TODO: Change to GET <Entity>ShortInfo unpaged query when available on the backend
   // Only fetch customers if user has permission to manage customers
   const { data: customersData } = useGetCustomersQuery(
     {
@@ -413,25 +415,12 @@ export const UsersPage: React.FC = () => {
 
   // #endregion Event handlers
 
-  const getRoleName = (role: string) => {
-    switch (role) {
-      case 'SYS_ADMIN':
-        return t('pages.users.roles.sysAdmin');
-      case 'TENANT_ADMIN':
-        return t('pages.users.roles.tenantAdmin');
-      case 'CUSTOMER_USER':
-        return t('pages.users.roles.customerUser');
-      default:
-        return role;
-    }
-  };
-
   const formatDate = (dateString: string) => {
     return new Date(dateString).toLocaleDateString();
   };
 
   // Create cell renderer function
-  const renderUserCell = createUserCellRenderer(getRoleName, customerMap, formatDate);
+  const renderUserCell = createUserCellRenderer((roleName) => getRoleNameTranslated(roleName, t), customerMap, formatDate);
   const columnsToUse = canManageCustomers ? userColumns : userForSysAdminColumns;
 
   return (
