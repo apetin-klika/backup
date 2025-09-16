@@ -26,11 +26,9 @@ import {
 import { useTranslation } from 'react-i18next';
 import {
   useGetDeviceProfilesQuery,
-  useDeleteDeviceProfileMutation,
-  useSaveDeviceProfileMutation,
-  useUpdateDeviceProfileMutation,
+  useDeleteDeviceProfileMutation
 } from '../store/api/deviceProfilesApi';
-import type { DeviceProfile, DeviceProfileCreateRequest } from '../types/deviceProfile';
+import type { DeviceProfile } from '../types/deviceProfile';
 import { useNotification } from '../hooks/useNotification';
 import { useApiErrorNotification } from '../hooks/useApiErrorNotification';
 import { useRole } from '../hooks/useRole';
@@ -96,8 +94,6 @@ export const DeviceProfilesPage: React.FC = () => {
   });
 
   const [deleteDeviceProfileMutation] = useDeleteDeviceProfileMutation();
-  const [saveDeviceProfileMutation] = useSaveDeviceProfileMutation();
-  const [updateDeviceProfileMutation] = useUpdateDeviceProfileMutation();
 
   // Extract device profiles and pagination info from API response
   const deviceProfiles = useMemo(() => deviceProfilesData?.deviceProfiles || [], [deviceProfilesData?.deviceProfiles]);
@@ -181,7 +177,6 @@ export const DeviceProfilesPage: React.FC = () => {
       setBulkDeleteConfirmOpen(false);
       refetchDeviceProfiles();
     } catch (error) {
-      console.error('Failed to delete device profiles:', error);
       handleDeviceProfileError(error);
     }
   }, [selected, showSuccess, handleDeviceProfileError, deleteDeviceProfileMutation, t, refetchDeviceProfiles]);
@@ -238,7 +233,6 @@ export const DeviceProfilesPage: React.FC = () => {
         setDeviceProfileToDelete(null);
         refetchDeviceProfiles();
       } catch (error) {
-        console.error('Failed to delete device profile:', error);
         handleDeviceProfileError(error);
       }
     }
@@ -250,60 +244,34 @@ export const DeviceProfilesPage: React.FC = () => {
     setDeviceProfileToDelete(null);
   }, []);
 
-  const handleAddDeviceProfileSave = useCallback(
-    async (deviceProfileData: DeviceProfileCreateRequest) => {
-      try {
-        const result = await saveDeviceProfileMutation(deviceProfileData).unwrap();
-        setAddModalOpen(false);
-        showSuccess(t('pages.deviceProfiles.deviceProfileAdded', { name: result.name }));
-        refetchDeviceProfiles();
-      } catch (error) {
-        console.error('Failed to add device profile:', error);
-        handleDeviceProfileError(error);
-      }
+  const handleAddDeviceProfileSuccess = useCallback(
+    async () => {
+      refetchDeviceProfiles();
     },
-    [saveDeviceProfileMutation, showSuccess, t, refetchDeviceProfiles, handleDeviceProfileError],
+    [refetchDeviceProfiles],
   );
 
   const handleEditDeviceProfileSave = useCallback(
-    async (deviceProfileData: { id: string } & Omit<DeviceProfile, 'id' | 'createdTime' | 'updatedTime' | 'searchText' | 'tenantId'>) => {
-      try {
-        const result = await updateDeviceProfileMutation(deviceProfileData).unwrap();
-        showSuccess(t('pages.deviceProfiles.deviceProfileUpdated', { name: result.name }));
-        
-        // Update the selectedDeviceProfile state with the new data to refresh the details modal
-        if (selectedDeviceProfile?.id === result.id) {
-          setSelectedDeviceProfile(result);
-        }
-        
-        refetchDeviceProfiles();
-      } catch (error) {
-        console.error('Failed to update device profile:', error);
-        handleDeviceProfileError(error);
+    (updatedDeviceProfile: DeviceProfile) => {
+      if (selectedDeviceProfile?.id === updatedDeviceProfile.id) {
+        setSelectedDeviceProfile(updatedDeviceProfile);
       }
+      setEditModalOpen(false);
+      refetchDeviceProfiles();
     },
-    [showSuccess, updateDeviceProfileMutation, t, refetchDeviceProfiles, handleDeviceProfileError, selectedDeviceProfile],
+    [refetchDeviceProfiles, selectedDeviceProfile],
   );
 
   const handleDirectEditDeviceProfileSave = useCallback(
-    async (deviceProfileData: { id: string } & Omit<DeviceProfile, 'id' | 'createdTime' | 'updatedTime' | 'searchText' | 'tenantId'>) => {
-      try {
-        const result = await updateDeviceProfileMutation(deviceProfileData).unwrap();
-        showSuccess(t('pages.deviceProfiles.deviceProfileUpdated', { name: result.name }));
-        
-        // Update the selectedDeviceProfile state with the new data to refresh the details modal
-        if (selectedDeviceProfile?.id === result.id) {
-          setSelectedDeviceProfile(result);
-        }
-        
-        setEditModalOpen(false);
-        refetchDeviceProfiles();
-      } catch (error) {
-        console.error('Failed to update device profile:', error);
-        handleDeviceProfileError(error);
+    (updatedDeviceProfile: DeviceProfile) => {
+      if (selectedDeviceProfile?.id === updatedDeviceProfile.id) {
+        setSelectedDeviceProfile(updatedDeviceProfile);
       }
+    
+      setEditModalOpen(false);
+      refetchDeviceProfiles();
     },
-    [showSuccess, updateDeviceProfileMutation, t, refetchDeviceProfiles, handleDeviceProfileError, selectedDeviceProfile],
+    [refetchDeviceProfiles, selectedDeviceProfile],
   );
 
   // #endregion Event handlers
@@ -319,7 +287,6 @@ export const DeviceProfilesPage: React.FC = () => {
       }
       return t('common.unknown');
     } catch (error) {
-      console.error('Error formatting timestamp:', error);
       return t('common.unknown');
     }
   }, [t]);
@@ -433,14 +400,14 @@ export const DeviceProfilesPage: React.FC = () => {
         <AddDeviceProfileModal
           open={addModalOpen}
           onClose={handleAddModalClose}
-          onSave={handleAddDeviceProfileSave}
+          onSuccess={handleAddDeviceProfileSuccess}
         />
 
         {selectedDeviceProfile && (
           <EditDeviceProfileModal
             open={editModalOpen}
             onClose={handleEditModalClose}
-            onSave={handleDirectEditDeviceProfileSave}
+            onSuccess={handleDirectEditDeviceProfileSave}
             deviceProfile={selectedDeviceProfile}
           />
         )}

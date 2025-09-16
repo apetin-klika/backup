@@ -8,23 +8,26 @@ import { FormTextField, FormSection, FormSwitchField } from '../common/FormField
 import { transformForUpdate } from '../../utils/formDataTransformer';
 import type { DeviceProfileFormData } from '../../hooks/useValidationSchemas';
 import type { DeviceProfile } from '../../types/deviceProfile';
+import { useUpdateDeviceProfileMutation } from '../../store/api/deviceProfilesApi';
+import { hasProfileDataJsonValidationError } from '../../utils/apiErrorHandler';
 
 interface EditDeviceProfileModalProps {
   open: boolean;
   onClose: () => void;
-  onSave: (deviceProfile: { id: string } & Omit<DeviceProfile, 'id' | 'createdTime' | 'updatedTime' | 'searchText' | 'tenantId'>) => void;
+  onSuccess?: (deviceProfile: DeviceProfile) => void;
   deviceProfile: DeviceProfile;
 }
 
 const EditDeviceProfileModalComponent: React.FC<EditDeviceProfileModalProps> = ({
   open,
   onClose,
-  onSave,
+  onSuccess,
   deviceProfile,
 }) => {
   const { t } = useTranslation();
-  const { showError } = useNotification();
+  const { showSuccess, showError } = useNotification();
   const { DeviceProfileFormSchema } = useValidationSchemas();
+  const [updateDeviceProfile, { isLoading: isUpdating }] = useUpdateDeviceProfileMutation();
 
   const defaultValues: DeviceProfileFormData = {
     name: deviceProfile.name || '',
@@ -53,21 +56,30 @@ const EditDeviceProfileModalComponent: React.FC<EditDeviceProfileModalProps> = (
           try {
             deviceProfileData.profileData = JSON.parse(deviceProfileData.profileData);
           } catch (error) {
-            console.error('Invalid JSON in profileData:', error);
             showError(t('validation.validJson'));
             return;
           }
         }
 
-        onSave({ 
+        // Wait for the API call to complete
+        const result = await updateDeviceProfile({ 
           id: deviceProfile.id, 
-          name: deviceProfileData.name || deviceProfile.name,
-          description: deviceProfileData.description,
-          isDefault: deviceProfileData.isDefault,
-          profileData: deviceProfileData.profileData,
-        });
+          name: deviceProfileData.name,
+          ...deviceProfileData,
+        }).unwrap();
+
+        showSuccess(t('pages.deviceProfiles.deviceProfileUpdated', { name: result.name }));
+        onSuccess?.(result);
+        console.log('after onSuccess internal');
+        handleClose();
+
       } catch (error) {
-        console.error('Failed to update device profile:', error);
+        const anyError = error as any;
+        if (hasProfileDataJsonValidationError(anyError)) {
+          showError(t('modals.deviceProfileDetails.profileDataJsonHasSemanticErrors'));
+          return;
+        }
+        
         showError(t('pages.deviceProfiles.updateError'));
       }
     },
@@ -110,7 +122,7 @@ const EditDeviceProfileModalComponent: React.FC<EditDeviceProfileModalProps> = (
       onConfirm={onSubmit}
       confirmText={t('common.save')}
       confirmDisabled={!isValid}
-      isLoading={isSubmitting}
+      isLoading={isSubmitting || isUpdating}
     >
       <FormSection title={t('pages.deviceProfiles.requiredInformation')} columns={1}>
         <FormTextField

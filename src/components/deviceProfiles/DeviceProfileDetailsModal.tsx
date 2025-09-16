@@ -17,7 +17,7 @@ interface DeviceProfileDetailsModalProps {
   open: boolean;
   onClose: () => void;
   deviceProfile: DeviceProfile | null;
-  onEdit?: (deviceProfile: { id: string } & Omit<DeviceProfile, 'id' | 'createdTime' | 'updatedTime' | 'searchText' | 'tenantId'>) => void;
+  onEdit?: (deviceProfile: DeviceProfile) => void;
 }
 
 export const DeviceProfileDetailsModal: React.FC<DeviceProfileDetailsModalProps> = ({
@@ -40,7 +40,7 @@ export const DeviceProfileDetailsModal: React.FC<DeviceProfileDetailsModalProps>
     setEditModalOpen(false);
   };
 
-  const handleEditSave = (updatedDeviceProfile: { id: string } & Omit<DeviceProfile, 'id' | 'createdTime' | 'updatedTime' | 'searchText' | 'tenantId'>) => {
+  const handleEditSave = (updatedDeviceProfile: DeviceProfile) => {
     onEdit?.(updatedDeviceProfile);
     setEditModalOpen(false);
   };
@@ -120,7 +120,7 @@ export const DeviceProfileDetailsModal: React.FC<DeviceProfileDetailsModalProps>
       <EditDeviceProfileModal
         open={editModalOpen}
         onClose={handleEditClose}
-        onSave={handleEditSave}
+        onSuccess={handleEditSave}
         deviceProfile={deviceProfile}
       />
     </>

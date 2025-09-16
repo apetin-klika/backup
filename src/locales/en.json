@@ -691,7 +691,8 @@
       "searchText": "Search Text",
       "createdTime": "Created Time",
       "updatedTime": "Updated Time",
-      "noDescription": "No description provided"
+      "noDescription": "No description provided",
+      "profileDataJsonHasSemanticErrors": "Profile Data JSON has semantic errors"
     }
   },
   "validation": {

@@ -7,22 +7,28 @@ import { BaseModal } from '../common/BaseModal';
 import { FormTextField, FormSection, FormSwitchField } from '../common/FormField';
 import { transformForCreate } from '../../utils/formDataTransformer';
 import type { DeviceProfileFormData } from '../../hooks/useValidationSchemas';
-import type { DeviceProfileCreateRequest } from '../../types/deviceProfile';
+import type { DeviceProfileCreateRequest, DeviceProfile } from '../../types/deviceProfile';
+import { useSaveDeviceProfileMutation } from '../../store/api/deviceProfilesApi';
+import { hasProfileDataJsonValidationError } from '../../utils/apiErrorHandler';
+
 
 interface AddDeviceProfileModalProps {
   open: boolean;
   onClose: () => void;
-  onSave: (deviceProfile: DeviceProfileCreateRequest) => void;
+  onSuccess?: (createdProfile: DeviceProfile) => void;
 }
 
 const AddDeviceProfileModalComponent: React.FC<AddDeviceProfileModalProps> = ({
   open,
   onClose,
-  onSave,
+  onSuccess,
 }) => {
   const { t } = useTranslation();
   const { showSuccess, showError } = useNotification();
   const { DeviceProfileFormSchema } = useValidationSchemas();
+
+  const [saveDeviceProfile, { isLoading: isSaving }] = useSaveDeviceProfileMutation();
+
 
   const defaultValues: DeviceProfileFormData = {
     name: '',
@@ -51,17 +57,23 @@ const AddDeviceProfileModalComponent: React.FC<AddDeviceProfileModalProps> = ({
           try {
             deviceProfileData.profileData = JSON.parse(deviceProfileData.profileData);
           } catch (error) {
-            console.error('Invalid JSON in profileData:', error);
             showError(t('validation.validJson'));
             return;
           }
         }
 
-        onSave(deviceProfileData);
-        showSuccess(t('pages.deviceProfiles.deviceProfileAdded', { name: deviceProfileData.name }));
+        // Wait for the API call to complete
+        const createdDeviceProfile = await saveDeviceProfile(deviceProfileData).unwrap();
+        showSuccess(t('pages.deviceProfiles.deviceProfileAdded', { name: createdDeviceProfile.name }));
+        onSuccess?.(createdDeviceProfile);
         handleClose();
       } catch (error) {
-        console.error('Failed to save device profile:', error);
+        const anyError = error as any;
+        if (hasProfileDataJsonValidationError(anyError)) {
+          showError(t('modals.deviceProfileDetails.profileDataJsonHasSemanticErrors'));
+          return;
+        }
+    
         showError(t('pages.deviceProfiles.addError'));
       }
     },
@@ -85,7 +97,7 @@ const AddDeviceProfileModalComponent: React.FC<AddDeviceProfileModalProps> = ({
       onConfirm={onSubmit}
       confirmText={t('pages.deviceProfiles.addDeviceProfile')}
       confirmDisabled={!isFormValid}
-      isLoading={isSubmitting}
+      isLoading={isSubmitting || isSaving}
     >
       <FormSection title={t('pages.deviceProfiles.requiredInformation')} columns={1}>
         <FormTextField

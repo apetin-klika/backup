@@ -676,7 +676,8 @@
       "searchText": "Texto de Búsqueda",
       "createdTime": "Fecha de Creación",
       "updatedTime": "Fecha de Actualización",
-      "noDescription": "No se proporcionó descripción"
+      "noDescription": "No se proporcionó descripción",
+      "profileDataJsonHasSemanticErrors": "Los datos del perfil JSON tienen errores semánticos"
     }
   },
   "validation": {

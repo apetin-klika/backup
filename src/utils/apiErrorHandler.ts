@@ -206,6 +206,21 @@ export function handleApiError(
 }
 
 /**
+ * Checks if the given error object contains validation errors related to 'profileData' field
+ */
+export function hasProfileDataJsonValidationError(anyError: any) {
+  // TODO: Write sane parser of complex server validation errors
+  return (
+    anyError && anyError.data &&
+    Array.isArray(anyError.data.errors) &&
+    anyError.data.errors.length > 0 &&
+    typeof anyError.data.errors[0] === 'object' &&
+    Array.isArray(anyError.data.errors[0].path) &&
+    anyError.data.errors[0].path.includes('profileData')
+  );
+}
+
+/**
  * Convenience function specifically for tenant operations
  */
 export function handleTenantApiError(error: FetchBaseQueryError | undefined, t: TFunction): string {
