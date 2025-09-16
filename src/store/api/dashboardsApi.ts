@@ -1,5 +1,8 @@
+import { useMemo } from 'react';
+import { useAppSelector } from '../index';
 import type { Dashboard } from '../../types';
 import type { SaveDashboardRequest } from '../../types/dashboard';
+import { deviceProfilesApi, type DeviceProfileInfo } from './deviceProfilesInfoApi';
 import { baseApi } from './baseApi';
 
 interface DashboardsListResponse {
@@ -7,6 +10,16 @@ interface DashboardsListResponse {
   totalPages: number;
   totalElements: number;
   hasNext: boolean;
+}
+
+interface GetDashboardsParams {
+  page?: number;
+  limit?: number;
+  textSearch?: string;
+}
+
+export interface DashboardWithDeviceProfile extends Dashboard {
+  deviceProfile?: DeviceProfileInfo;
 }
 
 export const dashboardsApi = baseApi.injectEndpoints({
@@ -41,8 +54,30 @@ export const dashboardsApi = baseApi.injectEndpoints({
       }),
       providesTags: (_result, _error, id) => [{ type: 'Dashboard', id }],
     }),
-    getDashboards: builder.query<DashboardsListResponse, void>({
-      query: () => `/dashboard`,
+    getDashboards: builder.query<DashboardsListResponse, GetDashboardsParams>({
+      query: ({ page, limit, textSearch }) => ({
+        url: '/dashboard',
+        method: 'GET',
+        params: { page, limit, textSearch },
+      }),
+      async onQueryStarted(_params, { dispatch, queryFulfilled }) {
+        const { data } = await queryFulfilled;
+
+        const uniqueDeviceProfileIds = new Set(
+          data.data
+            .map((dashboard) => dashboard.config?.filters.deviceProfileId)
+            .filter((id): id is string => id != null),
+        );
+
+        uniqueDeviceProfileIds.forEach((deviceProfileId) => {
+          dispatch(
+            deviceProfilesApi.endpoints.getDeviceProfileInfo.initiate(deviceProfileId, {
+              forceRefetch: false,
+              subscribe: false,
+            }),
+          );
+        });
+      },
       providesTags: ['Dashboard'],
     }),
   }),
@@ -55,3 +90,77 @@ export const {
   useDeleteDashboardMutation,
   useUpdateDashboardMutation,
 } = dashboardsApi;
+
+export const useDashboardsWithProfiles = (params: GetDashboardsParams) => {
+  const dashboards = useGetDashboardsQuery(params);
+  const { data: dashboardData } = dashboards;
+  const apiState = useAppSelector((state) => state.api);
+
+  const uniqueDeviceProfileIds = useMemo(() => {
+    if (!dashboardData?.data) return [];
+    return Array.from(
+      new Set(
+        dashboardData.data
+          .map((dashboard) => dashboard.config?.filters.deviceProfileId)
+          .filter((id): id is string => id !== null),
+      ),
+    );
+  }, [dashboardData]);
+
+  const deviceProfileMap = useMemo(() => {
+    const map = new Map<string, DeviceProfileInfo>();
+    uniqueDeviceProfileIds.forEach((deviceProfileId) => {
+      const deviceProfileResult = deviceProfilesApi.endpoints.getDeviceProfileInfo.select(deviceProfileId)({
+        api: apiState,
+      });
+
+      if (deviceProfileResult.data) {
+        map.set(deviceProfileId, deviceProfileResult.data);
+      } else if (deviceProfileResult.error) {
+        // Handle error cases (like 403) by providing fallback device profile data
+        const errorStatus = (deviceProfileResult.error as any)?.status;
+        if (errorStatus === 403) {
+          // For 403 errors, provide fallback data to prevent UI from breaking
+          map.set(deviceProfileId, {
+            id: deviceProfileId,
+            name: '####',
+            description: null,
+            isDefault: false,
+            tenantId: 'unknown',
+            profileData: null,
+          });
+        } else {
+          // For other errors, provide generic fallback
+          map.set(deviceProfileId, {
+            id: deviceProfileId,
+            name: '####',
+            description: null,
+            isDefault: false,
+            tenantId: 'unknown',
+            profileData: null,
+          });
+        }
+      }
+    });
+    return map;
+  }, [uniqueDeviceProfileIds, apiState]);
+
+  const dashboardsWithProfiles = useMemo(() => {
+    if (!dashboardData) return undefined;
+
+    return {
+      ...dashboardData,
+      data: dashboardData.data.map((dashboard) => ({
+        ...dashboard,
+        deviceProfile: dashboard.config?.filters.deviceProfileId
+          ? deviceProfileMap.get(dashboard.config.filters.deviceProfileId)
+          : undefined,
+      })) as DashboardWithDeviceProfile[],
+    };
+  }, [dashboardData, deviceProfileMap]);
+
+  return {
+    ...dashboards,
+    data: dashboardsWithProfiles,
+  };
+};

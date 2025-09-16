@@ -1,30 +1,34 @@
-import React, { memo, useCallback, useMemo } from 'react';
+import React, { memo, useCallback, useEffect, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useCreateDashboardMutation, useUpdateDashboardMutation } from '../../store/api/dashboardsApi';
 import { useNotification } from '../../hooks/useNotification';
 import { useEntityForm } from '../../hooks/useEntityForm';
-import { DashboardFormSchema } from '../../schemas/validationSchemas';
 import { BaseModal } from '../common/BaseModal';
 import { FormTextField, FormSelectField, FormSection } from '../common/FormField';
 import type { DashboardFormData } from '../../schemas/validationSchemas';
 import { useGetCustomersQuery, useGetDeviceProfileInfosQuery } from '../../store/api';
+import { useValidationSchemas } from '../../hooks/useValidationSchemas';
 
 interface AddDashboardModalProps {
   open: boolean;
   onClose: () => void;
   onSuccess?: () => void;
-  initialValues?: DashboardFormData & { id?: string };
+  initialValues?: (DashboardFormData & { id?: string }) | null;
 }
 
 const AddDashboardModalComponent: React.FC<AddDashboardModalProps> = ({ open, onClose, onSuccess, initialValues }) => {
   const { t } = useTranslation();
+  const { DashboardFormSchema } = useValidationSchemas();
   const { showSuccess, showError } = useNotification();
   const [createDashboard, { isLoading: isSaving }] = useCreateDashboardMutation();
   const [updateDashboard, { isLoading: isUpdating }] = useUpdateDashboardMutation();
 
   const { data: { customers = [] } = {}, isLoading: isLoadingCustomers } = useGetCustomersQuery({});
 
-  const { data: deviceProfiles = [], isLoading: isLoadingDeviceProfiles } = useGetDeviceProfileInfosQuery({});
+  const { data: deviceProfiles = [], isLoading: isLoadingDeviceProfiles } = useGetDeviceProfileInfosQuery({
+    limit: 100,
+    page: 1,
+  });
 
   const defaultValues: DashboardFormData = {
     description: '',
@@ -102,6 +106,16 @@ const AddDashboardModalComponent: React.FC<AddDashboardModalProps> = ({ open, on
     },
   });
 
+  useEffect(() => {
+    reset({
+      description: '',
+      title: '',
+      assignedCustomers: [],
+      deviceProfileId: '',
+      ...initialValues,
+    });
+  }, [reset, initialValues]);
+
   const handleClose = useCallback(() => {
     reset();
     onClose();
@@ -130,7 +144,6 @@ const AddDashboardModalComponent: React.FC<AddDashboardModalProps> = ({ open, on
           name="description"
           label={t('pages.dashboards.description')}
           control={control}
-          required
           helperText={t('pages.dashboards.addDashboardForm.descriptionHelperText')}
         />
 
@@ -138,11 +151,12 @@ const AddDashboardModalComponent: React.FC<AddDashboardModalProps> = ({ open, on
           name="assignedCustomers"
           label={t('pages.devices.customer')}
           control={control}
-          helperText={t('pages.devices.addDeviceForm.customerHelperText')}
+          helperText={t('pages.dashboards.addDashboardForm.customerHelperText')}
           options={customerOptions}
           emptyOptionLabel={t('pages.devices.addDeviceForm.unassigned')}
           loading={isLoadingCustomers}
           multiple={true}
+          required={true}
         />
 
         <FormSelectField
@@ -153,6 +167,7 @@ const AddDashboardModalComponent: React.FC<AddDashboardModalProps> = ({ open, on
           options={deviceProfileOptions}
           emptyOptionLabel={t('pages.devices.addDeviceForm.unassigned')}
           loading={isLoadingDeviceProfiles}
+          required={true}
         />
       </FormSection>
     </BaseModal>

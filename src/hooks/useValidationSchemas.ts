@@ -6,7 +6,6 @@ export const useValidationSchemas = () => {
   const { t } = useTranslation();
 
   return useMemo(() => {
-
     const optionalString = (maxLength?: number) => {
       let schema = z.string().trim();
       if (maxLength) {
@@ -15,8 +14,10 @@ export const useValidationSchemas = () => {
       return schema.optional().or(z.literal(''));
     };
 
-    const requiredString = (minLength: number, maxLength: number) => 
-      z.string().trim()
+    const requiredString = (minLength: number, maxLength: number) =>
+      z
+        .string()
+        .trim()
         .min(minLength, t('validation.minLength', { min: minLength }))
         .max(maxLength, t('validation.maxLength', { max: maxLength }));
 
@@ -34,12 +35,14 @@ export const useValidationSchemas = () => {
     const CustomerFormSchema = z.object({
       title: requiredString(1, 255),
       name: optionalString(255),
-      email: z.string()
+      email: z
+        .string()
         .email(t('validation.email'))
         .max(255, t('validation.maxLength', { max: 255 }))
         .optional()
         .or(z.literal('')),
-      phone: z.string()
+      phone: z
+        .string()
         .max(50, t('validation.maxLength', { max: 50 }))
         .optional()
         .or(z.literal(''))
@@ -52,7 +55,8 @@ export const useValidationSchemas = () => {
       address2: optionalString(500),
       city: optionalString(100),
       state: optionalString(100),
-      zip: z.string()
+      zip: z
+        .string()
         .max(20, t('validation.maxLength', { max: 20 }))
         .optional()
         .or(z.literal(''))
@@ -69,12 +73,14 @@ export const useValidationSchemas = () => {
     const TenantFormSchema = z.object({
       title: requiredString(1, 255),
       name: optionalString(255),
-      email: z.string()
+      email: z
+        .string()
         .email(t('validation.email'))
         .max(255, t('validation.maxLength', { max: 255 }))
         .optional()
         .or(z.literal('')),
-      phone: z.string()
+      phone: z
+        .string()
         .max(50, t('validation.maxLength', { max: 50 }))
         .optional()
         .or(z.literal(''))
@@ -89,7 +95,8 @@ export const useValidationSchemas = () => {
       city: optionalString(100),
       address: optionalString(500),
       address2: optionalString(500),
-      zip: z.string()
+      zip: z
+        .string()
         .max(20, t('validation.maxLength', { max: 20 }))
         .optional()
         .or(z.literal(''))
@@ -103,7 +110,8 @@ export const useValidationSchemas = () => {
 
     // User validation schema based on backend CreateUserSchema
     const UserFormSchema = z.object({
-      email: z.string()
+      email: z
+        .string()
         .email(t('validation.invalidEmailFormat'))
         .max(255, t('validation.maxLength', { max: 255 })),
       customerId: optionalString(),
@@ -119,12 +127,14 @@ export const useValidationSchemas = () => {
     // Device Profile validation schema based on backend CreateDeviceProfileSchema
     const DeviceProfileFormSchema = z.object({
       name: requiredString(2, 255),
-      description: z.string()
+      description: z
+        .string()
         .max(320, t('validation.maxLength', { max: 320 }))
         .optional()
         .or(z.literal('')),
       isDefault: z.boolean().optional(),
-      profileData: z.string()
+      profileData: z
+        .string()
         .optional()
         .or(z.literal(''))
         .refine((val) => {
@@ -138,12 +148,23 @@ export const useValidationSchemas = () => {
         }, t('validation.validJson')),
     });
 
+    const DashboardFormSchema = z.object({
+      title: requiredString(1, 255),
+      description: optionalString(320),
+      assignedCustomers: z
+        .array(z.string())
+        .min(1, t('pages.dashboards.oneCustomerAssigned'))
+        .max(10, t('pages.dashboards.maxCustomerAssigned')),
+      deviceProfileId: z.string().min(1, t('validation.deviceProfileRequired')),
+    });
+
     return {
       DeviceFormSchema,
       CustomerFormSchema,
       TenantFormSchema,
       UserFormSchema,
       DeviceProfileFormSchema,
+      DashboardFormSchema,
     };
   }, [t]);
 };

@@ -30,6 +30,7 @@ export const DataTableToolbar: React.FC<DataTableToolbarProps> = ({
   filters = [],
   actions = [],
   showAddButton = true,
+  searchBarSx = {},
 }) => {
   const filterContent = filters.map((filter) => (
     <FormControl key={filter.id} size="small" sx={{ minWidth: 200, flex: { xs: 1, sm: 0 } }}>
@@ -86,7 +87,7 @@ export const DataTableToolbar: React.FC<DataTableToolbarProps> = ({
                   </InputAdornment>
                 ),
               }}
-              sx={{ minWidth: 200 }}
+              sx={{ minWidth: 200, ...searchBarSx }}
             />
 
             {/* Render filters for desktop */}

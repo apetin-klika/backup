@@ -12,6 +12,7 @@ import { DeviceProfilesPage } from '../pages/DeviceProfilesPage';
 import { UsersPage } from '../pages/UsersPage';
 import { DashboardsPage } from '../pages/DashboardsPage';
 import DashboardDetailsPage from '../pages/DashboardPage';
+import { DeviceDashboardPage } from '../pages/DeviceDashboardPage';
 
 export const AppRouter: React.FC = () => {
   return (
@@ -74,6 +75,14 @@ export const AppRouter: React.FC = () => {
                 element={
                   <RoleProtectedRoute allowedRoles={['TENANT_ADMIN', 'CUSTOMER_USER']}>
                     <DashboardDetailsPage />
+                  </RoleProtectedRoute>
+                }
+              />
+              <Route
+                path="/dashboards/:id/device/:deviceId"
+                element={
+                  <RoleProtectedRoute allowedRoles={['TENANT_ADMIN', 'CUSTOMER_USER']}>
+                    <DeviceDashboardPage />
                   </RoleProtectedRoute>
                 }
               />

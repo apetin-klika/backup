@@ -6,6 +6,7 @@ import type { User } from '../../../types/user';
 import type { Tenant } from '../../../types/tenant';
 import type { DeviceProfile } from '../../../types/deviceProfile';
 import type { DeviceSnapshot } from '../../devices/map/utils';
+import type { Dashboard } from '../../../types';
 
 /**
  * Hook that provides column label functions for different entity types.
@@ -134,12 +135,46 @@ export function useTableColumnLabels() {
     }
   };
 
+  const getDashboardColumnLabel = (columnId: string): string => {
+    switch (columnId) {
+      case 'title':
+        return t('pages.dashboards.dashboardTitle');
+      case 'deviceProfile':
+        return t('pages.devices.profile');
+      case 'customer':
+        return t('pages.devices.customer');
+      case 'createdTime':
+        return t('common.createdTime');
+      case 'updatedTime':
+        return t('common.updatedTime');
+      default:
+        return columnId;
+    }
+  };
+
+  const getDeviceSnapshotsColumnLabel = (columnId: string): string => {
+    switch (columnId) {
+      case 'name':
+        return t('pages.dashboards.dashboardTitle');
+      case 'camera':
+        return t('pages.dashboards.hasCamera');
+      case 'timestamp':
+        return t('pages.dashboards.lastTelemetry');
+      case 'view-action':
+        return '';
+      default:
+        return columnId;
+    }
+  };
+
   return {
     getCustomerColumnLabel,
     getUserColumnLabel,
     getDeviceColumnLabel,
     getTenantColumnLabel,
     getDeviceProfileColumnLabel,
+    getDashboardColumnLabel,
+    getDeviceSnapshotsColumnLabel,
   };
 }
 
@@ -224,7 +259,9 @@ export const tenantColumns: ColumnDefinition<Tenant>[] = [
 
 export const deviceTelemetryColumns: ColumnDefinition<DeviceSnapshot>[] = [
   { id: 'name', numeric: false, disablePadding: false },
+  { id: 'camera', numeric: false, disablePadding: false },
   { id: 'timestamp', numeric: false, disablePadding: false },
+  { id: 'view-action', numeric: false, disablePadding: false, label: '' },
 ];
 
 export const deviceProfileColumns: ColumnDefinition<DeviceProfile>[] = [
@@ -232,4 +269,12 @@ export const deviceProfileColumns: ColumnDefinition<DeviceProfile>[] = [
   { id: 'description', numeric: false, disablePadding: false },
   { id: 'isDefault', numeric: false, disablePadding: false },
   { id: 'createdTime', numeric: false, disablePadding: false },
+];
+
+export const dashboardColumns: ColumnDefinition<Dashboard>[] = [
+  { id: 'title', numeric: false, disablePadding: false },
+  { id: 'customer', numeric: false, disablePadding: false },
+  { id: 'deviceProfile', numeric: false, disablePadding: false },
+  { id: 'createdTime', numeric: false, disablePadding: false },
+  { id: 'updatedTime', numeric: false, disablePadding: false },
 ];

@@ -367,9 +367,23 @@
     },
     "dashboards": {
       "title": "Dashboards",
+      "dashboardTitle": "Dashboard Name",
+      "hasCamera": "Has Camera?",
+      "lastTelemetry": "Last Telemetry",
       "subtitle": "Data visualization and analytics",
       "addDashboard": "Add Dashboard",
       "editDashboard": "Edit Dashboard",
+      "deleteDashboard": "Delete Dashboard",
+      "viewDashboard": "View Dashboard",
+      "searchDashboards": "Search dashboards...",
+      "selected": "selected",
+      "noDashboardsFound": "No dashboards found",
+      "noDashboardFound": "Dashboard not found",
+      "noTelemetryData": "No telemetry data available",
+      "deleteSelectedDashboards": "Delete Selected Dashboards",
+      "deleteSelectedConfirmMessage": "Are you sure you want to delete {{count}} dashboards? This action cannot be undone.",
+      "dashboardsDeleted": "{{count}} dashboards have been deleted",
+      "comingSoon": "Device dashboard page will be displayed here",
       "dashboardAdded": "Dashboard \"{{name}}\" has been added successfully",
       "dashboardUpdated": "Dashboard \"{{name}}\" has been updated successfully",
       "dashboardDeleted": "Dashboard \"{{name}}\" has been deleted",
@@ -378,10 +392,13 @@
       "deleteError": "Failed to delete dashboard",
       "saveError": "Failed to save dashboard",
       "description": "Description",
+      "oneCustomerAssigned": "At least one customer must be assigned",
+      "maxCustomerAssigned": "No more than 10 customers can be assigned",
       "addDashboardForm": {
         "titleHelperText": "Dashboard title (required)",
-        "descriptionHelperText": "Dashboard description (required)",
-        "requiredInformation": "Required Information"
+        "descriptionHelperText": "Dashboard description (optional)",
+        "requiredInformation": "Required Information",
+        "customerHelperText": "Customer assignment (required)"
       }
     },
     "auditLogs": {

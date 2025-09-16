@@ -1,14 +1,5 @@
 import React, { useCallback, useState, useEffect, useMemo } from 'react';
-import {
-  Typography,
-  Box,
-  Paper,
-  Table,
-  TableContainer,
-  TablePagination,
-  Menu,
-  MenuItem,
-} from '@mui/material';
+import { Typography, Box, Paper, Table, TableContainer, Menu, MenuItem } from '@mui/material';
 import {
   Visibility as ViewIcon,
   PersonAdd as AssignIcon,
@@ -23,7 +14,15 @@ import { AddDeviceModal } from '../components/devices/AddDeviceModal';
 import { AssignCustomerModal } from '../components/devices/AssignCustomerModal';
 import { ErrorBoundary } from '../components/common/ErrorBoundary';
 import { ConfirmationDialog } from '../components/common/ConfirmationDialog';
-import { DataTableToolbar, DataTableHead, DataTableBody, deviceColumns, useTableColumnLabels, createDeviceCellRenderer, type FilterDefinition } from '../components/common/DataTable';
+import {
+  DataTableToolbar,
+  DataTableHead,
+  DataTableBody,
+  deviceColumns,
+  useTableColumnLabels,
+  createDeviceCellRenderer,
+  type FilterDefinition,
+} from '../components/common/DataTable';
 import { useNotification } from '../hooks/useNotification';
 import { useAppSelector } from '../store';
 import {
@@ -36,6 +35,7 @@ import {
 } from '../store/api';
 import type { Device } from '../types/device';
 import { useRoleUtils } from '../hooks/useRole';
+import { DataTablePagination } from '../components/common/DataTable/DataTablePagination';
 
 export const DevicesPage: React.FC = () => {
   const { t } = useTranslation();
@@ -43,7 +43,7 @@ export const DevicesPage: React.FC = () => {
   const { getDeviceColumnLabel } = useTableColumnLabels();
   const customers = useAppSelector((state) => state.customers.customers);
   const [searchParams, setSearchParams] = useSearchParams();
-  
+
   const [selectedDevice, setSelectedDevice] = useState<Device | null>(null);
   const [modalOpen, setModalOpen] = useState(false);
   const [addModalOpen, setAddModalOpen] = useState(false);
@@ -113,8 +113,10 @@ export const DevicesPage: React.FC = () => {
     page: page + 1, // API uses 1-based pagination
     limit: rowsPerPage,
     textSearch: debouncedSearchTerm || undefined,
-    customerId: debouncedCustomerFilter 
-      ? (debouncedCustomerFilter === 'unassigned' ? null : debouncedCustomerFilter)
+    customerId: debouncedCustomerFilter
+      ? debouncedCustomerFilter === 'unassigned'
+        ? null
+        : debouncedCustomerFilter
       : undefined,
   });
 
@@ -305,7 +307,15 @@ export const DevicesPage: React.FC = () => {
   }, []);
 
   const handleEditDeviceSave = useCallback(
-    async (deviceData: { id: string; name: string; label?: string | null; type?: string | null; deviceProfileId?: string; customerId?: string | null; additionalInfo?: string | null }) => {
+    async (deviceData: {
+      id: string;
+      name: string;
+      label?: string | null;
+      type?: string | null;
+      deviceProfileId?: string;
+      customerId?: string | null;
+      additionalInfo?: string | null;
+    }) => {
       try {
         // Convert the data to match SaveDeviceRequest interface (preserve null values for API)
         const updateData = {
@@ -317,15 +327,15 @@ export const DevicesPage: React.FC = () => {
           customerId: deviceData.customerId,
           additionalInfo: deviceData.additionalInfo,
         };
-        
+
         const result = await updateDeviceMutation(updateData).unwrap();
         showSuccess(t('pages.devices.deviceUpdated', { name: result.name }));
-        
+
         // Update the selectedDevice state with the new data to refresh the details modal
         if (selectedDevice && selectedDevice.id === result.id) {
           setSelectedDevice(result);
         }
-        
+
         refetchDevices();
       } catch (error) {
         console.error('Failed to update device:', error);
@@ -396,20 +406,26 @@ export const DevicesPage: React.FC = () => {
   const showCheckbox = isTenantAdmin();
 
   // Fetch tenant customers for TENANT_ADMIN users
-  const { data: tenantCustomers } = useGetTenantCustomersQuery({
-    page: 1,
-    limit: 100
-  }, {
-    skip: !canManageCustomers, // Only fetch if user can manage customers
-  });
+  const { data: tenantCustomers } = useGetTenantCustomersQuery(
+    {
+      page: 1,
+      limit: 100,
+    },
+    {
+      skip: !canManageCustomers, // Only fetch if user can manage customers
+    },
+  );
 
   // Fetch device profiles for users with appropriate permissions
-  const { data: deviceProfiles } = useGetDeviceProfileInfosQuery({
-    page: 1,
-    limit: 100
-  }, {
-    skip: !(isTenantAdmin() || isCustomerUser()), // Only fetch if user is TENANT_ADMIN or CUSTOMER_USER
-  });
+  const { data: deviceProfiles } = useGetDeviceProfileInfosQuery(
+    {
+      page: 1,
+      limit: 100,
+    },
+    {
+      skip: !(isTenantAdmin() || isCustomerUser()), // Only fetch if user is TENANT_ADMIN or CUSTOMER_USER
+    },
+  );
 
   // Create dropdown data for device profiles
   // Use device profiles API data, fallback to hydrated device data
@@ -452,7 +468,7 @@ export const DevicesPage: React.FC = () => {
           title: customer.title,
         });
       });
-    } 
+    }
     // Always add/override with hydrated customer data from current devices
     devices.forEach((device) => {
       if (device.customer) {
@@ -495,9 +511,9 @@ export const DevicesPage: React.FC = () => {
   }, [selectedRowId, devices]);
 
   // Create cell renderer for device table
-  const renderDeviceCell = useMemo(() => 
-    createDeviceCellRenderer(getDeviceProfileName, getCustomerTitle, formatTimestamp),
-    [getDeviceProfileName, getCustomerTitle, formatTimestamp]
+  const renderDeviceCell = useMemo(
+    () => createDeviceCellRenderer(getDeviceProfileName, getCustomerTitle, formatTimestamp),
+    [getDeviceProfileName, getCustomerTitle, formatTimestamp],
   );
 
   return (
@@ -553,7 +569,7 @@ export const DevicesPage: React.FC = () => {
               />
             </Table>
           </TableContainer>
-          <TablePagination
+          <DataTablePagination
             rowsPerPageOptions={[5, 10, 25, 50]}
             component="div"
             count={totalElements}
@@ -561,8 +577,6 @@ export const DevicesPage: React.FC = () => {
             page={page}
             onPageChange={handleChangePage}
             onRowsPerPageChange={handleChangeRowsPerPage}
-            labelRowsPerPage={t('pagination.rowsPerPage')}
-            labelDisplayedRows={({ from, to, count }) => t('pagination.displayedRows', { from, to, count })}
           />
         </Paper>
 

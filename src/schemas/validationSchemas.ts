@@ -104,8 +104,11 @@ export const TenantFormSchema = z.object({
 
 export const DashboardFormSchema = z.object({
   title: requiredString(1, 255, 'Title is required'),
-  description: optionalString(500),
-  assignedCustomers: z.array(z.string()).optional(),
+  description: optionalString(320),
+  assignedCustomers: z
+    .array(z.string())
+    .min(1, 'At least one customer must be assigned')
+    .max(10, 'No more than 10 customers can be assigned'),
   deviceProfileId: requiredString(1, 255, 'Device profile is required'),
 });
 

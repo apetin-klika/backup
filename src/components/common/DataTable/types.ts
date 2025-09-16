@@ -1,3 +1,6 @@
+import type { SxProps } from '@mui/material';
+import type { Theme } from '@mui/system';
+
 export interface FilterOption {
   id: string;
   title: string;
@@ -36,6 +39,7 @@ export interface DataTableToolbarConfig {
   filters?: FilterDefinition[];
   actions?: ActionDefinition[];
   showAddButton?: boolean;
+  searchBarSx?: SxProps<Theme>;
 }
 
 export interface DataTableToolbarProps extends DataTableToolbarConfig {}

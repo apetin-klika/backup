@@ -1,5 +1,6 @@
 import React from 'react';
-import { Box, Typography, Chip } from '@mui/material';
+import { Box, Typography, Chip, IconButton } from '@mui/material';
+import { Visibility as VisibilityIcon } from '@mui/icons-material';
 import type { ColumnDefinition } from './types';
 import type { Device } from '../../../types/device';
 import type { Customer } from '../../../types/customer';
@@ -159,13 +160,19 @@ export const createTenantCellRenderer = (
   };
 };
 
-export const createTelemetryCellRenderer = () => {
+export const createTelemetryCellRenderer = (handleViewAction: (deviceId: string) => void) => {
   return (item: DeviceSnapshot, column: ColumnDefinition<DeviceSnapshot>): React.ReactNode => {
     switch (column.id) {
       case 'name':
         return item.name || '—';
       case 'timestamp':
         return item.timestamp || '-';
+      case 'view-action':
+        return (
+          <IconButton size="small" onClick={() => handleViewAction(item.id)}>
+            <VisibilityIcon />
+          </IconButton>
+        );
       default:
         return String(item[column.id as keyof DeviceSnapshot] || '—');
     }

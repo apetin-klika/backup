@@ -36,7 +36,7 @@ export const deviceProfilesApi = baseApi.injectEndpoints({
         const searchParams = new URLSearchParams();
 
         const page = params.page ?? 1;
-        const limit = params.limit ?? 10;
+        const limit = params.limit ?? 100;
 
         searchParams.append('page', page.toString());
         searchParams.append('limit', limit.toString());

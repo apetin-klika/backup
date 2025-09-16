@@ -1,21 +1,33 @@
-import React, { useState, useMemo } from 'react';
-import { Paper, TableContainer, TablePagination } from '@mui/material';
+import React, { useState, useMemo, useCallback } from 'react';
+import { useTranslation } from 'react-i18next';
+import { useNavigate, useParams } from 'react-router-dom';
+import { Paper, Table, TableContainer } from '@mui/material';
 import { DataTableToolbar, DataTableHead, DataTableBody } from '../../components/common/DataTable';
 import type { DeviceSnapshot } from './map/utils';
-import { deviceTelemetryColumns } from '../common/DataTable/columnConfigs';
+import { deviceTelemetryColumns, useTableColumnLabels } from '../common/DataTable/columnConfigs';
 import { createTelemetryCellRenderer } from '../common/DataTable/cellRenderers';
+import { DataTablePagination } from '../common/DataTable/DataTablePagination';
 
 interface DeviceSnapshotsTableProps {
   data: DeviceSnapshot[];
 }
 
 export const DeviceSnapshotsTable: React.FC<DeviceSnapshotsTableProps> = ({ data }) => {
+  const { t } = useTranslation();
+  const navigate = useNavigate();
+  const { id: dashboardId } = useParams<{ id: string }>();
+  const { getDeviceSnapshotsColumnLabel } = useTableColumnLabels();
   const [searchTerm, setSearchTerm] = useState('');
   const [page, setPage] = useState(0);
   const [rowsPerPage, setRowsPerPage] = useState(10);
 
   const filteredDevices = useMemo(
-    () => data.filter((d) => d.name?.toLowerCase().includes(searchTerm.toLowerCase())),
+    () =>
+      data.filter(
+        (d) =>
+          d.name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+          (d.timestamp as string | undefined)?.toLowerCase().includes(searchTerm.toLowerCase()),
+      ),
     [data, searchTerm],
   );
 
@@ -30,26 +42,36 @@ export const DeviceSnapshotsTable: React.FC<DeviceSnapshotsTableProps> = ({ data
     setPage(0);
   };
 
-  const renderDeviceSnapshotCell = useMemo(() => createTelemetryCellRenderer(), []);
+  const handleViewAction = useCallback(
+    (deviceId: string) => {
+      if (deviceId) {
+        navigate(`/dashboards/${dashboardId}/device/${deviceId}`);
+      }
+    },
+    [navigate, dashboardId],
+  );
+
+  const renderDeviceSnapshotCell = useMemo(() => createTelemetryCellRenderer(handleViewAction), [handleViewAction]);
 
   return (
     <Paper>
       <DataTableToolbar
-        searchPlaceholder="Search by device name"
+        searchPlaceholder={t('pages.devices.searchDevices')}
         searchTerm={searchTerm}
         onSearchChange={setSearchTerm}
         showAddButton={false}
+        searchBarSx={{ width: '100%' }}
       />
       <TableContainer>
-        <table style={{ width: '100%' }}>
-          <DataTableHead
+        <Table style={{ width: '100%' }} size="small">
+          <DataTableHead<DeviceSnapshot>
             columns={deviceTelemetryColumns}
             rowCount={paginatedDevices.length}
             showCheckbox={false}
             showActions={false}
-            getColumnLabel={(col) => col}
+            getColumnLabel={getDeviceSnapshotsColumnLabel}
           />
-          <DataTableBody
+          <DataTableBody<DeviceSnapshot>
             data={paginatedDevices}
             columns={deviceTelemetryColumns}
             showCheckbox={false}
@@ -58,11 +80,11 @@ export const DeviceSnapshotsTable: React.FC<DeviceSnapshotsTableProps> = ({ data
             showActions={false}
             isLoading={false}
             isError={false}
-            noDataText="No devices found"
+            noDataText={t('pages.devices.noDevicesFound')}
           />
-        </table>
+        </Table>
       </TableContainer>
-      <TablePagination
+      <DataTablePagination
         rowsPerPageOptions={[5, 10, 25]}
         component="div"
         count={filteredDevices.length}

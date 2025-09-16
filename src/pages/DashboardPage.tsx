@@ -6,8 +6,10 @@ import DeviceMap from '../components/devices/map/DeviceMap';
 import { useLazyGetLatestTelemetryForDevicesQuery } from '../store/api/telemetryApi';
 import DeviceSnapshotsTable from '../components/devices/DeviceSnapshotsTable';
 import { getDeviceSnapshot } from '../components/devices/map/utils';
+import { useTranslation } from 'react-i18next';
 
 const DashboardDetailsPage: React.FC = () => {
+  const { t } = useTranslation();
   const { id } = useParams<{ id: string }>();
   const { data: dashboard, isLoading: dashboardLoading } = useGetDashboardByIdQuery(id!);
 
@@ -33,7 +35,7 @@ const DashboardDetailsPage: React.FC = () => {
   return (
     <Box sx={{ p: 2 }}>
       {dashboardLoading ? (
-        <Typography>Loading...</Typography>
+        <Typography>{t('common.loading')}...</Typography>
       ) : dashboard ? (
         <>
           <Typography variant="h5" gutterBottom>
@@ -55,12 +57,12 @@ const DashboardDetailsPage: React.FC = () => {
                 </Grid>
               </Grid>
             ) : (
-              <Typography color="error">No telemetry data found</Typography>
+              <Typography color="error">{t('pages.dashboards.noTelemetryData')}</Typography>
             )}
           </Box>
         </>
       ) : (
-        <Typography color="error">Dashboard not found</Typography>
+        <Typography color="error">{t('pages.dashboards.noDashboardFound')}</Typography>
       )}
     </Box>
   );

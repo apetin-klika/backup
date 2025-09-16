@@ -3,7 +3,6 @@
 //   return null;
 // };
 
-
 // Original full implementation commented out below for reference
 
 import React, { useState, useCallback, useEffect, useMemo } from 'react';
@@ -13,21 +12,14 @@ import {
   Paper,
   Table,
   TableContainer,
-  TablePagination,
   Menu,
   MenuItem,
   ListItemIcon,
   ListItemText,
 } from '@mui/material';
-import {
-  Visibility as VisibilityIcon,
-  Delete as DeleteIcon,
-} from '@mui/icons-material';
+import { Visibility as VisibilityIcon, Delete as DeleteIcon } from '@mui/icons-material';
 import { useTranslation } from 'react-i18next';
-import {
-  useGetDeviceProfilesQuery,
-  useDeleteDeviceProfileMutation
-} from '../store/api/deviceProfilesApi';
+import { useGetDeviceProfilesQuery, useDeleteDeviceProfileMutation } from '../store/api/deviceProfilesApi';
 import type { DeviceProfile } from '../types/deviceProfile';
 import { useNotification } from '../hooks/useNotification';
 import { useApiErrorNotification } from '../hooks/useApiErrorNotification';
@@ -45,6 +37,7 @@ import {
 import { DeviceProfileDetailsModal } from '../components/deviceProfiles/DeviceProfileDetailsModal';
 import { AddDeviceProfileModal } from '../components/deviceProfiles/AddDeviceProfileModal';
 import { EditDeviceProfileModal } from '../components/deviceProfiles/EditDeviceProfileModal';
+import { DataTablePagination } from '../components/common/DataTable/DataTablePagination';
 
 export const DeviceProfilesPage: React.FC = () => {
   const { t } = useTranslation();
@@ -237,19 +230,23 @@ export const DeviceProfilesPage: React.FC = () => {
       }
     }
     setDeleteConfirmOpen(false);
-  }, [deviceProfileToDelete, showSuccess, handleDeviceProfileError, deleteDeviceProfileMutation, t, refetchDeviceProfiles]);
+  }, [
+    deviceProfileToDelete,
+    showSuccess,
+    handleDeviceProfileError,
+    deleteDeviceProfileMutation,
+    t,
+    refetchDeviceProfiles,
+  ]);
 
   const handleDeleteCancel = useCallback(() => {
     setDeleteConfirmOpen(false);
     setDeviceProfileToDelete(null);
   }, []);
 
-  const handleAddDeviceProfileSuccess = useCallback(
-    async () => {
-      refetchDeviceProfiles();
-    },
-    [refetchDeviceProfiles],
-  );
+  const handleAddDeviceProfileSuccess = useCallback(async () => {
+    refetchDeviceProfiles();
+  }, [refetchDeviceProfiles]);
 
   const handleEditDeviceProfileSave = useCallback(
     (updatedDeviceProfile: DeviceProfile) => {
@@ -267,7 +264,7 @@ export const DeviceProfilesPage: React.FC = () => {
       if (selectedDeviceProfile?.id === updatedDeviceProfile.id) {
         setSelectedDeviceProfile(updatedDeviceProfile);
       }
-    
+
       setEditModalOpen(false);
       refetchDeviceProfiles();
     },
@@ -276,20 +273,23 @@ export const DeviceProfilesPage: React.FC = () => {
 
   // #endregion Event handlers
 
-  const formatTimestamp = useCallback((timestamp: string) => {
-    try {
-      if (typeof timestamp === 'string') {
-        return new Date(timestamp).toLocaleDateString();
+  const formatTimestamp = useCallback(
+    (timestamp: string) => {
+      try {
+        if (typeof timestamp === 'string') {
+          return new Date(timestamp).toLocaleDateString();
+        }
+        // Handle legacy timestamp format with seconds field
+        if (typeof timestamp === 'object' && timestamp !== null && 'seconds' in timestamp) {
+          return new Date((timestamp as any).seconds * 1000).toLocaleDateString();
+        }
+        return t('common.unknown');
+      } catch (error) {
+        return t('common.unknown');
       }
-      // Handle legacy timestamp format with seconds field
-      if (typeof timestamp === 'object' && timestamp !== null && 'seconds' in timestamp) {
-        return new Date((timestamp as any).seconds * 1000).toLocaleDateString();
-      }
-      return t('common.unknown');
-    } catch (error) {
-      return t('common.unknown');
-    }
-  }, [t]);
+    },
+    [t],
+  );
 
   const handleRowClick = useCallback(
     (_event: React.MouseEvent<unknown>, deviceProfile: DeviceProfile) => {
@@ -352,15 +352,15 @@ export const DeviceProfilesPage: React.FC = () => {
                 showActions={true}
                 isLoading={deviceProfilesLoading}
                 isError={!!deviceProfilesError}
-                noDataText={searchTerm
-                  ? t('pages.deviceProfiles.noSearchResults')
-                  : t('pages.deviceProfiles.noDeviceProfiles')}
+                noDataText={
+                  searchTerm ? t('pages.deviceProfiles.noSearchResults') : t('pages.deviceProfiles.noDeviceProfiles')
+                }
                 errorText={t('pages.deviceProfiles.loadError')}
                 onRowClick={handleRowClick}
               />
             </Table>
           </TableContainer>
-          <TablePagination
+          <DataTablePagination
             rowsPerPageOptions={[5, 10, 25, 50]}
             component="div"
             count={totalElements}
@@ -368,10 +368,6 @@ export const DeviceProfilesPage: React.FC = () => {
             page={page}
             onPageChange={handleChangePage}
             onRowsPerPageChange={handleChangeRowsPerPage}
-            labelRowsPerPage={t('pagination.rowsPerPage')}
-            labelDisplayedRows={({ from, to, count }) => 
-              t('pagination.displayedRows', { from, to, count: count !== -1 ? count : to })
-            }
           />
         </Paper>
 
@@ -431,7 +427,9 @@ export const DeviceProfilesPage: React.FC = () => {
           onConfirm={handleBulkDeleteConfirm}
           title={t('pages.deviceProfiles.deleteSelectedDeviceProfiles')}
           message={
-            selected.length > 0 ? t('pages.deviceProfiles.deleteSelectedConfirmMessage', { count: selected.length }) : ''
+            selected.length > 0
+              ? t('pages.deviceProfiles.deleteSelectedConfirmMessage', { count: selected.length })
+              : ''
           }
           severity="error"
         />

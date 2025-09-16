@@ -22,6 +22,7 @@ export interface Dashboard {
   assignedCustomers?: CustomerShortInfo[];
   config?: DashboardConfig;
   createdTime: number;
+  updatedTime: number;
   id: string;
   description: string;
   tenantId: string;
