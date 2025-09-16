@@ -70,9 +70,7 @@ const EditDeviceProfileModalComponent: React.FC<EditDeviceProfileModalProps> = (
 
         showSuccess(t('pages.deviceProfiles.deviceProfileUpdated', { name: result.name }));
         onSuccess?.(result);
-        console.log('after onSuccess internal');
         handleClose();
-
       } catch (error) {
         const anyError = error as any;
         if (hasProfileDataJsonValidationError(anyError)) {

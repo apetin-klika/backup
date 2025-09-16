@@ -11,7 +11,7 @@
 export function transformForCreate<T extends Record<string, any>>(
   formData: T,
   requiredFields: (keyof T)[] = []
-): Partial<T> {
+): T {
   const result: Partial<T> = {};
   
   for (const [key, value] of Object.entries(formData)) {
@@ -26,8 +26,8 @@ export function transformForCreate<T extends Record<string, any>>(
       result[fieldKey] = typeof value === 'string' ? value.trim() : value;
     }
   }
-  
-  return result;
+
+  return result as T;
 }
 
 /**

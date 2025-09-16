@@ -25,22 +25,3 @@ export interface User {
   notificationChannels?: NotificationChannel[];
   notificationPreferences?: NotificationPreferences; 
 }
-
-export interface CreateUserRequest {
-  email: string;
-  customerId?: string;
-  role: UserRole;
-  firstName: string;
-  lastName: string;
-  phone?: string;
-  preferredLanguage?: PreferredLanguage;
-}
-
-export interface UpdateUserRequest {
-  customerId?: string;
-  role?: UserRole;
-  firstName?: string;
-  lastName?: string;
-  phone?: string;
-  preferredLanguage?: PreferredLanguage;
-}

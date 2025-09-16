@@ -1,28 +1,33 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { User } from '../../types/user';
-import {
-  BaseDetailsModal,
-  ReadOnlyField,
-  FieldSection,
-  GridLayout,
-} from '../common';
+import { BaseDetailsModal, ReadOnlyField, FieldSection, GridLayout } from '../common';
 import { getRoleNameTranslated } from '../../utils/roleFormatUtils';
+import { EditUserModal } from './EditUserModal';
+import { IconButton } from '@mui/material';
+import { Edit as EditIcon } from '@mui/icons-material';
+import { useRole } from '../../hooks/useRole';
 
 interface UserDetailsModalProps {
   open: boolean;
   onClose: () => void;
+  onEdit?: (updatedUser: User) => void;
   user: User | null;
   customerName?: string;
+  availableCustomers: Array<{ id: string; title: string }>;
 }
 
 export const UserDetailsModal: React.FC<UserDetailsModalProps> = ({
   open,
   onClose,
+  onEdit,
   user,
   customerName,
+  availableCustomers,
 }) => {
   const { t } = useTranslation();
+  const { canManageUsers } = useRole();
+  const [editModalOpen, setEditModalOpen] = useState(false);
 
   if (!user) return null;
 
@@ -37,67 +42,91 @@ export const UserDetailsModal: React.FC<UserDetailsModalProps> = ({
     }
   };
 
+  const handleEditClick = () => {
+    setEditModalOpen(true);
+  };
+
+  const handleEditClose = () => {
+    setEditModalOpen(false);
+  };
+
+  const handleEditSave = (updatedUser: User) => {
+    onEdit?.(updatedUser);
+    setEditModalOpen(false);
+  };
+
   // Determine if customer field should be shown (only for CUSTOMER_USER role)
   const shouldShowCustomerField = user.role === 'CUSTOMER_USER';
 
-  return (
-    <BaseDetailsModal
-      open={open}
-      onClose={onClose}
-      title={t('modals.userDetails.title')}
+  const actions = canManageUsers && (
+    <IconButton
+      onClick={handleEditClick}
+      size="small"
+      sx={{
+        color: 'grey.500',
+        '&:hover': {
+          backgroundColor: 'grey.100',
+          color: 'primary.main',
+        },
+      }}
+      title={t('common.edit')}
     >
-      {/* Personal Information */}
-      <FieldSection title={t('modals.userDetails.personalInformation')}>
-        <GridLayout spacing={2}>
-          <ReadOnlyField 
-            label={t('modals.userDetails.firstName')} 
-            value={user.firstName}
-            variant="minimal"
-          />
-          <ReadOnlyField 
-            label={t('modals.userDetails.lastName')} 
-            value={user.lastName}
-            variant="minimal"
-          />
-        </GridLayout>
+      <EditIcon fontSize="small" />
+    </IconButton>
+  );
 
-        <GridLayout spacing={2}>
-          <ReadOnlyField
-            label={t('modals.userDetails.email')}
-            value={user.email}
-            variant="minimal"
-          />
-          <ReadOnlyField
-            label={t('modals.userDetails.phone')}
-            value={user.phone || t('common.notSpecified')}
-            variant="minimal"
-          />
-        </GridLayout>
+  return (
+    <>
+      <BaseDetailsModal open={open} onClose={onClose} title={t('modals.userDetails.title')} actions={actions}>
+        {/* Personal Information */}
+        <FieldSection title={t('modals.userDetails.personalInformation')}>
+          <GridLayout spacing={2}>
+            <ReadOnlyField label={t('modals.userDetails.firstName')} value={user.firstName} variant="minimal" />
+            <ReadOnlyField label={t('modals.userDetails.lastName')} value={user.lastName} variant="minimal" />
+          </GridLayout>
 
-        <ReadOnlyField
-          label={t('modals.userDetails.preferredLanguage')}
-          value={getLanguageName(user.preferredLanguage)}
-          variant="minimal"
-        />
-      </FieldSection>
-
-      {/* Account Information */}
-      <FieldSection title={t('modals.userDetails.accountInformation')}>
-        <GridLayout>
-          <ReadOnlyField
-            label={t('modals.userDetails.role')}
-            value={getRoleNameTranslated(user.role, t)}
-            type="chip"
-          />
-          {shouldShowCustomerField && (
+          <GridLayout spacing={2}>
+            <ReadOnlyField label={t('modals.userDetails.email')} value={user.email} variant="minimal" />
             <ReadOnlyField
-              label={t('modals.userDetails.customerName')}
-              value={customerName || t('common.unassigned')}
+              label={t('modals.userDetails.phone')}
+              value={user.phone || t('common.notSpecified')}
               variant="minimal"
             />
-          )}
-        </GridLayout>
-      </FieldSection>
-    </BaseDetailsModal>
+          </GridLayout>
+
+          <ReadOnlyField
+            label={t('modals.userDetails.preferredLanguage')}
+            value={getLanguageName(user.preferredLanguage)}
+            variant="minimal"
+          />
+        </FieldSection>
+
+        {/* Account Information */}
+        <FieldSection title={t('modals.userDetails.accountInformation')}>
+          <GridLayout>
+            <ReadOnlyField
+              label={t('modals.userDetails.role')}
+              value={getRoleNameTranslated(user.role, t)}
+              type="chip"
+            />
+            {shouldShowCustomerField && (
+              <ReadOnlyField
+                label={t('modals.userDetails.customerName')}
+                value={customerName || t('common.unassigned')}
+                variant="minimal"
+              />
+            )}
+          </GridLayout>
+        </FieldSection>
+      </BaseDetailsModal>
+
+      <EditUserModal
+        open={editModalOpen}
+        onClose={handleEditClose}
+        onSuccess={handleEditSave}
+        user={user}
+        availableCustomers={availableCustomers} // Pass actual available customers if needed
+      />
+    </>
   );
 };

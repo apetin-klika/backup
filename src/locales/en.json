@@ -364,6 +364,11 @@
         "permissionDenied": "You don't have permission to create users",
         "createError": "Failed to create user. Please try again.",
         "customerRequired": "Customer is required for Customer User role"
+      },
+      "editUserForm": {
+        "updateSuccess": "User {{name}} has been updated successfully",
+        "updateError": "Failed to update user. Please try again.",
+        "title": "Edit User"
       }
     },
     "dashboards": {

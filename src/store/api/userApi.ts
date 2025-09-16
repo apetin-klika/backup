@@ -1,13 +1,25 @@
 import { baseApi } from './baseApi';
+import type { UserRole } from '../../types/auth';
 import type {
   User,
-  CreateUserRequest,
-  UpdateUserRequest,
   NotificationChannel,
   NotificationPreferences,
   PreferredLanguage,
 } from '../../types/user';
 
+interface CreateUserRequest {
+  email: string;
+  customerId?: string;
+  role: UserRole;
+  firstName: string;
+  lastName: string;
+  phone?: string;
+  preferredLanguage?: PreferredLanguage;
+}
+
+interface UpdateUserRequest extends CreateUserRequest {
+  id: string;
+}
 
 interface UpdateUserProfileRequest {
   firstName?: string;
@@ -144,11 +156,11 @@ export const userApi = baseApi.injectEndpoints({
     }),
 
     // Update existing user
-    updateUser: builder.mutation<User, { userId: string; data: UpdateUserRequest }>({
-      query: ({ userId, data }) => ({
-        url: `/user/${userId}`,
+    updateUser: builder.mutation<User, UpdateUserRequest >({
+      query: ({ id, ...user }) => ({
+        url: `/user/${id}`,
         method: 'PUT',
-        body: data,
+        body: user,
       }),
       invalidatesTags: ['User'],
       transformResponse: (response: User) => transformUser(response),

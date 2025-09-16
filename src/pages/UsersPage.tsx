@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   Box,
@@ -374,6 +374,16 @@ export const UsersPage: React.FC = () => {
     handleMenuClose();
   };
 
+  const handleEditUser = useCallback(
+    (updatedUser: User) => {
+      if (selectedUser?.id === updatedUser.id) {
+        setSelectedUser(updatedUser);
+      }
+      refetchUsers();
+    },
+    [refetchUsers, selectedUser],
+  );
+
   const handleDeleteUser = () => {
     const user = users.find((u) => u.id === selectedRowId);
     if (user) {
@@ -520,6 +530,8 @@ export const UsersPage: React.FC = () => {
           onClose={() => setModalOpen(false)}
           user={selectedUser}
           customerName={selectedUser?.customerId ? customerMap.get(selectedUser.customerId) : undefined}
+          availableCustomers={availableCustomers}
+          onEdit={handleEditUser}
         />
 
         {/* Delete Confirmation Dialogs */}

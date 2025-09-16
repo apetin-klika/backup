@@ -363,6 +363,11 @@
         "permissionDenied": "No tiene permisos para crear usuarios",
         "createError": "Error al crear usuario. Por favor, inténtelo de nuevo.",
         "customerRequired": "El cliente es requerido para el rol de Usuario de Cliente"
+      },
+      "editUserForm": {
+        "updateSuccess": "El usuario {{name}} ha sido actualizado exitosamente",
+        "updateError": "Error al actualizar usuario. Por favor, inténtelo de nuevo.",
+        "title": "Editar Usuario"
       }
     },
     "dashboards": {

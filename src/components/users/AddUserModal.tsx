@@ -8,7 +8,7 @@ import { useCreateUserMutation } from '../../store/api';
 import { useValidationSchemas } from '../../hooks/useValidationSchemas';
 import { transformForCreate } from '../../utils/formDataTransformer';
 import type { UserFormData } from '../../hooks/useValidationSchemas';
-import type { CreateUserRequest, User } from '../../types/user';
+import type { User } from '../../types/user';
 import { useRole } from '../../hooks/useRole';
 
 interface AddUserModalProps {
@@ -87,7 +87,7 @@ const AddUserModalComponent: React.FC<AddUserModalProps> = ({
         }
 
         // Transform form data for create operation - omit empty fields except required ones
-        const userData = transformForCreate(data, requiredFields) as CreateUserRequest;
+        const userData = transformForCreate(data, requiredFields);
 
         // Wait for the API call to complete
         const createdUser = await createUser(userData).unwrap();
