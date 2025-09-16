@@ -362,7 +362,8 @@
         "preferredLanguage": "Preferred Language",
         "untitledCustomer": "Untitled Customer",
         "permissionDenied": "You don't have permission to create users",
-        "createError": "Failed to create user. Please try again."
+        "createError": "Failed to create user. Please try again.",
+        "customerRequired": "Customer is required for Customer User role"
       }
     },
     "dashboards": {
@@ -728,7 +729,9 @@
     "firstNameRequired": "First name is required",
     "lastNameRequired": "Last name is required",
     "roleRequired": "Role is required",
-    "validJson": "Must be valid JSON format"
+    "validJson": "Must be valid JSON format",
+    "tenantRequired": "Tenant is required",
+    "customerRequired": "Customer is required"
   },
   "pagination": {
     "rowsPerPage": "Rows per page:",

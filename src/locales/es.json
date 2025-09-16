@@ -361,7 +361,8 @@
         "preferredLanguage": "Idioma Preferido",
         "untitledCustomer": "Cliente Sin Título",
         "permissionDenied": "No tiene permisos para crear usuarios",
-        "createError": "Error al crear usuario. Por favor, inténtelo de nuevo."
+        "createError": "Error al crear usuario. Por favor, inténtelo de nuevo.",
+        "customerRequired": "El cliente es requerido para el rol de Usuario de Cliente"
       }
     },
     "dashboards": {
@@ -524,7 +525,10 @@
         "passwordRequired": "La nueva contraseña es requerida",
         "passwordRequirements": "La contraseña no cumple con los requisitos",
         "confirmPasswordRequired": "Por favor confirma tu contraseña",
-        "passwordMismatch": "Las contraseñas no coinciden"
+        "passwordMismatch": "Las contraseñas no coinciden",
+        "tenantRequired": "El inquilino es requerido",
+        "customerRequired": "El cliente es requerido"
+        
       },
       "buttons": {
         "sendCode": "Enviar Código",

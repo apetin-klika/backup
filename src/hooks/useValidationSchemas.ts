@@ -74,7 +74,6 @@ export const useValidationSchemas = () => {
       title: requiredString(1, 255),
       name: optionalString(255),
       email: z
-        .string()
         .email(t('validation.email'))
         .max(255, t('validation.maxLength', { max: 255 }))
         .optional()
@@ -108,19 +107,28 @@ export const useValidationSchemas = () => {
       additionalInfo: optionalString(),
     });
 
-    // User validation schema based on backend CreateUserSchema
+    // User validation schema based on backend CreateUserSchema (CUSTOMER_USER))
     const UserFormSchema = z.object({
-      email: z
+      email: z.email(t('validation.invalidEmailFormat')).max(255, t('validation.maxLength', { max: 255 })),
+      customerId: optionalString(255),
+      tenantId: optionalString(255),
+      phone: z
         .string()
-        .email(t('validation.invalidEmailFormat'))
-        .max(255, t('validation.maxLength', { max: 255 })),
-      customerId: optionalString(),
+        .max(50, t('validation.maxLength', { max: 50 }))
+        .optional()
+        .or(z.literal(''))
+        .refine((val) => {
+          if (!val || val === '') return true;
+          // E.164 format validation (international phone format)
+          return z.string().e164().safeParse(val).success;
+        }, t('validation.phoneFormat')),
+      // tenantId is set automatically based on the tenant of the TENANT_ADMIN creating the user
       role: z.enum(['SYS_ADMIN', 'TENANT_ADMIN', 'CUSTOMER_USER'], {
         message: t('validation.roleRequired'),
       }),
       firstName: requiredString(1, 255),
       lastName: requiredString(1, 255),
-      phone: z.string().optional().or(z.literal('')),
+
       preferredLanguage: z.enum(['en', 'es']).default('en'),
     });
 
@@ -212,6 +220,7 @@ export type TenantFormData = {
 export type UserFormData = {
   email: string;
   customerId?: string;
+  tenantId?: string;
   role: 'SYS_ADMIN' | 'TENANT_ADMIN' | 'CUSTOMER_USER';
   firstName: string;
   lastName: string;

@@ -360,6 +360,10 @@ export const TenantsPage: React.FC = () => {
             page={page}
             onPageChange={handleChangePage}
             onRowsPerPageChange={handleChangeRowsPerPage}
+            labelRowsPerPage={t('pagination.rowsPerPage')}
+            labelDisplayedRows={({ from, to, count }) =>
+              t('pagination.displayedRows', { from, to, count: count !== -1 ? count : to })
+            }
           />
         </Paper>
 
@@ -384,10 +388,10 @@ export const TenantsPage: React.FC = () => {
           </MenuItem>
         </Menu>
 
-        <TenantDetailsModal 
-          open={modalOpen} 
-          onClose={handleModalClose} 
-          tenant={selectedTenant} 
+        <TenantDetailsModal
+          open={modalOpen}
+          onClose={handleModalClose}
+          tenant={selectedTenant}
           onEdit={handleEditTenantSave}
         />
 

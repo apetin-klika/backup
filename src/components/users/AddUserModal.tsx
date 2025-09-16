@@ -1,4 +1,4 @@
-import React, { memo } from 'react';
+import React, { memo, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { BaseModal } from '../common/BaseModal';
 import { FormTextField, FormSelectField, FormSection } from '../common/FormField';
@@ -8,13 +8,13 @@ import { useCreateUserMutation } from '../../store/api';
 import { useValidationSchemas } from '../../hooks/useValidationSchemas';
 import { transformForCreate } from '../../utils/formDataTransformer';
 import type { UserFormData } from '../../hooks/useValidationSchemas';
-import type { CreateUserRequest } from '../../types/user';
+import type { CreateUserRequest, User } from '../../types/user';
 import { useRole } from '../../hooks/useRole';
 
 interface AddUserModalProps {
   open: boolean;
   onClose: () => void;
-  onSuccess?: () => void;
+  onSuccess?: (createdUser: User) => void;
   availableCustomers: Array<{ id: string; title: string }>;
 }
 
@@ -30,9 +30,28 @@ const AddUserModalComponent: React.FC<AddUserModalProps> = ({
   const { UserFormSchema } = useValidationSchemas();
   const [createUser, { isLoading: isSaving }] = useCreateUserMutation();
 
+  // Create custom validation schema based on current user role
+  const validationSchema = useMemo(() => {
+    if (currentUserRole === 'TENANT_ADMIN') {
+      // For TENANT_ADMIN, customize the schema to require customerId
+      return UserFormSchema.refine(
+        (data) => {
+          // Ensure customerId is provided when creating CUSTOMER_USER
+          return data.customerId && data.customerId.trim() !== '';
+        },
+        {
+          message: t('pages.users.addUserForm.customerRequired'),
+          path: ['customerId'],
+        }
+      );
+    }
+    return UserFormSchema;
+  }, [UserFormSchema, currentUserRole, t]);
+
   const defaultValues: UserFormData = {
     email: '',
     customerId: '',
+    tenantId: '',
     role: currentUserRole === 'SYS_ADMIN' ? 'TENANT_ADMIN' : 'CUSTOMER_USER',
     firstName: '',
     lastName: '',
@@ -46,19 +65,35 @@ const AddUserModalComponent: React.FC<AddUserModalProps> = ({
     reset,
     onSubmit,
   } = useEntityForm({
-    schema: UserFormSchema,
+    schema: validationSchema, // Use the custom schema
     defaultValues,
     open,
     onSubmit: async (data: UserFormData) => {
       try {
-        // Transform form data for create operation - omit empty fields except required ones
-        const userData = transformForCreate(data, ['email', 'role', 'firstName', 'lastName', 'preferredLanguage']) as CreateUserRequest;
+        // Additional validation for TENANT_ADMIN
+        if (currentUserRole === 'TENANT_ADMIN') {
+          if (!data.customerId) {
+            showError(t('pages.users.addUserForm.customerRequired'));
+            return;
+          }
+          // Ensure role is CUSTOMER_USER for TENANT_ADMIN created users
+          data.role = 'CUSTOMER_USER';
+        }
 
-        await createUser(userData).unwrap();
-        
-        showSuccess(t('pages.users.userAdded', { name: `${userData.firstName} ${userData.lastName}` }));
+        const requiredFields: (keyof UserFormData)[] = ['email', 'role', 'firstName', 'lastName', 'preferredLanguage'];
+
+        if (currentUserRole === 'TENANT_ADMIN') {
+          requiredFields.push('customerId');
+        }
+
+        // Transform form data for create operation - omit empty fields except required ones
+        const userData = transformForCreate(data, requiredFields) as CreateUserRequest;
+
+        // Wait for the API call to complete
+        const createdUser = await createUser(userData).unwrap();
+        showSuccess(t('pages.users.userAdded', { name: `${createdUser.firstName} ${createdUser.lastName}` }));
+        onSuccess?.(createdUser);
         handleClose();
-        onSuccess?.();
       } catch (error: any) {
         console.error('Failed to create user:', error);
         
@@ -146,6 +181,7 @@ const AddUserModalComponent: React.FC<AddUserModalProps> = ({
             control={control}
             options={customerOptions}
             emptyOptionLabel={t('common.unassigned')}
+            required
           />
         </FormSection>
       )}

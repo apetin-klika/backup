@@ -47,7 +47,7 @@ export const UsersPage: React.FC = () => {
   const [selected, setSelected] = useState<readonly string[]>([]);
   const [page, setPage] = useState(0);
   const [rowsPerPage, setRowsPerPage] = useState(() => {
-    const saved = localStorage.getItem('usersPageSize');
+    const saved = localStorage.getItem('usersPage-rowsPerPage');
     return saved ? parseInt(saved, 10) : 10;
   });
   const [searchTerm, setSearchTerm] = useState('');
@@ -171,7 +171,7 @@ export const UsersPage: React.FC = () => {
 
   // Memoized calculations
   const users = useMemo(() => usersData?.users || [], [usersData]);
-  const totalCount = useMemo(() => usersData?.totalElements || 0, [usersData]);
+  const totalElements = useMemo(() => usersData?.totalElements || 0, [usersData]);
 
   // Prepare customer lookup
   const customerMap = useMemo(() => {
@@ -261,7 +261,7 @@ export const UsersPage: React.FC = () => {
 
   // Save page size to localStorage
   useEffect(() => {
-    localStorage.setItem('usersPageSize', rowsPerPage.toString());
+    localStorage.setItem('usersPage-rowsPerPage', rowsPerPage.toString());
   }, [rowsPerPage]);
 
   const handleCustomerFilterChange = (customerId: string) => {
@@ -348,8 +348,10 @@ export const UsersPage: React.FC = () => {
   };
 
   const handleChangeRowsPerPage = (event: React.ChangeEvent<HTMLInputElement>) => {
-    setRowsPerPage(parseInt(event.target.value, 10));
+    const newRowsPerPage = parseInt(event.target.value, 10);
+    setRowsPerPage(newRowsPerPage);
     setPage(0);
+    localStorage.setItem('usersPage-rowsPerPage', newRowsPerPage.toString());
   };
 
   const handleMenuOpen = (event: React.MouseEvent<HTMLElement>, userId: string) => {
@@ -478,11 +480,15 @@ export const UsersPage: React.FC = () => {
           <TablePagination
             rowsPerPageOptions={[5, 10, 25, 50]}
             component="div"
-            count={totalCount}
+            count={totalElements}
             rowsPerPage={rowsPerPage}
             page={page}
             onPageChange={handleChangePage}
             onRowsPerPageChange={handleChangeRowsPerPage}
+            labelRowsPerPage={t('pagination.rowsPerPage')}
+            labelDisplayedRows={({ from, to, count }) => 
+              t('pagination.displayedRows', { from, to, count: count !== -1 ? count : to })
+            }
           />
         </Paper>
 
