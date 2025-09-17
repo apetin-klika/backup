@@ -32,9 +32,12 @@ const EditUserModalComponent: React.FC<EditUserModalProps> = ({
   const { UserFormSchema } = useValidationSchemas();
   const [updateUser, { isLoading: isUpdating }] = useUpdateUserMutation();
 
+  const requireCustomer = currentUserRole === 'TENANT_ADMIN' && user.role === 'CUSTOMER_USER';
+
   const validationSchema = useMemo(() => {
-    if (currentUserRole === 'TENANT_ADMIN') {
-      // For TENANT_ADMIN, customize the schema to require customerId
+    if (requireCustomer) {
+      // For TENANT_ADMIN if he edits CUSTOMER_USER - customize the schema to require customerId
+      // IF TENANT_ADMIN edits TENANT_ADMIN - no special rules
       return UserFormSchema.refine(
         (data) => {
           // Ensure customerId is provided when creating CUSTOMER_USER
@@ -73,19 +76,9 @@ const EditUserModalComponent: React.FC<EditUserModalProps> = ({
     open,
     onSubmit: async (data: UserFormData) => {
       try {
-        // Additional validation for TENANT_ADMIN
-        if (currentUserRole === 'TENANT_ADMIN') {
-          if (!data.customerId) {
-            showError(t('pages.users.addUserForm.customerRequired'));
-            return;
-          }
-          // Ensure role is CUSTOMER_USER for TENANT_ADMIN created users
-          data.role = 'CUSTOMER_USER';
-        }
-
         const requiredFields: (keyof UserFormData)[] = ['email', 'role', 'firstName', 'lastName', 'preferredLanguage', 'tenantId'];
 
-        if (currentUserRole === 'TENANT_ADMIN') {
+        if (requireCustomer) {
           requiredFields.push('customerId');
         }
 
@@ -137,10 +130,6 @@ const EditUserModalComponent: React.FC<EditUserModalProps> = ({
     }
   }, [open, user, reset, trigger]);
 
-  // Determine if customer field should be shown (only for CUSTOMER_USER role)
-  // Since role is determined by current user, we can derive this directly
-  const shouldShowCustomerField = currentUserRole === 'TENANT_ADMIN';
-
   const handleClose = () => {
     if (!isSubmitting && !isUpdating) {
       reset();
@@ -191,7 +180,7 @@ const EditUserModalComponent: React.FC<EditUserModalProps> = ({
         />
       </FormSection>
 
-      {shouldShowCustomerField && (
+      {requireCustomer && (
         <FormSection title={t('pages.users.addUserForm.accountInformation')} columns={2}>
           <FormSelectField
             name="customerId"
