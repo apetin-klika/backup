@@ -6,6 +6,9 @@ import {
   PersonRemove as UnassignIcon,
   VpnKey as CredentialsIcon,
   Delete as DeleteIcon,
+  Terminal as TerminalIcon,
+  Alarm as AlarmIcon,
+  Analytics as AnalyticsIcon,
 } from '@mui/icons-material';
 import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router-dom';
@@ -396,6 +399,19 @@ export const DevicesPage: React.FC = () => {
     setDeviceToUnassign(null);
   }, []);
 
+
+  const handleShowCommands = useCallback(async () => {
+    throw new Error('Function not implemented.');
+  }, []);
+
+  const handleShowAlarms = useCallback(async () => {
+    throw new Error('Function not implemented.');
+  }, []);
+
+  const handleShowTelemetry = useCallback(async () => {
+    throw new Error('Function not implemented.');
+  }, []);
+
   // #endregion Event handlers
 
   const formatTimestamp = useCallback((timestamp: { seconds: number; nanoseconds: number }) => {
@@ -516,6 +532,7 @@ export const DevicesPage: React.FC = () => {
     [getDeviceProfileName, getCustomerTitle, formatTimestamp],
   );
 
+
   return (
     <ErrorBoundary>
       <Box>
@@ -608,6 +625,26 @@ export const DevicesPage: React.FC = () => {
                     <CredentialsIcon fontSize="small" sx={{ mr: 1 }} />
                     {t('common.manageCredentials')}
                   </MenuItem>,
+
+                  // See Commands
+                  <MenuItem key="commands" onClick={handleShowCommands}>
+                    <TerminalIcon fontSize="small" sx={{ mr: 1 }} />
+                    {t('common.viewCommands')}
+                  </MenuItem>,
+
+                  // View Alarms
+                  <MenuItem key="alarms" onClick={handleShowAlarms}>
+                    <AlarmIcon fontSize="small" sx={{ mr: 1 }} />
+                    {t('common.viewAlarms')}
+                  </MenuItem>,
+
+                  // View Telemetry
+                  <MenuItem key="telemetry" onClick={handleShowTelemetry}>
+                    <AnalyticsIcon fontSize="small" sx={{ mr: 1 }} />
+                    {t('common.viewTelemetry')}
+                  </MenuItem>,
+
+
 
                   // Delete
                   <MenuItem key="delete" onClick={handleDeleteDevice} sx={{ color: 'error.main' }}>

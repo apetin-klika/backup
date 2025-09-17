@@ -160,9 +160,9 @@ const SidebarComponent: React.FC<SidebarProps> = ({ open, onClose, variant = 'pe
         {/* Always show children if they exist */}
         {hasChildren && (
           <List component="div" disablePadding sx={{
-            mr: collapsed ? 1 : 3,
-            ml: collapsed ? 1 : 3,
-            backgroundColor: 'rgba(255, 255, 255, 0.05)',
+            mr: 1,
+            ml: 1,
+            backgroundColor: 'rgba(255, 255, 255, 0.08)',
             borderRadius: 1,
           }}>
             {item.children.map((child: any) => renderNavigationItem(child, true))}

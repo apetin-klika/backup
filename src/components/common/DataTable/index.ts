@@ -10,6 +10,7 @@ export {
   deviceColumns,
   tenantColumns,
   deviceProfileColumns,
+  auditLogColumns,
 } from './columnConfigs';
 export {
   createDeviceCellRenderer,
@@ -17,6 +18,7 @@ export {
   createUserCellRenderer,
   createTenantCellRenderer,
   createDeviceProfileCellRenderer,
+  createAuditLogCellRenderer,
 } from './cellRenderers';
 export type {
   FilterOption,

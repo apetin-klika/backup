@@ -33,20 +33,14 @@ export const NAVIGATION_ITEMS: NavigationItem[] = [
     path: '/devices',
     children: [
       {
-        id: 'deviceProfiles',
-        label: 'common.deviceProfiles',
-        icon: 'DeviceHub',
-        path: '/device-profiles',
-      },
-      {
-        id: 'command',
-        label: 'common.command',
+        id: 'commands',
+        label: 'common.commands',
         icon: 'Terminal',
         path: '/command',
       },
       {
-        id: 'alarm',
-        label: 'common.alarm',
+        id: 'alarms',
+        label: 'common.alarms',
         icon: 'Alarm',
         path: '/alarm',
       },
@@ -57,6 +51,12 @@ export const NAVIGATION_ITEMS: NavigationItem[] = [
         path: '/telemetry',
       },
     ],
+  },
+  {
+    id: 'deviceProfiles',
+    label: 'common.deviceProfiles',
+    icon: 'DeviceHub',
+    path: '/device-profiles',
   },
   {
     id: 'dashboards',
@@ -87,8 +87,8 @@ export const NAVIGATION_ITEMS: NavigationItem[] = [
 // Role-based navigation mapping
 export const ROLE_NAVIGATION_ITEMS: Record<UserRole, string[]> = {
   SYS_ADMIN: ['home', 'tenants', 'users', 'widgets', 'systemSettings'],
-  TENANT_ADMIN: ['home', 'customers', 'users', 'dashboards', 'devices', 'deviceProfiles', 'command', 'alarm', 'telemetry'],
-  CUSTOMER_USER: ['home', 'dashboards', 'devices', 'command', 'alarm', 'telemetry'],
+  TENANT_ADMIN: ['home', 'customers', 'users', 'dashboards', 'devices', 'deviceProfiles', 'commands', 'alarms', 'telemetry', 'auditLogs'],
+  CUSTOMER_USER: ['home', 'dashboards', 'devices', 'commands', 'alarms', 'telemetry'],
 };
 
 export const DRAWER_WIDTH = 280;

@@ -16,3 +16,4 @@ export type { DeviceProfile, DeviceProfileCreateRequest, DeviceProfileFormData, 
 export type { Tenant } from './tenant';
 export type { Dashboard } from './dashboard';
 export type { User } from './user';
+export type { AuditLog, GetAuditLogsParams, AuditLogsResponse } from './auditLog';

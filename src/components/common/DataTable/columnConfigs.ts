@@ -5,6 +5,7 @@ import type { Device } from '../../../types/device';
 import type { User } from '../../../types/user';
 import type { Tenant } from '../../../types/tenant';
 import type { DeviceProfile } from '../../../types/deviceProfile';
+import type { AuditLog } from '../../../types/auditLog';
 import type { DeviceSnapshot } from '../../devices/map/utils';
 import type { Dashboard } from '../../../types';
 
@@ -135,6 +136,28 @@ export function useTableColumnLabels() {
     }
   };
 
+  /**
+   * Get label for audit log table columns
+   */
+  const getAuditLogColumnLabel = (columnId: string): string => {
+    switch (columnId) {
+      case 'createdTime':
+        return t('pages.auditLogs.timestamp');
+      case 'entityType':
+        return t('pages.auditLogs.entityType');
+      case 'entityName':
+        return t('pages.auditLogs.entityName');
+      case 'userName':
+        return t('pages.auditLogs.user');
+      case 'actionType':
+        return t('pages.auditLogs.actionType');
+      case 'actionStatus':
+        return t('pages.auditLogs.actionStatus');
+      default:
+        return columnId;
+    }
+  };
+
   const getDashboardColumnLabel = (columnId: string): string => {
     switch (columnId) {
       case 'title':
@@ -173,6 +196,7 @@ export function useTableColumnLabels() {
     getDeviceColumnLabel,
     getTenantColumnLabel,
     getDeviceProfileColumnLabel,
+    getAuditLogColumnLabel,
     getDashboardColumnLabel,
     getDeviceSnapshotsColumnLabel,
   };
@@ -277,4 +301,13 @@ export const dashboardColumns: ColumnDefinition<Dashboard>[] = [
   { id: 'deviceProfile', numeric: false, disablePadding: false },
   { id: 'createdTime', numeric: false, disablePadding: false },
   { id: 'updatedTime', numeric: false, disablePadding: false },
+];
+
+export const auditLogColumns: ColumnDefinition<AuditLog>[] = [
+  { id: 'createdTime', numeric: false, disablePadding: false },
+  { id: 'entityType', numeric: false, disablePadding: false },
+  { id: 'entityName', numeric: false, disablePadding: false },
+  { id: 'userName', numeric: false, disablePadding: false },
+  { id: 'actionType', numeric: false, disablePadding: false },
+  { id: 'actionStatus', numeric: false, disablePadding: false },
 ];

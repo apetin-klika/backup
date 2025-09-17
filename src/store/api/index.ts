@@ -64,3 +64,10 @@ export {
   useDeleteTenantMutation,
   type TenantInfo,
 } from './tenantApi';
+export {
+  auditLogsApi,
+  useGetAuditLogsQuery,
+  useLazyGetAuditLogsQuery,
+  useGetAuditLogQuery,
+  useLazyGetAuditLogQuery,
+} from './auditLogsApi';

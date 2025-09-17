@@ -7,6 +7,7 @@ import type { Customer } from '../../../types/customer';
 import type { User } from '../../../types/user';
 import type { Tenant } from '../../../types/tenant';
 import type { DeviceProfile } from '../../../types/deviceProfile';
+import type { AuditLog } from '../../../types/auditLog';
 import type { DeviceSnapshot } from '../../devices/map/utils';
 
 /**
@@ -202,6 +203,71 @@ export const createDeviceProfileCellRenderer = (
         return formatTimestamp(item.createdTime);
       default:
         return String(item[column.id as keyof DeviceProfile] || '—');
+    }
+  };
+};
+
+// Audit Log cell renderers
+export const createAuditLogCellRenderer = (
+  formatTimestamp: (timestamp: string) => string,
+  t: (key: string) => string,
+) => {
+  return (item: AuditLog, column: ColumnDefinition<AuditLog>): React.ReactNode => {
+    const getStatusColor = (status: string | null) => {
+      if (!status) return 'default';
+      switch (status.toLowerCase()) {
+        case 'success':
+          return 'success';
+        case 'failure':
+        case 'error':
+          return 'error';
+        case 'pending':
+        case 'in_progress':
+          return 'warning';
+        default:
+          return 'default';
+      }
+    };
+
+    switch (column.id) {
+      case 'createdTime':
+        return formatTimestamp(item.createdTime);
+      case 'entityType':
+        return item.entityType ? (
+          <Chip label={item.entityType} size="small" variant="outlined" sx={{ textTransform: 'capitalize' }} />
+        ) : (
+          '—'
+        );
+      case 'entityName':
+        return (
+          <Box>
+            <Typography variant="body2" sx={{ fontWeight: 500 }}>
+              {item.entityName || t('common.notSpecified')}
+            </Typography>
+          </Box>
+        );
+      case 'userName':
+        return item.userName || t('common.notSpecified');
+      case 'actionType':
+        return item.actionType ? (
+          <Chip label={item.actionType} size="small" variant="outlined" />
+        ) : (
+          '—'
+        );
+      case 'actionStatus':
+        return item.actionStatus ? (
+          <Chip 
+            label={item.actionStatus} 
+            size="small" 
+            color={getStatusColor(item.actionStatus) as any}
+            variant="outlined"
+            sx={{ textTransform: 'capitalize' }}
+          />
+        ) : (
+          '—'
+        );
+      default:
+        return String(item[column.id as keyof AuditLog] || '—');
     }
   };
 };
