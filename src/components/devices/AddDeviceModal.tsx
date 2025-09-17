@@ -59,9 +59,7 @@ const AddDeviceModalComponent: React.FC<AddDeviceModalProps> = ({
         showSuccess(t('pages.devices.deviceAdded', { name: deviceData.name }));
         handleClose();
         onSuccess?.();
-      } catch (error: any) {
-        console.error('Failed to save device:', error);
-        
+      } catch (error: any) {        
         if (error?.status === 400 && error?.data?.message) {
           showError(error.data.message);
         } else if (error?.status === 403) {

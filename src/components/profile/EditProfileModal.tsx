@@ -165,7 +165,6 @@ export const EditProfileModal: React.FC<EditProfileModalProps> = ({ open, onClos
       notification.showSuccess(t('profile.edit.success'));
       onClose();
     } catch (error) {
-      console.error('Failed to update profile:', error);
       notification.showError(t('profile.edit.error'));
     }
   };

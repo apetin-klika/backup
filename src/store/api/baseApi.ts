@@ -3,28 +3,12 @@ import type { BaseQueryFn, FetchArgs, FetchBaseQueryError } from '@reduxjs/toolk
 import { AuthService } from '../../services/authService';
 import { envVarsLoader } from '../../utils/env-var-loader';
 
-// Cache for 403 errors to prevent repeated requests
-const forbiddenCache = new Set<string>();
-
 // Custom base query that handles auth token refresh and errors
 const baseQueryWithAuth: BaseQueryFn<string | FetchArgs, unknown, FetchBaseQueryError> = async (
   args,
   api,
   extraOptions,
 ) => {
-  const url = typeof args === 'string' ? args : args.url;
-
-  // Check if this URL has previously returned 403 and skip the request
-  if (forbiddenCache.has(url)) {
-    console.warn(`Skipping request to ${url} - previously returned 403`);
-    return {
-      error: {
-        status: 403,
-        data: { message: 'Access forbidden - cached response' },
-      } as FetchBaseQueryError,
-    };
-  }
-
   const baseQuery = fetchBaseQuery({
     baseUrl: envVarsLoader().apiEndpoint,
     prepareHeaders: async (headers) => {
@@ -47,12 +31,6 @@ const baseQueryWithAuth: BaseQueryFn<string | FetchArgs, unknown, FetchBaseQuery
   });
 
   let result = await baseQuery(args, api, extraOptions);
-
-  // If we get a 403, cache it to prevent future requests
-  if (result.error && result.error.status === 403) {
-    forbiddenCache.add(url);
-    console.warn(`Request to ${url} returned 403 - adding to forbidden cache`);
-  }
 
   // If we get a 401 Unauthorized, the token might be expired or invalid
   // Note: 403 Forbidden means "authenticated but not authorized" - don't clear cache for that
