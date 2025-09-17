@@ -69,9 +69,9 @@ const baseQueryWithRetry = retry(
   async (args, api, extraOptions) => {
     const result = await baseQueryWithAuth(args, api, extraOptions);
 
-    // Don't retry 403 errors - throw to stop retries
-    if (result.error?.status === 403) {
-      throw result;
+    // Don't retry 403 and 409 errors
+    if (result.error?.status === 403 || result.error?.status === 409) {
+      retry.fail(result.error, result.meta)
     }
 
     return result;
