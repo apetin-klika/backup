@@ -19,6 +19,7 @@ import {
   CheckCircle as CheckCircleIcon,
   Cancel as CancelIcon,
 } from '@mui/icons-material';
+import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../hooks/useAuth';
 
 interface NewPasswordModalProps {
@@ -34,6 +35,7 @@ interface PasswordValidation {
 }
 
 export const NewPasswordModal: React.FC<NewPasswordModalProps> = ({ open }) => {
+  const { t } = useTranslation();
   const { confirmNewPassword, isLoading, error, clearError } = useAuth();
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
@@ -73,15 +75,15 @@ export const NewPasswordModal: React.FC<NewPasswordModalProps> = ({ open }) => {
     const errors: string[] = [];
 
     if (!newPassword) {
-      errors.push('New password is required');
+      errors.push(t('auth.newPasswordModal.validation.passwordRequired'));
     } else if (!isPasswordValid) {
-      errors.push('Password does not meet requirements');
+      errors.push(t('auth.newPasswordModal.validation.passwordRequirements'));
     }
 
     if (!confirmPassword) {
-      errors.push('Please confirm your password');
+      errors.push(t('auth.newPasswordModal.validation.confirmPasswordRequired'));
     } else if (!passwordsMatch) {
-      errors.push('Passwords do not match');
+      errors.push(t('auth.newPasswordModal.validation.passwordMismatch'));
     }
 
     setValidationErrors(errors);
@@ -160,13 +162,13 @@ export const NewPasswordModal: React.FC<NewPasswordModalProps> = ({ open }) => {
           pb: 1,
         }}
       >
-        Set New Password
+        {t('auth.newPasswordModal.title')}
       </DialogTitle>
 
       <form onSubmit={handleSubmit}>
         <DialogContent sx={{ pt: 2 }}>
           <Typography variant="body2" color="text.secondary" sx={{ mb: 3 }}>
-            Your temporary password has expired. Please set a new permanent password to continue.
+            {t('auth.newPasswordModal.description')}
           </Typography>
 
           {error && (
@@ -186,7 +188,7 @@ export const NewPasswordModal: React.FC<NewPasswordModalProps> = ({ open }) => {
           )}
 
           <TextField
-            label="New Password"
+            label={t('auth.newPasswordModal.newPassword')}
             type={showNewPassword ? 'text' : 'password'}
             value={newPassword}
             onChange={handleNewPasswordChange}
@@ -207,7 +209,7 @@ export const NewPasswordModal: React.FC<NewPasswordModalProps> = ({ open }) => {
             <Box sx={{ mt: 2, mb: 2 }}>
               <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 1 }}>
                 <Typography variant="body2" color="text.secondary">
-                  Password Strength:
+                  {t('auth.newPasswordModal.passwordStrength.label')}
                 </Typography>
                 <LinearProgress
                   variant="determinate"
@@ -218,17 +220,17 @@ export const NewPasswordModal: React.FC<NewPasswordModalProps> = ({ open }) => {
               </Box>
 
               <Box sx={{ pl: 2 }}>
-                <ValidationItem isValid={validation.minLength} text="At least 8 characters" />
-                <ValidationItem isValid={validation.hasUppercase} text="At least one uppercase letter" />
-                <ValidationItem isValid={validation.hasLowercase} text="At least one lowercase letter" />
-                <ValidationItem isValid={validation.hasNumber} text="At least one number" />
-                <ValidationItem isValid={validation.hasSpecialChar} text="At least one special character" />
+                <ValidationItem isValid={validation.minLength} text={t('auth.newPasswordModal.passwordRequirements.minLength')} />
+                <ValidationItem isValid={validation.hasUppercase} text={t('auth.newPasswordModal.passwordRequirements.uppercase')} />
+                <ValidationItem isValid={validation.hasLowercase} text={t('auth.newPasswordModal.passwordRequirements.lowercase')} />
+                <ValidationItem isValid={validation.hasNumber} text={t('auth.newPasswordModal.passwordRequirements.number')} />
+                <ValidationItem isValid={validation.hasSpecialChar} text={t('auth.newPasswordModal.passwordRequirements.specialChar')} />
               </Box>
             </Box>
           )}
 
           <TextField
-            label="Confirm New Password"
+            label={t('auth.newPasswordModal.confirmPassword')}
             type={showConfirmPassword ? 'text' : 'password'}
             value={confirmPassword}
             onChange={handleConfirmPasswordChange}
@@ -237,7 +239,7 @@ export const NewPasswordModal: React.FC<NewPasswordModalProps> = ({ open }) => {
             margin="normal"
             autoComplete="new-password"
             error={confirmPassword.length > 0 && !passwordsMatch}
-            helperText={confirmPassword.length > 0 && !passwordsMatch ? 'Passwords do not match' : ''}
+            helperText={confirmPassword.length > 0 && !passwordsMatch ? t('auth.newPasswordModal.validation.passwordMismatch') : ''}
             InputProps={{
               endAdornment: (
                 <IconButton onClick={() => setShowConfirmPassword(!showConfirmPassword)} edge="end" size="small">
@@ -258,7 +260,7 @@ export const NewPasswordModal: React.FC<NewPasswordModalProps> = ({ open }) => {
               minWidth: 140,
             }}
           >
-            {isLoading ? <CircularProgress size={20} color="inherit" /> : 'Set Password'}
+            {isLoading ? <CircularProgress size={20} color="inherit" /> : t('auth.newPasswordModal.setPassword')}
           </Button>
         </DialogActions>
       </form>

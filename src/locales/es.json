@@ -556,6 +556,29 @@
         "specialChar": "Al menos un carácter especial"
       }
     },
+    "newPasswordModal": {
+      "title": "Establecer Nueva Contraseña",
+      "description": "Tu contraseña temporal ha expirado. Por favor establece una nueva contraseña permanente para continuar.",
+      "newPassword": "Nueva Contraseña",
+      "confirmPassword": "Confirmar Nueva Contraseña",
+      "setPassword": "Establecer Contraseña",
+      "validation": {
+        "passwordRequired": "La nueva contraseña es requerida",
+        "passwordRequirements": "La contraseña no cumple con los requisitos",
+        "confirmPasswordRequired": "Por favor confirma tu contraseña",
+        "passwordMismatch": "Las contraseñas no coinciden"
+      },
+      "passwordStrength": {
+        "label": "Fortaleza de la Contraseña:"
+      },
+      "passwordRequirements": {
+        "minLength": "Al menos 8 caracteres",
+        "uppercase": "Al menos una letra mayúscula",
+        "lowercase": "Al menos una letra minúscula",
+        "number": "Al menos un número",
+        "specialChar": "Al menos un carácter especial"
+      }
+    },
     "otpInput": {
       "resendCode": "Reenviar Código",
       "codeSent": "Código Enviado"

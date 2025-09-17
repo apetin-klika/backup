@@ -555,6 +555,29 @@
         "specialChar": "At least one special character"
       }
     },
+    "newPasswordModal": {
+      "title": "Set New Password",
+      "description": "Your temporary password has expired. Please set a new permanent password to continue.",
+      "newPassword": "New Password",
+      "confirmPassword": "Confirm New Password",
+      "setPassword": "Set Password",
+      "validation": {
+        "passwordRequired": "New password is required",
+        "passwordRequirements": "Password does not meet requirements",
+        "confirmPasswordRequired": "Please confirm your password",
+        "passwordMismatch": "Passwords do not match"
+      },
+      "passwordStrength": {
+        "label": "Password Strength:"
+      },
+      "passwordRequirements": {
+        "minLength": "At least 8 characters",
+        "uppercase": "At least one uppercase letter",
+        "lowercase": "At least one lowercase letter",
+        "number": "At least one number",
+        "specialChar": "At least one special character"
+      }
+    },
     "otpInput": {
       "resendCode": "Resend Code",
       "codeSent": "Code Sent"
