@@ -3,10 +3,10 @@ import {
   AppBar,
   Toolbar,
   IconButton,
-  Typography,
   Box,
   Menu,
   MenuItem,
+  Typography,
   Breadcrumbs,
   Link,
   useTheme,
@@ -16,8 +16,8 @@ import {
   Search as SearchIcon,
   AccountCircle as AccountCircleIcon,
   Home as HomeIcon,
-  ChevronLeft as ChevronLeftIcon,
-  ChevronRight as ChevronRightIcon,
+  KeyboardDoubleArrowLeft as KeyboardDoubleArrowLeftIcon,
+  KeyboardDoubleArrowRight as KeyboardDoubleArrowRightIcon,
 } from '@mui/icons-material';
 import { useTranslation } from 'react-i18next';
 import { useLocation, Link as RouterLink } from 'react-router-dom';
@@ -71,21 +71,27 @@ const TopBarComponent: React.FC<TopBarProps> = ({ onMenuClick, drawerOpen, drawe
     const pathSegments = location.pathname.split('/').filter(Boolean);
     const breadcrumbs: BreadcrumbItem[] = [{ label: t('common.home'), path: '/' }];
 
-    if (pathSegments.length > 0) {
-      const currentPath = `/${pathSegments[0]}`;
+    pathSegments.forEach((segment, index) => {
+      const currentPath = `/${pathSegments.slice(0, index + 1).join('/')}`;
       const navItem = NAVIGATION_ITEMS.find((item) => item.path === currentPath);
 
       if (navItem) {
         breadcrumbs.push({
-          label: t(navItem.label),
+          label: t(navItem.label),  
+           path: currentPath,
+        });
+      } else {
+        // If no matching nav item, use the segment capitalized
+        breadcrumbs.push({
+          label: segment.charAt(0).toUpperCase() + segment.slice(1),
           path: currentPath,
         });
       }
-    }
+    });
 
     return breadcrumbs;
   };
-
+      
   const breadcrumbs = generateBreadcrumbs();
 
   // Calculate effective drawer width for AppBar positioning
@@ -112,9 +118,9 @@ const TopBarComponent: React.FC<TopBarProps> = ({ onMenuClick, drawerOpen, drawe
         boxShadow: '0 1px 3px rgba(0,0,0,0.12)',
       }}
     >
-      <Toolbar>
+      <Toolbar sx={{ display: 'flex', alignItems: 'center', gap: 0 }}>
         {(isMobile || !drawerOpen) && (
-          <IconButton color="inherit" aria-label="open drawer" onClick={onMenuClick} edge="start" sx={{ mr: 2 }}>
+          <IconButton color="inherit" aria-label="open drawer" onClick={onMenuClick} edge="start" sx={{ mr: 2, flexShrink: 0 }}>
             <MenuIcon />
           </IconButton>
         )}
@@ -126,21 +132,60 @@ const TopBarComponent: React.FC<TopBarProps> = ({ onMenuClick, drawerOpen, drawe
             aria-label={drawerCollapsed ? "expand sidebar" : "collapse sidebar"} 
             onClick={onMenuClick} 
             edge="start" 
-            sx={{ mr: 2 }}
+            sx={{ mr: 2, flexShrink: 0 }}
           >
-            {drawerCollapsed ? <ChevronRightIcon /> : <ChevronLeftIcon />}
+            {drawerCollapsed ? <KeyboardDoubleArrowRightIcon /> : <KeyboardDoubleArrowLeftIcon />}
           </IconButton>
         )}
 
         {/* Breadcrumbs */}
-        <Box sx={{ flexGrow: 1, display: 'flex', alignItems: 'center' }}>
-          <Breadcrumbs aria-label="breadcrumb" sx={{ color: '#666' }}>
+        <Box 
+          sx={{ 
+            flex: '1 1 0%',
+            display: 'flex', 
+            alignItems: 'center',
+            minWidth: 0,
+            overflow: 'hidden',
+            mr: 2,
+          }}
+        >
+          <Breadcrumbs 
+            aria-label="breadcrumb" 
+            sx={{ 
+              color: '#666',
+              width: '100%',
+              '& .MuiBreadcrumbs-ol': {
+                flexWrap: 'nowrap',
+                display: 'flex',
+                alignItems: 'center',
+              },
+              '& .MuiBreadcrumbs-li:not(:last-child)': {
+                flexShrink: 0,
+              },
+              '& .MuiBreadcrumbs-li:last-child': {
+                overflow: 'hidden',
+                minWidth: 0,
+                flex: '1 1 0%',
+              },
+            }}
+          >
             {breadcrumbs.map((breadcrumb, index) => {
               const isLast = index === breadcrumbs.length - 1;
+              const isFirst = index === 0;
 
               if (isLast) {
                 return (
-                  <Typography key={breadcrumb.label} color="text.primary" sx={{ fontWeight: 500 }}>
+                  <Typography 
+                    key={breadcrumb.label} 
+                    color="text.primary" 
+                    sx={{ 
+                      fontWeight: 500,
+                      overflow: 'hidden',
+                      textOverflow: 'ellipsis',
+                      whiteSpace: 'nowrap',
+                      width: '100%',
+                    }}
+                  >
                     {breadcrumb.label}
                   </Typography>
                 );
@@ -156,10 +201,11 @@ const TopBarComponent: React.FC<TopBarProps> = ({ onMenuClick, drawerOpen, drawe
                   sx={{
                     display: 'flex',
                     alignItems: 'center',
+                    whiteSpace: 'nowrap',
                     '&:hover': { color: theme.palette.primary.main },
                   }}
                 >
-                  {index === 0 && <HomeIcon sx={{ mr: 0.5, fontSize: 18 }} />}
+                  {isFirst && <HomeIcon sx={{ mr: 0.5, fontSize: 18 }} />}
                   {breadcrumb.label}
                 </Link>
               );
@@ -168,7 +214,7 @@ const TopBarComponent: React.FC<TopBarProps> = ({ onMenuClick, drawerOpen, drawe
         </Box>
 
         {/* Right side actions */}
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexShrink: 0 }}>
           <IconButton color="inherit" aria-label="search" sx={{ '&:hover': { backgroundColor: 'rgba(0,0,0,0.04)' } }}>
             <SearchIcon />
           </IconButton>
