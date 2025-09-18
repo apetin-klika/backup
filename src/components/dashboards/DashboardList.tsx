@@ -90,7 +90,6 @@ const DashboardList: React.FC = () => {
 
   const handleEditDashboard = useCallback(() => {
     if (selectedRowId && isTenantAdmin()) {
-      console.log('Selected Row ID for edit:', selectedRowId);
       const dashboard = dashboards.find((d) => d.id === selectedRowId);
       if (dashboard) {
         setEditingDashboard({

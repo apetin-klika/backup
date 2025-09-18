@@ -78,7 +78,10 @@
     "allTenants": "All Tenants",
     "isDefault": "Is Default",
     "profileData": "Profile Data",
-    "notAvailable": "N/A"
+    "notAvailable": "N/A",
+    "errors": {
+      "validationFailed": "Validation failed"
+    }
   },
   "navigation": {
     "breadcrumbs": {

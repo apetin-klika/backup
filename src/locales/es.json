@@ -77,7 +77,10 @@
     "allTenants": "Todos los Inquilinos",
     "isDefault": "Es Predeterminado",
     "profileData": "Datos del Perfil",
-    "notAvailable": "No Disponible"
+    "notAvailable": "No Disponible",
+    "errors": {
+      "validationFailed": "Error de validación"
+    }
   },
   "navigation": {
     "breadcrumbs": {

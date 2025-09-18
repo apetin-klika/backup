@@ -96,7 +96,7 @@ const AddDashboardModalComponent: React.FC<AddDashboardModalProps> = ({ open, on
         console.error('Failed to create dashboard:', error);
 
         if (error?.status === 400 && error?.data?.message) {
-          showError(error.data.message);
+          showError(t('common.errors.validationFailed'));
         } else if (error?.status === 403) {
           showError(t('auth.errors.accessDenied'));
         } else {
@@ -153,7 +153,6 @@ const AddDashboardModalComponent: React.FC<AddDashboardModalProps> = ({ open, on
           control={control}
           helperText={t('pages.dashboards.addDashboardForm.customerHelperText')}
           options={customerOptions}
-          emptyOptionLabel={t('pages.devices.addDeviceForm.unassigned')}
           loading={isLoadingCustomers}
           multiple={true}
           required={true}
@@ -165,7 +164,6 @@ const AddDashboardModalComponent: React.FC<AddDashboardModalProps> = ({ open, on
           control={control}
           helperText={t('pages.devices.addDeviceForm.deviceProfileHelperText')}
           options={deviceProfileOptions}
-          emptyOptionLabel={t('pages.devices.addDeviceForm.unassigned')}
           loading={isLoadingDeviceProfiles}
           required={true}
         />
