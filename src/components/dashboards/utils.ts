@@ -1,0 +1,263 @@
+import { useTranslation } from 'react-i18next';
+import type { DeviceSnapshot } from '../devices/map/utils';
+
+export function celsiusToFahrenheit(celsius: number) {
+  const tempF = celsius * (9 / 5) + 32;
+  return celsius + ' °C / ' + tempF.toFixed(1) + ' °F';
+}
+
+export function feetToMeters(feet: number) {
+  const meters = feet / 3.281;
+  return feet + ' ft / ' + meters.toFixed(1) + ' m';
+}
+
+export function inchesToMm(inches: number) {
+  const millimeters = inches * 25.4;
+  return ' / ' + millimeters.toFixed(2) + ' mm';
+}
+
+export function inchesToFeet(inches: number | string) {
+  if (typeof inches === 'string' && inches.includes('disabled')) {
+    return inches;
+  } else {
+    const feet = Number(inches) / 12;
+    return inches + ' in / ' + feet.toFixed(1) + ' ft';
+  }
+}
+
+export function mbarToInhg(mbar: number) {
+  const inhg = mbar / 33.864;
+  return mbar + ' mbar / ' + inhg.toFixed(2) + ' inHg';
+}
+
+const mbToInchesFresh = 2.475;
+const mbToInchesSalt = 2.525;
+
+export function pressureToLength(mbar: number, saltwater: string) {
+  const inches = saltwater == '1' ? mbToInchesSalt * mbar : mbToInchesFresh * mbar;
+  return inches.toFixed(2);
+}
+
+export function lengthToPressure(inches: number, saltwater: string) {
+  const pressure = saltwater == '1' ? inches / mbToInchesSalt : inches / mbToInchesFresh;
+  return pressure.toFixed(2);
+}
+
+export function secondsToMin(seconds: number) {
+  const minutes = seconds * 60;
+  return minutes.toFixed(1);
+}
+
+export function minToSeconds(minutes: number) {
+  const seconds = minutes / 60;
+  return seconds.toFixed(2);
+}
+
+function checkTime(i: number) {
+  if (i < 10) {
+    return '0' + i;
+  }
+  return i.toString();
+}
+
+export function getUnitTime(snapshotTime?: number) {
+  //display time from unit
+  if (snapshotTime) {
+    const unitTime = Number(snapshotTime);
+    //unitTime = new Date(unitTime).toLocaleString("en-US", {timeZone: timezoneGlobal});
+    const unit = new Date(unitTime);
+
+    const hUnit = unit.getHours();
+    const mUnit = checkTime(unit.getMinutes());
+    const sUnit = checkTime(unit.getSeconds());
+    const dayUnit = unit.getDate();
+
+    const monthUnit = unit.getMonth() + 1;
+    const yearUnit = unit.getFullYear();
+    const telemetryTime = monthUnit + '/' + dayUnit + '/' + yearUnit + ' ' + hUnit + ':' + mUnit + ':' + sUnit;
+
+    return telemetryTime;
+  }
+}
+
+export const useSensorDataLabels = () => {
+  const { t } = useTranslation();
+
+  const deviceTypeMap = {
+    '0': t('pages.dashboards.sensorData.wlpSensor'),
+    '1': t('pages.dashboards.sensorData.wlpSensorSoil'),
+    '2': t('pages.dashboards.sensorData.wlpWaterlog'),
+    '3': t('pages.dashboards.sensorData.wlpIntellisense'),
+    '4': t('pages.dashboards.sensorData.waterLevelRadar'),
+  };
+
+  const gatewayTypeMap = {
+    1: t('pages.dashboards.sensorData.gatewayCellular'),
+    2: t('pages.dashboards.sensorData.gatewayIridium'),
+  };
+
+  const getDeviceType = (deviceType?: string | null) => {
+    if (!deviceType) return t('pages.dashboards.sensorData.unknownDevice');
+
+    return deviceTypeMap[deviceType as keyof typeof deviceTypeMap] || t('pages.dashboards.sensorData.unknownDevice');
+  };
+
+  const getGatewayType = (gatewayType?: number | null) => {
+    if (!gatewayType) return t('pages.dashboards.sensorData.unknownGatewayType');
+
+    return (
+      gatewayTypeMap[gatewayType as keyof typeof gatewayTypeMap] || t('pages.dashboards.sensorData.unknownGatewayType')
+    );
+  };
+
+  const getSdiData = (deviceType: string | null, snapshot: DeviceSnapshot) => {
+    if (deviceType === '2' || deviceType === '3') {
+      return {
+        sdiData1: snapshot.sdiData1
+          ? t('pages.dashboards.sensorData.sdiDropCount', { value: snapshot.sdiData1 })
+          : t('common.notAvailable'),
+      };
+    } else if (deviceType === '1') {
+      return {
+        sdiData1: snapshot.soilSDI
+          ? t('pages.dashboards.sensorData.soilSDI', { value: snapshot.soilSDI })
+          : t('common.notAvailable'),
+        sdiData2: snapshot.soilTempSDI
+          ? t('pages.dashboards.sensorData.soilTempSDI', {
+              value: celsiusToFahrenheit(parseFloat(snapshot.soilTempSDI)),
+            })
+          : t('common.notAvailable'),
+      };
+    }
+    return { sdiData1: t('common.notAvailable'), sdiData2: t('common.notAvailable') };
+  };
+
+  const getDepth1 = (snapshot: DeviceSnapshot) => {
+    const depth1 = snapshot.depth1 ? parseFloat(snapshot.depth1.toString()) : 0;
+    const depthMm = inchesToMm(depth1);
+    return inchesToFeet(depth1) + depthMm;
+  };
+
+  const getFfi1 = (snapshot: DeviceSnapshot) => {
+    if (snapshot?.ffi1 === '0') {
+      return t('pages.dashboards.sensorData.noFlooding');
+    } else if (snapshot.ffi1 === '1') {
+      return t('pages.dashboards.sensorData.flooding');
+    }
+
+    return t('pages.dashboards.sensorData.unknownState');
+  };
+
+  const getDrInd = (snapshot: DeviceSnapshot) => {
+    if (snapshot.drInd === '0') {
+      return t('pages.dashboards.sensorData.noDropRateAlert');
+    } else if (snapshot.drInd === '1') {
+      return t('pages.dashboards.sensorData.dropRateAlert');
+    }
+
+    return t('pages.dashboards.sensorData.unknownState');
+  };
+
+  const getDepthInd = (snapshot: DeviceSnapshot) => {
+    if (snapshot.depthInd === '0') {
+      return t('pages.dashboards.sensorData.noDepthAlert');
+    } else if (snapshot.depthInd === '1') {
+      return t('pages.dashboards.sensorData.depthAlert');
+    }
+
+    return t('pages.dashboards.sensorData.unknownState');
+  };
+
+  const getSignalStrength = (value: string | null) => {
+    if (!value) return t('common.notAvailable');
+
+    const rssi = parseFloat(value);
+
+    if (rssi <= 50 && rssi > 0) {
+      return t('pages.dashboards.sensorData.highSignalStrength');
+    } else if (rssi <= 75.2 && rssi >= 50) {
+      return t('pages.dashboards.sensorData.highSignalStrength');
+    } else if (rssi <= 87.8 && rssi >= 75.3) {
+      return t('pages.dashboards.sensorData.mediumSignalStrength');
+    } else if (rssi <= 100.4 && rssi >= 87.9) {
+      return t('pages.dashboards.sensorData.mediumSignalStrength');
+    } else if (rssi >= 100.5) {
+      return t('pages.dashboards.sensorData.lowSignalStrength');
+    } else {
+      return t('common.notAvailable');
+    }
+  };
+
+  const getImage = (pict?: string | null, IMEI?: string | null) => {
+    const imageUrl = 'https://dev.images.flashflood.info:8282'; // TODO: move to env
+    let address = 'null';
+    if (typeof pict !== 'undefined' && pict !== 'null' && pict != null && pict !== '') {
+      if (pict == 'null') {
+        address = 'null';
+      } else {
+        address = '/' + IMEI + '/' + pict;
+      }
+
+      //parse filename into GMT string time
+      const pict2 = pict.split('_');
+      const pictDate = pict2[2]; //2021-05-25
+      let pictTime = pict2[3]; //170722.jpg
+      const pictTimeArray = pictTime.split('.');
+      pictTime = pictTimeArray[0]; //170722
+
+      const pictHour = pictTime.substring(0, 2); //17
+      const pictMin = pictTime.substring(2, 4); //07
+      const pictSec = pictTime.substring(4, 6); //22
+
+      let pictDateString = pictDate + 'T' + pictHour + ':' + pictMin + ':' + pictSec + '.000Z';
+
+      const pictDateObj = new Date(pictDateString);
+
+      const hUnit = pictDateObj.getHours();
+      const mUnit = checkTime(pictDateObj.getMinutes());
+      const sUnit = checkTime(pictDateObj.getSeconds());
+      const dayUnit = pictDateObj.getDate();
+      const monthUnit = pictDateObj.getMonth() + 1;
+      const yearUnit = pictDateObj.getFullYear();
+
+      const formattedPictTime = `${monthUnit}/${dayUnit}/${yearUnit} ${hUnit}:${mUnit}:${sUnit}`;
+
+      pictDateString = t('pages.dashboards.sensorData.imageTimestamp');
+
+      return {
+        label: pictDateString,
+        time: formattedPictTime,
+        url: `${imageUrl}/${address}`,
+      };
+    } else {
+      return {
+        label: t('pages.dashboards.sensorData.noImageAvailable'),
+        url: `${imageUrl}/null`,
+      };
+    }
+  };
+
+  const formatFloatMetric = (value: string | number | null, fractionDigits = 2) => {
+    if (value === null || value === undefined || value === '') {
+      return t('common.notAvailable');
+    }
+    const num = typeof value === 'string' ? parseFloat(value) : value;
+    if (isNaN(num)) {
+      return t('common.notAvailable');
+    }
+    return num.toFixed(fractionDigits);
+  };
+
+  return {
+    getDeviceType,
+    getGatewayType,
+    getSdiData,
+    getDepth1,
+    getFfi1,
+    getDrInd,
+    getDepthInd,
+    getImage,
+    getSignalStrength,
+    formatFloatMetric,
+  };
+};

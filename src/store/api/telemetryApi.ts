@@ -1,9 +1,19 @@
+import { useAppSelector } from '../index';
 import type {
+  DeviceTimeseries,
+  LatestTelemetryForDeviceParams,
   LatestTelemetryForDevices,
   LatestTelemetryForDevicesParams,
   TelemetryForDevice,
 } from '../../types/telemetry';
 import { baseApi } from './baseApi';
+import { useMemo } from 'react';
+import {
+  getDataTimestamp,
+  getDeviceMetricsFromTimeseries,
+  type DeviceSnapshot,
+} from '../../components/devices/map/utils';
+import { devicesApi } from './devicesApi';
 
 export const telemetryApi = baseApi.injectEndpoints({
   endpoints: (builder) => ({
@@ -54,7 +64,70 @@ export const telemetryApi = baseApi.injectEndpoints({
         };
       },
     }),
+    getLatestTelemetryForDevice: builder.query<DeviceTimeseries[], LatestTelemetryForDeviceParams>({
+      query: ({ deviceId, keys }) => {
+        const searchParams = new URLSearchParams();
+
+        if (keys && keys.length > 0) {
+          searchParams.append('keys', keys.join(','));
+        }
+
+        return {
+          url: `/plugins/telemetry/DEVICE/${deviceId}/values/timeseries?${searchParams.toString()}`,
+          method: 'GET',
+        };
+      },
+      async onQueryStarted(_params, { dispatch }) {
+        if (_params.deviceId) {
+          dispatch(
+            devicesApi.endpoints.getDeviceById.initiate(_params.deviceId, {
+              forceRefetch: false,
+              subscribe: false,
+            }),
+          );
+        }
+      },
+    }),
   }),
 });
 
-export const { useGetLatestTelemetryForDevicesQuery, useLazyGetLatestTelemetryForDevicesQuery } = telemetryApi;
+export const {
+  useGetLatestTelemetryForDevicesQuery,
+  useLazyGetLatestTelemetryForDevicesQuery,
+  useGetLatestTelemetryForDeviceQuery,
+} = telemetryApi;
+
+export const useGetDeviceSnapshot = (deviceId: string | undefined, keys?: string[]) => {
+  const { data, isLoading, isFetching } = telemetryApi.useGetLatestTelemetryForDeviceQuery(
+    {
+      deviceId,
+      keys,
+    },
+    {
+      skip: !deviceId,
+      refetchOnMountOrArgChange: true,
+    },
+  );
+
+  const apiState = useAppSelector((state) => state.api);
+
+  const deviceSnapshot = useMemo(() => {
+    if (!data || !deviceId) return undefined;
+
+    const deviceResult = devicesApi.endpoints.getDeviceById.select(deviceId)({
+      api: apiState,
+    });
+
+    return {
+      id: deviceId,
+      name: deviceResult.data?.name || '',
+      dataTimestamp: getDataTimestamp(data),
+      ...getDeviceMetricsFromTimeseries(data),
+    } as DeviceSnapshot;
+  }, [data, deviceId, apiState]);
+
+  return {
+    data: deviceSnapshot,
+    isLoading: isLoading || isFetching,
+  };
+};

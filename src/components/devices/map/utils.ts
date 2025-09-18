@@ -1,20 +1,11 @@
-import type { Telemetry, TelemetryForDevice } from '../../../types/telemetry';
+import type { DeviceTimeseries, Telemetry, TelemetryForDevice } from '../../../types/telemetry';
 
 interface DeviceMetrics {
-  lat: number | null;
-  lon: number | null;
-  [key: string]: string | number | null;
+  [key: string]: string | null;
 }
 
 const unpackTelemetry = (telemetry: Telemetry[]) => {
   return telemetry.reduce((obj, item) => {
-    if (item.key === 'lat' || item.key === 'lon') {
-      return {
-        ...obj,
-        [item.key]: item.value ? parseFloat(item.value) : null,
-      };
-    }
-
     return {
       ...obj,
       [item.key]: item.value,
@@ -22,13 +13,11 @@ const unpackTelemetry = (telemetry: Telemetry[]) => {
   }, {} as DeviceMetrics);
 };
 
-export interface DeviceSnapshot {
+export type DeviceSnapshot = {
   id: string;
   name: string;
-  lat: number | null;
-  lon: number | null;
-  [key: string]: string | number | null;
-}
+  dataTimestamp?: number;
+} & DeviceMetrics;
 
 export const getDeviceSnapshot = (data: TelemetryForDevice): DeviceSnapshot => {
   const unpacked = unpackTelemetry(data.telemetry);
@@ -37,4 +26,19 @@ export const getDeviceSnapshot = (data: TelemetryForDevice): DeviceSnapshot => {
     name: data.name,
     ...unpacked,
   };
+};
+
+export const getDeviceMetricsFromTimeseries = (data: DeviceTimeseries[]): DeviceMetrics => {
+  const unpacked = unpackTelemetry(data.map((item) => ({ key: item.key, value: item.value })));
+  return {
+    ...unpacked,
+  };
+};
+
+export const getMetricTimestamp = (data: DeviceTimeseries[], key: string): number | undefined => {
+  return data.find((item) => item.key === key)?.ts;
+};
+
+export const getDataTimestamp = (data: DeviceTimeseries[]): number | undefined => {
+  return getMetricTimestamp(data, 'IMEI');
 };

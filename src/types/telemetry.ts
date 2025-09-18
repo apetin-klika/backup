@@ -21,3 +21,21 @@ export interface LatestTelemetryForDevicesParams {
   pageSize?: number;
   keys?: string[];
 }
+
+type AggregationType = 'NONE' | 'MIN' | 'MAX' | 'AVG' | 'SUM' | 'COUNT';
+
+export interface LatestTelemetryForDeviceParams {
+  deviceId?: string;
+  agg?: AggregationType;
+  keys?: string[];
+  interval?: number;
+  limit?: number;
+  startTs?: number;
+  endTs?: number;
+}
+
+export interface DeviceTimeseries {
+  ts: number;
+  key: string;
+  value: string | null;
+}

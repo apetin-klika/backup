@@ -1,15 +1,33 @@
 import React from 'react';
-import { Typography, Box } from '@mui/material';
+import { useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { Typography, Box, Paper, CircularProgress } from '@mui/material';
+import DeviceMap from '../components/devices/map/DeviceMap';
+import { useGetDeviceSnapshot } from '../store/api/telemetryApi';
+import { SensorDataContainer } from '../components/dashboards/SensorDataContainer';
 
 export const DeviceDashboardPage: React.FC = () => {
   const { t } = useTranslation();
+  const { deviceId } = useParams<{ deviceId: string }>();
+  const { data: deviceSnapshot, isLoading } = useGetDeviceSnapshot(deviceId);
 
   return (
     <Box>
-      <Typography variant="h4" component="h1" gutterBottom sx={{ fontWeight: 500 }}>
-        {t('pages.dashboards.comingSoon')}
-      </Typography>
+      <Paper variant="outlined" sx={{ p: 2, mb: 2 }}>
+        <Typography variant="h4" gutterBottom>
+          {t('pages.dashboards.deviceLocation')}
+        </Typography>
+        {isLoading ? (
+          <CircularProgress />
+        ) : deviceSnapshot ? (
+          <DeviceMap data={[deviceSnapshot]} />
+        ) : (
+          <Typography color="error">{t('pages.dashboards.noTelemetryData')}</Typography>
+        )}
+      </Paper>
+      <Paper variant="outlined" sx={{ p: 2 }}>
+        <SensorDataContainer snapshot={deviceSnapshot} loading={isLoading} />
+      </Paper>
     </Box>
   );
 };
