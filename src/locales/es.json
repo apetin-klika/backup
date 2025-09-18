@@ -413,6 +413,7 @@
       "sensorLocation": "Ubicación del Sensor",
       "deviceLocation": "Ubicación del Dispositivo",
       "addDashboardForm": {
+        "customerTitle": "Título del Cliente",
         "titleHelperText": "Título del tablero (requerido)",
         "descriptionHelperText": "Descripción del tablero (opcional)",
         "requiredInformation": "Información Requerida",

@@ -135,7 +135,7 @@ const AddDashboardModalComponent: React.FC<AddDashboardModalProps> = ({ open, on
       <FormSection>
         <FormTextField
           name="title"
-          label={t('pages.dashboards.title')}
+          label={t('pages.dashboards.dashboardTitle')}
           control={control}
           required
           helperText={t('pages.dashboards.addDashboardForm.titleHelperText')}
@@ -149,7 +149,7 @@ const AddDashboardModalComponent: React.FC<AddDashboardModalProps> = ({ open, on
 
         <FormSelectField
           name="assignedCustomers"
-          label={t('pages.devices.customer')}
+          label={t('pages.dashboards.addDashboardForm.customerTitle')}
           control={control}
           helperText={t('pages.dashboards.addDashboardForm.customerHelperText')}
           options={customerOptions}

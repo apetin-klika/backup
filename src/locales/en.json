@@ -414,6 +414,7 @@
       "sensorLocation": "Sensor Location",
       "deviceLocation": "Device Location",
       "addDashboardForm": {
+        "customerTitle": "Customer Title",
         "titleHelperText": "Dashboard title (required)",
         "descriptionHelperText": "Dashboard description (optional)",
         "requiredInformation": "Required Information",
