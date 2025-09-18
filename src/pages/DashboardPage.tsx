@@ -7,10 +7,12 @@ import { useLazyGetLatestTelemetryForDevicesQuery } from '../store/api/telemetry
 import DeviceSnapshotsTable from '../components/devices/DeviceSnapshotsTable';
 import { getDeviceSnapshot } from '../components/devices/map/utils';
 import { useTranslation } from 'react-i18next';
+import { useBreadcrumb } from '../contexts/BreadcrumbContext';
 
 const DashboardDetailsPage: React.FC = () => {
   const { t } = useTranslation();
   const { id } = useParams<{ id: string }>();
+  const breadcrumbContext = useBreadcrumb();
   const { data: dashboard, isLoading: dashboardLoading } = useGetDashboardByIdQuery(id!);
 
   const [
@@ -31,6 +33,22 @@ const DashboardDetailsPage: React.FC = () => {
       );
     }
   }, [dashboard, fetchTelemetryForDevices]);
+
+  useEffect(() => {
+    if (dashboard && id && breadcrumbContext) {
+      breadcrumbContext.setEntity({
+        id,
+        name: dashboard.title,
+        type: 'dashboard',
+      });
+    }
+
+    return () => {
+      if (id && breadcrumbContext) {
+        breadcrumbContext.removeEntity(id);
+      }
+    };
+  }, [dashboard?.title, id]);
 
   return (
     <Box sx={{ p: 2 }}>

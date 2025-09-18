@@ -10,6 +10,7 @@ import { PageLoadingBar } from './components/common/Loading';
 import { useAuth } from './hooks/useAuth';
 import store from './store';
 import './i18n';
+import { BreadcrumbProvider } from './contexts/BreadcrumbContext';
 
 const AppContent = () => {
   const { initializeAuth, isLoading } = useAuth();
@@ -45,7 +46,9 @@ function App() {
               </IconButton>
             )}
           >
-            <AppContent />
+            <BreadcrumbProvider>
+              <AppContent />
+            </BreadcrumbProvider>
           </SnackbarProvider>
         </ThemeProviderWrapper>
       </ErrorBoundary>

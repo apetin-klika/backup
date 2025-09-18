@@ -26,6 +26,7 @@ import { useAuth } from '../../hooks/useAuth';
 import { useBreakpoints } from '../../hooks/useBreakpoints';
 import type { BreadcrumbItem } from '../../types/navigation';
 import { NAVIGATION_ITEMS, DRAWER_WIDTH, DRAWER_COLLAPSED_WIDTH } from '../../constants/navigation';
+import { useBreadcrumb } from '../../contexts/BreadcrumbContext';
 
 interface TopBarProps {
   onMenuClick: () => void;
@@ -39,6 +40,8 @@ const TopBarComponent: React.FC<TopBarProps> = ({ onMenuClick, drawerOpen, drawe
   const location = useLocation();
   const theme = useTheme();
   const { isMobile } = useBreakpoints();
+  const breadcrumbContext = useBreadcrumb();
+  const entities = breadcrumbContext?.entities || [];
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
   const [profileModalOpen, setProfileModalOpen] = useState(false);
 
@@ -78,12 +81,15 @@ const TopBarComponent: React.FC<TopBarProps> = ({ onMenuClick, drawerOpen, drawe
       if (navItem) {
         breadcrumbs.push({
           label: t(navItem.label),  
-           path: currentPath,
+          path: currentPath,
         });
       } else {
-        // If no matching nav item, use the segment capitalized
+        // Check if this segment is an entity ID that we have name information for
+        const entity = entities.find(e => e.id === segment);
+        const label = entity ? entity.name : segment.charAt(0).toUpperCase() + segment.slice(1);
+        
         breadcrumbs.push({
-          label: segment.charAt(0).toUpperCase() + segment.slice(1),
+          label,
           path: currentPath,
         });
       }
