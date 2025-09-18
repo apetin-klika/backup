@@ -17,9 +17,17 @@ import {
   ListItemIcon,
   ListItemText,
 } from '@mui/material';
-import { Visibility as VisibilityIcon, Delete as DeleteIcon } from '@mui/icons-material';
+import { 
+  Visibility as VisibilityIcon, 
+  Delete as DeleteIcon,
+  StarBorder as StarBorderIcon
+} from '@mui/icons-material';
 import { useTranslation } from 'react-i18next';
-import { useGetDeviceProfilesQuery, useDeleteDeviceProfileMutation } from '../store/api/deviceProfilesApi';
+import { 
+  useGetDeviceProfilesQuery, 
+  useDeleteDeviceProfileMutation,
+  useSetDefaultDeviceProfileMutation
+} from '../store/api/deviceProfilesApi';
 import type { DeviceProfile } from '../types/deviceProfile';
 import { useNotification } from '../hooks/useNotification';
 import { useApiErrorNotification } from '../hooks/useApiErrorNotification';
@@ -87,6 +95,7 @@ export const DeviceProfilesPage: React.FC = () => {
   });
 
   const [deleteDeviceProfileMutation] = useDeleteDeviceProfileMutation();
+  const [setDefaultDeviceProfileMutation] = useSetDefaultDeviceProfileMutation();
 
   // Extract device profiles and pagination info from API response
   const deviceProfiles = useMemo(() => deviceProfilesData?.deviceProfiles || [], [deviceProfilesData?.deviceProfiles]);
@@ -217,6 +226,31 @@ export const DeviceProfilesPage: React.FC = () => {
     }
     handleRowMenuClose();
   }, [selectedRowId, deviceProfiles, handleRowMenuClose]);
+
+  const handleSetDefaultDeviceProfile = useCallback(async () => {
+    if (selectedRowId) {
+      const deviceProfile = deviceProfiles.find((dp) => dp.id === selectedRowId);
+      if (deviceProfile) {
+        try {
+          await setDefaultDeviceProfileMutation(deviceProfile.id).unwrap();
+          showSuccess(t('pages.deviceProfiles.deviceProfileSetAsDefault', { name: deviceProfile.name }));
+          refetchDeviceProfiles();
+        } catch (error) {
+          handleDeviceProfileError(error);
+        }
+      }
+    }
+    handleRowMenuClose();
+  }, [
+    selectedRowId,
+    deviceProfiles,
+    setDefaultDeviceProfileMutation,
+    showSuccess,
+    t,
+    refetchDeviceProfiles,
+    handleDeviceProfileError,
+    handleRowMenuClose,
+  ]);
 
   const handleDeleteConfirm = useCallback(async () => {
     if (deviceProfileToDelete) {
@@ -377,6 +411,12 @@ export const DeviceProfilesPage: React.FC = () => {
               <VisibilityIcon fontSize="small" />
             </ListItemIcon>
             <ListItemText>{t('pages.deviceProfiles.viewDeviceProfile')}</ListItemText>
+          </MenuItem>
+          <MenuItem onClick={handleSetDefaultDeviceProfile}>
+            <ListItemIcon>
+              <StarBorderIcon fontSize="small" />
+            </ListItemIcon>
+            <ListItemText>{t('pages.deviceProfiles.setAsDefault')}</ListItemText>
           </MenuItem>
           <MenuItem onClick={handleDeleteDeviceProfile}>
             <ListItemIcon>

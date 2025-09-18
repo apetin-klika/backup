@@ -308,6 +308,8 @@
       "deviceProfilesDeleted": "{{count}} device profile(s) have been deleted",
       "view": "View",
       "viewDeviceProfile": "View Device Profile",
+      "setAsDefault": "Set as Default",
+      "deviceProfileSetAsDefault": "Device profile \"{{name}}\" has been set as default",
       "nameHelperText": "Enter a descriptive name for this device profile",
       "descriptionHelperText": "Optional description for this device profile",
       "isDefaultHelperText": "Set as the default device profile for new devices",

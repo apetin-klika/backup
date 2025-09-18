@@ -307,6 +307,8 @@
       "deviceProfilesDeleted": "{{count}} perfil(es) de dispositivo han sido eliminados",
       "view": "Ver",
       "viewDeviceProfile": "Ver Perfil de Dispositivo",
+      "setAsDefault": "Establecer como Predeterminado",
+      "deviceProfileSetAsDefault": "El perfil de dispositivo \"{{name}}\" ha sido establecido como predeterminado",
       "nameHelperText": "Ingresa un nombre descriptivo para este perfil de dispositivo",
       "descriptionHelperText": "Descripción opcional para este perfil de dispositivo",
       "isDefaultHelperText": "Establecer como perfil de dispositivo predeterminado para nuevos dispositivos",

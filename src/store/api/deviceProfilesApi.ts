@@ -107,6 +107,15 @@ export const deviceProfilesApi = baseApi.injectEndpoints({
       }),
       invalidatesTags: ['DeviceProfile'],
     }),
+
+    // Set device profile as default
+    setDefaultDeviceProfile: builder.mutation<DeviceProfile, string>({
+      query: (deviceProfileId) => ({
+        url: `/deviceProfile/${deviceProfileId}/default`,
+        method: 'POST',
+      }),
+      invalidatesTags: ['DeviceProfile'],
+    }),
   }),
   overrideExisting: true, // Override existing endpoints
 });
@@ -119,4 +128,5 @@ export const {
   useSaveDeviceProfileMutation,
   useUpdateDeviceProfileMutation,
   useDeleteDeviceProfileMutation,
+  useSetDefaultDeviceProfileMutation,
 } = deviceProfilesApi;
