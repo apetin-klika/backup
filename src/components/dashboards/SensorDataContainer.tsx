@@ -29,7 +29,7 @@ export const SensorDataContainer: React.FC<SensorDataContainerProps> = ({ snapsh
   const { t } = useTranslation();
   const [value, setValue] = useState(0);
 
-  const handleTabChange = useCallback((event: React.SyntheticEvent, newValue: number) => {
+  const handleTabChange = useCallback((_event: React.SyntheticEvent, newValue: number) => {
     setValue(newValue);
   }, []);
 
