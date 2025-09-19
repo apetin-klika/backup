@@ -15,7 +15,7 @@ import {
   Chip,
   Collapse,
 } from '@mui/material';
-import { Visibility as VisibilityIcon, DateRange as DateRangeIcon, Clear as ClearIcon } from '@mui/icons-material';
+import { Visibility as VisibilityIcon, DateRange as DateRangeIcon, Clear as ClearIcon, Check as CheckIcon } from '@mui/icons-material';
 import { useTranslation } from 'react-i18next';
 import { useGetAuditLogsQuery } from '../store/api';
 import { ErrorBoundary } from '../components/common/ErrorBoundary';
@@ -66,9 +66,11 @@ export const AuditLogsPage: React.FC = () => {
   
   // Date range state
   const [dateRange, setDateRange] = useState(() => DATE_RANGE_PRESETS.last24Hours());
-  const [debouncedDateRange, setDebouncedDateRange] = useState(() => DATE_RANGE_PRESETS.last24Hours());
   const [selectedPreset, setSelectedPreset] = useState<string>('last24Hours');
   const [showCustomRange, setShowCustomRange] = useState<boolean>(false);
+  
+  // Add state for pending custom range changes
+  const [pendingCustomRange, setPendingCustomRange] = useState<{ start: Date; end: Date } | null>(null);
 
   // Debounce search term to avoid too many API calls
   useEffect(() => {
@@ -79,19 +81,10 @@ export const AuditLogsPage: React.FC = () => {
     return () => clearTimeout(timer);
   }, [searchTerm]);
 
-  // Debounce date range to avoid too many API calls when user is adjusting dates
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      setDebouncedDateRange(dateRange);
-    }, 500); // Slightly longer delay for date changes
-
-    return () => clearTimeout(timer);
-  }, [dateRange]);
-
   // Reset search when filters change to avoid confusion
   useEffect(() => {
     setPage(0);
-  }, [debouncedSearchTerm, debouncedDateRange]);
+  }, [debouncedSearchTerm, dateRange]);
 
   const {
     data: auditLogsData,
@@ -101,8 +94,8 @@ export const AuditLogsPage: React.FC = () => {
     page: page + 1, // API uses 1-based pagination
     limit: rowsPerPage,
     textSearch: debouncedSearchTerm || undefined,
-    startDate: debouncedDateRange.start.toISOString(),
-    endDate: debouncedDateRange.end.toISOString(),
+    startDate: dateRange.start.toISOString(),
+    endDate: dateRange.end.toISOString(),
   });
 
   // Extract audit logs and pagination info from API response
@@ -160,46 +153,60 @@ export const AuditLogsPage: React.FC = () => {
   const handleDateRangePreset = useCallback((preset: string) => {
     setSelectedPreset(preset);
     setShowCustomRange(false);
+    setPendingCustomRange(null); // Clear any pending changes
     if (preset in DATE_RANGE_PRESETS) {
       const newRange = DATE_RANGE_PRESETS[preset as keyof typeof DATE_RANGE_PRESETS]();
       setDateRange(newRange);
-      // For presets, immediately update debounced value to avoid delay
-      setDebouncedDateRange(newRange);
     }
   }, []);
 
   const handleCustomRangeToggle = useCallback(() => {
     setShowCustomRange(true);
     setSelectedPreset('');
-  }, []);
+    // Initialize pending range with current applied range
+    setPendingCustomRange(dateRange);
+  }, [dateRange]);
 
   const handleClearCustomRange = useCallback(() => {
     setShowCustomRange(false);
+    setPendingCustomRange(null); // Clear any pending changes
     // Reset to last 24 hours default
     setSelectedPreset('last24Hours');
     const defaultRange = DATE_RANGE_PRESETS.last24Hours();
     setDateRange(defaultRange);
-    // Immediately update debounced value to avoid delay
-    setDebouncedDateRange(defaultRange);
   }, []);
 
   const handleStartDateChange = useCallback((event: React.ChangeEvent<HTMLInputElement>) => {
     const newStartDate = new Date(event.target.value);
     if (!isNaN(newStartDate.getTime())) {
-      setDateRange(prev => ({ ...prev, start: newStartDate }));
+      setPendingCustomRange(prev => prev ? { ...prev, start: newStartDate } : { start: newStartDate, end: dateRange.end });
       setSelectedPreset('');
       setShowCustomRange(true);
     }
-  }, []);
+  }, [dateRange.end]);
 
   const handleEndDateChange = useCallback((event: React.ChangeEvent<HTMLInputElement>) => {
     const newEndDate = new Date(event.target.value);
     if (!isNaN(newEndDate.getTime())) {
-      setDateRange(prev => ({ ...prev, end: newEndDate }));
+      setPendingCustomRange(prev => prev ? { ...prev, end: newEndDate } : { start: dateRange.start, end: newEndDate });
       setSelectedPreset('');
       setShowCustomRange(true);
     }
-  }, []);
+  }, [dateRange.start]);
+
+  const handleApplyCustomRange = useCallback(() => {
+    if (pendingCustomRange) {
+      setDateRange(pendingCustomRange);
+      setPendingCustomRange(null);
+    }
+  }, [pendingCustomRange]);
+
+  // Check if there are pending changes
+  const hasPendingChanges = useMemo(() => {
+    if (!pendingCustomRange) return false;
+    return pendingCustomRange.start.getTime() !== dateRange.start.getTime() || 
+           pendingCustomRange.end.getTime() !== dateRange.end.getTime();
+  }, [pendingCustomRange, dateRange]);
 
   // #endregion Event handlers
 
@@ -226,7 +233,7 @@ export const AuditLogsPage: React.FC = () => {
   const { getAuditLogColumnLabel } = useTableColumnLabels();
   const renderAuditLogCell = createAuditLogCellRenderer(formatTimestamp, t);
 
-  // Format dates for input fields - keep in local time for datetime-local inputs
+  // Format dates for input fields - use pending range if available, otherwise use current range
   const formatDateForInput = (date: Date) => {
     const year = date.getFullYear();
     const month = String(date.getMonth() + 1).padStart(2, '0');
@@ -235,6 +242,9 @@ export const AuditLogsPage: React.FC = () => {
     const minutes = String(date.getMinutes()).padStart(2, '0');
     return `${year}-${month}-${day}T${hours}:${minutes}`; // YYYY-MM-DDTHH:mm format in local time
   };
+
+  // Get display range for inputs (pending if available, otherwise current)
+  const displayRange = pendingCustomRange || dateRange;
 
   return (
     <ErrorBoundary>
@@ -253,7 +263,7 @@ export const AuditLogsPage: React.FC = () => {
           </Typography>
           
           {/* Date Range Presets */}
-          <Box sx={{ mb: 3, display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 1 }}>
+          <Box sx={{ mb: 1, display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 1 }}>
             <ButtonGroup variant="outlined" size="small">
               <Button
                 variant={selectedPreset === 'last24Hours' ? 'contained' : 'outlined'}
@@ -312,9 +322,6 @@ export const AuditLogsPage: React.FC = () => {
           <Collapse in={showCustomRange} timeout={300}>
             <Box 
               sx={{ 
-                display: 'grid', 
-                gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, 1fr)' }, 
-                gap: 2,
                 p: 2,
                 mt: 2,
                 bgcolor: 'action.hover',
@@ -323,24 +330,49 @@ export const AuditLogsPage: React.FC = () => {
                 borderColor: 'primary.main'
               }}
             >
-              <TextField
-                label={t('pages.auditLogs.startDate')}
-                type="datetime-local"
-                value={formatDateForInput(dateRange.start)}
-                onChange={handleStartDateChange}
-                InputLabelProps={{ shrink: true }}
-                size="small"
-                fullWidth
-              />
-              <TextField
-                label={t('pages.auditLogs.endDate')}
-                type="datetime-local"
-                value={formatDateForInput(dateRange.end)}
-                onChange={handleEndDateChange}
-                InputLabelProps={{ shrink: true }}
-                size="small"
-                fullWidth
-              />
+              <Box
+                sx={{ 
+                  display: 'grid', 
+                  gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, 1fr) auto' }, 
+                  gap: 2,
+                  alignItems: 'end',
+                }}
+              >
+                <TextField
+                  label={t('pages.auditLogs.startDate')}
+                  type="datetime-local"
+                  value={formatDateForInput(displayRange.start)}
+                  onChange={handleStartDateChange}
+                  InputLabelProps={{ shrink: true }}
+                  size="small"
+                  fullWidth
+                />
+                <TextField
+                  label={t('pages.auditLogs.endDate')}
+                  type="datetime-local"
+                  value={formatDateForInput(displayRange.end)}
+                  onChange={handleEndDateChange}
+                  InputLabelProps={{ shrink: true }}
+                  size="small"
+                  fullWidth
+                />
+                
+                <Button
+                  variant="contained"
+                  size="small"
+                  onClick={handleApplyCustomRange}
+                  disabled={!hasPendingChanges}
+                  sx={{ 
+                    minWidth: 'auto',
+                    height: '40px', // Match TextField small size height
+                    px: 1.5,
+                    gridColumn: { xs: '1 / -1', sm: 'auto' },
+                    justifySelf: { xs: 'center', sm: 'start' }
+                  }}
+                >
+                  <CheckIcon fontSize="small" />
+                </Button>
+              </Box>
             </Box>
           </Collapse>
         </Paper>
