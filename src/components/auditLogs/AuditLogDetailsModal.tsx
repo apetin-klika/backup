@@ -1,10 +1,9 @@
 import React from 'react';
-import { TextField, Typography, Box } from '@mui/material';
 import { GridLayout } from '../common/layout/GridLayout';
 import { useTranslation } from 'react-i18next';
 import { BaseModal } from '../common/BaseModal';
 import type { AuditLog } from '../../types/auditLog';
-import { FieldSection, ReadOnlyField } from '../common';
+import { ReadOnlyField } from '../common';
 
 interface AuditLogDetailsModalProps {
   open: boolean;
