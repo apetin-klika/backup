@@ -14,7 +14,6 @@ export interface DeviceProfile {
 export interface DeviceProfileCreateRequest {
   name: string; // Required field
   description?: string;
-  isDefault?: boolean;
   profileData?: any; // JSON data
 }
 
@@ -22,7 +21,6 @@ export interface DeviceProfileCreateRequest {
 export interface DeviceProfileFormData {
   name: string;
   description?: string;
-  isDefault?: boolean;
   profileData?: string; // String representation for form input
 }
 

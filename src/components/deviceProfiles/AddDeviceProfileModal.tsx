@@ -4,7 +4,7 @@ import { useNotification } from '../../hooks/useNotification';
 import { useEntityForm } from '../../hooks/useEntityForm';
 import { useValidationSchemas } from '../../hooks/useValidationSchemas';
 import { BaseModal } from '../common/BaseModal';
-import { FormTextField, FormSection, FormSwitchField } from '../common/FormField';
+import { FormTextField, FormSection } from '../common/FormField';
 import { transformForCreate } from '../../utils/formDataTransformer';
 import type { DeviceProfileFormData } from '../../hooks/useValidationSchemas';
 import type { DeviceProfileCreateRequest, DeviceProfile } from '../../types/deviceProfile';
@@ -26,14 +26,12 @@ const AddDeviceProfileModalComponent: React.FC<AddDeviceProfileModalProps> = ({
   const { t } = useTranslation();
   const { showSuccess, showError } = useNotification();
   const { DeviceProfileFormSchema } = useValidationSchemas();
-
   const [saveDeviceProfile, { isLoading: isSaving }] = useSaveDeviceProfileMutation();
 
 
   const defaultValues: DeviceProfileFormData = {
     name: '',
     description: '',
-    isDefault: false,
     profileData: '',
   };
 
@@ -106,13 +104,7 @@ const AddDeviceProfileModalComponent: React.FC<AddDeviceProfileModalProps> = ({
           control={control}
           required
           helperText={t('pages.deviceProfiles.nameHelperText')}
-        />
-        
-        <FormSwitchField
-          name="isDefault"
-          label={t('pages.deviceProfiles.isDefault')}
-          control={control}
-        />
+        /> 
       </FormSection>
 
       <FormSection title="" columns={1}>

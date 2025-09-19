@@ -140,7 +140,6 @@ export const useValidationSchemas = () => {
         .max(320, t('validation.maxLength', { max: 320 }))
         .optional()
         .or(z.literal('')),
-      isDefault: z.boolean().optional(),
       profileData: z
         .string()
         .optional()

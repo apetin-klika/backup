@@ -4,7 +4,7 @@ import { useNotification } from '../../hooks/useNotification';
 import { useEntityForm } from '../../hooks/useEntityForm';
 import { useValidationSchemas } from '../../hooks/useValidationSchemas';
 import { BaseModal } from '../common/BaseModal';
-import { FormTextField, FormSection, FormSwitchField } from '../common/FormField';
+import { FormTextField, FormSection } from '../common/FormField';
 import { transformForUpdate } from '../../utils/formDataTransformer';
 import type { DeviceProfileFormData } from '../../hooks/useValidationSchemas';
 import type { DeviceProfile } from '../../types/deviceProfile';
@@ -32,7 +32,6 @@ const EditDeviceProfileModalComponent: React.FC<EditDeviceProfileModalProps> = (
   const defaultValues: DeviceProfileFormData = {
     name: deviceProfile.name || '',
     description: deviceProfile.description || '',
-    isDefault: deviceProfile.isDefault || false,
     profileData: deviceProfile.profileData ? JSON.stringify(deviceProfile.profileData, null, 2) : '',
   };
 
@@ -129,12 +128,6 @@ const EditDeviceProfileModalComponent: React.FC<EditDeviceProfileModalProps> = (
           control={control}
           required
           helperText={t('pages.deviceProfiles.nameHelperText')}
-        />
-        
-        <FormSwitchField
-          name="isDefault"
-          label={t('pages.deviceProfiles.isDefault')}
-          control={control}
         />
       </FormSection>
 
