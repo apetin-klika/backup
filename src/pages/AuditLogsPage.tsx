@@ -65,9 +65,9 @@ export const AuditLogsPage: React.FC = () => {
   const [selectedRowId, setSelectedRowId] = useState<string | null>(null);
   
   // Date range state
-  const [dateRange, setDateRange] = useState(() => DATE_RANGE_PRESETS.last7Days());
-  const [debouncedDateRange, setDebouncedDateRange] = useState(() => DATE_RANGE_PRESETS.last7Days());
-  const [selectedPreset, setSelectedPreset] = useState<string>('last7Days');
+  const [dateRange, setDateRange] = useState(() => DATE_RANGE_PRESETS.last24Hours());
+  const [debouncedDateRange, setDebouncedDateRange] = useState(() => DATE_RANGE_PRESETS.last24Hours());
+  const [selectedPreset, setSelectedPreset] = useState<string>('last24Hours');
   const [showCustomRange, setShowCustomRange] = useState<boolean>(false);
 
   // Debounce search term to avoid too many API calls
@@ -175,9 +175,9 @@ export const AuditLogsPage: React.FC = () => {
 
   const handleClearCustomRange = useCallback(() => {
     setShowCustomRange(false);
-    // Reset to last 7 days default
-    setSelectedPreset('last7Days');
-    const defaultRange = DATE_RANGE_PRESETS.last7Days();
+    // Reset to last 24 hours default
+    setSelectedPreset('last24Hours');
+    const defaultRange = DATE_RANGE_PRESETS.last24Hours();
     setDateRange(defaultRange);
     // Immediately update debounced value to avoid delay
     setDebouncedDateRange(defaultRange);
