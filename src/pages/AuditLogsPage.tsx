@@ -313,7 +313,7 @@ export const AuditLogsPage: React.FC = () => {
             <Box 
               sx={{ 
                 display: 'grid', 
-                gridTemplateColumns: 'repeat(2, 1fr)', 
+                gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, 1fr)' }, 
                 gap: 2,
                 p: 2,
                 mt: 2,

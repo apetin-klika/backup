@@ -11,10 +11,8 @@ interface ReadOnlyFieldProps {
   multiline?: boolean;
   variant?: FieldVariant;
   type?: FieldType;
-  chipProps?: {
-    color?: 'default' | 'primary' | 'secondary' | 'error' | 'info' | 'success' | 'warning';
-    variant?: 'filled' | 'outlined';
-  };
+  rows?: number;
+  sx?: object;  
 }
 
 export const ReadOnlyField: React.FC<ReadOnlyFieldProps> = ({
@@ -23,7 +21,7 @@ export const ReadOnlyField: React.FC<ReadOnlyFieldProps> = ({
   multiline = false,
   variant = 'outlined',
   type = 'text',
-  chipProps = {},
+  sx,
 }) => {
   const { t } = useTranslation();
   const displayValue = value || t('common.notSpecified');
@@ -37,8 +35,8 @@ export const ReadOnlyField: React.FC<ReadOnlyFieldProps> = ({
         </Typography>
         <Chip 
           label={displayValue} 
-          variant={chipProps.variant || 'outlined'}
-          color={chipProps.color || 'default'}
+          variant={'outlined'}
+          color={'default'}
           sx={{ 
             textTransform: 'capitalize',
             backgroundColor: 'grey.100',
@@ -48,7 +46,7 @@ export const ReadOnlyField: React.FC<ReadOnlyFieldProps> = ({
               backgroundColor: 'grey.100',
               cursor: 'default'
             },
-            ...chipProps
+            ...sx
           }} 
         />
       </Box>
@@ -87,6 +85,7 @@ export const ReadOnlyField: React.FC<ReadOnlyFieldProps> = ({
             textOverflow: 'ellipsis',
             cursor: 'default',
             userSelect: 'text',
+            ...sx,
           }}
         >
           {displayValue}
@@ -108,7 +107,7 @@ export const ReadOnlyField: React.FC<ReadOnlyFieldProps> = ({
         readOnly: true,
         sx: isEmpty ? { fontStyle: 'italic', color: 'text.disabled' } : undefined
       }}
-      sx={{ mb: multiline ? 0 : 1 }}
+      sx={{ mb: multiline ? 0 : 1, ...sx }}
     />
   );
 };

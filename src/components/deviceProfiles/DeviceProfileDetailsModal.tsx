@@ -82,9 +82,6 @@ export const DeviceProfileDetailsModal: React.FC<DeviceProfileDetailsModalProps>
               label={t('modals.deviceProfileDetails.isDefault')}
               value={deviceProfile.isDefault ? t('common.yes') : t('common.no')}
               type="chip"
-              chipProps={{
-                color: deviceProfile.isDefault ? 'primary' : 'default',
-              }}
             />
             <ReadOnlyField
               label={t('modals.deviceProfileDetails.description')}

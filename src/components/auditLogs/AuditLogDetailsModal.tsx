@@ -1,8 +1,10 @@
 import React from 'react';
 import { TextField, Typography, Box } from '@mui/material';
+import { GridLayout } from '../common/layout/GridLayout';
 import { useTranslation } from 'react-i18next';
 import { BaseModal } from '../common/BaseModal';
 import type { AuditLog } from '../../types/auditLog';
+import { FieldSection, ReadOnlyField } from '../common';
 
 interface AuditLogDetailsModalProps {
   open: boolean;
@@ -10,11 +12,7 @@ interface AuditLogDetailsModalProps {
   auditLog: AuditLog | null;
 }
 
-export const AuditLogDetailsModal: React.FC<AuditLogDetailsModalProps> = ({
-  open,
-  onClose,
-  auditLog,
-}) => {
+export const AuditLogDetailsModal: React.FC<AuditLogDetailsModalProps> = ({ open, onClose, auditLog }) => {
   const { t } = useTranslation();
 
   if (!auditLog) {
@@ -33,7 +31,7 @@ export const AuditLogDetailsModal: React.FC<AuditLogDetailsModalProps> = ({
     if (!actionData) {
       return t('pages.auditLogs.noActionData');
     }
-    
+
     try {
       return JSON.stringify(actionData, null, 2);
     } catch (error) {
@@ -42,95 +40,68 @@ export const AuditLogDetailsModal: React.FC<AuditLogDetailsModalProps> = ({
   };
 
   return (
-    <BaseModal
-      open={open}
-      onClose={onClose}
-      title={t('pages.auditLogs.auditLogDetails')}
-      maxWidth="lg"
-      fullWidth
-    >
-      <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
-        {/* Basic Information */}
-        <Box>
-          <Typography variant="h6" sx={{ mb: 2 }}>
-            {t('pages.auditLogs.basicInformation')}
-          </Typography>
-          <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 2 }}>
-            <TextField
-              label={t('pages.auditLogs.timestamp')}
-              value={formatTimestamp(auditLog.createdTime)}
-              InputProps={{ readOnly: true }}
-              fullWidth
-            />
-            <TextField
-              label={t('pages.auditLogs.actionType')}
-              value={auditLog.actionType || t('common.notSpecified')}
-              InputProps={{ readOnly: true }}
-              fullWidth
-            />
-            <TextField
-              label={t('pages.auditLogs.actionStatus')}
-              value={auditLog.actionStatus || t('common.notSpecified')}
-              InputProps={{ readOnly: true }}
-              fullWidth
-            />
-            <TextField
-              label={t('pages.auditLogs.entityType')}
-              value={auditLog.entityType || t('common.notSpecified')}
-              InputProps={{ readOnly: true }}
-              fullWidth
-            />
-            <TextField
-              label={t('pages.auditLogs.entityName')}
-              value={auditLog.entityName || t('common.notSpecified')}
-              InputProps={{ readOnly: true }}
-              fullWidth
-            />
-            <TextField
-              label={t('pages.auditLogs.user')}
-              value={auditLog.userName || t('common.notSpecified')}
-              InputProps={{ readOnly: true }}
-              fullWidth
-            />
-          </Box>
-        </Box>
+    <BaseModal open={open} onClose={onClose} title={t('pages.auditLogs.auditLogDetails')} maxWidth="lg" fullWidth>
+      <GridLayout spacing={2}>
+        <ReadOnlyField
+          label={t('pages.auditLogs.timestamp')}
+          value={formatTimestamp(auditLog.createdTime)}
+          variant="minimal"
+        />
+        <ReadOnlyField
+          label={t('pages.auditLogs.actionType')}
+          value={auditLog.actionType || t('common.notSpecified')}
+          variant="minimal"
+        />
+      </GridLayout>
+      <GridLayout spacing={2}>
+        <ReadOnlyField
+          label={t('pages.auditLogs.actionStatus')}
+          value={auditLog.actionStatus || t('common.notSpecified')}
+          variant="minimal"
+        />
+        <ReadOnlyField
+          label={t('pages.auditLogs.entityType')}
+          value={auditLog.entityType || t('common.notSpecified')}
+          variant="minimal"
+        />
+      </GridLayout>
+      <GridLayout spacing={2}>
+        <ReadOnlyField
+          label={t('pages.auditLogs.entityName')}
+          value={auditLog.entityName || t('common.notSpecified')}
+          variant="minimal"
+        />
+        <ReadOnlyField
+          label={t('pages.auditLogs.user')}
+          value={auditLog.userName || t('common.notSpecified')}
+          variant="minimal"
+        />
+      </GridLayout>
 
-        {/* Action Failure Details */}
-        {auditLog.actionFailureDetails && (
-          <Box>
-            <Typography variant="h6" sx={{ mb: 2 }}>
-              {t('pages.auditLogs.failureDetails')}
-            </Typography>
-            <TextField
-              value={auditLog.actionFailureDetails}
-              InputProps={{ readOnly: true }}
-              fullWidth
-              multiline
-              rows={4}
-            />
-          </Box>
-        )}
+      {/* Action Failure Details */}
+      {auditLog.actionFailureDetails && (
+        <ReadOnlyField
+          value={auditLog.actionFailureDetails}
+          label={t('pages.auditLogs.failureDetails')}
+          variant="minimal"
+          multiline
+        />
+      )}
 
-        {/* Action Data */}
-        <Box>
-          <Typography variant="h6" sx={{ mb: 2 }}>
-            {t('pages.auditLogs.actionData')}
-          </Typography>
-          <TextField
-            value={formatDetails(auditLog.actionData)}
-            InputProps={{ readOnly: true }}
-            fullWidth
-            multiline
-            rows={15}
-            sx={{
-              '& .MuiInputBase-input': {
-                fontFamily: 'monospace',
-                fontSize: '0.875rem',
-              },
-            }}
-          />
-        </Box>
-      </Box>
+      {/* Action Data */}
+      <ReadOnlyField
+        label={t('pages.auditLogs.actionData')}
+        value={formatDetails(auditLog.actionData)}
+        variant="minimal"
+        multiline
+        rows={15}
+        sx={{
+          '&': {
+            fontFamily: 'monospace',
+            fontSize: '0.8rem',
+          },
+        }}
+      />
     </BaseModal>
   );
 };

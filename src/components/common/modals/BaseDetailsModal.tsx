@@ -12,6 +12,7 @@ interface BaseDetailsModalProps {
   actions?: React.ReactNode;
 }
 
+// TODO: Remove and substitute with BaseModal
 export const BaseDetailsModal: React.FC<BaseDetailsModalProps> = ({
   open,
   onClose,
