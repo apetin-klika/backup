@@ -1,0 +1,13 @@
+.leaflet-popup-content {
+ 	width: auto !important;
+ }
+
+ .device-label.leaflet-tooltip{
+    border: none;
+    background: none;
+    box-shadow: none;
+ }
+
+ .device-label.leaflet-tooltip-bottom:before, .device-label.leaflet-tooltip-top:before {
+    display: none;
+ }

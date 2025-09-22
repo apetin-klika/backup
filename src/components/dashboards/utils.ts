@@ -92,8 +92,8 @@ export const useSensorDataLabels = () => {
   };
 
   const gatewayTypeMap = {
-    1: t('pages.dashboards.sensorData.gatewayCellular'),
-    2: t('pages.dashboards.sensorData.gatewayIridium'),
+    '1': t('pages.dashboards.sensorData.gatewayCellular'),
+    '2': t('pages.dashboards.sensorData.gatewayIridium'),
   };
 
   const getDeviceType = (deviceType?: string | null) => {
@@ -102,7 +102,7 @@ export const useSensorDataLabels = () => {
     return deviceTypeMap[deviceType as keyof typeof deviceTypeMap] || t('pages.dashboards.sensorData.unknownDevice');
   };
 
-  const getGatewayType = (gatewayType?: number | null) => {
+  const getGatewayType = (gatewayType?: string | null) => {
     if (!gatewayType) return t('pages.dashboards.sensorData.unknownGatewayType');
 
     return (
@@ -113,8 +113,8 @@ export const useSensorDataLabels = () => {
   const getSdiData = (deviceType: string | null, snapshot: DeviceSnapshot) => {
     if (deviceType === '2' || deviceType === '3') {
       return {
-        sdiData1: snapshot.sdiData1
-          ? t('pages.dashboards.sensorData.sdiDropCount', { value: snapshot.sdiData1 })
+        sdiData1: snapshot.dropSDI
+          ? t('pages.dashboards.sensorData.sdiDropCount', { value: snapshot.dropSDI })
           : t('common.notAvailable'),
       };
     } else if (deviceType === '1') {

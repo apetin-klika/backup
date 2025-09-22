@@ -474,7 +474,8 @@
         "highSignalStrength": "Alta",
         "mediumSignalStrength": "Media",
         "lowSignalStrength": "Baja",
-        "unit": "Unidad"
+        "unit": "Unidad",
+        "imageFromDevice": "Imagen desde el dispositivo"
       }
     },
     "auditLogs": {

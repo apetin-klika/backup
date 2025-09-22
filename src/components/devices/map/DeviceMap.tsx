@@ -4,11 +4,21 @@ import { useMap } from 'react-leaflet';
 import 'leaflet/dist/leaflet.css';
 import 'leaflet.markercluster/dist/MarkerCluster.css';
 import 'leaflet.markercluster/dist/MarkerCluster.Default.css';
+import './map.css';
 import { L } from '../../../utils/leafletConfig';
 import 'leaflet.markercluster';
 import { type DeviceSnapshot } from './utils';
 import { DevicePopup } from './DevicePopup';
 import { createRoot } from 'react-dom/client';
+import deviceIconUrl from './device_icon.png';
+import { DeviceTooltip } from './DeviceTooltip';
+
+const deviceIcon = new L.Icon({
+  iconUrl: deviceIconUrl,
+  iconSize: [33, 50],
+  iconAnchor: [12, 41],
+  popupAnchor: [1, -34],
+});
 
 function MarkerCluster({ data, map }: { data: DeviceSnapshot[]; map: L.Map }) {
   useEffect(() => {
@@ -18,11 +28,22 @@ function MarkerCluster({ data, map }: { data: DeviceSnapshot[]; map: L.Map }) {
       const latitude = telemetryItem?.lat;
       const longitude = telemetryItem?.lon;
       if (latitude && longitude) {
-        const marker = L.marker([+latitude, +longitude]);
+        const marker = L.marker([+latitude, +longitude], { icon: deviceIcon });
+        const popupNode = document.createElement('div');
+        const popupRoot = createRoot(popupNode);
+        popupRoot.render(<DevicePopup telemetryItem={telemetryItem} />);
+        marker.bindPopup(popupNode, { maxWidth: 350 });
+
         const tooltipNode = document.createElement('div');
-        const root = createRoot(tooltipNode);
-        root.render(<DevicePopup telemetryItem={telemetryItem} />);
-        marker.bindPopup(tooltipNode);
+        const tooltipRoot = createRoot(tooltipNode);
+        tooltipRoot.render(<DeviceTooltip name={telemetryItem.name} />);
+
+        marker.bindTooltip(tooltipNode, {
+          permanent: true,
+          direction: 'top',
+          offset: [-60, -50],
+          className: 'device-label',
+        });
         markers.addLayer(marker);
       }
     });
@@ -47,7 +68,7 @@ interface DeviceMapProps {
 
 const DeviceMapContainer: React.FC<DeviceMapProps> = ({ data }) => {
   return (
-    <MapContainer center={[51.505, -0.09]} zoom={13} style={{ height: '500px', width: '100%' }}>
+    <MapContainer center={[51.505, -0.09]} zoom={13} style={{ height: '100%', width: '100%' }}>
       <DeviceMap data={data} />
     </MapContainer>
   );

@@ -1,4 +1,4 @@
-import { Typography, Box } from '@mui/material';
+import { Box, Grid } from '@mui/material';
 import { type DeviceSnapshot } from './utils';
 import { useTranslation } from 'react-i18next';
 import { celsiusToFahrenheit, getUnitTime, useSensorDataLabels } from '../../dashboards/utils';
@@ -18,51 +18,110 @@ export const DevicePopup: React.FC<DevicePopupProps> = ({ telemetryItem }) => {
   const drInd = getDrInd(telemetryItem);
   const depthInd = getDepthInd(telemetryItem);
   const depth1 = getDepth1(telemetryItem);
-  const gatewayTypeStr = getGatewayType(telemetryItem.gatewayType ? parseInt(telemetryItem.gatewayType.toString()) : 0);
+  const gatewayTypeStr = getGatewayType(telemetryItem.gatewayType);
 
   return (
-    <Box sx={{ maxWidth: 350 }}>
-      <Typography variant="body2">
-        <b>{t('pages.dashboards.sensorData.unit')}:</b> {telemetryItem.name}
-        <br />
-        <b>{t('pages.dashboards.sensorData.dataTimestamp')}:</b> {getUnitTime(telemetryItem.dataTimestamp)}
-        <br />
-        <b>{t('pages.dashboards.sensorData.imageTimestamp')}:</b> {image.time}
-      </Typography>
-      <img
-        id="awareImage"
-        style={{ width: '100%', height: 240, display: 'block', margin: '0 auto' }}
-        alt={telemetryItem.name}
-        src={image.url}
-      />
-      <Box sx={{ mt: 1 }}>
-        <Typography variant="body2">
-          <b>{t('pages.dashboards.sensorData.riseRateIndicator')}:</b> {ffi1}
-          <br />
-          <b>{t('pages.dashboards.sensorData.dropRateIndicator')}:</b> {drInd}
-          <br />
-          <b>{t('pages.dashboards.sensorData.depthAlertIndicator')}:</b> {depthInd}
-          <br />
-          <b>{t('pages.dashboards.sensorData.depthAlertLevels')}:</b> (1){' '}
-          {formatFloatMetric(telemetryItem.depthDet1, 1)} in. (2) {formatFloatMetric(telemetryItem.depthDet2, 1)} in.
-          (3) {formatFloatMetric(telemetryItem.depthDet3, 1)} in.
-          <br />
-          <b>{t('pages.dashboards.sensorData.depthIndicator')}:</b> {depth1}
-          <br />
-          <b>{t('pages.dashboards.sensorData.waterTemp')}:</b>{' '}
-          {telemetryItem.h2oTemp && celsiusToFahrenheit(parseFloat(telemetryItem.h2oTemp))}
-          <br />
-          <b>{t('pages.dashboards.sensorData.battery')}:</b> {formatFloatMetric(telemetryItem.battery, 1)}
-          &nbsp;&nbsp;<b>{t('pages.dashboards.sensorData.signalStrength')}:</b> {getSignalStrength(telemetryItem.rssi)}
-          <br />
-          <b>{t('pages.dashboards.sensorData.latitude')}:</b> {formatFloatMetric(telemetryItem.lat, 4)}
-          &nbsp;&nbsp;<b>{t('pages.dashboards.sensorData.longitude')}:</b> {formatFloatMetric(telemetryItem.lon, 4)}
-          <br />
-          <b>{t('pages.dashboards.sensorData.elevation')}:</b> {formatFloatMetric(telemetryItem.elev, 0)} ft
-          <br />
-          <b>{t('pages.dashboards.sensorData.gatewayType')}:</b> {gatewayTypeStr}
-        </Typography>
-      </Box>
+    <Box sx={{ minWidth: { xs: '240px', sm: '350px' }, fontSize: { xs: '0.6rem', sm: '0.75rem' } }}>
+      <Grid container spacing={0}>
+        <Grid size={{ xs: 6 }}>
+          <b>{t('pages.dashboards.sensorData.unit')}:</b>
+        </Grid>
+        <Grid size={{ xs: 6 }}>{telemetryItem.name}</Grid>
+        <Grid size={{ xs: 6 }}>
+          <b>{t('pages.dashboards.sensorData.dataTimestamp')}:</b>
+        </Grid>
+        <Grid size={{ xs: 6 }}>{getUnitTime(telemetryItem.dataTimestamp)}</Grid>
+
+        <Grid size={{ xs: 6 }}>
+          <b>{t('pages.dashboards.sensorData.imageTimestamp')}:</b>
+        </Grid>
+        <Grid size={{ xs: 6 }}>{image.time}</Grid>
+
+        <Grid
+          size={{ xs: 12 }}
+          sx={{
+            display: { xs: 'none', sm: 'initial' },
+            justifyContent: 'center',
+            margin: '10px 0',
+          }}
+        >
+          <img
+            id="awareImage"
+            style={{ width: '300px', height: '169px', display: 'block', margin: '0 auto' }}
+            alt={telemetryItem.name}
+            src={image.url}
+          />
+        </Grid>
+
+        <Grid size={{ xs: 6 }}>
+          <b>{t('pages.dashboards.sensorData.riseRateIndicator')}:</b>
+        </Grid>
+        <Grid size={{ xs: 6 }}>
+          <span style={{ color: telemetryItem.ffi1 === '1' ? 'red' : 'inherit' }}>{ffi1}</span>
+        </Grid>
+
+        <Grid size={{ xs: 6 }}>
+          <b>{t('pages.dashboards.sensorData.dropRateIndicator')}:</b>
+        </Grid>
+        <Grid size={{ xs: 6 }}>
+          <span style={{ color: telemetryItem.drInd === '1' ? 'red' : 'inherit' }}>{drInd}</span>
+        </Grid>
+
+        <Grid size={{ xs: 6 }}>
+          <b>{t('pages.dashboards.sensorData.depthAlertIndicator')}:</b>
+        </Grid>
+        <Grid size={{ xs: 6 }}>
+          <span style={{ color: telemetryItem.depthInd === '1' ? 'red' : 'inherit' }}>{depthInd}</span>
+        </Grid>
+
+        <Grid size={{ xs: 6 }}>
+          <b>{t('pages.dashboards.sensorData.depthAlertLevels')}:</b>
+        </Grid>
+        <Grid size={{ xs: 6 }}>
+          (1) {formatFloatMetric(telemetryItem.depthDet1, 1)} in. (2) {formatFloatMetric(telemetryItem.depthDet2, 1)}{' '}
+          in. (3) {formatFloatMetric(telemetryItem.depthDet3, 1)} in.
+        </Grid>
+
+        <Grid size={{ xs: 6 }}>
+          <b>{t('pages.dashboards.sensorData.depthIndicator')}:</b>
+        </Grid>
+        <Grid size={{ xs: 6 }}>{depth1}</Grid>
+
+        <Grid size={{ xs: 6 }}>
+          <b>{t('pages.dashboards.sensorData.waterTemp')}:</b>
+        </Grid>
+        <Grid size={{ xs: 6 }}>{telemetryItem.h2oTemp && celsiusToFahrenheit(parseFloat(telemetryItem.h2oTemp))}</Grid>
+
+        <Grid size={{ xs: 6 }}>
+          <b>{t('pages.dashboards.sensorData.battery')}:</b>
+        </Grid>
+        <Grid size={{ xs: 6 }}>{formatFloatMetric(telemetryItem.battery, 1)}</Grid>
+
+        <Grid size={{ xs: 6 }}>
+          <b>{t('pages.dashboards.sensorData.signalStrength')}:</b>
+        </Grid>
+        <Grid size={{ xs: 6 }}>{getSignalStrength(telemetryItem.rssi)}</Grid>
+
+        <Grid size={{ xs: 6 }}>
+          <b>{t('pages.dashboards.sensorData.latitude')}:</b>
+        </Grid>
+        <Grid size={{ xs: 6 }}>{formatFloatMetric(telemetryItem.lat, 4)}</Grid>
+
+        <Grid size={{ xs: 6 }}>
+          <b>{t('pages.dashboards.sensorData.longitude')}:</b>
+        </Grid>
+        <Grid size={{ xs: 6 }}>{formatFloatMetric(telemetryItem.lon, 4)}</Grid>
+
+        <Grid size={{ xs: 6 }}>
+          <b>{t('pages.dashboards.sensorData.elevation')}:</b>
+        </Grid>
+        <Grid size={{ xs: 6 }}>{formatFloatMetric(telemetryItem.elev, 0)} ft</Grid>
+
+        <Grid size={{ xs: 6 }}>
+          <b>{t('pages.dashboards.sensorData.gatewayType')}:</b>
+        </Grid>
+        <Grid size={{ xs: 6 }}>{gatewayTypeStr}</Grid>
+      </Grid>
     </Box>
   );
 };

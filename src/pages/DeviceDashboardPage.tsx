@@ -13,19 +13,21 @@ export const DeviceDashboardPage: React.FC = () => {
 
   return (
     <Box>
-      <Paper variant="outlined" sx={{ p: 2, mb: 2 }}>
-        <Typography variant="h4" gutterBottom>
+      <Paper variant="outlined" sx={{ p: { xs: 0, sm: 2 }, mb: 2 }}>
+        <Typography sx={{ p: { xs: 2, sm: 0 }, mb: { xs: 0, sm: 'initial' } }} variant="h4" gutterBottom>
           {t('pages.dashboards.deviceLocation')}
         </Typography>
         {isLoading ? (
           <CircularProgress />
         ) : deviceSnapshot ? (
-          <DeviceMap data={[deviceSnapshot]} />
+          <Box sx={{ height: { xs: '280px', sm: '500px' }, width: '100%' }}>
+            <DeviceMap data={[deviceSnapshot]} />
+          </Box>
         ) : (
           <Typography color="error">{t('pages.dashboards.noTelemetryData')}</Typography>
         )}
       </Paper>
-      <Paper variant="outlined" sx={{ p: 2 }}>
+      <Paper variant="outlined" sx={{ p: { xs: 0, sm: 2 } }}>
         <SensorDataContainer snapshot={deviceSnapshot} loading={isLoading} />
       </Paper>
     </Box>

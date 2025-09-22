@@ -68,7 +68,9 @@ const DashboardDetailsPage: React.FC = () => {
             ) : deviceSnapshots ? (
               <Grid container spacing={2}>
                 <Grid size={{ xs: 12, md: 8 }}>
-                  <DeviceMap data={deviceSnapshots} />
+                  <Box sx={{ height: { xs: '280px', sm: '500px' }, width: '100%' }}>
+                    <DeviceMap data={deviceSnapshots} />
+                  </Box>
                 </Grid>
                 <Grid size={{ xs: 12, md: 4 }}>
                   <DeviceSnapshotsTable data={deviceSnapshots} />

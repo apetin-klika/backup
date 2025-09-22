@@ -80,14 +80,14 @@ const TopBarComponent: React.FC<TopBarProps> = ({ onMenuClick, drawerOpen, drawe
 
       if (navItem) {
         breadcrumbs.push({
-          label: t(navItem.label),  
+          label: t(navItem.label),
           path: currentPath,
         });
       } else {
         // Check if this segment is an entity ID that we have name information for
-        const entity = entities.find(e => e.id === segment);
+        const entity = entities.find((e) => e.id === segment);
         const label = entity ? entity.name : segment.charAt(0).toUpperCase() + segment.slice(1);
-        
+
         breadcrumbs.push({
           label,
           path: currentPath,
@@ -97,7 +97,7 @@ const TopBarComponent: React.FC<TopBarProps> = ({ onMenuClick, drawerOpen, drawe
 
     return breadcrumbs;
   };
-      
+
   const breadcrumbs = generateBreadcrumbs();
 
   // Calculate effective drawer width for AppBar positioning
@@ -126,18 +126,24 @@ const TopBarComponent: React.FC<TopBarProps> = ({ onMenuClick, drawerOpen, drawe
     >
       <Toolbar sx={{ display: 'flex', alignItems: 'center', gap: 0 }}>
         {(isMobile || !drawerOpen) && (
-          <IconButton color="inherit" aria-label="open drawer" onClick={onMenuClick} edge="start" sx={{ mr: 2, flexShrink: 0 }}>
+          <IconButton
+            color="inherit"
+            aria-label="open drawer"
+            onClick={onMenuClick}
+            edge="start"
+            sx={{ mr: 2, flexShrink: 0 }}
+          >
             <MenuIcon />
           </IconButton>
         )}
 
         {/* Collapse/Expand button for desktop */}
         {!isMobile && drawerOpen && (
-          <IconButton 
-            color="inherit" 
-            aria-label={drawerCollapsed ? "expand sidebar" : "collapse sidebar"} 
-            onClick={onMenuClick} 
-            edge="start" 
+          <IconButton
+            color="inherit"
+            aria-label={drawerCollapsed ? 'expand sidebar' : 'collapse sidebar'}
+            onClick={onMenuClick}
+            edge="start"
             sx={{ mr: 2, flexShrink: 0 }}
           >
             {drawerCollapsed ? <KeyboardDoubleArrowRightIcon /> : <KeyboardDoubleArrowLeftIcon />}
@@ -145,19 +151,19 @@ const TopBarComponent: React.FC<TopBarProps> = ({ onMenuClick, drawerOpen, drawe
         )}
 
         {/* Breadcrumbs */}
-        <Box 
-          sx={{ 
+        <Box
+          sx={{
             flex: '1 1 0%',
-            display: 'flex', 
+            display: 'flex',
             alignItems: 'center',
             minWidth: 0,
             overflow: 'hidden',
             mr: 2,
           }}
         >
-          <Breadcrumbs 
-            aria-label="breadcrumb" 
-            sx={{ 
+          <Breadcrumbs
+            aria-label="breadcrumb"
+            sx={{
               color: '#666',
               width: '100%',
               '& .MuiBreadcrumbs-ol': {
@@ -181,10 +187,10 @@ const TopBarComponent: React.FC<TopBarProps> = ({ onMenuClick, drawerOpen, drawe
 
               if (isLast) {
                 return (
-                  <Typography 
-                    key={breadcrumb.label} 
-                    color="text.primary" 
-                    sx={{ 
+                  <Typography
+                    key={breadcrumb.label}
+                    color="text.primary"
+                    sx={{
                       fontWeight: 500,
                       overflow: 'hidden',
                       textOverflow: 'ellipsis',
