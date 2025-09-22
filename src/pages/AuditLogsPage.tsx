@@ -9,14 +9,17 @@ import {
   MenuItem,
   ListItemIcon,
   ListItemText,
-  TextField,
   Button,
   ButtonGroup,
   Chip,
   Collapse,
 } from '@mui/material';
+import { DateTimePicker } from '@mui/x-date-pickers/DateTimePicker';
+import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
+import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
 import { Visibility as VisibilityIcon, DateRange as DateRangeIcon, Clear as ClearIcon, Check as CheckIcon } from '@mui/icons-material';
 import { useTranslation } from 'react-i18next';
+import dayjs, { Dayjs } from 'dayjs';
 import { useGetAuditLogsQuery } from '../store/api';
 import { ErrorBoundary } from '../components/common/ErrorBoundary';
 import { AuditLogDetailsModal } from '../components/auditLogs/AuditLogDetailsModal';
@@ -69,8 +72,8 @@ export const AuditLogsPage: React.FC = () => {
   const [selectedPreset, setSelectedPreset] = useState<string>('last24Hours');
   const [showCustomRange, setShowCustomRange] = useState<boolean>(false);
   
-  // Add state for pending custom range changes
-  const [pendingCustomRange, setPendingCustomRange] = useState<{ start: Date; end: Date } | null>(null);
+  // Add state for pending custom range changes using dayjs
+  const [pendingCustomRange, setPendingCustomRange] = useState<{ start: Dayjs; end: Dayjs } | null>(null);
 
   // Debounce search term to avoid too many API calls
   useEffect(() => {
@@ -163,8 +166,11 @@ export const AuditLogsPage: React.FC = () => {
   const handleCustomRangeToggle = useCallback(() => {
     setShowCustomRange(true);
     setSelectedPreset('');
-    // Initialize pending range with current applied range
-    setPendingCustomRange(dateRange);
+    // Initialize pending range with current applied range (convert Date to Dayjs)
+    setPendingCustomRange({
+      start: dayjs(dateRange.start),
+      end: dayjs(dateRange.end)
+    });
   }, [dateRange]);
 
   const handleClearCustomRange = useCallback(() => {
@@ -176,19 +182,23 @@ export const AuditLogsPage: React.FC = () => {
     setDateRange(defaultRange);
   }, []);
 
-  const handleStartDateChange = useCallback((event: React.ChangeEvent<HTMLInputElement>) => {
-    const newStartDate = new Date(event.target.value);
-    if (!isNaN(newStartDate.getTime())) {
-      setPendingCustomRange(prev => prev ? { ...prev, start: newStartDate } : { start: newStartDate, end: dateRange.end });
+  const handleStartDateChange = useCallback((newDate: Dayjs | null) => {
+    if (newDate && newDate.isValid()) {
+      setPendingCustomRange(prev => prev 
+        ? { start: newDate, end: prev.end } 
+        : { start: newDate, end: dayjs(dateRange.end) }
+      );
       setSelectedPreset('');
       setShowCustomRange(true);
     }
   }, [dateRange.end]);
 
-  const handleEndDateChange = useCallback((event: React.ChangeEvent<HTMLInputElement>) => {
-    const newEndDate = new Date(event.target.value);
-    if (!isNaN(newEndDate.getTime())) {
-      setPendingCustomRange(prev => prev ? { ...prev, end: newEndDate } : { start: dateRange.start, end: newEndDate });
+  const handleEndDateChange = useCallback((newDate: Dayjs | null) => {
+    if (newDate && newDate.isValid()) {
+      setPendingCustomRange(prev => prev 
+        ? { start: prev.start, end: newDate } 
+        : { start: dayjs(dateRange.start), end: newDate }
+      );
       setSelectedPreset('');
       setShowCustomRange(true);
     }
@@ -196,7 +206,10 @@ export const AuditLogsPage: React.FC = () => {
 
   const handleApplyCustomRange = useCallback(() => {
     if (pendingCustomRange) {
-      setDateRange(pendingCustomRange);
+      setDateRange({
+        start: pendingCustomRange.start.toDate(),
+        end: pendingCustomRange.end.toDate()
+      });
       setPendingCustomRange(null);
     }
   }, [pendingCustomRange]);
@@ -204,8 +217,8 @@ export const AuditLogsPage: React.FC = () => {
   // Check if there are pending changes
   const hasPendingChanges = useMemo(() => {
     if (!pendingCustomRange) return false;
-    return pendingCustomRange.start.getTime() !== dateRange.start.getTime() || 
-           pendingCustomRange.end.getTime() !== dateRange.end.getTime();
+    return pendingCustomRange.start.toDate().getTime() !== dateRange.start.getTime() || 
+           pendingCustomRange.end.toDate().getTime() !== dateRange.end.getTime();
   }, [pendingCustomRange, dateRange]);
 
   // #endregion Event handlers
@@ -233,214 +246,218 @@ export const AuditLogsPage: React.FC = () => {
   const { getAuditLogColumnLabel } = useTableColumnLabels();
   const renderAuditLogCell = createAuditLogCellRenderer(formatTimestamp, t);
 
-  // Format dates for input fields - use pending range if available, otherwise use current range
-  const formatDateForInput = (date: Date) => {
-    const year = date.getFullYear();
-    const month = String(date.getMonth() + 1).padStart(2, '0');
-    const day = String(date.getDate()).padStart(2, '0');
-    const hours = String(date.getHours()).padStart(2, '0');
-    const minutes = String(date.getMinutes()).padStart(2, '0');
-    return `${year}-${month}-${day}T${hours}:${minutes}`; // YYYY-MM-DDTHH:mm format in local time
-  };
-
   // Get display range for inputs (pending if available, otherwise current)
-  const displayRange = pendingCustomRange || dateRange;
+  const displayRange = useMemo(() => {
+    if (pendingCustomRange) {
+      return pendingCustomRange;
+    }
+    return {
+      start: dayjs(dateRange.start),
+      end: dayjs(dateRange.end)
+    };
+  }, [pendingCustomRange, dateRange]);
 
   return (
     <ErrorBoundary>
-      <Box>
-        <Typography variant="h4" component="h1" gutterBottom sx={{ fontWeight: 500 }}>
-          {t('pages.auditLogs.title')}
-        </Typography>
-        <Typography variant="subtitle1" color="text.secondary" sx={{ mb: 4 }}>
-          {t('pages.auditLogs.subtitle')}
-        </Typography>
-
-        {/* Date Range Filter */}
-        <Paper sx={{ p: 3, mb: 2 }}>
-          <Typography variant="h6" sx={{ mb: 2 }}>
-            {t('pages.auditLogs.dateRange')}
+      <LocalizationProvider dateAdapter={AdapterDayjs}>
+        <Box>
+          <Typography variant="h4" component="h1" gutterBottom sx={{ fontWeight: 500 }}>
+            {t('pages.auditLogs.title')}
           </Typography>
-          
-          {/* Date Range Presets */}
-          <Box sx={{ mb: 1, display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 1 }}>
-            <ButtonGroup variant="outlined" size="small">
-              <Button
-                variant={selectedPreset === 'last24Hours' ? 'contained' : 'outlined'}
-                onClick={() => handleDateRangePreset('last24Hours')}
-              >
-                {t('pages.auditLogs.last24Hours')}
-              </Button>
-              <Button
-                variant={selectedPreset === 'last7Days' ? 'contained' : 'outlined'}
-                onClick={() => handleDateRangePreset('last7Days')}
-              >
-                {t('pages.auditLogs.last7Days')}
-              </Button>
-              <Button
-                variant={selectedPreset === 'last30Days' ? 'contained' : 'outlined'}
-                onClick={() => handleDateRangePreset('last30Days')}
-              >
-                {t('pages.auditLogs.last30Days')}
-              </Button>
-            </ButtonGroup>
+          <Typography variant="subtitle1" color="text.secondary" sx={{ mb: 4 }}>
+            {t('pages.auditLogs.subtitle')}
+          </Typography>
+
+          {/* Date Range Filter */}
+          <Paper sx={{ p: 3, mb: 2 }}>
+            <Typography variant="h6" sx={{ mb: 2 }}>
+              {t('pages.auditLogs.dateRange')}
+            </Typography>
             
-            {/* Custom Range Button - only show when a preset is selected */}
-            {selectedPreset && !showCustomRange && (
-              <Button
-                variant="outlined"
-                size="small"
-                onClick={handleCustomRangeToggle}
-                startIcon={<DateRangeIcon />}
-                sx={{ 
-                  borderStyle: 'dashed',
-                  '&:hover': {
-                    borderStyle: 'solid',
-                  }
-                }}
-              >
-                {t('pages.auditLogs.customRange')}
-              </Button>
-            )}
-
-            {/* Custom Range Active Indicator */}
-            {showCustomRange && (
-              <Chip 
-                label={t('pages.auditLogs.customRangeActive')}
-                size="small"
-                color="primary"
-                variant="filled"
-                icon={<DateRangeIcon />}
-                onDelete={handleClearCustomRange}
-                deleteIcon={<ClearIcon />}
-                sx={{ p: 2 }}
-              />
-            )}
-          </Box>
-
-          {/* Custom Date Range Inputs - only show when in custom mode */}
-          <Collapse in={showCustomRange} timeout={300}>
-            <Box 
-              sx={{ 
-                p: 2,
-                mt: 2,
-                bgcolor: 'action.hover',
-                borderRadius: 1,
-                border: '1px dashed',
-                borderColor: 'primary.main'
-              }}
-            >
-              <Box
-                sx={{ 
-                  display: 'grid', 
-                  gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, 1fr) auto' }, 
-                  gap: 2,
-                  alignItems: 'end',
-                }}
-              >
-                <TextField
-                  label={t('pages.auditLogs.startDate')}
-                  type="datetime-local"
-                  value={formatDateForInput(displayRange.start)}
-                  onChange={handleStartDateChange}
-                  InputLabelProps={{ shrink: true }}
-                  size="small"
-                  fullWidth
-                />
-                <TextField
-                  label={t('pages.auditLogs.endDate')}
-                  type="datetime-local"
-                  value={formatDateForInput(displayRange.end)}
-                  onChange={handleEndDateChange}
-                  InputLabelProps={{ shrink: true }}
-                  size="small"
-                  fullWidth
-                />
-                
+            {/* Date Range Presets */}
+            <Box sx={{ mb: 1, display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 1 }}>
+              <ButtonGroup variant="outlined" size="small">
                 <Button
-                  variant="contained"
+                  variant={selectedPreset === 'last24Hours' ? 'contained' : 'outlined'}
+                  onClick={() => handleDateRangePreset('last24Hours')}
+                >
+                  {t('pages.auditLogs.last24Hours')}
+                </Button>
+                <Button
+                  variant={selectedPreset === 'last7Days' ? 'contained' : 'outlined'}
+                  onClick={() => handleDateRangePreset('last7Days')}
+                >
+                  {t('pages.auditLogs.last7Days')}
+                </Button>
+                <Button
+                  variant={selectedPreset === 'last30Days' ? 'contained' : 'outlined'}
+                  onClick={() => handleDateRangePreset('last30Days')}
+                >
+                  {t('pages.auditLogs.last30Days')}
+                </Button>
+              </ButtonGroup>
+              
+              {/* Custom Range Button - only show when a preset is selected */}
+              {selectedPreset && !showCustomRange && (
+                <Button
+                  variant="outlined"
                   size="small"
-                  onClick={handleApplyCustomRange}
-                  disabled={!hasPendingChanges}
+                  onClick={handleCustomRangeToggle}
+                  startIcon={<DateRangeIcon />}
                   sx={{ 
-                    minWidth: 'auto',
-                    height: '40px', // Match TextField small size height
-                    px: 1.5,
-                    gridColumn: { xs: '1 / -1', sm: 'auto' },
-                    justifySelf: { xs: 'center', sm: 'start' }
+                    borderStyle: 'dashed',
+                    '&:hover': {
+                      borderStyle: 'solid',
+                    }
                   }}
                 >
-                  <CheckIcon fontSize="small" />
+                  {t('pages.auditLogs.customRange')}
                 </Button>
-              </Box>
+              )}
+
+              {/* Custom Range Active Indicator */}
+              {showCustomRange && (
+                <Chip 
+                  label={t('pages.auditLogs.customRangeActive')}
+                  size="small"
+                  color="primary"
+                  variant="filled"
+                  icon={<DateRangeIcon />}
+                  onDelete={handleClearCustomRange}
+                  deleteIcon={<ClearIcon />}
+                  sx={{ p: 2 }}
+                />
+              )}
             </Box>
-          </Collapse>
-        </Paper>
 
-        <Paper sx={{ width: '100%', mb: 2 }}>
-          <DataTableToolbar
-            searchPlaceholder={t('pages.auditLogs.searchAuditLogs')}
-            searchTerm={searchTerm}
-            onSearchChange={setSearchTerm}
-            numSelected={0}
-            showAddButton={false} // No add button for audit logs
+            {/* Custom Date Range Inputs - only show when in custom mode */}
+            <Collapse in={showCustomRange} timeout={300}>
+              <Box 
+                sx={{ 
+                  p: 2,
+                  mt: 2,
+                  bgcolor: 'action.hover',
+                  borderRadius: 1,
+                  border: '1px dashed',
+                  borderColor: 'primary.main'
+                }}
+              >
+                <Box
+                  sx={{ 
+                    display: 'grid', 
+                    gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, 1fr) auto' }, 
+                    gap: 2,
+                    alignItems: 'end',
+                  }}
+                >
+                  <DateTimePicker
+                    label={t('pages.auditLogs.startDate')}
+                    value={displayRange.start}
+                    onChange={handleStartDateChange}
+                    slotProps={{
+                      textField: {
+                        size: 'small',
+                        fullWidth: true
+                      }
+                    }}
+                  />
+                  <DateTimePicker
+                    label={t('pages.auditLogs.endDate')}
+                    value={displayRange.end}
+                    onChange={handleEndDateChange}
+                    slotProps={{
+                      textField: {
+                        size: 'small',
+                        fullWidth: true
+                      }
+                    }}
+                  />
+                  
+                  <Button
+                    variant="contained"
+                    size="small"
+                    onClick={handleApplyCustomRange}
+                    disabled={!hasPendingChanges}
+                    sx={{ 
+                      minWidth: 'auto',
+                      height: '40px', // Match TextField small size height
+                      px: 1.5,
+                      gridColumn: { xs: '1 / -1', sm: 'auto' },
+                      justifySelf: { xs: 'center', sm: 'start' }
+                    }}
+                  >
+                    <CheckIcon fontSize="small" />
+                  </Button>
+                </Box>
+              </Box>
+            </Collapse>
+          </Paper>
+
+          <Paper sx={{ width: '100%', mb: 2 }}>
+            <DataTableToolbar
+              searchPlaceholder={t('pages.auditLogs.searchAuditLogs')}
+              searchTerm={searchTerm}
+              onSearchChange={setSearchTerm}
+              numSelected={0}
+              showAddButton={false} // No add button for audit logs
+            />
+
+            <TableContainer>
+              <Table sx={{ minWidth: 750 }} aria-labelledby="tableTitle" size="small">
+                <DataTableHead
+                  columns={auditLogColumns}
+                  showCheckbox={showCheckbox}
+                  numSelected={0}
+                  rowCount={paginatedAuditLogs.length}
+                  showActions={true}
+                  actionsLabel={t('common.actions')}
+                  getColumnLabel={getAuditLogColumnLabel}
+                />
+                <DataTableBody
+                  data={paginatedAuditLogs}
+                  columns={auditLogColumns}
+                  showCheckbox={showCheckbox}
+                  selected={[]}
+                  onRowMenuClick={handleRowMenuOpen}
+                  getItemId={(item) => item.id}
+                  renderCell={renderAuditLogCell}
+                  showActions={true}
+                  isLoading={auditLogsLoading}
+                  isError={!!auditLogsError}
+                  loadingText={t('common.loading')}
+                  errorText={t('pages.auditLogs.loadError')}
+                  noDataText={t('pages.auditLogs.noAuditLogsFound')}
+                  totalColumns={auditLogColumns.length + (showCheckbox ? 1 : 0) + 1} // +1 for actions
+                />
+              </Table>
+            </TableContainer>
+            <DataTablePagination
+              rowsPerPageOptions={[5, 10, 25, 50, 100]}
+              component="div"
+              count={totalElements}
+              rowsPerPage={rowsPerPage}
+              page={page}
+              onPageChange={handleChangePage}
+              onRowsPerPageChange={handleChangeRowsPerPage}
+            />
+          </Paper>
+
+          <Menu anchorEl={rowMenuAnchor} open={Boolean(rowMenuAnchor)} onClose={handleRowMenuClose}>
+            <MenuItem onClick={handleViewAuditLog}>
+              <ListItemIcon>
+                <VisibilityIcon fontSize="small" />
+              </ListItemIcon>
+              <ListItemText primary={t('common.viewDetails')} />
+            </MenuItem>
+          </Menu>
+
+          <AuditLogDetailsModal
+            open={modalOpen}
+            onClose={handleModalClose}
+            auditLog={selectedAuditLog}
           />
-
-          <TableContainer>
-            <Table sx={{ minWidth: 750 }} aria-labelledby="tableTitle" size="small">
-              <DataTableHead
-                columns={auditLogColumns}
-                showCheckbox={showCheckbox}
-                numSelected={0}
-                rowCount={paginatedAuditLogs.length}
-                showActions={true}
-                actionsLabel={t('common.actions')}
-                getColumnLabel={getAuditLogColumnLabel}
-              />
-              <DataTableBody
-                data={paginatedAuditLogs}
-                columns={auditLogColumns}
-                showCheckbox={showCheckbox}
-                selected={[]}
-                onRowMenuClick={handleRowMenuOpen}
-                getItemId={(item) => item.id}
-                renderCell={renderAuditLogCell}
-                showActions={true}
-                isLoading={auditLogsLoading}
-                isError={!!auditLogsError}
-                loadingText={t('common.loading')}
-                errorText={t('pages.auditLogs.loadError')}
-                noDataText={t('pages.auditLogs.noAuditLogsFound')}
-                totalColumns={auditLogColumns.length + (showCheckbox ? 1 : 0) + 1} // +1 for actions
-              />
-            </Table>
-          </TableContainer>
-          <DataTablePagination
-            rowsPerPageOptions={[5, 10, 25, 50, 100]}
-            component="div"
-            count={totalElements}
-            rowsPerPage={rowsPerPage}
-            page={page}
-            onPageChange={handleChangePage}
-            onRowsPerPageChange={handleChangeRowsPerPage}
-          />
-        </Paper>
-
-        <Menu anchorEl={rowMenuAnchor} open={Boolean(rowMenuAnchor)} onClose={handleRowMenuClose}>
-          <MenuItem onClick={handleViewAuditLog}>
-            <ListItemIcon>
-              <VisibilityIcon fontSize="small" />
-            </ListItemIcon>
-            <ListItemText primary={t('common.viewDetails')} />
-          </MenuItem>
-        </Menu>
-
-        <AuditLogDetailsModal
-          open={modalOpen}
-          onClose={handleModalClose}
-          auditLog={selectedAuditLog}
-        />
-      </Box>
+        </Box>
+      </LocalizationProvider>
     </ErrorBoundary>
   );
 };
