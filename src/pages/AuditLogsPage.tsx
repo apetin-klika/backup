@@ -184,10 +184,12 @@ export const AuditLogsPage: React.FC = () => {
 
   const handleStartDateChange = useCallback((newDate: Dayjs | null) => {
     if (newDate && newDate.isValid()) {
-      setPendingCustomRange(prev => prev 
-        ? { start: newDate, end: prev.end } 
-        : { start: newDate, end: dayjs(dateRange.end) }
-      );
+      setPendingCustomRange(prev => {
+        const currentEnd = prev ? prev.end : dayjs(dateRange.end);
+        // If new start date is after end date, adjust end date to be same as start date
+        const adjustedEnd = newDate.isAfter(currentEnd) ? newDate : currentEnd;
+        return { start: newDate, end: adjustedEnd };
+      });
       setSelectedPreset('');
       setShowCustomRange(true);
     }
@@ -195,10 +197,12 @@ export const AuditLogsPage: React.FC = () => {
 
   const handleEndDateChange = useCallback((newDate: Dayjs | null) => {
     if (newDate && newDate.isValid()) {
-      setPendingCustomRange(prev => prev 
-        ? { start: prev.start, end: newDate } 
-        : { start: dayjs(dateRange.start), end: newDate }
-      );
+      setPendingCustomRange(prev => {
+        const currentStart = prev ? prev.start : dayjs(dateRange.start);
+        // If new end date is before start date, adjust start date to be same as end date
+        const adjustedStart = newDate.isBefore(currentStart) ? newDate : currentStart;
+        return { start: adjustedStart, end: newDate };
+      });
       setSelectedPreset('');
       setShowCustomRange(true);
     }
@@ -354,6 +358,7 @@ export const AuditLogsPage: React.FC = () => {
                     label={t('pages.auditLogs.startDate')}
                     value={displayRange.start}
                     onChange={handleStartDateChange}
+                    maxDateTime={displayRange.end}
                     slotProps={{
                       textField: {
                         size: 'small',
@@ -365,6 +370,7 @@ export const AuditLogsPage: React.FC = () => {
                     label={t('pages.auditLogs.endDate')}
                     value={displayRange.end}
                     onChange={handleEndDateChange}
+                    minDateTime={displayRange.start}
                     slotProps={{
                       textField: {
                         size: 'small',
