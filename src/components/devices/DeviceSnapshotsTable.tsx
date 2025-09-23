@@ -45,7 +45,7 @@ export const DeviceSnapshotsTable: React.FC<DeviceSnapshotsTableProps> = ({ data
   const handleViewAction = useCallback(
     (deviceId: string) => {
       if (deviceId) {
-        navigate(`/dashboards/${dashboardId}/${deviceId}`);
+        navigate(`/dashboards/${dashboardId}/devices/${deviceId}`);
       }
     },
     [navigate, dashboardId],

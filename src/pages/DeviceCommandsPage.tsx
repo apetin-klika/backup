@@ -26,10 +26,11 @@ import {
 import { useTranslation } from 'react-i18next';
 import { useParams } from 'react-router-dom';
 import dayjs, { Dayjs } from 'dayjs';
-import { useGetDeviceCommandsQuery } from '../store/api';
+import { useGetDeviceCommandsQuery, useGetDeviceByIdQuery } from '../store/api';
 import { ErrorBoundary } from '../components/common/ErrorBoundary';
 import { DataTablePagination } from '../components/common/DataTable/DataTablePagination';
 import { DeviceCommandDetailsModal } from '../components/deviceCommands/DeviceCommandDetailsModal';
+import { useBreadcrumb } from '../contexts/BreadcrumbContext';
 import {
   DataTableToolbar,
   DataTableHead,
@@ -62,6 +63,13 @@ const DATE_RANGE_PRESETS = {
 export const DeviceCommandsPage: React.FC = () => {
   const { t } = useTranslation();
   const { deviceId } = useParams<{ deviceId: string }>();
+  const breadcrumbContext = useBreadcrumb();
+  
+  // Fetch device information for breadcrumb
+  const { data: device } = useGetDeviceByIdQuery(deviceId!, {
+    skip: !deviceId,
+  });
+
   const [selectedDeviceCommand, setSelectedDeviceCommand] = useState<DeviceCommand | null>(null);
   const [modalOpen, setModalOpen] = useState(false);
   const [page, setPage] = useState(0);
@@ -84,6 +92,23 @@ export const DeviceCommandsPage: React.FC = () => {
   useEffect(() => {
     setPage(0);
   }, [dateRange]);
+
+  // Set up breadcrumb for device
+  useEffect(() => {
+    if (device && deviceId && breadcrumbContext) {
+      breadcrumbContext.setEntity({
+        id: deviceId,
+        name: device.name,
+        type: 'device',
+      });
+    }
+
+    return () => {
+      if (deviceId && breadcrumbContext) {
+        breadcrumbContext.removeEntity(deviceId);
+      }
+    };
+  }, [device?.name, deviceId]);
 
   const {
     data: deviceCommandsData,

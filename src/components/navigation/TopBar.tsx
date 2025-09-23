@@ -69,6 +69,34 @@ const TopBarComponent: React.FC<TopBarProps> = ({ onMenuClick, drawerOpen, drawe
     handleMenuClose();
   };
 
+  // UUID v7 regex pattern - matches format like 01994ca7-9839-770e-ade4-2502de9ca225
+  const UUID_V7_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
+  // Valid route patterns from AppRouter
+  const VALID_ROUTE_PATTERNS = [
+    '/',
+    '/tenants',
+    '/customers',
+    '/devices',
+    '/devices/:deviceId/commands',
+    '/device-profiles',
+    '/users',
+    '/dashboards',
+    '/dashboards/:id',
+    '/dashboards/:id/devices/:deviceId',
+    '/audit-logs',
+  ];
+
+  // Function to check if a path matches any valid route pattern
+  const isValidRoute = (path: string): boolean => {
+    return VALID_ROUTE_PATTERNS.some(pattern => {
+      // Convert pattern to regex, replacing :param with [^/]+
+      const regexPattern = pattern.replace(/:[^/]+/g, '[^/]+');
+      const regex = new RegExp(`^${regexPattern}$`);
+      return regex.test(path);
+    });
+  };
+
   // Generate breadcrumbs based on current path
   const generateBreadcrumbs = (): BreadcrumbItem[] => {
     const pathSegments = location.pathname.split('/').filter(Boolean);
@@ -84,14 +112,34 @@ const TopBarComponent: React.FC<TopBarProps> = ({ onMenuClick, drawerOpen, drawe
           path: currentPath,
         });
       } else {
-        // Check if this segment is an entity ID that we have name information for
-        const entity = entities.find((e) => e.id === segment);
-        const label = entity ? entity.name : segment.charAt(0).toUpperCase() + segment.slice(1);
+        // Check if this segment matches UUID v7 pattern
+        if (UUID_V7_REGEX.test(segment)) {
+          // Find the entity in context
+          const entity = entities.find((e) => e.id === segment);
+          
+          if (entity) {
+            // Use the entity name from context
+            breadcrumbs.push({
+              label: entity.name,
+              path: isValidRoute(currentPath) ? currentPath : undefined,
+            });
+          } else {
+            // Fallback: just show the full entityId
+            breadcrumbs.push({
+              label: segment,
+              path: isValidRoute(currentPath) ? currentPath : undefined,
+            });
+          }
+        } else {
+          // Regular segment - check if it's an entity in context or just capitalize
+          const entity = entities.find((e) => e.id === segment);
+          const label = entity ? entity.name : segment.charAt(0).toUpperCase() + segment.slice(1);
 
-        breadcrumbs.push({
-          label,
-          path: currentPath,
-        });
+          breadcrumbs.push({
+            label,
+            path: isValidRoute(currentPath) ? currentPath : undefined,
+          });
+        }
       }
     });
 
@@ -206,15 +254,16 @@ const TopBarComponent: React.FC<TopBarProps> = ({ onMenuClick, drawerOpen, drawe
               return (
                 <Link
                   key={breadcrumb.label}
-                  component={RouterLink}
+                  component={breadcrumb.path ? RouterLink : 'span'}
                   to={breadcrumb.path || '/'}
-                  underline="hover"
+                  underline={breadcrumb.path ? 'hover' : 'none'}
                   color="inherit"
                   sx={{
                     display: 'flex',
                     alignItems: 'center',
                     whiteSpace: 'nowrap',
-                    '&:hover': { color: theme.palette.primary.main },
+                    cursor: breadcrumb.path ? 'pointer' : 'default',
+                    '&:hover': breadcrumb.path ? { color: theme.palette.primary.main } : {},
                   }}
                 >
                   {isFirst && <HomeIcon sx={{ mr: 0.5, fontSize: 18 }} />}
