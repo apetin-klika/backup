@@ -19,6 +19,7 @@ export const DevicePopup: React.FC<DevicePopupProps> = ({ telemetryItem }) => {
   const depthInd = getDepthInd(telemetryItem);
   const depth1 = getDepth1(telemetryItem);
   const gatewayTypeStr = getGatewayType(telemetryItem.gatewayType);
+  const { label: signalStrengthLabel } = getSignalStrength(telemetryItem.rssi);
 
   return (
     <Box sx={{ minWidth: { xs: '240px', sm: '350px' }, fontSize: { xs: '0.6rem', sm: '0.75rem' } }}>
@@ -100,7 +101,7 @@ export const DevicePopup: React.FC<DevicePopupProps> = ({ telemetryItem }) => {
         <Grid size={{ xs: 6 }}>
           <b>{t('pages.dashboards.sensorData.signalStrength')}:</b>
         </Grid>
-        <Grid size={{ xs: 6 }}>{getSignalStrength(telemetryItem.rssi)}</Grid>
+        <Grid size={{ xs: 6 }}>{signalStrengthLabel}</Grid>
 
         <Grid size={{ xs: 6 }}>
           <b>{t('pages.dashboards.sensorData.latitude')}:</b>

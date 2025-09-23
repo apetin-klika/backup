@@ -413,6 +413,8 @@
       "settings": "Settings",
       "sensorLocation": "Sensor Location",
       "deviceLocation": "Device Location",
+      "localTime": "Local Time",
+      "unitTime": "Unit Time",
       "addDashboardForm": {
         "customerTitle": "Customer Title",
         "titleHelperText": "Dashboard title (required)",

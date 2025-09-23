@@ -412,6 +412,8 @@
       "settings": "Configuraciones",
       "sensorLocation": "Ubicación del Sensor",
       "deviceLocation": "Ubicación del Dispositivo",
+      "localTime": "Hora Local",
+      "unitTime": "Hora de la Unidad",
       "addDashboardForm": {
         "customerTitle": "Título del Cliente",
         "titleHelperText": "Título del tablero (requerido)",

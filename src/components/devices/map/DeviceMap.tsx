@@ -1,4 +1,6 @@
 import React, { memo, useEffect } from 'react';
+import { CircularProgress, Typography } from '@mui/material';
+import { useTranslation } from 'react-i18next';
 import { MapContainer, TileLayer } from 'react-leaflet';
 import { useMap } from 'react-leaflet';
 import 'leaflet/dist/leaflet.css';
@@ -62,13 +64,24 @@ function MarkerCluster({ data, map }: { data: DeviceSnapshot[]; map: L.Map }) {
 
 interface DeviceMapProps {
   data: DeviceSnapshot[];
+  isLoading?: boolean;
 }
 
-const DeviceMapContainer: React.FC<DeviceMapProps> = memo(({ data }) => {
+const DeviceMapContainer: React.FC<DeviceMapProps> = memo(({ data, isLoading }) => {
+  const { t } = useTranslation();
+
   return (
-    <MapContainer center={[51.505, -0.09]} zoom={13} style={{ height: '100%', width: '100%' }}>
-      <DeviceMap data={data} />
-    </MapContainer>
+    <>
+      {isLoading ? (
+        <CircularProgress />
+      ) : data.length > 0 ? (
+        <MapContainer center={[51.505, -0.09]} zoom={13} style={{ height: '100%', width: '100%' }}>
+          <DeviceMap data={data} />
+        </MapContainer>
+      ) : (
+        <Typography color="error">{t('pages.dashboards.noTelemetryData')}</Typography>
+      )}
+    </>
   );
 });
 

@@ -60,6 +60,37 @@ function checkTime(i: number) {
   return i.toString();
 }
 
+export function startTime(timezone?: string | null) {
+  const now = new Date();
+
+  const localTime = now.toLocaleString(undefined, {
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+    hour12: false,
+  });
+
+  if (!timezone) return { localTime };
+
+  const unitTime = now.toLocaleString(undefined, {
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+    timeZone: timezone,
+  });
+
+  return {
+    localTime,
+    unitTime,
+  };
+}
+
 export function getUnitTime(snapshotTime?: number) {
   //display time from unit
   if (snapshotTime) {
@@ -169,23 +200,32 @@ export const useSensorDataLabels = () => {
   };
 
   const getSignalStrength = (value: string | null) => {
-    if (!value) return t('common.notAvailable');
+    if (!value) return { label: t('common.notAvailable'), bars: 0 };
 
     const rssi = parseFloat(value);
+    let label = '';
+    let bars = 0;
 
     if (rssi <= 50 && rssi > 0) {
-      return t('pages.dashboards.sensorData.highSignalStrength');
+      label = t('pages.dashboards.sensorData.highSignalStrength');
+      bars = 5;
     } else if (rssi <= 75.2 && rssi >= 50) {
-      return t('pages.dashboards.sensorData.highSignalStrength');
+      label = t('pages.dashboards.sensorData.highSignalStrength');
+      bars = 4;
     } else if (rssi <= 87.8 && rssi >= 75.3) {
-      return t('pages.dashboards.sensorData.mediumSignalStrength');
+      label = t('pages.dashboards.sensorData.mediumSignalStrength');
+      bars = 3;
     } else if (rssi <= 100.4 && rssi >= 87.9) {
-      return t('pages.dashboards.sensorData.mediumSignalStrength');
+      label = t('pages.dashboards.sensorData.mediumSignalStrength');
+      bars = 2;
     } else if (rssi >= 100.5) {
-      return t('pages.dashboards.sensorData.lowSignalStrength');
+      label = t('pages.dashboards.sensorData.lowSignalStrength');
+      bars = 1;
     } else {
-      return t('common.notAvailable');
+      label = t('common.notAvailable');
     }
+
+    return { label, bars };
   };
 
   const getImage = (pict?: string | null, IMEI?: string | null) => {
