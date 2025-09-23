@@ -9,5 +9,6 @@
  }
 
  .device-label.leaflet-tooltip-bottom:before, .device-label.leaflet-tooltip-top:before {
-    display: none;
+    border: none;
+    background: none;
  }

@@ -1,15 +1,52 @@
-import React from 'react';
+import React, { useEffect, useMemo } from 'react';
 import { useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Typography, Box, Paper, CircularProgress } from '@mui/material';
 import DeviceMap from '../components/devices/map/DeviceMap';
 import { useGetDeviceSnapshot } from '../store/api/telemetryApi';
 import { SensorDataContainer } from '../components/dashboards/SensorDataContainer';
+import { useBreadcrumb } from '../contexts/BreadcrumbContext';
+import { useGetDashboardByIdQuery } from '../store/api/dashboardsApi';
 
 export const DeviceDashboardPage: React.FC = () => {
   const { t } = useTranslation();
-  const { deviceId } = useParams<{ deviceId: string }>();
+  const { id: dashboardId, deviceId } = useParams<{ id: string; deviceId: string }>();
+  const { data: dashboard } = useGetDashboardByIdQuery(dashboardId!);
   const { data: deviceSnapshot, isLoading } = useGetDeviceSnapshot(deviceId);
+  const memoizedDeviceSnapshot = useMemo(() => (deviceSnapshot ? [deviceSnapshot] : []), [deviceSnapshot]);
+  const breadcrumbContext = useBreadcrumb();
+
+  useEffect(() => {
+    if (dashboard && dashboardId && breadcrumbContext) {
+      breadcrumbContext.setEntity({
+        id: dashboardId,
+        name: dashboard.title,
+        type: 'dashboard',
+      });
+    }
+
+    return () => {
+      if (dashboardId && breadcrumbContext) {
+        breadcrumbContext.removeEntity(dashboardId);
+      }
+    };
+  }, [dashboard, dashboardId]);
+
+  useEffect(() => {
+    if (deviceSnapshot && deviceId && breadcrumbContext) {
+      breadcrumbContext.setEntity({
+        id: deviceId,
+        name: deviceSnapshot.name,
+        type: 'device',
+      });
+    }
+
+    return () => {
+      if (deviceId && breadcrumbContext) {
+        breadcrumbContext.removeEntity(deviceId);
+      }
+    };
+  }, [deviceSnapshot, deviceId]);
 
   return (
     <Box>
@@ -19,9 +56,9 @@ export const DeviceDashboardPage: React.FC = () => {
         </Typography>
         {isLoading ? (
           <CircularProgress />
-        ) : deviceSnapshot ? (
+        ) : memoizedDeviceSnapshot ? (
           <Box sx={{ height: { xs: '280px', sm: '500px' }, width: '100%' }}>
-            <DeviceMap data={[deviceSnapshot]} />
+            <DeviceMap data={memoizedDeviceSnapshot} />
           </Box>
         ) : (
           <Typography color="error">{t('pages.dashboards.noTelemetryData')}</Typography>

@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { memo, useEffect } from 'react';
 import { MapContainer, TileLayer } from 'react-leaflet';
 import { useMap } from 'react-leaflet';
 import 'leaflet/dist/leaflet.css';
@@ -16,8 +16,6 @@ import { DeviceTooltip } from './DeviceTooltip';
 const deviceIcon = new L.Icon({
   iconUrl: deviceIconUrl,
   iconSize: [33, 50],
-  iconAnchor: [12, 41],
-  popupAnchor: [1, -34],
 });
 
 function MarkerCluster({ data, map }: { data: DeviceSnapshot[]; map: L.Map }) {
@@ -41,7 +39,7 @@ function MarkerCluster({ data, map }: { data: DeviceSnapshot[]; map: L.Map }) {
         marker.bindTooltip(tooltipNode, {
           permanent: true,
           direction: 'top',
-          offset: [-60, -50],
+          offset: [0, -10],
           className: 'device-label',
         });
         markers.addLayer(marker);
@@ -66,13 +64,13 @@ interface DeviceMapProps {
   data: DeviceSnapshot[];
 }
 
-const DeviceMapContainer: React.FC<DeviceMapProps> = ({ data }) => {
+const DeviceMapContainer: React.FC<DeviceMapProps> = memo(({ data }) => {
   return (
     <MapContainer center={[51.505, -0.09]} zoom={13} style={{ height: '100%', width: '100%' }}>
       <DeviceMap data={data} />
     </MapContainer>
   );
-};
+});
 
 const DeviceMap: React.FC<DeviceMapProps> = ({ data }) => {
   const map = useMap();

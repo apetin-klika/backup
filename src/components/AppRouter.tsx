@@ -80,7 +80,7 @@ export const AppRouter: React.FC = () => {
                 }
               />
               <Route
-                path="/dashboards/:id/device/:deviceId"
+                path="/dashboards/:id/:deviceId"
                 element={
                   <RoleProtectedRoute allowedRoles={['TENANT_ADMIN', 'CUSTOMER_USER']}>
                     <DeviceDashboardPage />
