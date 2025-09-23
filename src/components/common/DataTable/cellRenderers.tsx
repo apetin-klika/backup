@@ -8,6 +8,7 @@ import type { User } from '../../../types/user';
 import type { Tenant } from '../../../types/tenant';
 import type { DeviceProfile } from '../../../types/deviceProfile';
 import type { AuditLog } from '../../../types/auditLog';
+import type { DeviceCommand } from '../../../types/deviceCommand';
 import type { DeviceSnapshot } from '../../devices/map/utils';
 
 /**
@@ -268,6 +269,37 @@ export const createAuditLogCellRenderer = (
         );
       default:
         return String(item[column.id as keyof AuditLog] || '—');
+    }
+  };
+};
+
+// Device Command cell renderers
+export const createDeviceCommandCellRenderer = (
+  formatTimestamp: (timestamp: string) => string,
+  t: (key: string) => string,
+) => {
+  return (item: DeviceCommand, column: ColumnDefinition<DeviceCommand>): React.ReactNode => {
+    switch (column.id) {
+      case 'createdTime':
+        return formatTimestamp(item.createdTime);
+      case 'type':
+        return item.type ? (
+          <Chip label={item.type} size="small" variant="outlined" sx={{ textTransform: 'capitalize' }} />
+        ) : (
+          '—'
+        );
+      case 'command':
+        return (
+          <Box>
+            <Typography variant="body2" sx={{ fontWeight: 500 }}>
+              {item.command.params.command.join(', ') || t('common.notSpecified')}
+            </Typography>
+          </Box>
+        );
+      case 'issuer':
+        return item.issuer || item.command.params.issuer?.[0] || t('common.notSpecified');
+      default:
+        return String(item[column.id as keyof DeviceCommand] || '—');
     }
   };
 };

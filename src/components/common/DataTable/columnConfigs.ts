@@ -6,6 +6,7 @@ import type { User } from '../../../types/user';
 import type { Tenant } from '../../../types/tenant';
 import type { DeviceProfile } from '../../../types/deviceProfile';
 import type { AuditLog } from '../../../types/auditLog';
+import type { DeviceCommand } from '../../../types/deviceCommand';
 import type { DeviceSnapshot } from '../../devices/map/utils';
 import type { Dashboard } from '../../../types';
 
@@ -158,6 +159,26 @@ export function useTableColumnLabels() {
     }
   };
 
+  /**
+   * Get label for device command table columns
+   */
+  const getDeviceCommandColumnLabel = (columnId: string): string => {
+    switch (columnId) {
+      case 'createdTime':
+        return t('pages.deviceCommands.timestamp');
+      case 'type':
+        return t('pages.deviceCommands.type');
+      case 'command':
+        return t('pages.deviceCommands.command');
+      case 'issuer':
+        return t('pages.deviceCommands.issuer');
+      case 'status':
+        return t('pages.deviceCommands.status');
+      default:
+        return columnId;
+    }
+  };
+
   const getDashboardColumnLabel = (columnId: string): string => {
     switch (columnId) {
       case 'title':
@@ -197,6 +218,7 @@ export function useTableColumnLabels() {
     getTenantColumnLabel,
     getDeviceProfileColumnLabel,
     getAuditLogColumnLabel,
+    getDeviceCommandColumnLabel,
     getDashboardColumnLabel,
     getDeviceSnapshotsColumnLabel,
   };
@@ -310,4 +332,11 @@ export const auditLogColumns: ColumnDefinition<AuditLog>[] = [
   { id: 'userName', numeric: false, disablePadding: false },
   { id: 'actionType', numeric: false, disablePadding: false },
   { id: 'actionStatus', numeric: false, disablePadding: false },
+];
+
+export const deviceCommandColumns: ColumnDefinition<DeviceCommand>[] = [
+  { id: 'createdTime', numeric: false, disablePadding: false },
+  { id: 'type', numeric: false, disablePadding: false },
+  { id: 'command', numeric: false, disablePadding: false },
+  { id: 'issuer', numeric: false, disablePadding: false },
 ];

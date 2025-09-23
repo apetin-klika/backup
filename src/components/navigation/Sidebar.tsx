@@ -9,6 +9,7 @@ import {
   Toolbar,
   Typography,
   Box,
+  IconButton,
 } from '@mui/material';
 import {
   Home as HomeIcon,
@@ -24,10 +25,18 @@ import {
   Analytics as AnalyticsIcon,
   Widgets as WidgetsIcon,
   Settings as SettingsIcon,
+  Close as CloseIcon,
 } from '@mui/icons-material';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useLocation } from 'react-router-dom';
-import { NAVIGATION_ITEMS, ROLE_NAVIGATION_ITEMS, DRAWER_WIDTH, DRAWER_COLLAPSED_WIDTH } from '../../constants/navigation';
+import { 
+  ROLE_NAVIGATION_ITEMS, 
+  DRAWER_WIDTH, 
+  DRAWER_COLLAPSED_WIDTH,
+  getNavigationItemsWithDeviceContext,
+  extractDeviceIdFromPath,
+  isInDeviceContextMode,
+} from '../../constants/navigation';
 import { useRole } from '../../hooks/useRole';
 
 const iconComponents: Record<string, React.ComponentType> = {
@@ -59,14 +68,21 @@ const SidebarComponent: React.FC<SidebarProps> = ({ open, onClose, variant = 'pe
   const location = useLocation();
   const { role } = useRole();
 
-  // Filter navigation items based on user role
+  // Check if we're in device context mode
+  const inDeviceContextMode = isInDeviceContextMode(location.pathname);
+  const currentDeviceId = extractDeviceIdFromPath(location.pathname);
+
+  // Filter navigation items based on user role and device context
   const getFilteredNavigationItems = () => {
     if (!role) return [];
 
     const allowedItemIds = ROLE_NAVIGATION_ITEMS[role] || [];
     
+    // Get navigation items with device context if applicable
+    const navigationItems = getNavigationItemsWithDeviceContext(inDeviceContextMode ? currentDeviceId || undefined : undefined);
+    
     // Create a deep copy of navigation items to avoid mutating the original array
-    const navigationItemsCopy = NAVIGATION_ITEMS.map(item => ({
+    const navigationItemsCopy = navigationItems.map(item => ({
       ...item,
       children: item.children ? [...item.children] : undefined
     }));
@@ -74,9 +90,19 @@ const SidebarComponent: React.FC<SidebarProps> = ({ open, onClose, variant = 'pe
     return navigationItemsCopy.filter((item) => {
       // Check if the parent item is allowed
       if (allowedItemIds.includes(item.id)) {
-        // If it has children, filter them as well
+        // If it has children, filter them based on context mode
         if (item.children) {
-          item.children = item.children.filter(child => allowedItemIds.includes(child.id));
+          if (item.id === 'devices') {
+            // Only show device children when in device context mode
+            if (inDeviceContextMode) {
+              item.children = item.children.filter(child => allowedItemIds.includes(child.id));
+            } else {
+              // Hide children when not in device context mode
+              item.children = [];
+            }
+          } else {
+            item.children = item.children.filter(child => allowedItemIds.includes(child.id));
+          }
         }
         return true;
       }
@@ -97,6 +123,10 @@ const SidebarComponent: React.FC<SidebarProps> = ({ open, onClose, variant = 'pe
     handleNavigation(item.path);
   };
 
+  const handleExitDeviceContext = () => {
+    navigate('/devices');
+  };
+
   // Calculate effective drawer width
   const getEffectiveDrawerWidth = () => {
     return collapsed ? DRAWER_COLLAPSED_WIDTH : DRAWER_WIDTH;
@@ -108,6 +138,7 @@ const SidebarComponent: React.FC<SidebarProps> = ({ open, onClose, variant = 'pe
     const IconComponent = iconComponents[item.icon];
     const isActive = location.pathname === item.path;
     const hasChildren = item.children && item.children.length > 0;
+    const isDevicesInContext = item.id === 'devices' && inDeviceContextMode;
 
     return (
       <React.Fragment key={item.id}>
@@ -153,6 +184,27 @@ const SidebarComponent: React.FC<SidebarProps> = ({ open, onClose, variant = 'pe
                   },
                 }}
               />
+            )}
+            {/* Show close button for devices item when in device context mode */}
+            {isDevicesInContext && !collapsed && (
+              <IconButton
+                size="small"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  handleExitDeviceContext();
+                }}
+                sx={{
+                  color: 'rgba(255, 255, 255, 0.7)',
+                  ml: 1,
+                  '&:hover': {
+                    color: 'white',
+                    backgroundColor: 'rgba(255, 255, 255, 0.1)',
+                  },
+                }}
+                title={t('common.exitDeviceMode')}
+              >
+                <CloseIcon fontSize="small" />
+              </IconButton>
             )}
           </ListItemButton>
         </ListItem>

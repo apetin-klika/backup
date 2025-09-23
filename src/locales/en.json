@@ -79,6 +79,7 @@
     "isDefault": "Is Default",
     "profileData": "Profile Data",
     "notAvailable": "N/A",
+    "exitDeviceMode": "Exit device mode",
     "errors": {
       "validationFailed": "Validation failed"
     }
@@ -413,8 +414,6 @@
       "settings": "Settings",
       "sensorLocation": "Sensor Location",
       "deviceLocation": "Device Location",
-      "localTime": "Local Time",
-      "unitTime": "Unit Time",
       "addDashboardForm": {
         "customerTitle": "Customer Title",
         "titleHelperText": "Dashboard title (required)",
@@ -477,8 +476,7 @@
         "highSignalStrength": "High",
         "mediumSignalStrength": "Medium",
         "lowSignalStrength": "Low",
-        "unit": "Unit",
-        "imageFromDevice": "Image from Device"
+        "unit": "Unit"
       }
     },
     "auditLogs": {
@@ -500,6 +498,27 @@
       "loadError": "Failed to load audit logs",
       "noAuditLogsFound": "No audit logs found",
       "noAuditLogsMessage": "No audit logs match your current filters.",
+      "dateRange": "Date Range",
+      "startDate": "Start Date",
+      "endDate": "End Date",
+      "last24Hours": "Last 24 Hours",
+      "last7Days": "Last 7 Days",
+      "last30Days": "Last 30 Days",
+      "customRange": "Custom Range",
+      "customRangeActive": "Custom Date Range"
+    },
+    "deviceCommands": {
+      "title": "Device Commands",
+      "subtitle": "Historical command logs for device",
+      "invalidDevice": "Invalid Device",
+      "timestamp": "Timestamp",
+      "type": "Type",
+      "command": "Command",
+      "issuer": "Issuer",
+      "status": "Status",
+      "loadError": "Failed to load device commands",
+      "noDeviceCommandsFound": "No device commands found",
+      "noDeviceCommandsMessage": "No device commands match your current filters.",
       "dateRange": "Date Range",
       "startDate": "Start Date",
       "endDate": "End Date",
@@ -836,6 +855,33 @@
       "updatedTime": "Updated Time",
       "noDescription": "No description provided",
       "profileDataJsonHasSemanticErrors": "Profile Data JSON has semantic errors"
+    },
+    "deviceCommandDetails": {
+      "title": "Device Command Details",
+      "basicInformation": "Basic Information",
+      "commandDetails": "Command Details",
+      "deviceInformation": "Device Information",
+      "relatedEntities": "Related Entities",
+      "identifiers": "Identifiers",
+      "rawCommandData": "Raw Command Data",
+      "timestamp": "Timestamp",
+      "type": "Type",
+      "issuer": "Issuer",
+      "commandSendDate": "Command Send Date",
+      "method": "Method",
+      "timeout": "Timeout",
+      "commands": "Commands",
+      "deviceType": "Device Type",
+      "node": "Node",
+      "destinationImei": "Destination IMEI",
+      "device": "Device",
+      "customer": "Customer",
+      "tenant": "Tenant",
+      "commandId": "Command ID",
+      "deviceId": "Device ID",
+      "customerId": "Customer ID",
+      "tenantId": "Tenant ID",
+      "fullCommandData": "Full Command Data"
     }
   },
   "validation": {

@@ -11,7 +11,7 @@ import {
   Analytics as AnalyticsIcon,
 } from '@mui/icons-material';
 import { useTranslation } from 'react-i18next';
-import { useSearchParams } from 'react-router-dom';
+import { useSearchParams, useNavigate } from 'react-router-dom';
 import { DeviceDetailsModal } from '../components/devices/DeviceDetailsModal';
 import { AddDeviceModal } from '../components/devices/AddDeviceModal';
 import { AssignCustomerModal } from '../components/devices/AssignCustomerModal';
@@ -46,6 +46,7 @@ export const DevicesPage: React.FC = () => {
   const { getDeviceColumnLabel } = useTableColumnLabels();
   const customers = useAppSelector((state) => state.customers.customers);
   const [searchParams, setSearchParams] = useSearchParams();
+  const navigate = useNavigate();
 
   const [selectedDevice, setSelectedDevice] = useState<Device | null>(null);
   const [modalOpen, setModalOpen] = useState(false);
@@ -401,16 +402,25 @@ export const DevicesPage: React.FC = () => {
 
 
   const handleShowCommands = useCallback(async () => {
-    throw new Error('Function not implemented.');
-  }, []);
+    if (selectedRowId) {
+      navigate(`/devices/${selectedRowId}/commands`);
+    }
+    handleRowMenuClose();
+  }, [selectedRowId, navigate, handleRowMenuClose]);
 
   const handleShowAlarms = useCallback(async () => {
-    throw new Error('Function not implemented.');
-  }, []);
+    if (selectedRowId) {
+      navigate(`/devices/${selectedRowId}/alarms`);
+    }
+    handleRowMenuClose();
+  }, [selectedRowId, navigate, handleRowMenuClose]);
 
   const handleShowTelemetry = useCallback(async () => {
-    throw new Error('Function not implemented.');
-  }, []);
+    if (selectedRowId) {
+      navigate(`/devices/${selectedRowId}/telemetry`);
+    }
+    handleRowMenuClose();
+  }, [selectedRowId, navigate, handleRowMenuClose]);
 
   // #endregion Event handlers
 

@@ -71,3 +71,8 @@ export {
   useGetAuditLogQuery,
   useLazyGetAuditLogQuery,
 } from './auditLogsApi';
+export {
+  deviceCommandsApi,
+  useGetDeviceCommandsQuery,
+  useLazyGetDeviceCommandsQuery,
+} from './deviceCommandsApi';

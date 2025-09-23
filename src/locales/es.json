@@ -78,6 +78,7 @@
     "isDefault": "Es Predeterminado",
     "profileData": "Datos del Perfil",
     "notAvailable": "No Disponible",
+    "exitDeviceMode": "Salir del modo dispositivo",
     "errors": {
       "validationFailed": "Error de validación"
     }
@@ -412,8 +413,6 @@
       "settings": "Configuraciones",
       "sensorLocation": "Ubicación del Sensor",
       "deviceLocation": "Ubicación del Dispositivo",
-      "localTime": "Hora Local",
-      "unitTime": "Hora de la Unidad",
       "addDashboardForm": {
         "customerTitle": "Título del Cliente",
         "titleHelperText": "Título del tablero (requerido)",
@@ -476,8 +475,7 @@
         "highSignalStrength": "Alta",
         "mediumSignalStrength": "Media",
         "lowSignalStrength": "Baja",
-        "unit": "Unidad",
-        "imageFromDevice": "Imagen desde el dispositivo"
+        "unit": "Unidad"
       }
     },
     "auditLogs": {
@@ -499,6 +497,27 @@
       "loadError": "Error al cargar registros de auditoría",
       "noAuditLogsFound": "No se encontraron registros de auditoría",
       "noAuditLogsMessage": "No hay registros de auditoría que coincidan con sus filtros actuales.",
+      "dateRange": "Rango de Fechas",
+      "startDate": "Fecha de Inicio",
+      "endDate": "Fecha de Fin",
+      "last24Hours": "Últimas 24 Horas",
+      "last7Days": "Últimos 7 Días",
+      "last30Days": "Últimos 30 Días",
+      "customRange": "Rango Personalizado",
+      "customRangeActive": "Rango de Fechas Personalizado"
+    },
+    "deviceCommands": {
+      "title": "Comandos del Dispositivo",
+      "subtitle": "Historial de comandos para dispositivo",
+      "invalidDevice": "Dispositivo Inválido",
+      "timestamp": "Marca de Tiempo",
+      "type": "Tipo",
+      "command": "Comando",
+      "issuer": "Emisor",
+      "status": "Estado",
+      "loadError": "Error al cargar comandos del dispositivo",
+      "noDeviceCommandsFound": "No se encontraron comandos del dispositivo",
+      "noDeviceCommandsMessage": "No hay comandos del dispositivo que coincidan con sus filtros actuales.",
       "dateRange": "Rango de Fechas",
       "startDate": "Fecha de Inicio",
       "endDate": "Fecha de Fin",
@@ -837,6 +856,33 @@
       "updatedTime": "Fecha de Actualización",
       "noDescription": "No se proporcionó descripción",
       "profileDataJsonHasSemanticErrors": "Los datos del perfil JSON tienen errores semánticos"
+    },
+    "deviceCommandDetails": {
+      "title": "Detalles del Comando del Dispositivo",
+      "basicInformation": "Información Básica",
+      "commandDetails": "Detalles del Comando",
+      "deviceInformation": "Información del Dispositivo",
+      "relatedEntities": "Entidades Relacionadas",
+      "identifiers": "Identificadores",
+      "rawCommandData": "Datos del Comando en Bruto",
+      "timestamp": "Marca de Tiempo",
+      "type": "Tipo",
+      "issuer": "Emisor",
+      "commandSendDate": "Fecha de Envío del Comando",
+      "method": "Método",
+      "timeout": "Tiempo de Espera",
+      "commands": "Comandos",
+      "deviceType": "Tipo de Dispositivo",
+      "node": "Nodo",
+      "destinationImei": "IMEI de Destino",
+      "device": "Dispositivo",
+      "customer": "Cliente",
+      "tenant": "Inquilino",
+      "commandId": "ID del Comando",
+      "deviceId": "ID del Dispositivo",
+      "customerId": "ID del Cliente",
+      "tenantId": "ID del Inquilino",
+      "fullCommandData": "Datos Completos del Comando"
     }
   },
   "validation": {

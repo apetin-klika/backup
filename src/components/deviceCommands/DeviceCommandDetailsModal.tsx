@@ -1,0 +1,203 @@
+import React from 'react';
+import { useTranslation } from 'react-i18next';
+import type { DeviceCommand } from '../../types/deviceCommand';
+import {
+  useGetDeviceByIdQuery,
+  useGetCustomerShortInfoQuery,
+  useGetTenantByIdQuery,
+} from '../../store/api';
+import {
+  BaseDetailsModal,
+  ReadOnlyField,
+  FieldSection,
+  GridLayout,
+} from '../common';
+
+interface DeviceCommandDetailsModalProps {
+  open: boolean;
+  onClose: () => void;
+  deviceCommand: DeviceCommand | null;
+}
+
+export const DeviceCommandDetailsModal: React.FC<DeviceCommandDetailsModalProps> = ({
+  open,
+  onClose,
+  deviceCommand,
+}) => {
+  const { t } = useTranslation();
+
+  // Fetch related data for display names
+  const { data: device, isLoading: deviceLoading } = useGetDeviceByIdQuery(deviceCommand?.deviceId || '', {
+    skip: !deviceCommand?.deviceId,
+  });
+  
+  const { data: customer, isLoading: customerLoading } = useGetCustomerShortInfoQuery(deviceCommand?.customerId || '', {
+    skip: !deviceCommand?.customerId,
+  });
+  
+  const { data: tenant, isLoading: tenantLoading } = useGetTenantByIdQuery(deviceCommand?.tenantId || '', {
+    skip: !deviceCommand?.tenantId,
+  });
+
+  if (!deviceCommand) return null;
+
+  // Helper functions for display values
+  const getDeviceDisplayName = () => {
+    if (deviceLoading) return t('common.loading');
+    if (device?.label) return device.label;
+    if (device?.name) return device.name;
+    return deviceCommand.deviceId;
+  };
+
+  const getCustomerDisplayName = () => {
+    if (customerLoading) return t('common.loading');
+    if (customer?.title) return customer.title;
+    return deviceCommand.customerId;
+  };
+
+  const getTenantDisplayName = () => {
+    if (tenantLoading) return t('common.loading');
+    if (tenant?.title) return tenant.title;
+    return deviceCommand.tenantId;
+  };
+
+  const formatTimestamp = (timestamp: string) => {
+    try {
+      return new Date(timestamp).toLocaleString();
+    } catch (error) {
+      return t('common.unknown');
+    }
+  };
+
+  const formatCommandSendDate = (cmdSendDate: number) => {
+    try {
+      return new Date(cmdSendDate).toLocaleString();
+    } catch (error) {
+      return t('common.unknown');
+    }
+  };
+
+  const formatCommandData = (command: DeviceCommand['command']) => {
+    try {
+      return JSON.stringify(command, null, 2);
+    } catch (error) {
+      return t('common.invalidData');
+    }
+  };
+
+  return (
+    <BaseDetailsModal
+      open={open}
+      onClose={onClose}
+      title={t('modals.deviceCommandDetails.title')}
+      maxWidth="lg"
+    >
+      {/* Basic Information */}
+      <FieldSection title={t('modals.deviceCommandDetails.basicInformation')}>
+        <GridLayout spacing={2} columns={{ xs: '1fr', sm: '1fr 1fr', md: '1fr 1fr', lg: '1fr 1fr' }}>
+          <ReadOnlyField
+            label={t('modals.deviceCommandDetails.timestamp')}
+            value={formatTimestamp(deviceCommand.createdTime)}
+            variant="minimal"
+          />
+          <ReadOnlyField
+            label={t('modals.deviceCommandDetails.type')}
+            value={deviceCommand.type}
+            type="chip"
+            variant="minimal"
+          />
+          <ReadOnlyField
+            label={t('modals.deviceCommandDetails.issuer')}
+            value={deviceCommand.issuer || deviceCommand.command.params.issuer?.[0] || t('common.notSpecified')}
+            variant="minimal"
+          />
+          <ReadOnlyField
+            label={t('modals.deviceCommandDetails.commandSendDate')}
+            value={formatCommandSendDate(deviceCommand.command.params.cmdSendDate)}
+            variant="minimal"
+          />
+        </GridLayout>
+        
+        <ReadOnlyField
+          label={t('modals.deviceCommandDetails.commands')}
+          value={deviceCommand.command.params.command.join(', ')}
+          variant="minimal"
+          sx={{ fontFamily: 'monospace', fontSize: '0.9rem' }}
+        />
+      </FieldSection>
+
+      {/* Command Details */}
+      <FieldSection title={t('modals.deviceCommandDetails.commandDetails')}>
+        <GridLayout spacing={2} columns={{ xs: '1fr', sm: '1fr 1fr', md: '1fr 1fr', lg: '1fr 1fr' }}>
+          <ReadOnlyField
+            label={t('modals.deviceCommandDetails.method')}
+            value={deviceCommand.command.method}
+            variant="minimal"
+          />
+          <ReadOnlyField
+            label={t('modals.deviceCommandDetails.timeout')}
+            value={`${deviceCommand.command.timeout}ms`}
+            variant="minimal"
+          />
+          <ReadOnlyField
+            label={t('modals.deviceCommandDetails.deviceType')}
+            value={deviceCommand.command.params.deviceType?.[0] || t('common.notSpecified')}
+            variant="minimal"
+          />
+          <ReadOnlyField
+            label={t('modals.deviceCommandDetails.node')}
+            value={deviceCommand.command.params.node?.[0] || t('common.notSpecified')}
+            variant="minimal"
+          />
+          <ReadOnlyField
+            label={t('modals.deviceCommandDetails.destinationImei')}
+            value={deviceCommand.command.params.destinationImei?.[0] || t('common.notSpecified')}
+            variant="minimal"
+          />
+          <ReadOnlyField
+            label={t('modals.deviceCommandDetails.device')}
+            value={getDeviceDisplayName()}
+            variant="minimal"
+          />
+          <ReadOnlyField
+            label={t('modals.deviceCommandDetails.customer')}
+            value={getCustomerDisplayName()}
+            variant="minimal"
+          />
+          <ReadOnlyField
+            label={t('modals.deviceCommandDetails.tenant')}
+            value={getTenantDisplayName()}
+            variant="minimal"
+          />
+          <ReadOnlyField
+            label={t('modals.deviceCommandDetails.commandId')}
+            value={deviceCommand.id}
+            variant="minimal"
+            sx={{ fontFamily: 'monospace', fontSize: '0.875rem' }}
+          />
+          <ReadOnlyField
+            label={t('modals.deviceCommandDetails.deviceId')}
+            value={deviceCommand.deviceId}
+            variant="minimal"
+            sx={{ fontFamily: 'monospace', fontSize: '0.875rem' }}
+          />
+        </GridLayout>
+      </FieldSection>
+
+      {/* Raw Command Data */}
+      <FieldSection title={t('modals.deviceCommandDetails.rawCommandData')}>
+        <ReadOnlyField
+          label={t('modals.deviceCommandDetails.fullCommandData')}
+          value={formatCommandData(deviceCommand.command)}
+          variant="minimal"
+          multiline
+          rows={12}
+          sx={{
+            fontFamily: 'monospace',
+            fontSize: '0.8rem',
+          }}
+        />
+      </FieldSection>
+    </BaseDetailsModal>
+  );
+};

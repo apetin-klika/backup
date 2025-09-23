@@ -84,6 +84,34 @@ export const NAVIGATION_ITEMS: NavigationItem[] = [
   },
 ];
 
+// Function to get navigation items with device context
+export const getNavigationItemsWithDeviceContext = (deviceId?: string): NavigationItem[] => {
+  return NAVIGATION_ITEMS.map(item => {
+    if (item.id === 'devices' && deviceId && item.children) {
+      // In device context mode, update children paths to include deviceId
+      return {
+        ...item,
+        children: item.children.map(child => ({
+          ...child,
+          path: `/devices/${deviceId}${child.path === '/command' ? '/commands' : child.path === '/alarm' ? '/alarms' : child.path === '/telemetry' ? '/telemetry' : child.path}`,
+        })),
+      };
+    }
+    return item;
+  });
+};
+
+// Function to extract device ID from current path
+export const extractDeviceIdFromPath = (pathname: string): string | null => {
+  const deviceMatch = pathname.match(/^\/devices\/([^/]+)\/(commands|alarms|telemetry)$/);
+  return deviceMatch ? deviceMatch[1] : null;
+};
+
+// Function to check if we're in device context mode
+export const isInDeviceContextMode = (pathname: string): boolean => {
+  return /^\/devices\/[^/]+\/(commands|alarms|telemetry)$/.test(pathname);
+};
+
 // Role-based navigation mapping
 export const ROLE_NAVIGATION_ITEMS: Record<UserRole, string[]> = {
   SYS_ADMIN: ['home', 'tenants', 'users', 'widgets', 'systemSettings'],
