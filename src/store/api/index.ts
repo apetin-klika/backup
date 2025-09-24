@@ -73,6 +73,7 @@ export {
 } from './auditLogsApi';
 export {
   deviceCommandsApi,
+  useSendDeviceCommandMutation,
   useGetDeviceCommandsQuery,
   useLazyGetDeviceCommandsQuery,
 } from './deviceCommandsApi';

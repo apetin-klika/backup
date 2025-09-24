@@ -1,9 +1,32 @@
 import { baseApi } from './baseApi';
 import type { DeviceCommand, DeviceCommandsResponse, GetDeviceCommandsParams } from '../../types/deviceCommand';
 
+// Request interface for sending commands
+export interface SendDeviceCommandRequest {
+  type: 'LEGACY';
+  params: {
+    imei?: string;
+    nodeId?: string;
+    commands: string[];
+  };
+}
+
 // Device Commands API endpoints
 export const deviceCommandsApi = baseApi.injectEndpoints({
   endpoints: (builder) => ({
+    // Send command to device
+    sendDeviceCommand: builder.mutation<DeviceCommand, { deviceId: string; body: SendDeviceCommandRequest }>({
+      query: ({ deviceId, body }) => ({
+        url: `/device/${deviceId}/command`,
+        method: 'POST',
+        body,
+      }),
+      invalidatesTags: (_result, _error, { deviceId }) => [
+        { type: 'DeviceCommand' as const, id: deviceId },
+        { type: 'DeviceCommand' as const, id: 'LIST' },
+      ],
+    }),
+
     // Get device commands with pagination and date filtering
     getDeviceCommands: builder.query<
       { deviceCommands: DeviceCommand[]; totalElements: number; totalPages: number; hasNext: boolean },
@@ -50,6 +73,7 @@ export const deviceCommandsApi = baseApi.injectEndpoints({
 
 // Export hooks for usage in functional components
 export const {
+  useSendDeviceCommandMutation,
   useGetDeviceCommandsQuery,
   useLazyGetDeviceCommandsQuery,
 } = deviceCommandsApi;

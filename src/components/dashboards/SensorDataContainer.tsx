@@ -1,5 +1,6 @@
 import { Box, Tabs, Tab, CircularProgress, Typography } from '@mui/material';
 import { SensorData } from './SensorData';
+import { CommandForm } from './CommandForm';
 import type { DeviceSnapshot } from '../devices/map/utils';
 import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -51,7 +52,19 @@ export const SensorDataContainer: React.FC<SensorDataContainerProps> = ({ snapsh
         )}
       </CustomTabPanel>
       <CustomTabPanel value={value} index={1}>
-        {t('pages.dashboards.settings')}
+        {loading ? (
+          <CircularProgress />
+        ) : snapshot ? (
+          <CommandForm 
+            deviceId={snapshot.id} 
+            snapshot={snapshot} 
+            onCommandSent={() => {
+              console.log('Command sent successfully');
+            }} 
+          />
+        ) : (
+          <Typography color="error">{t('pages.dashboards.noTelemetryData')}</Typography>
+        )}
       </CustomTabPanel>
     </Box>
   );
