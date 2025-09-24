@@ -37,6 +37,7 @@ export {
   useSaveCustomerMutation,
   useUpdateCustomerMutation,
   useDeleteCustomerMutation,
+  useGetCustomersForDropdownQuery,
   type CustomerShortInfo,
 } from './customersApi';
 export {
@@ -45,12 +46,8 @@ export {
   useGetDeviceProfileInfosQuery,
   useLazyGetDeviceProfileInfoQuery,
   useLazyGetDeviceProfileInfosQuery,
+  useGetDeviceProfilesForDropdownQuery,
   type DeviceProfileInfo,
-  // useGetDeviceProfileQuery,
-  // useLazyGetDeviceProfileQuery,
-  // useSaveDeviceProfileMutation,
-  // useUpdateDeviceProfileMutation,
-  // useDeleteDeviceProfileMutation,
 } from './deviceProfilesInfoApi';
 export {
   tenantApi,
@@ -62,7 +59,6 @@ export {
   useSaveTenantMutation,
   useUpdateTenantMutation,
   useDeleteTenantMutation,
-  type TenantInfo,
 } from './tenantApi';
 export {
   auditLogsApi,

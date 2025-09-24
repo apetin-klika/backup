@@ -33,8 +33,8 @@ import {
   useDeleteDeviceMutation,
   useUpdateDeviceMutation,
   useUnassignDeviceFromCustomerMutation,
-  useGetTenantCustomersQuery,
-  useGetDeviceProfileInfosQuery,
+  useGetCustomersForDropdownQuery,
+  useGetDeviceProfilesForDropdownQuery,
 } from '../store/api';
 import type { Device } from '../types/device';
 import { useRoleUtils } from '../hooks/useRole';
@@ -400,7 +400,6 @@ export const DevicesPage: React.FC = () => {
     setDeviceToUnassign(null);
   }, []);
 
-
   const handleShowCommands = useCallback(async () => {
     if (selectedRowId) {
       navigate(`/devices/${selectedRowId}/commands`);
@@ -432,54 +431,16 @@ export const DevicesPage: React.FC = () => {
   const showCheckbox = isTenantAdmin();
 
   // Fetch tenant customers for TENANT_ADMIN users
-  const { data: tenantCustomers } = useGetTenantCustomersQuery(
-    {
-      page: 1,
-      limit: 100,
-    },
-    {
-      skip: !canManageCustomers, // Only fetch if user can manage customers
-    },
-  );
+  const { data: tenantCustomers } = useGetCustomersForDropdownQuery(undefined, {
+    skip: !canManageCustomers, // Only fetch if user can manage customers
+  });
 
   // Fetch device profiles for users with appropriate permissions
-  const { data: deviceProfiles } = useGetDeviceProfileInfosQuery(
-    {
-      page: 1,
-      limit: 100,
-    },
-    {
-      skip: !(isTenantAdmin() || isCustomerUser()), // Only fetch if user is TENANT_ADMIN or CUSTOMER_USER
-    },
-  );
+  const { data: deviceProfiles } = useGetDeviceProfilesForDropdownQuery(undefined, {
+    skip: !(isTenantAdmin() || isCustomerUser()), // Only fetch if user is TENANT_ADMIN or CUSTOMER_USER
+  });
 
-  // Create dropdown data for device profiles
-  // Use device profiles API data, fallback to hydrated device data
-  const availableDeviceProfiles = React.useMemo(() => {
-    const profilesMap = new Map<string, { id: string; name: string }>();
-
-    // If we have device profiles from API, use those first
-    if (deviceProfiles) {
-      deviceProfiles.forEach((profile) => {
-        profilesMap.set(profile.id, {
-          id: profile.id,
-          name: profile.name,
-        });
-      });
-    }
-
-    // Add/override with hydrated device profile data from current devices
-    devices.forEach((device) => {
-      if (device.deviceProfile) {
-        profilesMap.set(device.deviceProfile.id, {
-          id: device.deviceProfile.id,
-          name: device.deviceProfile.name,
-        });
-      }
-    });
-
-    return Array.from(profilesMap.values());
-  }, [devices, deviceProfiles]);
+  const availableDeviceProfiles = deviceProfiles || [];
 
   // Create dropdown data for customers
   // Use tenant customers API for TENANT_ADMIN, fallback to combined sources for others
@@ -541,7 +502,6 @@ export const DevicesPage: React.FC = () => {
     () => createDeviceCellRenderer(getDeviceProfileName, getCustomerTitle, formatTimestamp),
     [getDeviceProfileName, getCustomerTitle, formatTimestamp],
   );
-
 
   return (
     <ErrorBoundary>

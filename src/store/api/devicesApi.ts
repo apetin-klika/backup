@@ -54,6 +54,12 @@ export interface DeviceWithCustomer extends Device {
   deviceProfile?: DeviceProfileInfo;
 }
 
+// Simple device interface for dropdown lists
+interface DeviceDropdownItem {
+  id: string;
+  name: string;
+}
+
 // Result type for devices list with hydrated customer data
 export interface DevicesListResult {
   devices: DeviceWithCustomer[];
@@ -177,6 +183,18 @@ export const devicesApi = baseApi.injectEndpoints({
       },
     }),
 
+    // Get simple list of devices for dropdown population
+    getDevicesForDropdown: builder.query<DeviceDropdownItem[], void>({
+      query: () => '/devices/list',
+      providesTags: ['Device'],
+      transformErrorResponse: (response: { status: number; data?: unknown }) => {
+        if (response.status === 403) {
+          console.warn('Access denied to devices list - user may not have appropriate permissions');
+        }
+        return response;
+      },
+    }),
+
     // Get device by ID
     getDeviceById: builder.query<Device, string>({
       query: (deviceId) => `/device/${deviceId}`,
@@ -242,6 +260,7 @@ export const devicesApi = baseApi.injectEndpoints({
 export const {
   useGetDevicesQuery,
   useLazyGetDevicesQuery,
+  useGetDevicesForDropdownQuery,
   useGetDeviceByIdQuery,
   useSaveDeviceMutation,
   useUpdateDeviceMutation,
