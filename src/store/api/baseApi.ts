@@ -63,7 +63,7 @@ const baseQueryWithRetry = retry(
 export const baseApi = createApi({
   reducerPath: 'api',
   baseQuery: baseQueryWithRetry, // Use the retry wrapper
-  tagTypes: ['User', 'Profile', 'Device', 'Customer', 'DeviceProfile', 'Tenant', 'Dashboard', 'Telemetry', 'AuditLog', 'DeviceCommand'],
+  tagTypes: ['User', 'Profile', 'Device', 'Customer', 'DeviceProfile', 'Tenant', 'Dashboard', 'Telemetry', 'AuditLog', 'DeviceCommand', 'Alarm'],
   endpoints: () => ({}),
   keepUnusedDataFor: 300, // Keep data for 5 minutes
   refetchOnFocus: false, // Don't refetch on window focus to reduce unnecessary requests

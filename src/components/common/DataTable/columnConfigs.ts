@@ -7,6 +7,7 @@ import type { Tenant } from '../../../types/tenant';
 import type { DeviceProfile } from '../../../types/deviceProfile';
 import type { AuditLog } from '../../../types/auditLog';
 import type { DeviceCommand } from '../../../types/deviceCommand';
+import type { Alarm } from '../../../types/alarm';
 import type { DeviceSnapshot } from '../../devices/map/utils';
 import type { Dashboard } from '../../../types';
 
@@ -227,6 +228,34 @@ export function useTableColumnLabels() {
     }
   };
 
+  /**
+   * Get label for alarm table columns
+   */
+  const getAlarmColumnLabel = (columnId: string): string => {
+    switch (columnId) {
+      case 'createdTime':
+        return t('pages.deviceAlarms.timestamp');
+      case 'startTs':
+        return t('pages.deviceAlarms.startTime');
+      case 'endTs':
+        return t('pages.deviceAlarms.endTime');
+      case 'ackTs':
+        return t('pages.deviceAlarms.ackTime');
+      case 'type':
+        return t('pages.deviceAlarms.type');
+      case 'severity':
+        return t('pages.deviceAlarms.severity');
+      case 'status':
+        return t('pages.deviceAlarms.status');
+      case 'acknowledged':
+        return t('pages.deviceAlarms.acknowledged');
+      case 'cleared':
+        return t('pages.deviceAlarms.cleared');
+      default:
+        return columnId;
+    }
+  };
+
   return {
     getCustomerColumnLabel,
     getUserColumnLabel,
@@ -238,6 +267,7 @@ export function useTableColumnLabels() {
     getDashboardColumnLabel,
     getDeviceSnapshotsColumnLabel,
     getDeviceLatestTelemetryColumnLabel,
+    getAlarmColumnLabel,
   };
 }
 
@@ -387,4 +417,13 @@ export const deviceLatestTelemetryColumns: ColumnDefinition<TelemetryTableRow>[]
     }
   },
   { id: 'value', numeric: false, disablePadding: false },
+];
+
+export const alarmColumns: ColumnDefinition<Alarm>[] = [
+  { id: 'createdTime', numeric: false, disablePadding: false },
+  { id: 'type', numeric: false, disablePadding: false },
+  { id: 'severity', numeric: false, disablePadding: false },
+  { id: 'status', numeric: false, disablePadding: false },
+  { id: 'startTs', numeric: false, disablePadding: false },
+  { id: 'endTs', numeric: false, disablePadding: false },
 ];

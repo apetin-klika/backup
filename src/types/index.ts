@@ -14,6 +14,7 @@ export type { Customer } from './customer';
 export type { Device } from './device';
 export type { DeviceProfile, DeviceProfileCreateRequest, DeviceProfileFormData, DeviceProfilesResponse } from './deviceProfile';
 export type { DeviceCommand, DeviceCommandsResponse, GetDeviceCommandsParams } from './deviceCommand';
+export type { Alarm, AlarmsResponse, GetAlarmsParams, GetEntityAlarmsParams, AlarmSeverity, AlarmStatus } from './alarm';
 export type { Tenant } from './tenant';
 export type { Dashboard } from './dashboard';
 export type { User } from './user';

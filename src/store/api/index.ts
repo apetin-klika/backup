@@ -84,3 +84,15 @@ export {
   useGetLatestTelemetryForDeviceQuery,
   useGetDeviceSnapshot,
 } from './telemetryApi';
+export {
+  alarmsApi,
+  useGetAlarmsQuery,
+  useLazyGetAlarmsQuery,
+  useGetEntityAlarmsQuery,
+  useLazyGetEntityAlarmsQuery,
+  useGetAlarmQuery,
+  useLazyGetAlarmQuery,
+  useAcknowledgeAlarmMutation,
+  useClearAlarmMutation,
+  useDeleteAlarmMutation,
+} from './alarmsApi';
