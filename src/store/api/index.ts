@@ -77,3 +77,10 @@ export {
   useGetDeviceCommandsQuery,
   useLazyGetDeviceCommandsQuery,
 } from './deviceCommandsApi';
+export {
+  telemetryApi,
+  useGetLatestTelemetryForDevicesQuery,
+  useLazyGetLatestTelemetryForDevicesQuery,
+  useGetLatestTelemetryForDeviceQuery,
+  useGetDeviceSnapshot,
+} from './telemetryApi';

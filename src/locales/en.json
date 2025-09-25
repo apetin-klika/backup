@@ -583,6 +583,17 @@
       "last30Days": "Last 30 Days",
       "customRange": "Custom Range",
       "customRangeActive": "Custom Date Range"
+    },
+    "deviceTelemetry": {
+      "title": "Device Telemetry",
+      "subtitle": "Latest telemetry data for device",
+      "invalidDevice": "Invalid Device",
+      "key": "Key",
+      "value": "Value",
+      "timestamp": "Timestamp",
+      "loadError": "Failed to load device telemetry",
+      "noTelemetryFound": "No telemetry data found",
+      "telemetryKeys": "telemetry keys"
     }
   },
   "profile": {

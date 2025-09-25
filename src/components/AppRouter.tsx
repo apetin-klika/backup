@@ -9,6 +9,7 @@ import { TenantsPage } from '../pages/TenantsPage';
 import { CustomersPage } from '../pages/CustomersPage';
 import { DevicesPage } from '../pages/DevicesPage';
 import { DeviceCommandsPage } from '../pages/DeviceCommandsPage';
+import { DeviceTelemetryPage } from '../pages/DeviceTelemetryPage';
 import { DeviceProfilesPage } from '../pages/DeviceProfilesPage';
 import { UsersPage } from '../pages/UsersPage';
 import { DashboardsPage } from '../pages/DashboardsPage';
@@ -53,6 +54,14 @@ export const AppRouter: React.FC = () => {
                 element={
                   <RoleProtectedRoute allowedRoles={['TENANT_ADMIN', 'CUSTOMER_USER']}>
                     <DeviceCommandsPage />
+                  </RoleProtectedRoute>
+                }
+              />
+              <Route
+                path="/devices/:deviceId/telemetry"
+                element={
+                  <RoleProtectedRoute allowedRoles={['TENANT_ADMIN', 'CUSTOMER_USER']}>
+                    <DeviceTelemetryPage />
                   </RoleProtectedRoute>
                 }
               />

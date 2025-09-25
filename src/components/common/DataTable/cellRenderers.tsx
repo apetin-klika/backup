@@ -303,3 +303,28 @@ export const createDeviceCommandCellRenderer = (
     }
   };
 };
+
+// Device Latest Telemetry cell renderer
+export const createDeviceLatestTelemetryCellRenderer = (
+  formatTimestamp: (timestamp: number) => string,
+  t: (key: string) => string,
+) => {
+  return (item: any, column: ColumnDefinition<any>): React.ReactNode => {
+    switch (column.id) {
+      case 'formattedTimestamp':
+        return formatTimestamp(item.timestamp);
+      case 'key':
+        return (
+          <Box>
+            <Typography variant="body2" sx={{ fontWeight: 500 }}>
+              {item.key || t('common.notSpecified')}
+            </Typography>
+          </Box>
+        );
+      case 'value':
+        return item.value || '—';
+      default:
+        return String(item[column.id] || '—');
+    }
+  };
+};

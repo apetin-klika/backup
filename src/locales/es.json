@@ -582,6 +582,17 @@
       "last30Days": "Últimos 30 Días",
       "customRange": "Rango Personalizado",
       "customRangeActive": "Rango de Fechas Personalizado"
+    },
+    "deviceTelemetry": {
+      "title": "Telemetría del Dispositivo",
+      "subtitle": "Últimos datos de telemetría para dispositivo",
+      "invalidDevice": "Dispositivo Inválido",
+      "key": "Clave",
+      "value": "Valor",
+      "timestamp": "Marca de Tiempo",
+      "loadError": "Error al cargar telemetría del dispositivo",
+      "noTelemetryFound": "No se encontraron datos de telemetría",
+      "telemetryKeys": "claves de telemetría"
     }
   },
   "profile": {

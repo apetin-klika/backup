@@ -211,6 +211,22 @@ export function useTableColumnLabels() {
     }
   };
 
+  /**
+   * Get label for device latest telemetry table columns
+   */
+  const getDeviceLatestTelemetryColumnLabel = (columnId: string): string => {
+    switch (columnId) {
+      case 'formattedTimestamp':
+        return t('pages.deviceTelemetry.timestamp');
+      case 'key':
+        return t('pages.deviceTelemetry.key');
+      case 'value':
+        return t('pages.deviceTelemetry.value');
+      default:
+        return columnId;
+    }
+  };
+
   return {
     getCustomerColumnLabel,
     getUserColumnLabel,
@@ -221,6 +237,7 @@ export function useTableColumnLabels() {
     getDeviceCommandColumnLabel,
     getDashboardColumnLabel,
     getDeviceSnapshotsColumnLabel,
+    getDeviceLatestTelemetryColumnLabel,
   };
 }
 
@@ -339,4 +356,35 @@ export const deviceCommandColumns: ColumnDefinition<DeviceCommand>[] = [
   { id: 'type', numeric: false, disablePadding: false },
   { id: 'command', numeric: false, disablePadding: false },
   { id: 'issuer', numeric: false, disablePadding: false },
+];
+
+// Device Latest Telemetry Table Row Interface
+export interface TelemetryTableRow {
+  key: string;
+  value: string | null;
+  timestamp: number;
+  formattedTimestamp: string;
+}
+
+// Device latest telemetry table columns
+export const deviceLatestTelemetryColumns: ColumnDefinition<TelemetryTableRow>[] = [
+  { 
+    id: 'formattedTimestamp', 
+    numeric: false, 
+    disablePadding: false,
+    cellStyle: { 
+      width: '1%', 
+      whiteSpace: 'nowrap' 
+    }
+  },
+  { 
+    id: 'key', 
+    numeric: false, 
+    disablePadding: false,
+    cellStyle: { 
+      width: '1%', 
+      whiteSpace: 'nowrap' 
+    }
+  },
+  { id: 'value', numeric: false, disablePadding: false },
 ];

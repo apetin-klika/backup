@@ -12,6 +12,9 @@ export {
   deviceProfileColumns,
   auditLogColumns,
   deviceCommandColumns,
+  deviceTelemetryColumns,
+  deviceLatestTelemetryColumns,
+  type TelemetryTableRow,
 } from './columnConfigs';
 export {
   createDeviceCellRenderer,
@@ -21,6 +24,8 @@ export {
   createDeviceProfileCellRenderer,
   createAuditLogCellRenderer,
   createDeviceCommandCellRenderer,
+  createTelemetryCellRenderer,
+  createDeviceLatestTelemetryCellRenderer,
 } from './cellRenderers';
 export type {
   FilterOption,
