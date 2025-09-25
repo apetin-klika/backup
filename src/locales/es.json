@@ -415,6 +415,8 @@
       "settings": "Configuraciones",
       "sensorLocation": "Ubicación del Sensor",
       "deviceLocation": "Ubicación del Dispositivo",
+      "localTime": "Hora Local",
+      "unitTime": "Hora de la Unidad",
       "addDashboardForm": {
         "customerTitle": "Título del Cliente",
         "titleHelperText": "Título del tablero (requerido)",
@@ -498,7 +500,7 @@
         "reportingMode": {
           "label": "Modo de Reporte",
           "auto": "Modo de reporte automático (0)",
-          "fast": "Modo de reporte rápido (1)", 
+          "fast": "Modo de reporte rápido (1)",
           "slow": "Modo de reporte lento (2)"
         },
         "requestImage": "Solicitar Imagen",
@@ -527,7 +529,7 @@
         "gpsResync": "Re-sincronización GPS",
         "depthDetectionImaging": "Imágenes de Detección de Profundidad",
         "flashFloodImaging": "Imágenes de Inundación Repentina",
-        "dropRateImaging": "Imágenes de Tasa de Caída", 
+        "dropRateImaging": "Imágenes de Tasa de Caída",
         "highResolutionImaging": "Imágenes de Alta Resolución",
         "saltwaterAdjustment": "Ajuste de Agua Salada",
         "enabled": "Habilitado",

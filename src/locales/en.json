@@ -416,6 +416,8 @@
       "settings": "Settings",
       "sensorLocation": "Sensor Location",
       "deviceLocation": "Device Location",
+      "localTime": "Local Time",
+      "unitTime": "Unit Time",
       "addDashboardForm": {
         "customerTitle": "Customer Title",
         "titleHelperText": "Dashboard title (required)",
@@ -499,7 +501,7 @@
         "reportingMode": {
           "label": "Reporting Mode",
           "auto": "Auto reporting mode (0)",
-          "fast": "Fast reporting mode (1)", 
+          "fast": "Fast reporting mode (1)",
           "slow": "Slow reporting mode (2)"
         },
         "requestImage": "Request Image",
@@ -528,7 +530,7 @@
         "gpsResync": "GPS Re-synchronization",
         "depthDetectionImaging": "Depth Detection Imaging",
         "flashFloodImaging": "Flash Flood Imaging",
-        "dropRateImaging": "Drop Rate Imaging", 
+        "dropRateImaging": "Drop Rate Imaging",
         "highResolutionImaging": "High Resolution Imaging",
         "saltwaterAdjustment": "Saltwater Adjustment",
         "enabled": "Enabled",
