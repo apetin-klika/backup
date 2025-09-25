@@ -417,6 +417,7 @@
       "deviceLocation": "Ubicación del Dispositivo",
       "localTime": "Hora Local",
       "unitTime": "Hora de la Unidad",
+      "imageFromDevice": "Imagen desde el dispositivo",
       "addDashboardForm": {
         "customerTitle": "Título del Cliente",
         "titleHelperText": "Título del tablero (requerido)",

@@ -418,6 +418,7 @@
       "deviceLocation": "Device Location",
       "localTime": "Local Time",
       "unitTime": "Unit Time",
+      "imageFromDevice": "Image from Device",
       "addDashboardForm": {
         "customerTitle": "Customer Title",
         "titleHelperText": "Dashboard title (required)",
