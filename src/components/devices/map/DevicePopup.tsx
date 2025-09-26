@@ -1,7 +1,7 @@
 import { Box, Grid } from '@mui/material';
 import { type DeviceSnapshot } from './utils';
 import { useTranslation } from 'react-i18next';
-import { celsiusToFahrenheit, getUnitTime, useSensorDataLabels } from '../../dashboards/utils';
+import { celsiusToFahrenheitString, getUnitTime, useSensorDataLabels } from '../../dashboards/utils';
 
 interface DevicePopupProps {
   telemetryItem: DeviceSnapshot;
@@ -91,7 +91,9 @@ export const DevicePopup: React.FC<DevicePopupProps> = ({ telemetryItem }) => {
         <Grid size={{ xs: 6 }}>
           <b>{t('pages.dashboards.sensorData.waterTemp')}:</b>
         </Grid>
-        <Grid size={{ xs: 6 }}>{telemetryItem.h2oTemp && celsiusToFahrenheit(parseFloat(telemetryItem.h2oTemp))}</Grid>
+        <Grid size={{ xs: 6 }}>
+          {telemetryItem.h2oTemp && celsiusToFahrenheitString(parseFloat(telemetryItem.h2oTemp))}
+        </Grid>
 
         <Grid size={{ xs: 6 }}>
           <b>{t('pages.dashboards.sensorData.battery')}:</b>

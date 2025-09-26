@@ -419,6 +419,8 @@
       "localTime": "Local Time",
       "unitTime": "Unit Time",
       "imageFromDevice": "Image from Device",
+      "temperature": "Temperature",
+      "waterTemperature": "Water Temperature",
       "addDashboardForm": {
         "customerTitle": "Customer Title",
         "titleHelperText": "Dashboard title (required)",
@@ -465,7 +467,7 @@
         "radioId": "Radio ID",
         "gpsLocation": "GPS Location",
         "elevation": "Elevation",
-        "barometricPressure": "Barometric pressure @ Node",
+        "barometricPressure": "Barometric pressure",
         "depthMeasurement": "Depth Measurement",
         "waterTemperature": "Water Temperature (if under water)",
         "deviceType": "Device Type",
@@ -481,7 +483,14 @@
         "highSignalStrength": "High",
         "mediumSignalStrength": "Medium",
         "lowSignalStrength": "Low",
-        "unit": "Unit"
+        "unit": "Unit",
+        "time": "Time",
+        "batteryVoltage": "Battery Voltage",
+        "batteryVoltageSignalStrength": "Battery Voltage & Signal Strength",
+        "depths": "Depths",
+        "depth": "Depth",
+        "depthReading": "Depth Reading",
+        "alertIndicator": "Alert Indicator"
       },
       "commandForm": {
         "title": "Send Commands",

@@ -39,3 +39,8 @@ export interface DeviceTimeseries {
   key: string;
   value: string | null;
 }
+
+export interface TimeseriesTelemetry {
+  ts: number;
+  value: string | null;
+}

@@ -9,12 +9,17 @@ import { useBreadcrumb } from '../contexts/BreadcrumbContext';
 import { useGetDashboardByIdQuery } from '../store/api/dashboardsApi';
 import { SignalStrength } from '../components/dashboards/SignalStrengthWidget';
 import { CurrentTimeWidget } from '../components/dashboards/CurrentTimeWidget';
+import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
+import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
+import { DeviceSensorCharts } from '../components/dashboards/charts/DeviceSensorCharts';
 
 export const DeviceDashboardPage: React.FC = () => {
   const { t } = useTranslation();
+
   const { id: dashboardId, deviceId } = useParams<{ id: string; deviceId: string }>();
   const { data: dashboard } = useGetDashboardByIdQuery(dashboardId!);
   const { data: deviceSnapshot, isLoading } = useGetDeviceSnapshot(deviceId);
+
   const memoizedDeviceSnapshot = useMemo(() => (deviceSnapshot ? [deviceSnapshot] : []), [deviceSnapshot]);
   const breadcrumbContext = useBreadcrumb();
 
@@ -51,26 +56,29 @@ export const DeviceDashboardPage: React.FC = () => {
   }, [deviceSnapshot, deviceId]);
 
   return (
-    <Box>
-      <Grid container spacing={2} sx={{ mb: 2 }} alignItems={'stretch'}>
-        <Grid size={{ xs: 12, md: 6 }}>
-          <CurrentTimeWidget snapshot={memoizedDeviceSnapshot[0]} />
+    <LocalizationProvider dateAdapter={AdapterDayjs}>
+      <Box>
+        <Grid container spacing={2} sx={{ mb: 2 }} alignItems={'stretch'}>
+          <Grid size={{ xs: 12, md: 6 }}>
+            <CurrentTimeWidget snapshot={memoizedDeviceSnapshot[0]} />
+          </Grid>
+          <Grid size={{ xs: 12, md: 6 }}>
+            <SignalStrength snapshot={memoizedDeviceSnapshot[0]} />
+          </Grid>
         </Grid>
-        <Grid size={{ xs: 12, md: 6 }}>
-          <SignalStrength snapshot={memoizedDeviceSnapshot[0]} />
-        </Grid>
-      </Grid>
-      <Paper variant="outlined" sx={{ p: { xs: 0, sm: 2 }, mb: 2 }}>
-        <Typography sx={{ p: 2, mb: { xs: 0, sm: 'initial' } }} variant="h4" gutterBottom>
-          {t('pages.dashboards.deviceLocation')}
-        </Typography>
-        <Box sx={{ height: { xs: '280px', sm: '500px' }, width: '100%' }}>
-          <DeviceMap data={memoizedDeviceSnapshot} isLoading={isLoading} />
-        </Box>
-      </Paper>
-      <Paper variant="outlined" sx={{ p: { xs: 0, sm: 2 } }}>
-        <SensorDataContainer snapshot={memoizedDeviceSnapshot[0]} loading={isLoading} />
-      </Paper>
-    </Box>
+        <Paper variant="outlined" sx={{ p: { xs: 0, sm: 2 }, mb: 2 }}>
+          <Typography sx={{ p: 2, mb: { xs: 0, sm: 'initial' } }} variant="h4" gutterBottom>
+            {t('pages.dashboards.deviceLocation')}
+          </Typography>
+          <Box sx={{ height: { xs: '280px', sm: '500px' }, width: '100%' }}>
+            <DeviceMap data={memoizedDeviceSnapshot} isLoading={isLoading} />
+          </Box>
+        </Paper>
+        <DeviceSensorCharts deviceId={deviceId} />
+        <Paper variant="outlined" sx={{ p: { xs: 0, sm: 2 } }}>
+          <SensorDataContainer snapshot={memoizedDeviceSnapshot[0]} loading={isLoading} />
+        </Paper>
+      </Box>
+    </LocalizationProvider>
   );
 };

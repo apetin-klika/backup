@@ -166,9 +166,7 @@ export const SensorData: React.FC<SensorDataProps> = ({ snapshot }) => {
         <Card>
           <CardContent>
             <Typography variant="h6" gutterBottom>
-              {image.time
-                ? t('pages.dashboards.sensorData.imageFromDevice')
-                : t('pages.dashboards.sensorData.noImageAvailable')}
+              {image.time ? t('pages.dashboards.imageFromDevice') : t('pages.dashboards.sensorData.noImageAvailable')}
             </Typography>
             {image.time && (
               <>

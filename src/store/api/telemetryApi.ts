@@ -5,6 +5,7 @@ import type {
   LatestTelemetryForDevices,
   LatestTelemetryForDevicesParams,
   TelemetryForDevice,
+  TimeseriesTelemetry,
 } from '../../types/telemetry';
 import { baseApi } from './baseApi';
 import { useMemo } from 'react';
@@ -65,13 +66,20 @@ export const telemetryApi = baseApi.injectEndpoints({
       },
     }),
     getLatestTelemetryForDevice: builder.query<DeviceTimeseries[], LatestTelemetryForDeviceParams>({
-      query: ({ deviceId, keys }) => {
+      query: ({ deviceId, keys, startTs, endTs }) => {
         const searchParams = new URLSearchParams();
 
         if (keys && keys.length > 0) {
           searchParams.append('keys', keys.join(','));
         }
 
+        if (startTs) {
+          searchParams.append('startTs', startTs.toString());
+        }
+
+        if (endTs) {
+          searchParams.append('endTs', endTs.toString());
+        }
         return {
           url: `/plugins/telemetry/DEVICE/${deviceId}/values/timeseries?${searchParams.toString()}`,
           method: 'GET',
@@ -88,6 +96,27 @@ export const telemetryApi = baseApi.injectEndpoints({
         }
       },
     }),
+    getTimeseriesForDevice: builder.query<Record<string, TimeseriesTelemetry[]>, LatestTelemetryForDeviceParams>({
+      query: ({ deviceId, keys, startTs, endTs }) => {
+        const searchParams = new URLSearchParams();
+
+        if (keys && keys.length > 0) {
+          searchParams.append('keys', keys.join(','));
+        }
+
+        if (startTs) {
+          searchParams.append('startTs', startTs.toString());
+        }
+
+        if (endTs) {
+          searchParams.append('endTs', endTs.toString());
+        }
+        return {
+          url: `/plugins/telemetry/DEVICE/${deviceId}/values/timeseries?${searchParams.toString()}`,
+          method: 'GET',
+        };
+      },
+    }),
   }),
 });
 
@@ -95,6 +124,7 @@ export const {
   useGetLatestTelemetryForDevicesQuery,
   useLazyGetLatestTelemetryForDevicesQuery,
   useGetLatestTelemetryForDeviceQuery,
+  useGetTimeseriesForDeviceQuery,
 } = telemetryApi;
 
 export const useGetDeviceSnapshot = (deviceId: string | undefined, keys?: string[]) => {

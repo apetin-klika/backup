@@ -418,6 +418,8 @@
       "localTime": "Hora Local",
       "unitTime": "Hora de la Unidad",
       "imageFromDevice": "Imagen desde el dispositivo",
+      "temperature": "Temperatura",
+      "waterTemperature": "Temperatura del Agua",
       "addDashboardForm": {
         "customerTitle": "Título del Cliente",
         "titleHelperText": "Título del tablero (requerido)",
@@ -464,7 +466,7 @@
         "radioId": "ID de radio",
         "gpsLocation": "Ubicación GPS",
         "elevation": "Elevación",
-        "barometricPressure": "Presión barométrica en el nodo",
+        "barometricPressure": "Presión barométrica",
         "depthMeasurement": "Medición de profundidad",
         "waterTemperature": "Temperatura del agua (si está bajo el agua)",
         "deviceType": "Tipo de dispositivo",
@@ -480,7 +482,14 @@
         "highSignalStrength": "Alta",
         "mediumSignalStrength": "Media",
         "lowSignalStrength": "Baja",
-        "unit": "Unidad"
+        "unit": "Unidad",
+        "time": "Hora",
+        "batteryVoltage": "Voltaje de la batería",
+        "batteryVoltageSignalStrength": "Voltaje de la batería e intensidad de señal",
+        "depths": "Profundidades",
+        "depth": "Profundidad",
+        "depthReadings": "Lecturas de Profundidad",
+        "alertIndicators": "Indicadores de alerta"
       },
       "commandForm": {
         "title": "Enviar Comandos",

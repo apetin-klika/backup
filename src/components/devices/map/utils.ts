@@ -24,8 +24,9 @@ export const getDeviceSnapshot = (data: TelemetryForDevice): DeviceSnapshot => {
   return {
     id: data.id,
     name: data.name,
+    dataTimestamp: data.telemetry.find((item) => item.key === 'timestamp')?.value,
     ...unpacked,
-  };
+  } as DeviceSnapshot;
 };
 
 export const getDeviceMetricsFromTimeseries = (data: DeviceTimeseries[]): DeviceMetrics => {

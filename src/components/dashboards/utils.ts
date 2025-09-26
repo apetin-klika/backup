@@ -2,7 +2,11 @@ import { useTranslation } from 'react-i18next';
 import type { DeviceSnapshot } from '../devices/map/utils';
 
 export function celsiusToFahrenheit(celsius: number) {
-  const tempF = celsius * (9 / 5) + 32;
+  return celsius * (9 / 5) + 32;
+}
+
+export function celsiusToFahrenheitString(celsius: number) {
+  const tempF = celsiusToFahrenheit(celsius);
   return celsius + ' °C / ' + tempF.toFixed(1) + ' °F';
 }
 
@@ -91,21 +95,18 @@ export function startTime(timezone?: string | null) {
   };
 }
 
-export function getUnitTime(snapshotTime?: number) {
+export function getUnitTime(snapshotTime?: number | string | null) {
   //display time from unit
   if (snapshotTime) {
-    const unitTime = Number(snapshotTime);
-    //unitTime = new Date(unitTime).toLocaleString("en-US", {timeZone: timezoneGlobal});
-    const unit = new Date(unitTime);
-
-    const hUnit = unit.getHours();
-    const mUnit = checkTime(unit.getMinutes());
-    const sUnit = checkTime(unit.getSeconds());
-    const dayUnit = unit.getDate();
-
-    const monthUnit = unit.getMonth() + 1;
-    const yearUnit = unit.getFullYear();
-    const telemetryTime = monthUnit + '/' + dayUnit + '/' + yearUnit + ' ' + hUnit + ':' + mUnit + ':' + sUnit;
+    const telemetryTime = new Date(snapshotTime).toLocaleString(undefined, {
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+      hour12: false,
+    });
 
     return telemetryTime;
   }
@@ -115,7 +116,7 @@ export const useSensorDataLabels = () => {
   const { t } = useTranslation();
 
   const deviceTypeMap = {
-    '0': t('pages.dashboards.sensorData.wlpSensor'),
+    '0': t('pages.dashboards.sensorData.wlpSensorOnly'),
     '1': t('pages.dashboards.sensorData.wlpSensorSoil'),
     '2': t('pages.dashboards.sensorData.wlpWaterlog'),
     '3': t('pages.dashboards.sensorData.wlpIntellisense'),
@@ -155,7 +156,7 @@ export const useSensorDataLabels = () => {
           : t('common.notAvailable'),
         sdiData2: snapshot.soilTempSDI
           ? t('pages.dashboards.sensorData.soilTempSDI', {
-              value: celsiusToFahrenheit(parseFloat(snapshot.soilTempSDI)),
+              value: celsiusToFahrenheitString(parseFloat(snapshot.soilTempSDI)),
             })
           : t('common.notAvailable'),
       };

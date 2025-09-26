@@ -10,6 +10,7 @@ import type { DeviceProfile } from '../../../types/deviceProfile';
 import type { AuditLog } from '../../../types/auditLog';
 import type { DeviceCommand } from '../../../types/deviceCommand';
 import type { DeviceSnapshot } from '../../devices/map/utils';
+import { getUnitTime } from '../../dashboards/utils';
 
 /**
  * Utility functions for rendering table cells for different entity types
@@ -168,7 +169,7 @@ export const createTelemetryCellRenderer = (handleViewAction: (deviceId: string)
       case 'name':
         return item.name || '—';
       case 'timestamp':
-        return item.timestamp || '-';
+        return getUnitTime(item.timestamp) || '-';
       case 'view-action':
         return (
           <IconButton size="small" onClick={() => handleViewAction(item.id)}>
@@ -250,16 +251,12 @@ export const createAuditLogCellRenderer = (
       case 'userName':
         return item.userName || t('common.notSpecified');
       case 'actionType':
-        return item.actionType ? (
-          <Chip label={item.actionType} size="small" variant="outlined" />
-        ) : (
-          '—'
-        );
+        return item.actionType ? <Chip label={item.actionType} size="small" variant="outlined" /> : '—';
       case 'actionStatus':
         return item.actionStatus ? (
-          <Chip 
-            label={item.actionStatus} 
-            size="small" 
+          <Chip
+            label={item.actionStatus}
+            size="small"
             color={getStatusColor(item.actionStatus) as any}
             variant="outlined"
             sx={{ textTransform: 'capitalize' }}
