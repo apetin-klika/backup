@@ -163,7 +163,7 @@ export const DeviceTelemetryPage: React.FC = () => {
 
         <Paper sx={{ width: '100%', mb: 2 }}>
           <TableContainer>
-            <Table sx={{ minWidth: 750 }} aria-labelledby="tableTitle" size="medium">
+            <Table sx={{ minWidth: 750 }} aria-labelledby="tableTitle" size="small">
               <DataTableHead
                 columns={deviceLatestTelemetryColumns}
                 showCheckbox={showCheckbox}

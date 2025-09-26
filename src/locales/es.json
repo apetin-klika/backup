@@ -7,7 +7,7 @@
     "deviceProfiles": "Perfiles de Dispositivo",
     "users": "Usuarios",
     "deviceProfile": "Perfil de Dispositivo",
-    "commands": "Comandos",
+    "commands": "Registro de comandos",
     "alarms": "Alarmas",
     "telemetry": "Telemetría",
     "dashboards": "Tableros",
@@ -543,7 +543,16 @@
         "highResolutionImaging": "Imágenes de Alta Resolución",
         "saltwaterAdjustment": "Ajuste de Agua Salada",
         "enabled": "Habilitado",
-        "disabled": "Deshabilitado"
+        "disabled": "Deshabilitado",
+        "validation": {
+          "invalidFlashFloodThreshold": "Umbral de Inundación Repentina Inválido",
+          "invalidDropRateThreshold": "Umbral de Tasa de Caída Inválido",
+          "mustBe2Digits": "Debe ser de 2 dígitos",
+          "numberBetween1And508": "Debe ser un número entre 1 y 508",
+          "invalidIpFormat": "Formato de IP inválido",
+          "mustBe5Digits": "Debe ser de 5 dígitos",
+          "invalidCalibrationFormat": "Formato de calibración inválido"
+        }
       }
     },
     "auditLogs": {
@@ -575,7 +584,7 @@
       "customRangeActive": "Rango de Fechas Personalizado"
     },
     "deviceCommands": {
-      "title": "Comandos del Dispositivo",
+      "title": "Registro de comandos del dispositivo",
       "subtitle": "Historial de comandos para dispositivo",
       "invalidDevice": "Dispositivo Inválido",
       "timestamp": "Marca de Tiempo",

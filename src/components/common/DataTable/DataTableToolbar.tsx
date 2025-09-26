@@ -49,6 +49,14 @@ export const DataTableToolbar: React.FC<DataTableToolbarProps> = ({
     </FormControl>
   ));
 
+  // Check if there's any content to show
+  const hasContent = numSelected > 0 || showSearch || showAddButton || filters.length > 0 || actions.length > 0;
+
+  // Don't render the toolbar at all if there's no content
+  if (!hasContent) {
+    return null;
+  }
+
   return (
     <Toolbar
       sx={{

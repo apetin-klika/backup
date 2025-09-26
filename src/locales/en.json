@@ -7,7 +7,7 @@
     "deviceProfiles": "Device Profiles",
     "users": "Users",
     "deviceProfile": "Device Profile",
-    "commands": "Commands",
+    "commands": "Command Log",
     "alarms": "Alarms",
     "telemetry": "Telemetry",
     "dashboards": "Dashboards",
@@ -549,7 +549,16 @@
         "highResolutionImaging": "High Resolution Imaging",
         "saltwaterAdjustment": "Saltwater Adjustment",
         "enabled": "Enabled",
-        "disabled": "Disabled"
+        "disabled": "Disabled",
+        "validation": {
+          "invalidFlashFloodThreshold": "Invalid Flash Flood Threshold",
+          "invalidDropRateThreshold": "Invalid Drop Rate Threshold",
+          "mustBe2Digits": "Must be 2 digits",
+          "numberBetween1And508": "Must be a number between 1 and 508",
+          "invalidIpFormat": "Invalid IP format",
+          "mustBe5Digits": "Must be 5 digits",
+          "invalidCalibrationFormat": "Invalid calibration format"
+        }
       }
     },
     "auditLogs": {
@@ -581,7 +590,7 @@
       "customRangeActive": "Custom Date Range"
     },
     "deviceCommands": {
-      "title": "Device Commands",
+      "title": "Device Command Log",
       "subtitle": "Historical command logs for device",
       "invalidDevice": "Invalid Device",
       "timestamp": "Timestamp",
