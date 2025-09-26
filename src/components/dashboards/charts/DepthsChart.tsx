@@ -1,16 +1,16 @@
 import React, { useMemo } from 'react';
 import { ResponsiveContainer, LineChart, Line, YAxis, Tooltip, CartesianGrid, Legend } from 'recharts';
-import { Box, Typography } from '@mui/material';
+import { Box, CircularProgress, Typography } from '@mui/material';
 import dayjs from 'dayjs';
 import { useTranslation } from 'react-i18next';
 import { useSensorChart, type SensorChartProps } from './useSensorChart';
 import { CommonChartComponents } from './CommonChartComponents';
 import { chartLabelStyle } from './constants';
 
-export const DepthsChart: React.FC<SensorChartProps> = ({ data }) => {
+export const DepthsChart: React.FC<SensorChartProps> = ({ data, isLoading }) => {
   const { t } = useTranslation();
-  const { activeLines, handleLegendClick } = useSensorChart({
-    chartIds: ['depth1', 'msl', 'anyAlert'],
+  const { activeLines, handleLegendClick, renderColorfulLegendText } = useSensorChart({
+    chartIds: ['depth1', 'anyAlert'],
   });
 
   const depthsData = useMemo(() => {
@@ -57,122 +57,130 @@ export const DepthsChart: React.FC<SensorChartProps> = ({ data }) => {
       <Typography variant="h6" sx={{ mb: 2 }}>
         {`${t('pages.dashboards.sensorData.depths')}, ${t('pages.dashboards.sensorData.alertIndicator')}`}
       </Typography>
-      <ResponsiveContainer width="100%" height="100%">
-        <LineChart data={depthsData} margin={{ bottom: 40, right: 40 }}>
-          <CartesianGrid yAxisId="depthAxis" />
-          {activeLines.has('depth1') && (
-            <YAxis
+      {isLoading ? (
+        <Box sx={{ width: '100%', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+          <CircularProgress />
+        </Box>
+      ) : (
+        <ResponsiveContainer width="100%" height="100%">
+          <LineChart data={depthsData} margin={{ bottom: 40 }}>
+            <CartesianGrid yAxisId="depthAxis" />
+            {activeLines.has('depth1') && (
+              <YAxis
+                yAxisId="depthAxis"
+                label={{
+                  value: `${t('pages.dashboards.sensorData.depthReading')} (in)`,
+                  angle: -90,
+                  position: 'center',
+                  ...chartLabelStyle,
+                }}
+                width={100}
+                tickLine={false}
+                allowDecimals
+              />
+            )}
+            <Line
               yAxisId="depthAxis"
-              label={{
-                value: `${t('pages.dashboards.sensorData.depthReading')} (in)`,
-                angle: -90,
-                position: 'center',
-                ...chartLabelStyle,
-              }}
-              width={100}
-              tickLine={false}
-              allowDecimals
+              type="monotone"
+              dataKey="depth1"
+              stroke="#2196f3"
+              strokeWidth={3}
+              hide={!activeLines.has('depth1')}
             />
-          )}
-          <Line
-            yAxisId="depthAxis"
-            type="monotone"
-            dataKey="depth1"
-            stroke="#1f496a"
-            strokeWidth={3}
-            hide={!activeLines.has('depth1')}
-          />
 
-          <CartesianGrid yAxisId="depthMmAxis" />
-          {activeLines.has('depthMm') && (
-            <YAxis
+            <CartesianGrid yAxisId="depthMmAxis" />
+            {activeLines.has('depthMm') && (
+              <YAxis
+                yAxisId="depthMmAxis"
+                label={{
+                  value: `${t('pages.dashboards.sensorData.depth')} (mm)`,
+                  angle: -90,
+                  position: 'center',
+                  ...chartLabelStyle,
+                }}
+                width={100}
+                tickLine={false}
+                allowDecimals
+              />
+            )}
+            <Line
               yAxisId="depthMmAxis"
-              label={{
-                value: `${t('pages.dashboards.sensorData.depth')} (mm)`,
-                angle: -90,
-                position: 'center',
-                ...chartLabelStyle,
-              }}
-              width={100}
-              tickLine={false}
-              allowDecimals
+              type="monotone"
+              dataKey="depthMm"
+              stroke="#9c27b0"
+              strokeWidth={3}
+              hide={!activeLines.has('depthMm')}
             />
-          )}
-          <Line
-            yAxisId="depthMmAxis"
-            type="monotone"
-            dataKey="depthMm"
-            stroke="#b2b3b2"
-            strokeWidth={3}
-            hide={!activeLines.has('depthMm')}
-          />
 
-          <CartesianGrid yAxisId="mslAxis" />
-          <YAxis
-            yAxisId="mslAxis"
-            label={{
-              value: `MSL ${t('pages.dashboards.sensorData.depth')} (ft)`,
-              angle: -90,
-              position: 'center',
-              ...chartLabelStyle,
-            }}
-            width={100}
-            tickLine={false}
-            allowDecimals
-            orientation="right"
-            hide={!activeLines.has('msl')}
-          />
-          <Line
-            yAxisId="mslAxis"
-            type="monotone"
-            dataKey="msl"
-            stroke="#b2b3b2"
-            strokeWidth={3}
-            hide={!activeLines.has('msl')}
-          />
-
-          <CartesianGrid yAxisId="alertAxis" />
-          {activeLines.has('anyAlert') && (
+            <CartesianGrid yAxisId="mslAxis" />
             <YAxis
-              yAxisId="alertAxis"
+              yAxisId="mslAxis"
               label={{
-                value: t('pages.dashboards.sensorData.alertIndicator'),
+                value: `MSL ${t('pages.dashboards.sensorData.depth')} (ft)`,
                 angle: -90,
                 position: 'center',
                 ...chartLabelStyle,
               }}
               width={100}
-              ticks={[0, 1, 2]}
               tickLine={false}
               allowDecimals
+              orientation="right"
+              hide={!activeLines.has('msl')}
             />
-          )}
-          <Line
-            yAxisId="alertAxis"
-            type="monotone"
-            dataKey="anyAlert"
-            stroke="#ff0000"
-            strokeWidth={3}
-            hide={!activeLines.has('anyAlert')}
-          />
+            <Line
+              yAxisId="mslAxis"
+              type="monotone"
+              dataKey="msl"
+              stroke="#364ef3"
+              strokeOpacity={0.78}
+              fillOpacity={0.78}
+              strokeWidth={3}
+              hide={!activeLines.has('msl')}
+            />
 
-          <CommonChartComponents />
-          <Tooltip
-            labelFormatter={(ts) => dayjs(ts).format('YYYY-MM-DD HH:mm:ss')}
-            formatter={(value: number, name: string) => {
-              if (name === 'msl') return [`${value.toFixed(2)} ft`, `MSL ${t('pages.dashboards.sensorData.depth')}`];
-              if (name === 'depthMm') return [`${value.toFixed(2)} mm`, t('pages.dashboards.sensorData.depth')];
-              if (name === 'anyAlert')
-                return [
-                  value === 1 ? t('common.yes') : t('common.no'),
-                  t('pages.dashboards.sensorData.alertIndicator'),
-                ];
-              return [`${value.toFixed(2)} in`, t('pages.dashboards.sensorData.depthReading')];
-            }}
-          />
-          <Legend wrapperStyle={{ bottom: 10 }} onClick={handleLegendClick} />
-        </LineChart>
-      </ResponsiveContainer>
+            <CartesianGrid yAxisId="alertAxis" />
+            {activeLines.has('anyAlert') && (
+              <YAxis
+                yAxisId="alertAxis"
+                label={{
+                  value: t('pages.dashboards.sensorData.alertIndicator'),
+                  angle: -90,
+                  position: 'center',
+                  ...chartLabelStyle,
+                }}
+                width={100}
+                ticks={[0, 1, 2]}
+                tickLine={false}
+                allowDecimals
+              />
+            )}
+            <Line
+              yAxisId="alertAxis"
+              type="monotone"
+              dataKey="anyAlert"
+              stroke="#ff0000"
+              strokeWidth={3}
+              hide={!activeLines.has('anyAlert')}
+            />
+
+            <CommonChartComponents />
+            <Tooltip
+              labelFormatter={(ts) => dayjs(ts).format('YYYY-MM-DD HH:mm:ss')}
+              formatter={(value: number, name: string) => {
+                if (name === 'msl') return [`${value.toFixed(2)} ft`, `MSL ${t('pages.dashboards.sensorData.depth')}`];
+                if (name === 'depthMm') return [`${value.toFixed(2)} mm`, t('pages.dashboards.sensorData.depth')];
+                if (name === 'anyAlert')
+                  return [
+                    value === 1 ? t('common.yes') : t('common.no'),
+                    t('pages.dashboards.sensorData.alertIndicator'),
+                  ];
+                return [`${value.toFixed(2)} in`, t('pages.dashboards.sensorData.depthReading')];
+              }}
+            />
+            <Legend wrapperStyle={{ bottom: 10 }} onClick={handleLegendClick} formatter={renderColorfulLegendText} />
+          </LineChart>
+        </ResponsiveContainer>
+      )}
     </Box>
   );
 };

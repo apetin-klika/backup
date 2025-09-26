@@ -16,7 +16,11 @@ export const DeviceSensorCharts = ({ deviceId }: DeviceSensorChartsProps) => {
   const [startDate, setStartDate] = useState<Dayjs>(dayjs().subtract(24, 'hour'));
   const [endDate, setEndDate] = useState<Dayjs>(dayjs());
 
-  const { data: timeseries } = useGetTimeseriesForDeviceQuery(
+  const {
+    data: timeseries,
+    isLoading,
+    isFetching,
+  } = useGetTimeseriesForDeviceQuery(
     {
       deviceId,
       startTs: startDate.valueOf(),
@@ -25,6 +29,8 @@ export const DeviceSensorCharts = ({ deviceId }: DeviceSensorChartsProps) => {
     },
     { skip: !deviceId },
   );
+
+  const loading = isLoading || isFetching;
 
   return (
     <>
@@ -45,16 +51,16 @@ export const DeviceSensorCharts = ({ deviceId }: DeviceSensorChartsProps) => {
             slotProps={{ textField: { size: 'small' } }}
           />
         </Box>
-        <TemperatureChart data={timeseries} />
+        <TemperatureChart data={timeseries} isLoading={loading} />
       </Paper>
       <Paper variant="outlined" sx={{ p: { xs: 0, sm: 2 }, mb: 2 }}>
-        <BarometricPressureChart data={timeseries} />
+        <BarometricPressureChart data={timeseries} isLoading={loading} />
       </Paper>
       <Paper variant="outlined" sx={{ p: { xs: 0, sm: 2 }, mb: 2 }}>
-        <BatteryVoltageSignalStrengthChart data={timeseries} />
+        <BatteryVoltageSignalStrengthChart data={timeseries} isLoading={loading} />
       </Paper>
       <Paper variant="outlined" sx={{ p: { xs: 0, sm: 2 }, mb: 2 }}>
-        <DepthsChart data={timeseries} />
+        <DepthsChart data={timeseries} isLoading={loading} />
       </Paper>
     </>
   );
