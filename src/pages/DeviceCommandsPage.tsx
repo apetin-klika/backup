@@ -438,6 +438,7 @@ export const DeviceCommandsPage: React.FC = () => {
               onSearchChange={() => {}} // No search functionality for device commands
               numSelected={0}
               showAddButton={false} // No add button for device commands
+              showSearch={false} // Not implemented on the backend
             />
 
             <TableContainer>

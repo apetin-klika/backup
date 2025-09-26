@@ -615,6 +615,24 @@ export const DevicesPage: React.FC = () => {
               {t('common.viewDetails')}
             </MenuItem>,
 
+            // See Commands - Available to all roles
+            <MenuItem key="commands" onClick={handleShowCommands}>
+              <TerminalIcon fontSize="small" sx={{ mr: 1 }} />
+              {t('common.viewCommands')}
+            </MenuItem>,
+
+            // View Alarms
+            <MenuItem key="alarms" onClick={handleShowAlarms}>
+              <AlarmIcon fontSize="small" sx={{ mr: 1 }} />
+              {t('common.viewAlarms')}
+            </MenuItem>,
+
+            // View Telemetry
+            <MenuItem key="telemetry" onClick={handleShowTelemetry}>
+              <AnalyticsIcon fontSize="small" sx={{ mr: 1 }} />
+              {t('common.viewTelemetry')}
+            </MenuItem>,
+
             // Additional menu items for TENANT_ADMIN only
             ...(isTenantAdmin()
               ? [
@@ -635,26 +653,6 @@ export const DevicesPage: React.FC = () => {
                     <CredentialsIcon fontSize="small" sx={{ mr: 1 }} />
                     {t('common.manageCredentials')}
                   </MenuItem>,
-
-                  // See Commands
-                  <MenuItem key="commands" onClick={handleShowCommands}>
-                    <TerminalIcon fontSize="small" sx={{ mr: 1 }} />
-                    {t('common.viewCommands')}
-                  </MenuItem>,
-
-                  // View Alarms
-                  <MenuItem key="alarms" onClick={handleShowAlarms}>
-                    <AlarmIcon fontSize="small" sx={{ mr: 1 }} />
-                    {t('common.viewAlarms')}
-                  </MenuItem>,
-
-                  // View Telemetry
-                  <MenuItem key="telemetry" onClick={handleShowTelemetry}>
-                    <AnalyticsIcon fontSize="small" sx={{ mr: 1 }} />
-                    {t('common.viewTelemetry')}
-                  </MenuItem>,
-
-
 
                   // Delete
                   <MenuItem key="delete" onClick={handleDeleteDevice} sx={{ color: 'error.main' }}>

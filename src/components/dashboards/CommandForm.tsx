@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React, { useMemo, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   Box,
@@ -26,34 +26,6 @@ import { z } from 'zod';
 import type { DeviceSnapshot } from '../devices/map/utils';
 import { useSendDeviceCommandMutation } from '../../store/api';
 
-// Define the validation schema for commands
-const commandValidationSchema = z.object({
-  reportingMode: z.string().optional(),
-  requestImage: z.boolean().default(false),
-  samplingPeriod: z.string().optional(),
-  flashFloodThreshold: z.string().regex(/^$|^(?:[0-1](?:\.\d{1,2})?|2\.(?:[0-4]\d?|5[0-4]?))$/, 'Invalid Flash Flood Threshold').optional(),
-  dropRateThreshold: z.string().regex(/^$|^(?:[0-1](?:\.\d{1,2})?|2(?:\.([0-4]\d?|5[0-4]?)?)?)$/, 'Invalid Drop Rate Threshold').optional(),
-  imageHoldoffStart: z.string().regex(/^$|^\d{2}$/, 'Must be 2 digits').optional(),
-  imageHoldoffEnd: z.string().regex(/^$|^\d{2}$/, 'Must be 2 digits').optional(),
-  depthHoldoff: z.string().regex(/^$|^\d{2}$/, 'Must be 2 digits').optional(),
-  depth1Level: z.string().regex(/^$|^\d{3}$/, 'Must be 3 digits').optional(),
-  depth2Level: z.string().regex(/^$|^\d{3}$/, 'Must be 3 digits').optional(),
-  depth3Level: z.string().regex(/^$|^\d{3}$/, 'Must be 3 digits').optional(),
-  ipAddress: z.string().regex(/^$|^\d{3}\.\d{3}\.\d{3}\.\d{3}$/, 'Invalid IP format').optional(),
-  ipPort: z.string().regex(/^$|^\d{5}$/, 'Must be 5 digits').optional(),
-  calibrationType: z.string().optional(),
-  calibrationValue: z.string().regex(/^$|^\d\.\d{2}$/, 'Invalid calibration format').optional(),
-  rebootUnit: z.boolean().default(false),
-  gpsResync: z.boolean().default(false),
-  depthDetectionImaging: z.string().optional(),
-  flashFloodImaging: z.string().optional(),
-  dropRateImaging: z.string().optional(),
-  highResolutionImaging: z.string().optional(),
-  saltwaterAdjustment: z.string().optional(),
-});
-
-type CommandFormData = z.infer<typeof commandValidationSchema>;
-
 interface CommandFormProps {
   deviceId: string;
   snapshot?: DeviceSnapshot;
@@ -64,6 +36,34 @@ export const CommandForm: React.FC<CommandFormProps> = ({ deviceId, snapshot, on
   const { t } = useTranslation();
   const { showSuccess, showError } = useNotification();
   const [sendDeviceCommand, { isLoading: isSending }] = useSendDeviceCommandMutation();
+
+  // Define the validation schema for commands with i18n error messages
+  const commandValidationSchema = z.object({
+    reportingMode: z.string().optional(),
+    requestImage: z.boolean().default(false),
+    samplingPeriod: z.string().optional(),
+    flashFloodThreshold: z.string().regex(/^$|^(?:[0-1](?:\.\d{1,2})?|2\.(?:[0-4]\d?|5[0-4]?))$/, t('pages.dashboards.commandForm.validation.invalidFlashFloodThreshold')).optional(),
+    dropRateThreshold: z.string().regex(/^$|^(?:[0-1](?:\.\d{1,2})?|2(?:\.([0-4]\d?|5[0-4]?)?)?)$/, t('pages.dashboards.commandForm.validation.invalidDropRateThreshold')).optional(),
+    imageHoldoffStart: z.string().regex(/^$|^\d{2}$/, t('pages.dashboards.commandForm.validation.mustBe2Digits')).optional(),
+    imageHoldoffEnd: z.string().regex(/^$|^\d{2}$/, t('pages.dashboards.commandForm.validation.mustBe2Digits')).optional(),
+    depthHoldoff: z.string().regex(/^$|^\d{2}$/, t('pages.dashboards.commandForm.validation.mustBe2Digits')).optional(),
+    depth1Level: z.string().refine((val) => val === '' || (/^\d+$/.test(val) && parseInt(val, 10) >= 1 && parseInt(val, 10) <= 508), t('pages.dashboards.commandForm.validation.numberBetween1And508')).optional(),
+    depth2Level: z.string().refine((val) => val === '' || (/^\d+$/.test(val) && parseInt(val, 10) >= 1 && parseInt(val, 10) <= 508), t('pages.dashboards.commandForm.validation.numberBetween1And508')).optional(),
+    depth3Level: z.string().refine((val) => val === '' || (/^\d+$/.test(val) && parseInt(val, 10) >= 1 && parseInt(val, 10) <= 508), t('pages.dashboards.commandForm.validation.numberBetween1And508')).optional(),
+    ipAddress: z.string().regex(/^$|^\d{3}\.\d{3}\.\d{3}\.\d{3}$/, t('pages.dashboards.commandForm.validation.invalidIpFormat')).optional(),
+    ipPort: z.string().regex(/^$|^\d{5}$/, t('pages.dashboards.commandForm.validation.mustBe5Digits')).optional(),
+    calibrationType: z.string().optional(),
+    calibrationValue: z.string().regex(/^$|^\d\.\d{2}$/, t('pages.dashboards.commandForm.validation.invalidCalibrationFormat')).optional(),
+    rebootUnit: z.boolean().default(false),
+    gpsResync: z.boolean().default(false),
+    depthDetectionImaging: z.string().optional(),
+    flashFloodImaging: z.string().optional(),
+    dropRateImaging: z.string().optional(),
+    highResolutionImaging: z.string().optional(),
+    saltwaterAdjustment: z.string().optional(),
+  });
+
+  type CommandFormData = z.infer<typeof commandValidationSchema>;
 
   const defaultValues: CommandFormData = {
     reportingMode: '',
@@ -93,7 +93,7 @@ export const CommandForm: React.FC<CommandFormProps> = ({ deviceId, snapshot, on
   const {
     control,
     watch,
-    formState: { isSubmitting },
+    formState: { isSubmitting, isValid },
     onSubmit,
     reset,
   } = useEntityForm({
@@ -131,7 +131,7 @@ export const CommandForm: React.FC<CommandFormProps> = ({ deviceId, snapshot, on
 
   const watchedValues = watch();
 
-  const buildCommandArray = (data: CommandFormData): string[] => {
+  const buildCommandArray = useCallback((data: CommandFormData): string[] => {
     const commands: string[] = [];
 
     if (data.reportingMode && data.reportingMode !== '') {
@@ -211,7 +211,7 @@ export const CommandForm: React.FC<CommandFormProps> = ({ deviceId, snapshot, on
     }
 
     return commands;
-  };
+  }, []);
 
   const previewCommands = useMemo(() => buildCommandArray(watchedValues), [watchedValues]);
 
@@ -259,9 +259,7 @@ export const CommandForm: React.FC<CommandFormProps> = ({ deviceId, snapshot, on
             {/* Basic Commands */}
             <Accordion>
               <AccordionSummary expandIcon={<ExpandMoreIcon />}>
-                <Typography variant="subtitle1">
-                  {t('pages.dashboards.commandForm.basicCommands')}
-                </Typography>
+                <Typography variant="subtitle1">{t('pages.dashboards.commandForm.basicCommands')}</Typography>
               </AccordionSummary>
               <AccordionDetails>
                 <FormSection columns={2}>
@@ -272,6 +270,14 @@ export const CommandForm: React.FC<CommandFormProps> = ({ deviceId, snapshot, on
                     options={reportingModeOptions}
                   />
 
+                  <FormSelectField
+                    name="samplingPeriod"
+                    label={t('pages.dashboards.commandForm.samplingPeriod.label')}
+                    control={control}
+                    options={samplingPeriodOptions}
+                  />
+                </FormSection>
+                <FormSection columns={1}>
                   <Box sx={{ display: 'flex', alignItems: 'center', minHeight: '56px' }}>
                     <Controller
                       name="requestImage"
@@ -284,27 +290,6 @@ export const CommandForm: React.FC<CommandFormProps> = ({ deviceId, snapshot, on
                       )}
                     />
                   </Box>
-
-                  <FormSelectField
-                    name="samplingPeriod"
-                    label={t('pages.dashboards.commandForm.samplingPeriod.label')}
-                    control={control}
-                    options={samplingPeriodOptions}
-                  />
-
-                  <Box sx={{ display: 'flex', alignItems: 'center', minHeight: '56px' }}>
-                    <Controller
-                      name="rebootUnit"
-                      control={control}
-                      render={({ field }) => (
-                        <FormControlLabel
-                          control={<Switch {...field} checked={field.value} />}
-                          label={t('pages.dashboards.commandForm.rebootUnit')}
-                        />
-                      )}
-                    />
-                  </Box>
-
                   <Box sx={{ display: 'flex', alignItems: 'center', minHeight: '56px' }}>
                     <Controller
                       name="gpsResync"
@@ -317,6 +302,18 @@ export const CommandForm: React.FC<CommandFormProps> = ({ deviceId, snapshot, on
                       )}
                     />
                   </Box>
+                  <Box sx={{ display: 'flex', alignItems: 'center', minHeight: '56px' }}>
+                    <Controller
+                      name="rebootUnit"
+                      control={control}
+                      render={({ field }) => (
+                        <FormControlLabel
+                          control={<Switch {...field} checked={field.value} />}
+                          label={t('pages.dashboards.commandForm.rebootUnit')}
+                        />
+                      )}
+                    />
+                  </Box>
                 </FormSection>
               </AccordionDetails>
             </Accordion>
@@ -324,9 +321,7 @@ export const CommandForm: React.FC<CommandFormProps> = ({ deviceId, snapshot, on
             {/* Threshold Settings */}
             <Accordion>
               <AccordionSummary expandIcon={<ExpandMoreIcon />}>
-                <Typography variant="subtitle1">
-                  {t('pages.dashboards.commandForm.thresholdSettings')}
-                </Typography>
+                <Typography variant="subtitle1">{t('pages.dashboards.commandForm.thresholdSettings')}</Typography>
               </AccordionSummary>
               <AccordionDetails>
                 <FormSection columns={2}>
@@ -371,9 +366,7 @@ export const CommandForm: React.FC<CommandFormProps> = ({ deviceId, snapshot, on
             {/* Timing Settings */}
             <Accordion>
               <AccordionSummary expandIcon={<ExpandMoreIcon />}>
-                <Typography variant="subtitle1">
-                  {t('pages.dashboards.commandForm.timingSettings')}
-                </Typography>
+                <Typography variant="subtitle1">{t('pages.dashboards.commandForm.timingSettings')}</Typography>
               </AccordionSummary>
               <AccordionDetails>
                 <FormSection columns={3}>
@@ -404,9 +397,7 @@ export const CommandForm: React.FC<CommandFormProps> = ({ deviceId, snapshot, on
             {/* Network Settings */}
             <Accordion>
               <AccordionSummary expandIcon={<ExpandMoreIcon />}>
-                <Typography variant="subtitle1">
-                  {t('pages.dashboards.commandForm.networkSettings')}
-                </Typography>
+                <Typography variant="subtitle1">{t('pages.dashboards.commandForm.networkSettings')}</Typography>
               </AccordionSummary>
               <AccordionDetails>
                 <FormSection columns={2}>
@@ -430,9 +421,7 @@ export const CommandForm: React.FC<CommandFormProps> = ({ deviceId, snapshot, on
             {/* Calibration Settings */}
             <Accordion>
               <AccordionSummary expandIcon={<ExpandMoreIcon />}>
-                <Typography variant="subtitle1">
-                  {t('pages.dashboards.commandForm.calibrationSettings')}
-                </Typography>
+                <Typography variant="subtitle1">{t('pages.dashboards.commandForm.calibrationSettings')}</Typography>
               </AccordionSummary>
               <AccordionDetails>
                 <FormSection columns={2}>
@@ -449,6 +438,13 @@ export const CommandForm: React.FC<CommandFormProps> = ({ deviceId, snapshot, on
                     control={control}
                     placeholder="1.39"
                   />
+
+                  <FormSelectField
+                    name="saltwaterAdjustment"
+                    label={t('pages.dashboards.commandForm.saltwaterAdjustment')}
+                    control={control}
+                    options={binaryOptions}
+                  />
                 </FormSection>
               </AccordionDetails>
             </Accordion>
@@ -456,9 +452,7 @@ export const CommandForm: React.FC<CommandFormProps> = ({ deviceId, snapshot, on
             {/* Imaging Settings */}
             <Accordion>
               <AccordionSummary expandIcon={<ExpandMoreIcon />}>
-                <Typography variant="subtitle1">
-                  {t('pages.dashboards.commandForm.imagingSettings')}
-                </Typography>
+                <Typography variant="subtitle1">{t('pages.dashboards.commandForm.imagingSettings')}</Typography>
               </AccordionSummary>
               <AccordionDetails>
                 <FormSection columns={2}>
@@ -486,13 +480,6 @@ export const CommandForm: React.FC<CommandFormProps> = ({ deviceId, snapshot, on
                   <FormSelectField
                     name="highResolutionImaging"
                     label={t('pages.dashboards.commandForm.highResolutionImaging')}
-                    control={control}
-                    options={binaryOptions}
-                  />
-
-                  <FormSelectField
-                    name="saltwaterAdjustment"
-                    label={t('pages.dashboards.commandForm.saltwaterAdjustment')}
                     control={control}
                     options={binaryOptions}
                   />
@@ -527,10 +514,12 @@ export const CommandForm: React.FC<CommandFormProps> = ({ deviceId, snapshot, on
               <Button
                 type="submit"
                 variant="contained"
-                disabled={isSubmitting || isSending || previewCommands.length === 0}
-                startIcon={(isSubmitting || isSending) ? <CircularProgress size={20} /> : null}
+                disabled={isSubmitting || isSending || previewCommands.length === 0 || !isValid}
+                startIcon={isSubmitting || isSending ? <CircularProgress size={20} /> : null}
               >
-                {(isSubmitting || isSending) ? t('pages.dashboards.commandForm.sending') : t('pages.dashboards.commandForm.sendCommands')}
+                {isSubmitting || isSending
+                  ? t('pages.dashboards.commandForm.sending')
+                  : t('pages.dashboards.commandForm.sendCommands')}
               </Button>
             </Box>
           </Stack>
