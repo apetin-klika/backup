@@ -9,6 +9,7 @@ import type { Tenant } from '../../../types/tenant';
 import type { DeviceProfile } from '../../../types/deviceProfile';
 import type { AuditLog } from '../../../types/auditLog';
 import type { DeviceCommand } from '../../../types/deviceCommand';
+import type { Alarm } from '../../../types/alarm';
 import type { DeviceSnapshot } from '../../devices/map/utils';
 import { getUnitTime } from '../../dashboards/utils';
 
@@ -322,6 +323,95 @@ export const createDeviceLatestTelemetryCellRenderer = (
         return item.value || '—';
       default:
         return String(item[column.id] || '—');
+    }
+  };
+};
+
+// Alarm cell renderers
+export const createAlarmCellRenderer = (
+  formatTimestamp: (timestamp: string) => string,
+  t: (key: string) => string,
+) => {
+  return (item: Alarm, column: ColumnDefinition<Alarm>): React.ReactNode => {
+    const getSeverityColor = (severity: string) => {
+      switch (severity) {
+        case 'CRITICAL':
+          return 'error';
+        case 'MAJOR':
+          return 'warning';
+        case 'MINOR':
+          return 'info';
+        case 'WARNING':
+          return 'warning';
+        default:
+          return 'default';
+      }
+    };
+
+    switch (column.id) {
+      case 'createdTime':
+        return formatTimestamp(item.createdTime);
+      case 'startTs':
+        return formatTimestamp(item.startTs);
+      case 'endTs':
+        return item.endTs ? formatTimestamp(item.endTs) : t('pages.deviceAlarms.active');
+      case 'ackTs':
+        return item.ackTs ? formatTimestamp(item.ackTs) : '—';
+      case 'type':
+        return (
+          <Box>
+            <Typography variant="body2" sx={{ fontWeight: 500 }}>
+              {item.type}
+            </Typography>
+          </Box>
+        );
+      case 'severity':
+        return (
+          <Chip 
+            label={item.severity} 
+            size="small" 
+            color={getSeverityColor(item.severity) as any}
+            variant="outlined"
+            sx={{ textTransform: 'capitalize' }}
+          />
+        );
+      case 'status':
+        const status = item.cleared 
+          ? (item.acknowledged ? t('pages.deviceAlarms.clearedAck') : t('pages.deviceAlarms.cleared'))
+          : (item.acknowledged ? t('pages.deviceAlarms.activeAck') : t('pages.deviceAlarms.active'));
+        
+        const statusColor = item.cleared 
+          ? 'success' 
+          : (item.acknowledged ? 'info' : 'error');
+          
+        return (
+          <Chip 
+            label={status} 
+            size="small" 
+            color={statusColor as any}
+            variant="outlined"
+          />
+        );
+      case 'acknowledged':
+        return (
+          <Chip 
+            label={item.acknowledged ? t('common.yes') : t('common.no')} 
+            size="small" 
+            color={item.acknowledged ? 'success' : 'default'}
+            variant="outlined"
+          />
+        );
+      case 'cleared':
+        return (
+          <Chip 
+            label={item.cleared ? t('common.yes') : t('common.no')} 
+            size="small" 
+            color={item.cleared ? 'success' : 'error'}
+            variant="outlined"
+          />
+        );
+      default:
+        return String(item[column.id as keyof Alarm] || '—');
     }
   };
 };

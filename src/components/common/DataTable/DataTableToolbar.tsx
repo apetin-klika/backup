@@ -30,6 +30,7 @@ export const DataTableToolbar: React.FC<DataTableToolbarProps> = ({
   filters = [],
   actions = [],
   showAddButton = true,
+  showSearch = true,
   searchBarSx = {},
 }) => {
   const filterContent = filters.map((filter) => (
@@ -75,29 +76,7 @@ export const DataTableToolbar: React.FC<DataTableToolbarProps> = ({
               gap: 1,
             }}
           >
-            <TextField
-              size="small"
-              placeholder={searchPlaceholder}
-              value={searchTerm}
-              onChange={(e) => onSearchChange(e.target.value)}
-              InputProps={{
-                startAdornment: (
-                  <InputAdornment position="start">
-                    <SearchIcon />
-                  </InputAdornment>
-                ),
-              }}
-              sx={{ minWidth: 200, ...searchBarSx }}
-            />
-
-            {/* Render filters for desktop */}
-            {filterContent}
-          </Box>
-
-          {/* Mobile layout: Search + Add on first line, Filters on second line */}
-          <Box sx={{ flex: '1 1 100%', display: { xs: 'block', sm: 'none' } }}>
-            {/* First row: Search + Add */}
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: filters.length > 0 ? 1 : 0 }}>
+            {showSearch && (
               <TextField
                 size="small"
                 placeholder={searchPlaceholder}
@@ -110,8 +89,34 @@ export const DataTableToolbar: React.FC<DataTableToolbarProps> = ({
                     </InputAdornment>
                   ),
                 }}
-                sx={{ flex: 1, minWidth: 0 }}
+                sx={{ minWidth: 200, ...searchBarSx }}
               />
+            )}
+
+            {/* Render filters for desktop */}
+            {filterContent}
+          </Box>
+
+          {/* Mobile layout: Search + Add on first line, Filters on second line */}
+          <Box sx={{ flex: '1 1 100%', display: { xs: 'block', sm: 'none' } }}>
+            {/* First row: Search + Add */}
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: filters.length > 0 ? 1 : 0 }}>
+              {showSearch && (
+                <TextField
+                  size="small"
+                  placeholder={searchPlaceholder}
+                  value={searchTerm}
+                  onChange={(e) => onSearchChange(e.target.value)}
+                  InputProps={{
+                    startAdornment: (
+                      <InputAdornment position="start">
+                        <SearchIcon />
+                      </InputAdornment>
+                    ),
+                  }}
+                  sx={{ flex: 1, minWidth: 0 }}
+                />
+              )}
 
               {showAddButton && (
                 <Tooltip title={addButtonLabel}>

@@ -39,6 +39,7 @@ export interface DataTableToolbarConfig {
   filters?: FilterDefinition[];
   actions?: ActionDefinition[];
   showAddButton?: boolean;
+  showSearch?: boolean;
   searchBarSx?: SxProps<Theme>;
 }
 
