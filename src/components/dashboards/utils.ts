@@ -64,7 +64,7 @@ function checkTime(i: number) {
   return i.toString();
 }
 
-export function startTime(timezone?: string | null) {
+export function startTime() {
   const now = new Date();
 
   const localTime = now.toLocaleString(undefined, {
@@ -77,21 +77,20 @@ export function startTime(timezone?: string | null) {
     hour12: false,
   });
 
-  if (!timezone) return { localTime };
-
-  const unitTime = now.toLocaleString(undefined, {
+  const utcTime = now.toLocaleString(undefined, {
     year: 'numeric',
     month: '2-digit',
     day: '2-digit',
     hour: '2-digit',
     minute: '2-digit',
     second: '2-digit',
-    timeZone: timezone,
+    hour12: false,
+    timeZone: 'UTC',
   });
 
   return {
     localTime,
-    unitTime,
+    utcTime,
   };
 }
 

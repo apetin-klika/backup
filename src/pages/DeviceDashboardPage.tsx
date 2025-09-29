@@ -60,7 +60,7 @@ export const DeviceDashboardPage: React.FC = () => {
       <Box>
         <Grid container spacing={2} sx={{ mb: 2 }} alignItems={'stretch'}>
           <Grid size={{ xs: 12, md: 6 }}>
-            <CurrentTimeWidget snapshot={memoizedDeviceSnapshot[0]} />
+            <CurrentTimeWidget />
           </Grid>
           <Grid size={{ xs: 12, md: 6 }}>
             <SignalStrength snapshot={memoizedDeviceSnapshot[0]} />
