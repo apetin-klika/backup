@@ -650,7 +650,8 @@
       "timestamp": "Marca de Tiempo",
       "loadError": "Error al cargar telemetría del dispositivo",
       "noTelemetryFound": "No se encontraron datos de telemetría",
-      "telemetryKeys": "claves de telemetría"
+      "telemetryKeys": "claves de telemetría",
+      "searchPlaceholder": "Buscar claves de telemetría..."
     }
   },
   "profile": {

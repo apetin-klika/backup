@@ -12,7 +12,9 @@ import { useParams } from 'react-router-dom';
 import { useGetLatestTelemetryForDeviceQuery, useGetDeviceByIdQuery } from '../store/api';
 import { ErrorBoundary } from '../components/common/ErrorBoundary';
 import { DataTablePagination } from '../components/common/DataTable/DataTablePagination';
+import { DataTableToolbar } from '../components/common/DataTable/DataTableToolbar';
 import { useBreadcrumb } from '../contexts/BreadcrumbContext';
+import { useBreakpoints } from '../hooks/useBreakpoints';
 import {
   DataTableHead,
   DataTableBody,
@@ -34,6 +36,7 @@ export const DeviceTelemetryPage: React.FC = () => {
   const { t } = useTranslation();
   const { deviceId } = useParams<{ deviceId: string }>();
   const breadcrumbContext = useBreadcrumb();
+  const { isMobile } = useBreakpoints();
   
   // Fetch device information for breadcrumb
   const { data: device } = useGetDeviceByIdQuery(deviceId!, {
@@ -45,6 +48,7 @@ export const DeviceTelemetryPage: React.FC = () => {
     const saved = localStorage.getItem('deviceTelemetryPage-rowsPerPage');
     return saved ? parseInt(saved, 10) : 10;
   });
+  const [searchTerm, setSearchTerm] = useState('');
 
   // Set up breadcrumb for device
   useEffect(() => {
@@ -86,13 +90,22 @@ export const DeviceTelemetryPage: React.FC = () => {
     }));
   }, [telemetryData]);
 
+  // Filter telemetry data based on search term (search by key)
+  const filteredTelemetryRows = useMemo(() => {
+    if (!searchTerm.trim()) return telemetryTableRows;
+    
+    return telemetryTableRows.filter((row) =>
+      row.key.toLowerCase().includes(searchTerm.toLowerCase())
+    );
+  }, [telemetryTableRows, searchTerm]);
+
   // Client-side pagination since API doesn't provide paginated telemetry
   const paginatedTelemetryRows = useMemo(() => {
     const start = page * rowsPerPage;
-    return telemetryTableRows.slice(start, start + rowsPerPage);
-  }, [telemetryTableRows, page, rowsPerPage]);
+    return filteredTelemetryRows.slice(start, start + rowsPerPage);
+  }, [filteredTelemetryRows, page, rowsPerPage]);
 
-  const totalElements = telemetryTableRows.length;
+  const totalElements = filteredTelemetryRows.length;
 
   // #region Event handlers
 
@@ -106,6 +119,11 @@ export const DeviceTelemetryPage: React.FC = () => {
     setPage(0);
     // Save to localStorage
     localStorage.setItem('deviceTelemetryPage-rowsPerPage', newRowsPerPage.toString());
+  }, []);
+
+  const handleSearchChange = useCallback((searchValue: string) => {
+    setSearchTerm(searchValue);
+    setPage(0); // Reset to first page when searching
   }, []);
 
   // #endregion Event handlers
@@ -142,7 +160,14 @@ export const DeviceTelemetryPage: React.FC = () => {
   return (
     <ErrorBoundary>
       <Box>
-        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
+        <Box sx={{ 
+          display: 'flex', 
+          flexDirection: isMobile ? 'column' : 'row',
+          justifyContent: 'space-between', 
+          alignItems: isMobile ? 'flex-start' : 'center', 
+          mb: 2,
+          gap: isMobile ? 2 : 0,
+        }}>
           <Box>
             <Typography variant="h4" component="h1" gutterBottom sx={{ fontWeight: 500 }}>
               {t('pages.deviceTelemetry.title')}
@@ -162,6 +187,13 @@ export const DeviceTelemetryPage: React.FC = () => {
         </Box>
 
         <Paper sx={{ width: '100%', mb: 2 }}>
+          <DataTableToolbar
+            searchPlaceholder={t('pages.deviceTelemetry.searchPlaceholder')}
+            searchTerm={searchTerm}
+            onSearchChange={handleSearchChange}
+            showAddButton={false}
+            showSearch={true}
+          />
           <TableContainer>
             <Table sx={{ minWidth: 750 }} aria-labelledby="tableTitle" size="small">
               <DataTableHead

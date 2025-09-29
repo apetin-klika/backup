@@ -656,7 +656,8 @@
       "timestamp": "Timestamp",
       "loadError": "Failed to load device telemetry",
       "noTelemetryFound": "No telemetry data found",
-      "telemetryKeys": "telemetry keys"
+      "telemetryKeys": "telemetry keys",
+      "searchPlaceholder": "Search telemetry keys..."
     }
   },
   "profile": {
