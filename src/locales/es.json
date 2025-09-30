@@ -81,6 +81,15 @@
     "profileData": "Datos del Perfil",
     "notAvailable": "No Disponible",
     "exitDeviceMode": "Salir del modo dispositivo",
+    "second": "segundo",
+    "seconds": "segundos",
+    "minute": "minuto",
+    "minutes": "minutos",
+    "hour": "hora",
+    "hours": "horas",
+    "day": "día",
+    "days": "días",
+    "last": "último",
     "errors": {
       "validationFailed": "Error de validación"
     }

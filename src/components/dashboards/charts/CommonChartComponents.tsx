@@ -20,6 +20,7 @@ export const CommonChartComponents = () => {
         }}
         domain={['auto', 'auto']}
         tickLine={false}
+        tick={{ fontSize: 12 }}
         padding={{ left: 40 }}
       />
     </>

@@ -87,6 +87,15 @@
     "isDefault": "Is Default",
     "profileData": "Profile Data",
     "notAvailable": "N/A",
+    "day": "day",
+    "days": "days",
+    "hour": "hour",
+    "hours": "hours",
+    "minute": "minute",
+    "minutes": "minutes",
+    "second": "second",
+    "seconds": "seconds",
+    "last": "Last",
     "errors": {
       "validationFailed": "Validation failed"
     }

@@ -1,0 +1,5 @@
+@media (max-width: 900px) {
+    .recharts-text.recharts-label {
+        font-size: 10px;
+    }
+}

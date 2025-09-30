@@ -2,6 +2,7 @@ import { useCallback, useState } from 'react';
 import type { LegendPayload } from 'recharts';
 import type { TimeseriesTelemetry } from '../../../types/telemetry';
 import { useTranslation } from 'react-i18next';
+import { Box } from '@mui/material';
 
 interface UseSensorChartProps {
   chartIds: string[];
@@ -34,7 +35,6 @@ export const useSensorChart = ({ chartIds }: UseSensorChartProps) => {
   const renderColorfulLegendText = useCallback(
     (value: string, entry: LegendPayload) => {
       const { color } = entry;
-      console.log(value, entry);
       let label = value;
       switch (value) {
         case 'temperatureCelcius':
@@ -69,11 +69,16 @@ export const useSensorChart = ({ chartIds }: UseSensorChartProps) => {
       }
 
       return (
-        <span
-          style={{ color: entry.inactive ? '#ccc' : color, textDecoration: entry.inactive ? 'line-through' : 'none' }}
+        <Box
+          component="span"
+          sx={{
+            color: entry.inactive ? '#ccc' : color,
+            textDecoration: entry.inactive ? 'line-through' : 'none',
+            fontSize: { xs: '12px', md: '14px' },
+          }}
         >
           {label}
-        </span>
+        </Box>
       );
     },
     [t],
