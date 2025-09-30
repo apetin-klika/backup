@@ -42,6 +42,12 @@ interface PageDataResponse {
   hasNext: boolean;
 }
 
+// Simple user interface for dropdown lists
+interface UserDropdownItem {
+  id: string;
+  email: string;
+}
+
 // Transform API response to User interface
 const transformUser = (response: User): User => ({
   id: response.id,
@@ -90,6 +96,18 @@ export const userApi = baseApi.injectEndpoints({
         return {
           ...response,
         };
+      },
+    }),
+
+    // Get simple list of users for dropdown population
+    getUsersForDropdown: builder.query<UserDropdownItem[], void>({
+      query: () => '/user/list',
+      providesTags: ['User'],
+      transformErrorResponse: (response: { status: number; data?: unknown }) => {
+        if (response.status === 403) {
+          console.warn('Access denied to users list - user may not have appropriate permissions');
+        }
+        return response;
       },
     }),
 
@@ -182,6 +200,7 @@ export const {
   useGetUserProfileQuery, 
   useLazyGetUserProfileQuery, 
   useUpdateUserProfileMutation,
+  useGetUsersForDropdownQuery,
   useGetUsersQuery,
   useLazyGetUsersQuery,
   useGetUserByIdQuery,

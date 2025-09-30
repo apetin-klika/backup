@@ -52,11 +52,11 @@ interface GetTenantsParams {
   page?: number;
 }
 
-// Tenant info interface for frontend use
-export interface TenantInfo {
+
+// Simple tenant interface for dropdown lists
+interface TenantDropdownItem {
   id: string;
-  title: string;
-  name: string | null;
+  name: string;
 }
 
 // Save tenant request interface
@@ -150,6 +150,18 @@ export const tenantApi = baseApi.injectEndpoints({
       },
     }),
 
+    // Get simple list of tenants for dropdown population
+    getTenantsForDropdown: builder.query<TenantDropdownItem[], void>({
+      query: () => '/tenants/list',
+      providesTags: ['Tenant'],
+      transformErrorResponse: (response: { status: number; data?: unknown }) => {
+        if (response.status === 403) {
+          console.warn('Access denied to tenants list - user may not have SYS_ADMIN role');
+        }
+        return response;
+      },
+    }),
+
     // Get tenant by ID
     getTenantById: builder.query<Tenant, string>({
       query: (tenantId) => `/tenant/${tenantId}`,
@@ -224,6 +236,7 @@ export const tenantApi = baseApi.injectEndpoints({
 export const {
   useGetTenantsQuery,
   useLazyGetTenantsQuery,
+  useGetTenantsForDropdownQuery,
   useGetTenantByIdQuery,
   useGetTenantCustomersQuery,
   useLazyGetTenantCustomersQuery,

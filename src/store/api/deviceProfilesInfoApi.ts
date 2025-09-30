@@ -28,6 +28,12 @@ interface PagedDeviceProfileInfoResponse {
   totalPages: number;
 }
 
+// Simple device profile interface for dropdown lists
+interface DeviceProfileDropdownItem {
+  id: string;
+  name: string;
+}
+
 export const deviceProfilesApi = baseApi.injectEndpoints({
   endpoints: (builder) => ({
     // Get all device profiles for the current tenant
@@ -77,6 +83,18 @@ export const deviceProfilesApi = baseApi.injectEndpoints({
         return response;
       },
     }),
+
+    // Get simple list of device profiles for dropdown population
+    getDeviceProfilesForDropdown: builder.query<DeviceProfileDropdownItem[], void>({
+      query: () => '/deviceProfile/list',
+      providesTags: ['DeviceProfile'],
+      transformErrorResponse: (response: { status: number; data?: unknown }) => {
+        if (response.status === 403) {
+          console.warn('Access denied to device profiles list - user may not have appropriate permissions');
+        }
+        return response;
+      },
+    }),
   }),
   overrideExisting: false,
 });
@@ -86,4 +104,5 @@ export const {
   useGetDeviceProfileInfosQuery,
   useLazyGetDeviceProfileInfoQuery,
   useLazyGetDeviceProfileInfosQuery,
+  useGetDeviceProfilesForDropdownQuery
 } = deviceProfilesApi;

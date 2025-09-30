@@ -7,6 +7,12 @@ export interface CustomerShortInfo {
   tenantId: string;
 }
 
+// Simple customer interface for dropdown lists
+interface CustomerDropdownItem {
+  id: string;
+  title: string;
+}
+
 interface GetCustomersParams {
   page?: number;
   limit?: number;
@@ -72,6 +78,18 @@ export const customersApi = baseApi.injectEndpoints({
       },
     }),
 
+    // Get simple list of customers for dropdown population
+    getCustomersForDropdown: builder.query<CustomerDropdownItem[], void>({
+      query: () => '/customers/list',
+      providesTags: ['Customer'],
+      transformErrorResponse: (response: { status: number; data?: unknown }) => {
+        if (response.status === 403) {
+          console.warn('Access denied to customers list - user may not have appropriate permissions');
+        }
+        return response;
+      },
+    }),
+
     // Get customer short info by ID
     getCustomerShortInfo: builder.query<CustomerShortInfo, string>({
       query: (customerId) => `/customer/${customerId}/shortInfo`,
@@ -125,6 +143,7 @@ export const customersApi = baseApi.injectEndpoints({
 export const {
   useGetCustomersQuery,
   useLazyGetCustomersQuery,
+  useGetCustomersForDropdownQuery,
   useGetCustomerShortInfoQuery,
   useLazyGetCustomerShortInfoQuery,
   useSaveCustomerMutation,

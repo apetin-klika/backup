@@ -21,12 +21,11 @@ import {
   Visibility as VisibilityIcon,
   CheckCircle as CheckCircleIcon,
   Clear as ClearIcon,
-  Delete as DeleteIcon,
   FilterList as FilterIcon,
 } from '@mui/icons-material';
 import { useTranslation } from 'react-i18next';
 import { useParams } from 'react-router-dom';
-import { useGetEntityAlarmsQuery, useGetDeviceByIdQuery, useAcknowledgeAlarmMutation, useClearAlarmMutation, useDeleteAlarmMutation } from '../store/api';
+import { useGetEntityAlarmsQuery, useGetDeviceByIdQuery, useGetDevicesForDropdownQuery, useAcknowledgeAlarmMutation, useClearAlarmMutation } from '../store/api';
 import { ErrorBoundary } from '../components/common/ErrorBoundary';
 import { DataTablePagination } from '../components/common/DataTable/DataTablePagination';
 import { AlarmDetailsModal } from '../components/alarms/AlarmDetailsModal';
@@ -76,8 +75,7 @@ export const DeviceAlarmsPage: React.FC = () => {
   // Mutations
   const [acknowledgeAlarm] = useAcknowledgeAlarmMutation();
   const [clearAlarm] = useClearAlarmMutation();
-  const [deleteAlarm] = useDeleteAlarmMutation();
-
+  
   // Set up breadcrumb for device
   useEffect(() => {
     if (device && deviceId && breadcrumbContext) {
@@ -113,6 +111,40 @@ export const DeviceAlarmsPage: React.FC = () => {
   // Extract alarms and pagination info from API response
   const alarms = useMemo(() => alarmsData?.alarms || [], [alarmsData?.alarms]);
   const totalElements = alarmsData?.totalElements || 0;
+
+  // Extract unique originator IDs from alarms
+  const originatorIds = useMemo(() => {
+    return Array.from(new Set(alarms.map(alarm => alarm.originatorId)));
+  }, [alarms]);
+
+  // Fetch all devices for dropdown to get device names
+  const { data: allDevices } = useGetDevicesForDropdownQuery();
+
+  // Create a map of originatorId -> device name for the alarms
+  const originatorDeviceMap = useMemo(() => {
+    const map = new Map<string, string>();
+    
+    if (allDevices) {
+      // Filter devices that match our originatorIds and create the map
+      originatorIds.forEach(originatorId => {
+        const device = allDevices.find(d => d.id === originatorId);
+        if (device) {
+          // Use device name
+          map.set(originatorId, device.name);
+        } else {
+          // Device not found, use fallback
+          map.set(originatorId, '—');
+        }
+      });
+    } else {
+      // Devices not loaded yet, use fallback for all
+      originatorIds.forEach(originatorId => {
+        map.set(originatorId, '—');
+      });
+    }
+    
+    return map;
+  }, [allDevices, originatorIds]);
 
   // Pagination is handled by the API, no need for client-side slicing
   const paginatedAlarms = alarms;
@@ -191,18 +223,6 @@ export const DeviceAlarmsPage: React.FC = () => {
     handleRowMenuClose();
   }, [selectedRowId, clearAlarm, showSuccess, showError, t, handleRowMenuClose]);
 
-  const handleDeleteAlarm = useCallback(async () => {
-    if (selectedRowId) {
-      try {
-        await deleteAlarm(selectedRowId).unwrap();
-        showSuccess(t('pages.deviceAlarms.deleteSuccess'));
-      } catch (error) {
-        showError(t('pages.deviceAlarms.deleteError'));
-      }
-    }
-    handleRowMenuClose();
-  }, [selectedRowId, deleteAlarm, showSuccess, showError, t, handleRowMenuClose]);
-
   const handleSeverityFilterChange = useCallback((event: SelectChangeEvent<string[]>) => {
     const value = event.target.value;
     setSeverityFilter(typeof value === 'string' ? value.split(',') as AlarmSeverity[] : value as AlarmSeverity[]);
@@ -237,7 +257,7 @@ export const DeviceAlarmsPage: React.FC = () => {
   const showCheckbox = false; // Alarms are read-only for selection, actions are done via menu
 
   const { getAlarmColumnLabel } = useTableColumnLabels();
-  const renderAlarmCell = createAlarmCellRenderer(formatTimestamp, t);
+  const renderAlarmCell = createAlarmCellRenderer(formatTimestamp, t, originatorDeviceMap);
 
   // Get selected alarm from the list for menu actions
   const selectedAlarmForMenu = selectedRowId ? alarms.find(a => a.id === selectedRowId) : null;
@@ -403,12 +423,6 @@ export const DeviceAlarmsPage: React.FC = () => {
               <ListItemText primary={t('pages.deviceAlarms.clearAlarm')} />
             </MenuItem>
           )}
-          <MenuItem onClick={handleDeleteAlarm} sx={{ color: 'error.main' }}>
-            <ListItemIcon>
-              <DeleteIcon fontSize="small" color="error" />
-            </ListItemIcon>
-            <ListItemText primary={t('common.delete')} />
-          </MenuItem>
         </Menu>
 
         <AlarmDetailsModal
