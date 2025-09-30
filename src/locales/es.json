@@ -613,6 +613,7 @@
       "endTime": "Hora de Fin",
       "ackTime": "Reconocido",
       "type": "Tipo",
+      "originator": "Originador",
       "severity": "Severidad",
       "status": "Estado",
       "acknowledged": "Reconocido",

@@ -619,6 +619,7 @@
       "endTime": "End Time",
       "ackTime": "Acknowledged",
       "type": "Type",
+      "originator": "Originator",
       "severity": "Severity",
       "status": "Status",
       "acknowledged": "Acknowledged",

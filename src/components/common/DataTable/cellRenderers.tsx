@@ -331,6 +331,7 @@ export const createDeviceLatestTelemetryCellRenderer = (
 export const createAlarmCellRenderer = (
   formatTimestamp: (timestamp: string) => string,
   t: (key: string) => string,
+  deviceMap?: Map<string, string>, // originatorId -> device label
 ) => {
   return (item: Alarm, column: ColumnDefinition<Alarm>): React.ReactNode => {
     const getSeverityColor = (severity: string) => {
@@ -362,6 +363,15 @@ export const createAlarmCellRenderer = (
           <Box>
             <Typography variant="body2" sx={{ fontWeight: 500 }}>
               {item.type}
+            </Typography>
+          </Box>
+        );
+      case 'originator':
+        const deviceLabel = deviceMap?.get(item.originatorId) || '—';
+        return (
+          <Box>
+            <Typography variant="body2" sx={{ fontWeight: 500 }}>
+              {deviceLabel}
             </Typography>
           </Box>
         );

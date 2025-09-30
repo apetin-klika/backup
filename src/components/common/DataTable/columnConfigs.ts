@@ -243,6 +243,8 @@ export function useTableColumnLabels() {
         return t('pages.deviceAlarms.ackTime');
       case 'type':
         return t('pages.deviceAlarms.type');
+      case 'originator':
+        return t('pages.deviceAlarms.originator');
       case 'severity':
         return t('pages.deviceAlarms.severity');
       case 'status':
@@ -422,6 +424,7 @@ export const deviceLatestTelemetryColumns: ColumnDefinition<TelemetryTableRow>[]
 export const alarmColumns: ColumnDefinition<Alarm>[] = [
   { id: 'createdTime', numeric: false, disablePadding: false },
   { id: 'type', numeric: false, disablePadding: false },
+  { id: 'originator', numeric: false, disablePadding: false },
   { id: 'severity', numeric: false, disablePadding: false },
   { id: 'status', numeric: false, disablePadding: false },
   { id: 'startTs', numeric: false, disablePadding: false },
