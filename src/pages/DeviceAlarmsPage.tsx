@@ -25,13 +25,12 @@ import {
 } from '@mui/icons-material';
 import { useTranslation } from 'react-i18next';
 import { useParams } from 'react-router-dom';
-import { useGetEntityAlarmsQuery, useGetDeviceByIdQuery, useAcknowledgeAlarmMutation, useClearAlarmMutation } from '../store/api';
+import { useGetEntityAlarmsQuery, useGetDeviceByIdQuery, useGetDevicesForDropdownQuery, useAcknowledgeAlarmMutation, useClearAlarmMutation } from '../store/api';
 import { ErrorBoundary } from '../components/common/ErrorBoundary';
 import { DataTablePagination } from '../components/common/DataTable/DataTablePagination';
 import { AlarmDetailsModal } from '../components/alarms/AlarmDetailsModal';
 import { useBreadcrumb } from '../contexts/BreadcrumbContext';
 import { useNotification } from '../hooks/useNotification';
-import { useMultipleDevices } from '../hooks/useMultipleDevices';
 import {
   DataTableToolbar,
   DataTableHead,
@@ -118,8 +117,34 @@ export const DeviceAlarmsPage: React.FC = () => {
     return Array.from(new Set(alarms.map(alarm => alarm.originatorId)));
   }, [alarms]);
 
-  // Fetch device data for all originators to get device labels
-  const { deviceMap: originatorDeviceMap } = useMultipleDevices(originatorIds);
+  // Fetch all devices for dropdown to get device names
+  const { data: allDevices } = useGetDevicesForDropdownQuery();
+
+  // Create a map of originatorId -> device name for the alarms
+  const originatorDeviceMap = useMemo(() => {
+    const map = new Map<string, string>();
+    
+    if (allDevices) {
+      // Filter devices that match our originatorIds and create the map
+      originatorIds.forEach(originatorId => {
+        const device = allDevices.find(d => d.id === originatorId);
+        if (device) {
+          // Use device name
+          map.set(originatorId, device.name);
+        } else {
+          // Device not found, use fallback
+          map.set(originatorId, '—');
+        }
+      });
+    } else {
+      // Devices not loaded yet, use fallback for all
+      originatorIds.forEach(originatorId => {
+        map.set(originatorId, '—');
+      });
+    }
+    
+    return map;
+  }, [allDevices, originatorIds]);
 
   // Pagination is handled by the API, no need for client-side slicing
   const paginatedAlarms = alarms;

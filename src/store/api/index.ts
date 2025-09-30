@@ -18,6 +18,7 @@ export {
   devicesApi,
   useGetDevicesQuery,
   useLazyGetDevicesQuery,
+  useGetDevicesForDropdownQuery,
   useGetDeviceByIdQuery,
   useSaveDeviceMutation,
   useUpdateDeviceMutation,
