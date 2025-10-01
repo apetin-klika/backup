@@ -10,6 +10,7 @@
     "commands": "Command Log",
     "alarms": "Alarms",
     "telemetry": "Telemetry",
+    "attributes": "Attributes",
     "dashboards": "Dashboards",
     "widgets": "Widgets",
     "systemSettings": "System Settings",
@@ -33,6 +34,7 @@
     "viewCommands": "Commands",
     "viewAlarms": "Alarms",
     "viewTelemetry": "Telemetry",
+    "viewAttributes": "Attributes",
     "submit": "Submit",
     "confirm": "Confirm",
     "back": "Back",
@@ -730,6 +732,23 @@
       "noTelemetryFound": "No telemetry data found",
       "telemetryKeys": "telemetry keys",
       "searchPlaceholder": "Search telemetry keys..."
+    },
+    "deviceAttributes": {
+      "title": "Device Attributes",
+      "subtitle": "View attributes for this device",
+      "timestamp": "Last Updated",
+      "key": "Key",
+      "value": "Value",
+      "attributeKeys": "attribute keys",
+      "searchPlaceholder": "Search attribute keys...",
+      "loadError": "Failed to load attributes",
+      "noAttributesFound": "No attributes available",
+      "invalidDevice": "Invalid device ID",
+      "scope": "Scope",
+      "allScopes": "All Scopes",
+      "clientScope": "Client Scope",
+      "serverScope": "Server Scope",
+      "sharedScope": "Shared Scope"
     }
   },
   "profile": {

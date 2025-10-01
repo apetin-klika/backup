@@ -229,6 +229,22 @@ export function useTableColumnLabels() {
   };
 
   /**
+   * Get label for device attributes table columns
+   */
+  const getDeviceAttributesColumnLabel = (columnId: string): string => {
+    switch (columnId) {
+      case 'formattedTimestamp':
+        return t('pages.deviceAttributes.timestamp');
+      case 'key':
+        return t('pages.deviceAttributes.key');
+      case 'value':
+        return t('pages.deviceAttributes.value');
+      default:
+        return columnId;
+    }
+  };
+
+  /**
    * Get label for alarm table columns
    */
   const getAlarmColumnLabel = (columnId: string): string => {
@@ -269,6 +285,7 @@ export function useTableColumnLabels() {
     getDashboardColumnLabel,
     getDeviceSnapshotsColumnLabel,
     getDeviceLatestTelemetryColumnLabel,
+    getDeviceAttributesColumnLabel,
     getAlarmColumnLabel,
   };
 }
@@ -398,8 +415,39 @@ export interface TelemetryTableRow {
   formattedTimestamp: string;
 }
 
+// Device Attributes Table Row Interface
+export interface AttributeTableRow {
+  key: string;
+  value: string | null;
+  timestamp: number;
+  formattedTimestamp: string;
+}
+
 // Device latest telemetry table columns
 export const deviceLatestTelemetryColumns: ColumnDefinition<TelemetryTableRow>[] = [
+  { 
+    id: 'formattedTimestamp', 
+    numeric: false, 
+    disablePadding: false,
+    cellStyle: { 
+      width: '1%', 
+      whiteSpace: 'nowrap' 
+    }
+  },
+  { 
+    id: 'key', 
+    numeric: false, 
+    disablePadding: false,
+    cellStyle: { 
+      width: '1%', 
+      whiteSpace: 'nowrap' 
+    }
+  },
+  { id: 'value', numeric: false, disablePadding: false },
+];
+
+// Device attributes table columns
+export const deviceAttributesColumns: ColumnDefinition<AttributeTableRow>[] = [
   { 
     id: 'formattedTimestamp', 
     numeric: false, 

@@ -327,6 +327,41 @@ export const createDeviceLatestTelemetryCellRenderer = (
   };
 };
 
+// Device Attributes cell renderer
+export const createDeviceAttributesCellRenderer = (
+  formatTimestamp: (timestamp: number) => string,
+  t: (key: string) => string,
+) => {
+  return (item: any, column: ColumnDefinition<any>): React.ReactNode => {
+    switch (column.id) {
+      case 'formattedTimestamp':
+        return formatTimestamp(item.timestamp);
+      case 'key':
+        return (
+          <Box>
+            <Typography variant="body2" sx={{ fontWeight: 500 }}>
+              {item.key || t('common.notSpecified')}
+            </Typography>
+          </Box>
+        );
+      case 'value':
+        // Handle different value types
+        if (item.value === null || item.value === undefined) {
+          return '—';
+        }
+        if (typeof item.value === 'boolean') {
+          return item.value ? t('common.yes') : t('common.no');
+        }
+        if (typeof item.value === 'object') {
+          return JSON.stringify(item.value);
+        }
+        return String(item.value);
+      default:
+        return String(item[column.id] || '—');
+    }
+  };
+};
+
 // Alarm cell renderers
 export const createAlarmCellRenderer = (
   formatTimestamp: (timestamp: string) => string,

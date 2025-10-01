@@ -9,6 +9,7 @@ import {
   Terminal as TerminalIcon,
   Alarm as AlarmIcon,
   Analytics as AnalyticsIcon,
+  Settings as SettingsIcon,
 } from '@mui/icons-material';
 import { useTranslation } from 'react-i18next';
 import { useSearchParams, useNavigate } from 'react-router-dom';
@@ -421,6 +422,13 @@ export const DevicesPage: React.FC = () => {
     handleRowMenuClose();
   }, [selectedRowId, navigate, handleRowMenuClose]);
 
+  const handleShowAttributes = useCallback(async () => {
+    if (selectedRowId) {
+      navigate(`/devices/${selectedRowId}/attributes`);
+    }
+    handleRowMenuClose();
+  }, [selectedRowId, navigate, handleRowMenuClose]);
+
   // #endregion Event handlers
 
   const formatTimestamp = useCallback((timestamp: { seconds: number; nanoseconds: number }) => {
@@ -591,6 +599,12 @@ export const DevicesPage: React.FC = () => {
             <MenuItem key="telemetry" onClick={handleShowTelemetry}>
               <AnalyticsIcon fontSize="small" sx={{ mr: 1 }} />
               {t('common.viewTelemetry')}
+            </MenuItem>,
+
+            // View Attributes
+            <MenuItem key="attributes" onClick={handleShowAttributes}>
+              <SettingsIcon fontSize="small" sx={{ mr: 1 }} />
+              {t('common.viewAttributes')}
             </MenuItem>,
 
             // Additional menu items for TENANT_ADMIN only

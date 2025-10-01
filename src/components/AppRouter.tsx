@@ -12,6 +12,7 @@ import { DevicesPage } from '../pages/DevicesPage';
 import { DeviceCommandsPage } from '../pages/DeviceCommandsPage';
 import { DeviceAlarmsPage } from '../pages/DeviceAlarmsPage';
 import { DeviceTelemetryPage } from '../pages/DeviceTelemetryPage';
+import { DeviceAttributesPage } from '../pages/DeviceAttributesPage';
 import { DeviceProfilesPage } from '../pages/DeviceProfilesPage';
 import { UsersPage } from '../pages/UsersPage';
 import { DashboardsPage } from '../pages/DashboardsPage';
@@ -80,6 +81,14 @@ export const AppRouter: React.FC = () => {
                 element={
                   <RoleProtectedRoute allowedRoles={['TENANT_ADMIN', 'CUSTOMER_USER']}>
                     <DeviceTelemetryPage />
+                  </RoleProtectedRoute>
+                }
+              />
+              <Route
+                path="/devices/:deviceId/attributes"
+                element={
+                  <RoleProtectedRoute allowedRoles={['TENANT_ADMIN', 'CUSTOMER_USER']}>
+                    <DeviceAttributesPage />
                   </RoleProtectedRoute>
                 }
               />

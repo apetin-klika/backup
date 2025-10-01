@@ -6,6 +6,8 @@ import type {
   LatestTelemetryForDevicesParams,
   TelemetryForDevice,
   TimeseriesTelemetry,
+  DeviceAttribute,
+  GetAttributesParams,
 } from '../../types/telemetry';
 import { baseApi } from './baseApi';
 import { useMemo } from 'react';
@@ -117,6 +119,31 @@ export const telemetryApi = baseApi.injectEndpoints({
         };
       },
     }),
+    getAttributesForDevice: builder.query<DeviceAttribute[], GetAttributesParams>({
+      query: ({ deviceId, scope, keys }) => {
+        const searchParams = new URLSearchParams();
+
+        if (keys && keys.length > 0) {
+          searchParams.append('keys', keys.join(','));
+        }
+
+        const scopePath = scope ? `/${scope}` : '';
+        return {
+          url: `/plugins/telemetry/DEVICE/${deviceId}/values/attributes${scopePath}?${searchParams.toString()}`,
+          method: 'GET',
+        };
+      },
+      async onQueryStarted(_params, { dispatch }) {
+        if (_params.deviceId) {
+          dispatch(
+            devicesApi.endpoints.getDeviceById.initiate(_params.deviceId, {
+              forceRefetch: false,
+              subscribe: false,
+            }),
+          );
+        }
+      },
+    }),
   }),
 });
 
@@ -125,6 +152,7 @@ export const {
   useLazyGetLatestTelemetryForDevicesQuery,
   useGetLatestTelemetryForDeviceQuery,
   useGetTimeseriesForDeviceQuery,
+  useGetAttributesForDeviceQuery,
 } = telemetryApi;
 
 export const useGetDeviceSnapshot = (deviceId: string | undefined, keys?: string[]) => {

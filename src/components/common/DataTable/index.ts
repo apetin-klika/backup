@@ -14,8 +14,10 @@ export {
   deviceCommandColumns,
   deviceTelemetryColumns,
   deviceLatestTelemetryColumns,
+  deviceAttributesColumns,
   alarmColumns,
   type TelemetryTableRow,
+  type AttributeTableRow,
 } from './columnConfigs';
 export {
   createDeviceCellRenderer,
@@ -27,6 +29,7 @@ export {
   createDeviceCommandCellRenderer,
   createTelemetryCellRenderer,
   createDeviceLatestTelemetryCellRenderer,
+  createDeviceAttributesCellRenderer,
   createAlarmCellRenderer,
 } from './cellRenderers';
 export type {

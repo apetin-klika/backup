@@ -44,3 +44,20 @@ export interface TimeseriesTelemetry {
   ts: number;
   value: string | null;
 }
+
+// Attribute scopes as defined in the backend
+export type AttributeScope = 'CLIENT_SCOPE' | 'SERVER_SCOPE' | 'SHARED_SCOPE';
+
+// Attribute data structure
+export interface DeviceAttribute {
+  key: string;
+  value: string | number | boolean | null;
+  lastUpdateTs: number;
+}
+
+// Parameters for fetching attributes
+export interface GetAttributesParams {
+  deviceId: string;
+  scope?: AttributeScope;
+  keys?: string[];
+}
