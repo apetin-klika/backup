@@ -31,6 +31,7 @@ import { DataTablePagination } from '../components/common/DataTable/DataTablePag
 import { AlarmDetailsModal } from '../components/alarms/AlarmDetailsModal';
 import { useBreadcrumb } from '../contexts/BreadcrumbContext';
 import { useNotification } from '../hooks/useNotification';
+import { DateRangeFilter, type DateRange } from '../components/common/DateRangeFilter';
 import {
   DataTableToolbar,
   DataTableHead,
@@ -71,6 +72,13 @@ export const DeviceAlarmsPage: React.FC = () => {
   // Filter state
   const [severityFilter, setSeverityFilter] = useState<AlarmSeverity[]>([]);
   const [statusFilter, setStatusFilter] = useState<AlarmStatus[]>([]);
+  
+  // Date range state
+  const [dateRange, setDateRange] = useState<DateRange>(() => {
+    const end = new Date();
+    const start = new Date(end.getTime() - 24 * 60 * 60 * 1000);
+    return { start, end };
+  });
 
   // Mutations
   const [acknowledgeAlarm] = useAcknowledgeAlarmMutation();
@@ -104,6 +112,8 @@ export const DeviceAlarmsPage: React.FC = () => {
     limit: rowsPerPage,
     severityList: severityFilter.length > 0 ? severityFilter : undefined,
     statusList: statusFilter.length > 0 ? statusFilter : undefined,
+    startDate: dateRange.start.toISOString(),
+    endDate: dateRange.end.toISOString(),
   }, {
     skip: !deviceId, // Skip query if deviceId is not available
   });
@@ -152,7 +162,7 @@ export const DeviceAlarmsPage: React.FC = () => {
   // Reset pagination when filters change
   useEffect(() => {
     setPage(0);
-  }, [severityFilter, statusFilter]);
+  }, [severityFilter, statusFilter, dateRange]);
 
   // #region Event handlers
 
@@ -238,6 +248,10 @@ export const DeviceAlarmsPage: React.FC = () => {
     setStatusFilter([]);
   }, []);
 
+  const handleDateRangeChange = useCallback((newDateRange: DateRange) => {
+    setDateRange(newDateRange);
+  }, []);
+
   // #endregion Event handlers
 
   const formatTimestamp = useCallback(
@@ -284,6 +298,13 @@ export const DeviceAlarmsPage: React.FC = () => {
         <Typography variant="subtitle1" color="text.secondary" sx={{ mb: 4 }}>
           {t('pages.deviceAlarms.subtitle')}
         </Typography>
+
+        {/* Date Range Filter */}
+        <DateRangeFilter
+          dateRange={dateRange}
+          onDateRangeChange={handleDateRangeChange}
+          translationPrefix="pages.deviceAlarms"
+        />
 
         {/* Filters */}
         <Paper sx={{ p: 3, mb: 2 }}>

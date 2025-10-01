@@ -270,7 +270,15 @@
         "cleared": "Limpiado",
         "ack": "Reconocido",
         "unack": "Sin Reconocer"
-      }
+      },
+      "dateRange": "Rango de Fechas",
+      "last24Hours": "Últimas 24 Horas",
+      "last7Days": "Últimos 7 Días",
+      "last30Days": "Últimos 30 Días",
+      "customRange": "Rango Personalizado",
+      "customRangeActive": "Rango de Fechas Personalizado",
+      "startDate": "Fecha de Inicio",
+      "endDate": "Fecha de Fin"
     },
     "devices": {
       "title": "Dispositivos",
@@ -695,7 +703,15 @@
         "cleared": "Limpiado",
         "ack": "Reconocido",
         "unack": "Sin Reconocer"
-      }
+      },
+      "dateRange": "Rango de Fechas",
+      "last24Hours": "Últimas 24 Horas",
+      "last7Days": "Últimos 7 Días",
+      "last30Days": "Últimos 30 Días",
+      "customRange": "Rango Personalizado",
+      "customRangeActive": "Rango de Fechas Personalizado",
+      "startDate": "Fecha de Inicio",
+      "endDate": "Fecha de Fin"
     },
     "deviceTelemetry": {
       "title": "Telemetría del Dispositivo",

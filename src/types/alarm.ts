@@ -34,6 +34,8 @@ export interface GetAlarmsParams {
   severityList?: AlarmSeverity[];
   typeList?: string[];
   customerIds?: string[];
+  startDate?: string;
+  endDate?: string;
 }
 
 export interface GetEntityAlarmsParams extends GetAlarmsParams {

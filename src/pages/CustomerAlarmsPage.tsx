@@ -31,6 +31,7 @@ import { DataTablePagination } from '../components/common/DataTable/DataTablePag
 import { AlarmDetailsModal } from '../components/alarms/AlarmDetailsModal';
 import { useBreadcrumb } from '../contexts/BreadcrumbContext';
 import { useNotification } from '../hooks/useNotification';
+import { DateRangeFilter, type DateRange } from '../components/common/DateRangeFilter';
 import {
   DataTableToolbar,
   DataTableHead,
@@ -71,6 +72,13 @@ export const CustomerAlarmsPage: React.FC = () => {
   // Filter state
   const [severityFilter, setSeverityFilter] = useState<AlarmSeverity[]>([]);
   const [statusFilter, setStatusFilter] = useState<AlarmStatus[]>([]);
+  
+  // Date range state
+  const [dateRange, setDateRange] = useState<DateRange>(() => {
+    const end = new Date();
+    const start = new Date(end.getTime() - 24 * 60 * 60 * 1000);
+    return { start, end };
+  });
 
   // Mutations
   const [acknowledgeAlarm] = useAcknowledgeAlarmMutation();
@@ -103,6 +111,8 @@ export const CustomerAlarmsPage: React.FC = () => {
     severityList: severityFilter.length > 0 ? severityFilter : undefined,
     statusList: statusFilter.length > 0 ? statusFilter : undefined,
     customerIds: customerId ? [customerId] : undefined,
+    startDate: dateRange.start.toISOString(),
+    endDate: dateRange.end.toISOString(),
   }, {
     skip: !customerId, // Skip query if customerId is not available
   });
@@ -151,7 +161,7 @@ export const CustomerAlarmsPage: React.FC = () => {
   // Reset pagination when filters change
   useEffect(() => {
     setPage(0);
-  }, [severityFilter, statusFilter]);
+  }, [severityFilter, statusFilter, dateRange]);
 
   // #region Event handlers
 
@@ -237,6 +247,10 @@ export const CustomerAlarmsPage: React.FC = () => {
     setStatusFilter([]);
   }, []);
 
+  const handleDateRangeChange = useCallback((newDateRange: DateRange) => {
+    setDateRange(newDateRange);
+  }, []);
+
   // #endregion Event handlers
 
   const formatTimestamp = useCallback(
@@ -283,6 +297,13 @@ export const CustomerAlarmsPage: React.FC = () => {
         <Typography variant="subtitle1" color="text.secondary" sx={{ mb: 4 }}>
           {t('pages.customerAlarms.subtitle')}
         </Typography>
+
+        {/* Date Range Filter */}
+        <DateRangeFilter
+          dateRange={dateRange}
+          onDateRangeChange={handleDateRangeChange}
+          translationPrefix="pages.customerAlarms"
+        />
 
         {/* Filters */}
         <Paper sx={{ p: 3, mb: 2 }}>

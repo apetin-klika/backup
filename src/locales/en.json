@@ -270,7 +270,15 @@
         "cleared": "Cleared",
         "ack": "Acknowledged",
         "unack": "Unacknowledged"
-      }
+      },
+      "dateRange": "Date Range",
+      "last24Hours": "Last 24 Hours",
+      "last7Days": "Last 7 Days",
+      "last30Days": "Last 30 Days",
+      "customRange": "Custom Range",
+      "customRangeActive": "Custom Date Range",
+      "startDate": "Start Date",
+      "endDate": "End Date"
     },
     "devices": {
       "title": "Devices",
@@ -695,7 +703,15 @@
         "cleared": "Cleared",
         "ack": "Acknowledged",
         "unack": "Unacknowledged"
-      }
+      },
+      "dateRange": "Date Range",
+      "last24Hours": "Last 24 Hours",
+      "last7Days": "Last 7 Days",
+      "last30Days": "Last 30 Days",
+      "customRange": "Custom Range",
+      "customRangeActive": "Custom Date Range",
+      "startDate": "Start Date",
+      "endDate": "End Date"
     },
     "deviceTelemetry": {
       "title": "Device Telemetry",

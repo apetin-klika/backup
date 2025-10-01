@@ -9,28 +9,20 @@ import {
   MenuItem,
   ListItemIcon,
   ListItemText,
-  Button,
-  ButtonGroup,
-  Chip,
-  Collapse,
 } from '@mui/material';
-import { DateTimePicker } from '@mui/x-date-pickers/DateTimePicker';
 import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
 import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
 import { 
-  Visibility as VisibilityIcon, 
-  DateRange as DateRangeIcon, 
-  Clear as ClearIcon, 
-  Check as CheckIcon 
+  Visibility as VisibilityIcon,
 } from '@mui/icons-material';
 import { useTranslation } from 'react-i18next';
 import { useParams } from 'react-router-dom';
-import dayjs, { Dayjs } from 'dayjs';
 import { useGetDeviceCommandsQuery, useGetDeviceByIdQuery } from '../store/api';
 import { ErrorBoundary } from '../components/common/ErrorBoundary';
 import { DataTablePagination } from '../components/common/DataTable/DataTablePagination';
 import { DeviceCommandDetailsModal } from '../components/deviceCommands/DeviceCommandDetailsModal';
 import { useBreadcrumb } from '../contexts/BreadcrumbContext';
+import { DateRangeFilter, type DateRange } from '../components/common/DateRangeFilter';
 import {
   DataTableToolbar,
   DataTableHead,
@@ -40,25 +32,6 @@ import {
   createDeviceCommandCellRenderer,
 } from '../components/common/DataTable';
 import type { DeviceCommand } from '../types/deviceCommand';
-
-// Date range presets
-const DATE_RANGE_PRESETS = {
-  last24Hours: () => {
-    const end = new Date();
-    const start = new Date(end.getTime() - 24 * 60 * 60 * 1000);
-    return { start, end };
-  },
-  last7Days: () => {
-    const end = new Date();
-    const start = new Date(end.getTime() - 7 * 24 * 60 * 60 * 1000);
-    return { start, end };
-  },
-  last30Days: () => {
-    const end = new Date();
-    const start = new Date(end.getTime() - 30 * 24 * 60 * 60 * 1000);
-    return { start, end };
-  },
-};
 
 export const DeviceCommandsPage: React.FC = () => {
   const { t } = useTranslation();
@@ -81,17 +54,11 @@ export const DeviceCommandsPage: React.FC = () => {
   const [selectedRowId, setSelectedRowId] = useState<string | null>(null);
   
   // Date range state
-  const [dateRange, setDateRange] = useState(() => DATE_RANGE_PRESETS.last24Hours());
-  const [selectedPreset, setSelectedPreset] = useState<string>('last24Hours');
-  const [showCustomRange, setShowCustomRange] = useState<boolean>(false);
-  
-  // Add state for pending custom range changes using dayjs
-  const [pendingCustomRange, setPendingCustomRange] = useState<{ start: Dayjs; end: Dayjs } | null>(null);
-
-  // Reset pagination when date range changes
-  useEffect(() => {
-    setPage(0);
-  }, [dateRange]);
+  const [dateRange, setDateRange] = useState<DateRange>(() => {
+    const end = new Date();
+    const start = new Date(end.getTime() - 24 * 60 * 60 * 1000);
+    return { start, end };
+  });
 
   // Set up breadcrumb for device
   useEffect(() => {
@@ -176,77 +143,10 @@ export const DeviceCommandsPage: React.FC = () => {
     handleRowMenuClose();
   }, [selectedRowId, deviceCommands, handleDeviceCommandClick, handleRowMenuClose]);
 
-  const handleDateRangePreset = useCallback((preset: string) => {
-    setSelectedPreset(preset);
-    setShowCustomRange(false);
-    setPendingCustomRange(null); // Clear any pending changes
-    if (preset in DATE_RANGE_PRESETS) {
-      const newRange = DATE_RANGE_PRESETS[preset as keyof typeof DATE_RANGE_PRESETS]();
-      setDateRange(newRange);
-    }
+  const handleDateRangeChange = useCallback((newDateRange: DateRange) => {
+    setDateRange(newDateRange);
+    setPage(0); // Reset pagination when date range changes
   }, []);
-
-  const handleCustomRangeToggle = useCallback(() => {
-    setShowCustomRange(true);
-    setSelectedPreset('');
-    // Initialize pending range with current applied range (convert Date to Dayjs)
-    setPendingCustomRange({
-      start: dayjs(dateRange.start),
-      end: dayjs(dateRange.end)
-    });
-  }, [dateRange]);
-
-  const handleClearCustomRange = useCallback(() => {
-    setShowCustomRange(false);
-    setPendingCustomRange(null); // Clear any pending changes
-    // Reset to last 24 hours default
-    setSelectedPreset('last24Hours');
-    const defaultRange = DATE_RANGE_PRESETS.last24Hours();
-    setDateRange(defaultRange);
-  }, []);
-
-  const handleStartDateChange = useCallback((newDate: Dayjs | null) => {
-    if (newDate && newDate.isValid()) {
-      setPendingCustomRange(prev => {
-        const currentEnd = prev ? prev.end : dayjs(dateRange.end);
-        // If new start date is after end date, adjust end date to be same as start date
-        const adjustedEnd = newDate.isAfter(currentEnd) ? newDate : currentEnd;
-        return { start: newDate, end: adjustedEnd };
-      });
-      setSelectedPreset('');
-      setShowCustomRange(true);
-    }
-  }, [dateRange.end]);
-
-  const handleEndDateChange = useCallback((newDate: Dayjs | null) => {
-    if (newDate && newDate.isValid()) {
-      setPendingCustomRange(prev => {
-        const currentStart = prev ? prev.start : dayjs(dateRange.start);
-        // If new end date is before start date, adjust start date to be same as end date
-        const adjustedStart = newDate.isBefore(currentStart) ? newDate : currentStart;
-        return { start: adjustedStart, end: newDate };
-      });
-      setSelectedPreset('');
-      setShowCustomRange(true);
-    }
-  }, [dateRange.start]);
-
-  const handleApplyCustomRange = useCallback(() => {
-    if (pendingCustomRange) {
-      setDateRange({
-        start: pendingCustomRange.start.toDate(),
-        end: pendingCustomRange.end.toDate()
-      });
-      setPendingCustomRange(null);
-    }
-  }, [pendingCustomRange]);
-
-  // Check if there are pending changes
-  const hasPendingChanges = useMemo(() => {
-    if (!pendingCustomRange) return false;
-    return pendingCustomRange.start.toDate().getTime() !== dateRange.start.getTime() || 
-           pendingCustomRange.end.toDate().getTime() !== dateRange.end.getTime();
-  }, [pendingCustomRange, dateRange]);
 
   // #endregion Event handlers
 
@@ -268,17 +168,6 @@ export const DeviceCommandsPage: React.FC = () => {
 
   const { getDeviceCommandColumnLabel } = useTableColumnLabels();
   const renderDeviceCommandCell = createDeviceCommandCellRenderer(formatTimestamp, t);
-
-  // Get display range for inputs (pending if available, otherwise current)
-  const displayRange = useMemo(() => {
-    if (pendingCustomRange) {
-      return pendingCustomRange;
-    }
-    return {
-      start: dayjs(dateRange.start),
-      end: dayjs(dateRange.end)
-    };
-  }, [pendingCustomRange, dateRange]);
 
   // If deviceId is not available, show error
   if (!deviceId) {
@@ -305,131 +194,11 @@ export const DeviceCommandsPage: React.FC = () => {
           </Typography>
 
           {/* Date Range Filter */}
-          <Paper sx={{ p: 3, mb: 2 }}>
-            <Typography variant="h6" sx={{ mb: 2 }}>
-              {t('pages.deviceCommands.dateRange')}
-            </Typography>
-            
-            {/* Date Range Presets */}
-            <Box sx={{ mb: 1, display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 1 }}>
-              <ButtonGroup variant="outlined" size="small">
-                <Button
-                  variant={selectedPreset === 'last24Hours' ? 'contained' : 'outlined'}
-                  onClick={() => handleDateRangePreset('last24Hours')}
-                >
-                  {t('pages.deviceCommands.last24Hours')}
-                </Button>
-                <Button
-                  variant={selectedPreset === 'last7Days' ? 'contained' : 'outlined'}
-                  onClick={() => handleDateRangePreset('last7Days')}
-                >
-                  {t('pages.deviceCommands.last7Days')}
-                </Button>
-                <Button
-                  variant={selectedPreset === 'last30Days' ? 'contained' : 'outlined'}
-                  onClick={() => handleDateRangePreset('last30Days')}
-                >
-                  {t('pages.deviceCommands.last30Days')}
-                </Button>
-              </ButtonGroup>
-              
-              {/* Custom Range Button - only show when a preset is selected */}
-              {selectedPreset && !showCustomRange && (
-                <Button
-                  variant="outlined"
-                  size="small"
-                  onClick={handleCustomRangeToggle}
-                  startIcon={<DateRangeIcon />}
-                  sx={{ 
-                    borderStyle: 'dashed',
-                    '&:hover': {
-                      borderStyle: 'solid',
-                    }
-                  }}
-                >
-                  {t('pages.deviceCommands.customRange')}
-                </Button>
-              )}
-
-              {/* Custom Range Active Indicator */}
-              {showCustomRange && (
-                <Chip 
-                  label={t('pages.deviceCommands.customRangeActive')}
-                  size="small"
-                  color="primary"
-                  variant="filled"
-                  icon={<DateRangeIcon />}
-                  onDelete={handleClearCustomRange}
-                  deleteIcon={<ClearIcon />}
-                  sx={{ p: 2 }}
-                />
-              )}
-            </Box>
-
-            {/* Custom Date Range Inputs - only show when in custom mode */}
-            <Collapse in={showCustomRange} timeout={300}>
-              <Box 
-                sx={{ 
-                  p: 2,
-                  mt: 2,
-                  bgcolor: 'action.hover',
-                  borderRadius: 1,
-                  border: '1px dashed',
-                  borderColor: 'primary.main'
-                }}
-              >
-                <Box
-                  sx={{ 
-                    display: 'grid', 
-                    gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, 1fr) auto' }, 
-                    gap: 2,
-                    alignItems: 'end',
-                  }}
-                >
-                  <DateTimePicker
-                    label={t('pages.deviceCommands.startDate')}
-                    value={displayRange.start}
-                    onChange={handleStartDateChange}
-                    maxDateTime={displayRange.end}
-                    slotProps={{
-                      textField: {
-                        size: 'small',
-                        fullWidth: true
-                      }
-                    }}
-                  />
-                  <DateTimePicker
-                    label={t('pages.deviceCommands.endDate')}
-                    value={displayRange.end}
-                    onChange={handleEndDateChange}
-                    minDateTime={displayRange.start}
-                    slotProps={{
-                      textField: {
-                        size: 'small',
-                        fullWidth: true
-                      }
-                    }}
-                  />
-                  
-                  <Button
-                    variant="contained"
-                    size="small"
-                    onClick={handleApplyCustomRange}
-                    disabled={!hasPendingChanges}
-                    sx={{ 
-                      minWidth: 'auto',
-                      height: '40px', // Match TextField small size height
-                      px: 1.5,
-                      gridColumn: { xs: '1 / -1', sm: 'auto' },
-                      justifySelf: { xs: 'center', sm: 'start' }
-                    }}
-                  >
-                    <CheckIcon fontSize="small" />
-                  </Button>
-                </Box>
-              </Box>
-            </Collapse>
-          </Paper>
+          <DateRangeFilter
+            dateRange={dateRange}
+            onDateRangeChange={handleDateRangeChange}
+            translationPrefix="pages.deviceCommands"
+          />
 
           <Paper sx={{ width: '100%', mb: 2 }}>
             <DataTableToolbar
