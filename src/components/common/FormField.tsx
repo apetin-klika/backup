@@ -1,5 +1,20 @@
 import React from 'react';
-import { TextField, MenuItem, Box, Typography, FormControlLabel, Switch, CircularProgress } from '@mui/material';
+import { 
+  TextField, 
+  MenuItem, 
+  Box, 
+  Typography, 
+  FormControlLabel, 
+  Switch, 
+  CircularProgress,
+  FormGroup,
+  Checkbox,
+  FormControl,
+  FormLabel,
+  Tooltip,
+  IconButton
+} from '@mui/material';
+import { InfoOutlined as InfoIcon } from '@mui/icons-material';
 import { Controller } from 'react-hook-form';
 import type { Control, FieldPath, FieldValues } from 'react-hook-form';
 
@@ -29,6 +44,10 @@ interface SelectFieldProps extends BaseFieldProps {
 
 interface SwitchFieldProps extends Omit<BaseFieldProps, 'fullWidth'> {
   color?: 'primary' | 'secondary' | 'default' | 'info' | 'success' | 'warning' | 'error';
+}
+
+interface CheckboxGroupFieldProps extends BaseFieldProps {
+  options: Array<{ value: string; label: string; disabled?: boolean }>;
 }
 
 export const FormTextField = <T extends FieldValues>({
@@ -145,6 +164,134 @@ export const FormSwitchField = <T extends FieldValues>({
         label={label}
       />
     )}
+  />
+);
+
+export const FormCheckboxGroupField = <T extends FieldValues>({
+  name,
+  label,
+  control,
+  options,
+  disabled,
+  helperText,
+  required,
+}: CheckboxGroupFieldProps & {
+  name: FieldPath<T>;
+  control: Control<T>;
+}) => (
+  <Controller
+    name={name}
+    control={control}
+    render={({ field, fieldState }) => {
+      const selectedValues = (field.value || []) as string[];
+      
+      const handleChange = (optionValue: string) => {
+        const newValue = selectedValues.includes(optionValue)
+          ? selectedValues.filter((v: string) => v !== optionValue)
+          : [...selectedValues, optionValue];
+        field.onChange(newValue);
+      };
+
+      return (
+        <Box sx={{ position: 'relative', width: '100%' }}>
+          <FormControl 
+            component="fieldset" 
+            error={fieldState.invalid} 
+            disabled={disabled}
+            fullWidth
+            sx={{
+              border: '1px solid',
+              borderColor: fieldState.invalid ? 'error.main' : 'rgba(0, 0, 0, 0.23)',
+              borderRadius: 1,
+              padding: '8px 8px 8px 16px',
+              minHeight: '56px',
+              display: 'flex',
+              flexDirection: 'column',
+              justifyContent: 'center',
+              '&:hover': {
+                borderColor: fieldState.invalid ? 'error.main' : 'rgba(0, 0, 0, 0.87)',
+              },
+              '&:focus-within': {
+                borderColor: fieldState.invalid ? 'error.main' : 'primary.main',
+                borderWidth: '2px',
+                padding: '7px 7px 7px 15px', // Adjust padding -1px to compensate for thicker border
+              },
+            }}
+          >
+            <Box 
+              sx={{ 
+                position: 'absolute',
+                top: -9,
+                left: 8,
+                display: 'flex',
+                alignItems: 'center',
+                gap: 0.5,
+                backgroundColor: 'background.paper',
+                paddingX: 0.5,
+              }}
+            >
+              <FormLabel 
+                component="legend" 
+                required={required}
+                sx={{
+                  fontSize: '0.75rem',
+                  lineHeight: 1,
+                  color: fieldState.invalid ? 'error.main' : 'rgba(0, 0, 0, 0.6)',
+                  position: 'relative',
+                  padding: 0,
+                  '&.Mui-focused': {
+                    color: fieldState.invalid ? 'error.main' : 'primary.main',
+                  },
+                }}
+              >
+                {label}
+              </FormLabel>
+              {helperText && (
+                <Tooltip title={helperText} arrow placement="top">
+                  <IconButton 
+                    size="small" 
+                    sx={{ 
+                      padding: 0, 
+                      width: 16, 
+                      height: 16,
+                      color: 'rgba(0, 0, 0, 0.54)',
+                      '&:hover': {
+                        color: 'primary.main',
+                        backgroundColor: 'transparent',
+                      },
+                    }}
+                  >
+                    <InfoIcon sx={{ fontSize: 16 }} />
+                  </IconButton>
+                </Tooltip>
+              )}
+            </Box>
+            <FormGroup row sx={{ gap: 1 }}>
+              {options.map((option) => (
+                <FormControlLabel
+                  key={option.value}
+                  control={
+                    <Checkbox
+                      checked={selectedValues.includes(option.value)}
+                      onChange={() => handleChange(option.value)}
+                      disabled={disabled || option.disabled}
+                      size="small"
+                    />
+                  }
+                  label={option.label}
+                  sx={{ 
+                    marginRight: 1,
+                    '& .MuiTypography-root': {
+                      fontSize: '0.875rem',
+                    },
+                  }}
+                />
+              ))}
+            </FormGroup>
+          </FormControl>
+        </Box>
+      );
+    }}
   />
 );
 

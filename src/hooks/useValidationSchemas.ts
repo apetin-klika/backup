@@ -130,6 +130,7 @@ export const useValidationSchemas = () => {
       lastName: requiredString(1, 255),
 
       preferredLanguage: z.enum(['en', 'es']).default('en'),
+      notificationChannels: z.array(z.enum(['email', 'sms'])).optional().default([]),
     });
 
     // Device Profile validation schema based on backend CreateDeviceProfileSchema
@@ -225,6 +226,7 @@ export type UserFormData = {
   lastName: string;
   phone?: string;
   preferredLanguage: 'en' | 'es';
+  notificationChannels?: Array<'email' | 'sms'>;
 };
 
 export type DeviceProfileFormData = {

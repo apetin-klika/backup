@@ -421,6 +421,10 @@
         "english": "Inglés",
         "spanish": "Español"
       },
+      "notificationChannels": {
+        "email": "Correo Electrónico",
+        "sms": "SMS"
+      },
       "addUserForm": {
         "personalInformation": "Información Personal",
         "basicInformation": "Información Básica",
@@ -434,6 +438,8 @@
         "customer": "Cliente",
         "customerName": "Nombre del Cliente",
         "preferredLanguage": "Idioma Preferido",
+        "notificationChannels": "Canales de Notificación",
+        "notificationChannelsHelperText": "Seleccione cómo desea recibir notificaciones",
         "untitledCustomer": "Cliente Sin Título",
         "permissionDenied": "No tiene permisos para crear usuarios",
         "createError": "Error al crear usuario. Por favor, inténtelo de nuevo.",

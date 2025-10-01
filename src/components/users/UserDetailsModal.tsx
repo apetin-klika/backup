@@ -42,6 +42,15 @@ export const UserDetailsModal: React.FC<UserDetailsModalProps> = ({
     }
   };
 
+  const getNotificationChannelsDisplay = () => {
+    if (!user.notificationChannels || user.notificationChannels.length === 0) {
+      return t('common.notSpecified');
+    }
+    return user.notificationChannels
+      .map((channel) => t(`pages.users.notificationChannels.${channel}`))
+      .join(', ');
+  };
+
   const handleEditClick = () => {
     setEditModalOpen(true);
   };
@@ -94,12 +103,21 @@ export const UserDetailsModal: React.FC<UserDetailsModalProps> = ({
             />
           </GridLayout>
 
-          <ReadOnlyField
-            label={t('modals.userDetails.preferredLanguage')}
-            value={getLanguageName(user.preferredLanguage)}
-            variant="minimal"
-          />
+            <GridLayout spacing={2}>
+            <ReadOnlyField
+              label={t('modals.userDetails.preferredLanguage')}
+              value={getLanguageName(user.preferredLanguage)}
+              variant="minimal"
+            />
+
+            <ReadOnlyField
+              label={t('pages.users.addUserForm.notificationChannels')}
+              value={getNotificationChannelsDisplay()}
+              variant="minimal"
+            />
+           </GridLayout>
         </FieldSection>
+       
 
         {/* Account Information */}
         <FieldSection title={t('modals.userDetails.accountInformation')}>

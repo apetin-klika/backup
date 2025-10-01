@@ -4,7 +4,7 @@ import { useNotification } from '../../hooks/useNotification';
 import { useEntityForm } from '../../hooks/useEntityForm';
 import { useValidationSchemas } from '../../hooks/useValidationSchemas';
 import { BaseModal } from '../common/BaseModal';
-import { FormTextField, FormSection, FormSelectField } from '../common/FormField';
+import { FormTextField, FormSection, FormSelectField, FormCheckboxGroupField } from '../common/FormField';
 import { transformForUpdate } from '../../utils/formDataTransformer';
 import type { UserFormData } from '../../hooks/useValidationSchemas';
 import type { User } from '../../types/user';
@@ -62,6 +62,7 @@ const EditUserModalComponent: React.FC<EditUserModalProps> = ({
     lastName: user.lastName || '',
     phone: user.phone || '',
     preferredLanguage: user.preferredLanguage || 'en',
+    notificationChannels: user.notificationChannels || [],
   };
 
   const {
@@ -115,6 +116,7 @@ const EditUserModalComponent: React.FC<EditUserModalProps> = ({
         lastName: user.lastName || '',
         phone: user.phone || '',
         preferredLanguage: user.preferredLanguage || 'en',
+        notificationChannels: user.notificationChannels || [],
       };
 
       reset(formData, {
@@ -150,6 +152,12 @@ const EditUserModalComponent: React.FC<EditUserModalProps> = ({
     { value: 'es', label: t('pages.users.languages.spanish') },
   ];
 
+  // Notification channel options
+  const notificationChannelOptions = [
+    { value: 'email', label: t('pages.users.notificationChannels.email') },
+    { value: 'sms', label: t('pages.users.notificationChannels.sms') },
+  ];
+
   return (
     <BaseModal
       open={open}
@@ -177,6 +185,13 @@ const EditUserModalComponent: React.FC<EditUserModalProps> = ({
           label={t('pages.users.addUserForm.preferredLanguage')}
           control={control}
           options={languageOptions}
+        />
+        <FormCheckboxGroupField
+          name="notificationChannels"
+          label={t('pages.users.addUserForm.notificationChannels')}
+          control={control}
+          options={notificationChannelOptions}
+          helperText={t('pages.users.addUserForm.notificationChannelsHelperText')}
         />
       </FormSection>
 
