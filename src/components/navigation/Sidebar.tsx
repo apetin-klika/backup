@@ -34,8 +34,11 @@ import {
   DRAWER_WIDTH, 
   DRAWER_COLLAPSED_WIDTH,
   getNavigationItemsWithDeviceContext,
+  getNavigationItemsWithCustomerContext,
   extractDeviceIdFromPath,
+  extractCustomerIdFromPath,
   isInDeviceContextMode,
+  isInCustomerContextMode,
 } from '../../constants/navigation';
 import { useRole } from '../../hooks/useRole';
 
@@ -72,14 +75,25 @@ const SidebarComponent: React.FC<SidebarProps> = ({ open, onClose, variant = 'pe
   const inDeviceContextMode = isInDeviceContextMode(location.pathname);
   const currentDeviceId = extractDeviceIdFromPath(location.pathname);
 
-  // Filter navigation items based on user role and device context
+  // Check if we're in customer context mode
+  const inCustomerContextMode = isInCustomerContextMode(location.pathname);
+  const currentCustomerId = extractCustomerIdFromPath(location.pathname);
+
+  // Filter navigation items based on user role and context
   const getFilteredNavigationItems = () => {
     if (!role) return [];
 
     const allowedItemIds = ROLE_NAVIGATION_ITEMS[role] || [];
     
-    // Get navigation items with device context if applicable
-    const navigationItems = getNavigationItemsWithDeviceContext(inDeviceContextMode ? currentDeviceId || undefined : undefined);
+    // Get navigation items with appropriate context
+    let navigationItems = [];
+    if (inDeviceContextMode && currentDeviceId) {
+      navigationItems = getNavigationItemsWithDeviceContext(currentDeviceId);
+    } else if (inCustomerContextMode && currentCustomerId) {
+      navigationItems = getNavigationItemsWithCustomerContext(currentCustomerId);
+    } else {
+      navigationItems = getNavigationItemsWithDeviceContext(undefined);
+    }
     
     // Create a deep copy of navigation items to avoid mutating the original array
     const navigationItemsCopy = navigationItems.map(item => ({
@@ -98,6 +112,14 @@ const SidebarComponent: React.FC<SidebarProps> = ({ open, onClose, variant = 'pe
               item.children = item.children.filter(child => allowedItemIds.includes(child.id));
             } else {
               // Hide children when not in device context mode
+              item.children = [];
+            }
+          } else if (item.id === 'customers') {
+            // Only show customer children when in customer context mode
+            if (inCustomerContextMode) {
+              item.children = item.children.filter(child => allowedItemIds.includes(child.id));
+            } else {
+              // Hide children when not in customer context mode
               item.children = [];
             }
           } else {
@@ -127,6 +149,10 @@ const SidebarComponent: React.FC<SidebarProps> = ({ open, onClose, variant = 'pe
     navigate('/devices');
   };
 
+  const handleExitCustomerContext = () => {
+    navigate('/customers');
+  };
+
   // Calculate effective drawer width
   const getEffectiveDrawerWidth = () => {
     return collapsed ? DRAWER_COLLAPSED_WIDTH : DRAWER_WIDTH;
@@ -139,6 +165,7 @@ const SidebarComponent: React.FC<SidebarProps> = ({ open, onClose, variant = 'pe
     const isActive = location.pathname === item.path;
     const hasChildren = item.children && item.children.length > 0;
     const isDevicesInContext = item.id === 'devices' && inDeviceContextMode;
+    const isCustomersInContext = item.id === 'customers' && inCustomerContextMode;
 
     return (
       <React.Fragment key={item.id}>
@@ -202,6 +229,27 @@ const SidebarComponent: React.FC<SidebarProps> = ({ open, onClose, variant = 'pe
                   },
                 }}
                 title={t('common.exitDeviceMode')}
+              >
+                <CloseIcon fontSize="small" />
+              </IconButton>
+            )}
+            {/* Show close button for customers item when in customer context mode */}
+            {isCustomersInContext && !collapsed && (
+              <IconButton
+                size="small"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  handleExitCustomerContext();
+                }}
+                sx={{
+                  color: 'rgba(255, 255, 255, 0.7)',
+                  ml: 1,
+                  '&:hover': {
+                    color: 'white',
+                    backgroundColor: 'rgba(255, 255, 255, 0.1)',
+                  },
+                }}
+                title={t('common.exitCustomerMode')}
               >
                 <CloseIcon fontSize="small" />
               </IconButton>

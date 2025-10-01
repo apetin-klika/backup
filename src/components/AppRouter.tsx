@@ -7,6 +7,7 @@ import { ErrorBoundary } from '../components/common/ErrorBoundary';
 import { HomePage } from '../pages/HomePage';
 import { TenantsPage } from '../pages/TenantsPage';
 import { CustomersPage } from '../pages/CustomersPage';
+import { CustomerAlarmsPage } from '../pages/CustomerAlarmsPage';
 import { DevicesPage } from '../pages/DevicesPage';
 import { DeviceCommandsPage } from '../pages/DeviceCommandsPage';
 import { DeviceAlarmsPage } from '../pages/DeviceAlarmsPage';
@@ -39,6 +40,14 @@ export const AppRouter: React.FC = () => {
                 element={
                   <RoleProtectedRoute allowedRoles={['TENANT_ADMIN']}>
                     <CustomersPage />
+                  </RoleProtectedRoute>
+                }
+              />
+              <Route
+                path="/customers/:customerId/alarms"
+                element={
+                  <RoleProtectedRoute allowedRoles={['TENANT_ADMIN']}>
+                    <CustomerAlarmsPage />
                   </RoleProtectedRoute>
                 }
               />

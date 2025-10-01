@@ -34,6 +34,9 @@ export const alarmsApi = baseApi.injectEndpoints({
         if (params.typeList && params.typeList.length > 0) {
           searchParams.append('typeList', params.typeList.join(','));
         }
+        if (params.customerIds && params.customerIds.length > 0) {
+          searchParams.append('customerIds', params.customerIds.join(','));
+        }
 
         return `/alarms?${searchParams.toString()}`;
       },

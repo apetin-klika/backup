@@ -19,6 +19,14 @@ export const NAVIGATION_ITEMS: NavigationItem[] = [
     label: 'common.customers',
     icon: 'Contacts',
     path: '/customers',
+    children: [
+      {
+        id: 'customerAlarms',
+        label: 'common.alarms',
+        icon: 'Alarm',
+        path: '/alarms',
+      },
+    ],
   },
   {
     id: 'users',
@@ -101,10 +109,48 @@ export const getNavigationItemsWithDeviceContext = (deviceId?: string): Navigati
   });
 };
 
+// Function to get navigation items with customer context
+export const getNavigationItemsWithCustomerContext = (customerId?: string): NavigationItem[] => {
+  return NAVIGATION_ITEMS.map(item => {
+    if (item.id === 'customers' && customerId && item.children) {
+      // In customer context mode, update children paths to include customerId
+      return {
+        ...item,
+        children: item.children.map(child => ({
+          ...child,
+          path: `/customers/${customerId}${child.path}`,
+        })),
+      };
+    }
+    return item;
+  });
+};
+
+// Function to get navigation items with context (device or customer)
+export const getNavigationItemsWithContext = (deviceId?: string, customerId?: string): NavigationItem[] => {
+  let items = NAVIGATION_ITEMS;
+  
+  if (deviceId) {
+    items = getNavigationItemsWithDeviceContext(deviceId);
+  }
+  
+  if (customerId) {
+    items = getNavigationItemsWithCustomerContext(customerId);
+  }
+  
+  return items;
+};
+
 // Function to extract device ID from current path
 export const extractDeviceIdFromPath = (pathname: string): string | null => {
   const deviceMatch = pathname.match(/^\/devices\/([^/]+)\/(commands|alarms|telemetry)$/);
   return deviceMatch ? deviceMatch[1] : null;
+};
+
+// Function to extract customer ID from current path
+export const extractCustomerIdFromPath = (pathname: string): string | null => {
+  const customerMatch = pathname.match(/^\/customers\/([^/]+)\/(alarms)$/);
+  return customerMatch ? customerMatch[1] : null;
 };
 
 // Function to check if we're in device context mode
@@ -112,10 +158,15 @@ export const isInDeviceContextMode = (pathname: string): boolean => {
   return /^\/devices\/[^/]+\/(commands|alarms|telemetry)$/.test(pathname);
 };
 
+// Function to check if we're in customer context mode
+export const isInCustomerContextMode = (pathname: string): boolean => {
+  return /^\/customers\/[^/]+\/(alarms)$/.test(pathname);
+};
+
 // Role-based navigation mapping
 export const ROLE_NAVIGATION_ITEMS: Record<UserRole, string[]> = {
   SYS_ADMIN: ['home', 'tenants', 'users', 'widgets', 'systemSettings'],
-  TENANT_ADMIN: ['home', 'customers', 'users', 'dashboards', 'devices', 'deviceProfiles', 'commands', 'alarms', 'telemetry', 'auditLogs'],
+  TENANT_ADMIN: ['home', 'customers', 'customerAlarms', 'users', 'dashboards', 'devices', 'deviceProfiles', 'commands', 'alarms', 'telemetry', 'auditLogs'],
   CUSTOMER_USER: ['home', 'dashboards', 'devices', 'commands', 'alarms', 'telemetry'],
 };
 
