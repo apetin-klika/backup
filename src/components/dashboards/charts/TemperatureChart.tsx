@@ -65,7 +65,13 @@ export const TemperatureChart: React.FC<SensorChartProps> = ({ data, isLoading }
         <CommonChartComponents />
         <Tooltip
           labelFormatter={(ts) => dayjs(ts).format('YYYY-MM-DD HH:mm:ss')}
-          formatter={(value: number) => `${value} °C`}
+          formatter={(value: number, name: string) => {
+            if (name === 'temperatureFahrenheit')
+              return [`${value.toFixed(2)}`, `${t('pages.dashboards.waterTemperature')} (°F)`];
+            if (name === 'temperatureCelcius')
+              return [`${value.toFixed(2)}`, `${t('pages.dashboards.waterTemperature')} (°C)`];
+            return [`${value.toFixed(2)}`, name];
+          }}
         />
         <Legend wrapperStyle={{ bottom: 10 }} onClick={handleLegendClick} formatter={renderColorfulLegendText} />
       </LineChart>

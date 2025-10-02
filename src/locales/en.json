@@ -483,6 +483,9 @@
       "imageFromDevice": "Image from Device",
       "temperature": "Temperature",
       "waterTemperature": "Water Temperature",
+      "rainfall": "Rainfall",
+      "intensity": "Intensity",
+      "tips": "Tips",
       "addDashboardForm": {
         "customerTitle": "Customer Title",
         "titleHelperText": "Dashboard title (required)",

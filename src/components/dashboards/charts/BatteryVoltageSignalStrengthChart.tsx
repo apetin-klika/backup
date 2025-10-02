@@ -45,13 +45,14 @@ export const BatteryVoltageSignalStrengthChart: React.FC<SensorChartProps> = ({ 
 
   return (
     <ChartContainer isLoading={isLoading} title={t('pages.dashboards.sensorData.batteryVoltageSignalStrength')}>
-      <LineChart data={batteryVoltageData} margin={{ bottom: 40 }}>
+      <LineChart data={batteryVoltageData} margin={{ bottom: 40, top: 5 }}>
         <CartesianGrid yAxisId="voltageAxis" />
         <CustomYAxis
           yAxisId="voltageAxis"
           label={{
             value: `${t('pages.dashboards.sensorData.batteryVoltage')} (Volts)`,
           }}
+          domain={[(dataMin) => Number((dataMin - 0.1).toFixed(1)), (dataMax) => Number((dataMax + 0.1).toFixed(1))]}
           hide={!activeLines.has('batteryVoltage')}
         />
         <Line
@@ -69,6 +70,8 @@ export const BatteryVoltageSignalStrengthChart: React.FC<SensorChartProps> = ({ 
           label={{
             value: `${t('pages.dashboards.sensorData.signalStrength')} (dB)`,
           }}
+          allowDecimals={false}
+          domain={[(dataMin) => dataMin - 1, (dataMax) => dataMax + 1]}
           orientation="right"
           hide={!activeLines.has('signalStrength')}
         />

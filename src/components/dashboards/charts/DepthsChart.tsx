@@ -19,7 +19,7 @@ export const DepthsChart: React.FC<SensorChartProps> = ({ data, isLoading }) => 
     const reducedData = [
       ...(data?.['depth1'] || []).map((d) => ({ ...d, type: 'depth1' })),
       ...(data?.['NAVD88D1'] || []).map((d) => ({ ...d, type: 'NAVD88D1' })),
-      ...[...(data?.['ffi1'] || []), ...(data?.['drInd'] || []), ...(data?.['depthInd'] || [])].map((d) => ({
+      ...(data?.['depthInd'] || []).map((d) => ({
         ...d,
         type: 'alert',
       })),
@@ -30,7 +30,7 @@ export const DepthsChart: React.FC<SensorChartProps> = ({ data, isLoading }) => 
           depthMm:
             curr.type === 'depth1' && curr.value ? parseFloat(curr.value) * 25.4 : acc.get(curr.ts)?.depthMm || null,
           msl: curr.type === 'NAVD88D1' && curr.value ? parseFloat(curr.value) / 12 : acc.get(curr.ts)?.msl || null,
-          anyAlert: curr.type === 'alert' ? 1 : acc.get(curr.ts)?.anyAlert || null,
+          anyAlert: curr.type === 'alert' && curr.value === '1' ? 1 : acc.get(curr.ts)?.anyAlert || null,
         });
       } else {
         acc.set(curr.ts, {
@@ -67,6 +67,7 @@ export const DepthsChart: React.FC<SensorChartProps> = ({ data, isLoading }) => 
             label={{
               value: `${t('pages.dashboards.sensorData.depthReading')} (in)`,
             }}
+            domain={[(dataMin) => dataMin - 1, (dataMax) => dataMax + 1]}
           />
         )}
         <Line
@@ -85,6 +86,7 @@ export const DepthsChart: React.FC<SensorChartProps> = ({ data, isLoading }) => 
             label={{
               value: `${t('pages.dashboards.sensorData.depth')} (mm)`,
             }}
+            domain={[(dataMin) => Math.floor(dataMin) - 1, (dataMax) => Math.ceil(dataMax) + 1]}
           />
         )}
         <Line

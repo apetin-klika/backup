@@ -15,6 +15,7 @@ import {
   type DeviceSnapshot,
 } from '../../components/devices/map/utils';
 import { devicesApi } from './devicesApi';
+import mockTimeseries from './mockTimeseries';
 
 export const telemetryApi = baseApi.injectEndpoints({
   endpoints: (builder) => ({
@@ -160,4 +161,26 @@ export const useGetDeviceSnapshot = (deviceId: string | undefined, keys?: string
     data: deviceSnapshot,
     isLoading: isLoading || isFetching,
   };
+};
+
+export const mockGetTimeseriesForDevice = ({
+  keys,
+  startTs,
+  endTs,
+}: {
+  keys?: string[];
+  startTs?: number;
+  endTs?: number;
+}) => {
+  const result: Record<string, { ts: number; value: string }[]> = {};
+
+  (keys || Object.keys(mockTimeseries)).forEach((key) => {
+    if (mockTimeseries[key as keyof typeof mockTimeseries]) {
+      result[key] = mockTimeseries[key as keyof typeof mockTimeseries].filter(
+        (point) => (!startTs || point.ts >= startTs) && (!endTs || point.ts <= endTs),
+      );
+    }
+  });
+
+  return result;
 };

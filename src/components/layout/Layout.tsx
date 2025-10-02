@@ -57,16 +57,16 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
   return (
     <Box sx={{ display: 'flex', minHeight: '100vh' }}>
       {/* Top Navigation Bar */}
-      <TopBar 
-        onMenuClick={handleDrawerToggle} 
+      <TopBar
+        onMenuClick={handleDrawerToggle}
         drawerOpen={drawerOpen && !isMobile}
         drawerCollapsed={drawerCollapsed && !isMobile}
       />
 
       {/* Sidebar Navigation */}
-      <Sidebar 
-        open={drawerOpen} 
-        onClose={handleDrawerClose} 
+      <Sidebar
+        open={drawerOpen}
+        onClose={handleDrawerClose}
         variant={isMobile ? 'temporary' : 'permanent'}
         collapsed={drawerCollapsed && !isMobile}
       />
@@ -88,7 +88,7 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
         <Toolbar />
 
         {/* Page Content */}
-        <Box sx={{ p: 3 }}>{children}</Box>
+        <Box sx={{ height: '100%', p: 3 }}>{children}</Box>
       </Box>
     </Box>
   );

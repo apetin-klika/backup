@@ -483,6 +483,9 @@
       "imageFromDevice": "Imagen desde el dispositivo",
       "temperature": "Temperatura",
       "waterTemperature": "Temperatura del Agua",
+      "rainfall": "Precipitación",
+      "intensity": "Intensidad",
+      "tips": "Consejos",
       "addDashboardForm": {
         "customerTitle": "Título del Cliente",
         "titleHelperText": "Título del tablero (requerido)",
