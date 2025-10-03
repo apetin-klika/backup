@@ -190,7 +190,8 @@ export const isInCustomerContextMode = (pathname: string): boolean => {
 export const ROLE_NAVIGATION_ITEMS: Record<UserRole, string[]> = {
   SYS_ADMIN: ['home', 'tenants', 'users', 'widgets', 'systemSettings'],
   TENANT_ADMIN: ['home', 'customers', 'customerAlarms', 'users', 'dashboards', 'devices', 'deviceProfiles', 'commands', 'alarms', 'telemetry', 'attributes', 'alertSettings', 'auditLogs'],
-  CUSTOMER_USER: ['home', 'dashboards', 'devices', 'commands', 'alarms', 'telemetry', 'attributes', 'alertSettings'],
+  CUSTOMER_MANAGER: ['home', 'dashboards', 'devices', 'commands', 'alarms', 'telemetry', 'attributes', 'alertSettings', 'users'],
+  CUSTOMER_USER: ['home', 'dashboards', 'devices', 'commands', 'alarms', 'telemetry', 'attributes'],
 };
 
 export const DRAWER_WIDTH = 280;

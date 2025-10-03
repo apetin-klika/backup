@@ -37,6 +37,8 @@ export const getRoleNameTranslated = (role: string, translator: TFunction) => {
       return translator('pages.users.roles.sysAdmin');
     case 'TENANT_ADMIN':
       return translator('pages.users.roles.tenantAdmin');
+    case 'CUSTOMER_MANAGER':
+      return translator('pages.users.roles.customerManager');
     case 'CUSTOMER_USER':
       return translator('pages.users.roles.customerUser');
     default:
@@ -61,6 +63,12 @@ export const getRoleStyle = (role: string | undefined) => {
       return {
         color: 'warning' as const,
         backgroundColor: 'warning.light',
+        variant: 'filled' as const,
+      };
+    case 'CUSTOMER_MANAGER':
+      return {
+        color: 'info' as const,
+        backgroundColor: 'info.light',
         variant: 'filled' as const,
       };
     case 'CUSTOMER_USER':

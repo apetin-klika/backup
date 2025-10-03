@@ -422,6 +422,7 @@
       "roles": {
         "sysAdmin": "System Admin",
         "tenantAdmin": "Tenant Admin",
+        "customerManager": "Customer Manager",
         "customerUser": "Customer User"
       },
       "languages": {
@@ -807,6 +808,7 @@
     "roles": {
       "SYS_ADMIN": "System Administrator",
       "TENANT_ADMIN": "Tenant Administrator",
+      "CUSTOMER_MANAGER": "Customer Manager",
       "CUSTOMER_ADMIN": "Customer Administrator",
       "CUSTOMER_USER": "User",
       "READONLY_USER": "Read-Only User",

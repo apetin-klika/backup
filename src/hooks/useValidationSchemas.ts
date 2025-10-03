@@ -123,7 +123,7 @@ export const useValidationSchemas = () => {
           return z.string().e164().safeParse(val).success;
         }, t('validation.phoneFormat')),
       // tenantId is set automatically based on the tenant of the TENANT_ADMIN creating the user
-      role: z.enum(['SYS_ADMIN', 'TENANT_ADMIN', 'CUSTOMER_USER'], {
+      role: z.enum(['SYS_ADMIN', 'TENANT_ADMIN', 'CUSTOMER_MANAGER', 'CUSTOMER_USER'], {
         message: t('validation.roleRequired'),
       }),
       firstName: requiredString(1, 255),
@@ -221,7 +221,7 @@ export type UserFormData = {
   email: string;
   customerId?: string;
   tenantId?: string;
-  role: 'SYS_ADMIN' | 'TENANT_ADMIN' | 'CUSTOMER_USER';
+  role: 'SYS_ADMIN' | 'TENANT_ADMIN' | 'CUSTOMER_MANAGER' | 'CUSTOMER_USER';
   firstName: string;
   lastName: string;
   phone?: string;

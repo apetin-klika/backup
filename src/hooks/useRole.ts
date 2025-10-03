@@ -90,6 +90,22 @@ export const useRole = (): RolePermissions => {
           customerId,
         };
 
+      case 'CUSTOMER_MANAGER':
+        return {
+          canAccessAllTenants: false,
+          canManageUsers: true, // Within their customer
+          canManageSystem: false,
+          canManageTenant: false,
+          canManageCustomers: false,
+          canViewTenantData: false,
+          canViewCustomerData: true, // Only their customer data
+          canManageOwnData: true,
+          isAuthenticated: true,
+          role,
+          tenantId,
+          customerId,
+        };
+
       case 'CUSTOMER_USER':
         return {
           canAccessAllTenants: false,
@@ -140,6 +156,7 @@ export const useRoleUtils = () => {
     // Convenience methods for common role checks
     isSysAdmin: () => permissions.role === 'SYS_ADMIN',
     isTenantAdmin: () => permissions.role === 'TENANT_ADMIN',
+    isCustomerManager: () => permissions.role === 'CUSTOMER_MANAGER',
     isCustomerUser: () => permissions.role === 'CUSTOMER_USER',
 
     // Permission-based checks

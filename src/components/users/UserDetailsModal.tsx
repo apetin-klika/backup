@@ -64,8 +64,8 @@ export const UserDetailsModal: React.FC<UserDetailsModalProps> = ({
     setEditModalOpen(false);
   };
 
-  // Determine if customer field should be shown (only for CUSTOMER_USER role)
-  const shouldShowCustomerField = user.role === 'CUSTOMER_USER';
+  // Determine if customer field should be shown (for CUSTOMER_USER and CUSTOMER_MANAGER roles)
+  const shouldShowCustomerField = user.role === 'CUSTOMER_USER' || user.role === 'CUSTOMER_MANAGER';
 
   const actions = canManageUsers && (
     <IconButton
@@ -110,7 +110,7 @@ export const UserDetailsModal: React.FC<UserDetailsModalProps> = ({
               variant="minimal"
             />
 
-            {user.role === 'CUSTOMER_USER' && (
+            {(user.role === 'CUSTOMER_USER' || user.role === 'CUSTOMER_MANAGER') && (
               <ReadOnlyField
                 label={t('pages.users.addUserForm.notificationChannels')}
                 value={getNotificationChannelsDisplay()}

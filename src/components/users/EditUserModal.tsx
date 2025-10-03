@@ -32,16 +32,16 @@ const EditUserModalComponent: React.FC<EditUserModalProps> = ({
   const { UserFormSchema } = useValidationSchemas();
   const [updateUser, { isLoading: isUpdating }] = useUpdateUserMutation();
 
-  const requireCustomer = currentUserRole === 'TENANT_ADMIN' && user.role === 'CUSTOMER_USER';
+  const requireCustomer = currentUserRole === 'TENANT_ADMIN' && (user.role === 'CUSTOMER_USER' || user.role === 'CUSTOMER_MANAGER');
 
   const validationSchema = useMemo(() => {
     let schema = UserFormSchema;
 
-    // For TENANT_ADMIN if he edits CUSTOMER_USER - customize the schema to require customerId
+    // For TENANT_ADMIN if he edits CUSTOMER_USER or CUSTOMER_MANAGER - customize the schema to require customerId
     if (requireCustomer) {
       schema = schema.refine(
         (data) => {
-          // Ensure customerId is provided when creating CUSTOMER_USER
+          // Ensure customerId is provided when editing CUSTOMER_USER or CUSTOMER_MANAGER
           return data.customerId && data.customerId.trim() !== '';
         },
         {
@@ -203,7 +203,7 @@ const EditUserModalComponent: React.FC<EditUserModalProps> = ({
           control={control}
           options={languageOptions}
         />
-        {user.role === 'CUSTOMER_USER' && (
+        {(user.role === 'CUSTOMER_USER' || user.role === 'CUSTOMER_MANAGER') && (
           <FormCheckboxGroupField
             name="notificationChannels"
             label={t('pages.users.addUserForm.notificationChannels')}
@@ -215,7 +215,17 @@ const EditUserModalComponent: React.FC<EditUserModalProps> = ({
       </FormSection>
 
       {requireCustomer && (
-        <FormSection title={t('pages.users.addUserForm.accountInformation')} columns={2}>
+        <FormSection title={t('pages.users.addUserForm.roleAndAssignment')} columns={2}>
+          <FormSelectField
+            name="role"
+            label={t('pages.users.addUserForm.role')}
+            control={control}
+            options={[
+              { value: 'CUSTOMER_MANAGER', label: t('pages.users.roles.customerManager') },
+              { value: 'CUSTOMER_USER', label: t('pages.users.roles.customerUser') },
+            ]}
+            required
+          />
           <FormSelectField
             name="customerId"
             label={t('pages.users.addUserForm.customerName')}

@@ -14,7 +14,7 @@ export interface ResetPasswordCredentials {
 }
 
 // User roles matching backend types
-export type UserRole = 'SYS_ADMIN' | 'TENANT_ADMIN' | 'CUSTOMER_USER';
+export type UserRole = 'SYS_ADMIN' | 'TENANT_ADMIN' | 'CUSTOMER_MANAGER' | 'CUSTOMER_USER';
 
 export interface AuthUser {
   id: string;

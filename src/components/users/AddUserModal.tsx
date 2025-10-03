@@ -38,7 +38,7 @@ const AddUserModalComponent: React.FC<AddUserModalProps> = ({
     if (currentUserRole === 'TENANT_ADMIN') {
       schema = schema.refine(
         (data) => {
-          // Ensure customerId is provided when creating CUSTOMER_USER
+          // Ensure customerId is provided when creating CUSTOMER_MANAGER or CUSTOMER_USER
           return data.customerId && data.customerId.trim() !== '';
         },
         {
@@ -70,7 +70,7 @@ const AddUserModalComponent: React.FC<AddUserModalProps> = ({
     email: '',
     customerId: '',
     tenantId: '',
-    role: currentUserRole === 'SYS_ADMIN' ? 'TENANT_ADMIN' : 'CUSTOMER_USER',
+    role: currentUserRole === 'SYS_ADMIN' ? 'TENANT_ADMIN' : 'CUSTOMER_MANAGER',
     firstName: '',
     lastName: '',
     phone: '',
@@ -95,8 +95,10 @@ const AddUserModalComponent: React.FC<AddUserModalProps> = ({
             showError(t('pages.users.addUserForm.customerRequired'));
             return;
           }
-          // Ensure role is CUSTOMER_USER for TENANT_ADMIN created users
-          data.role = 'CUSTOMER_USER';
+          // Ensure role is either CUSTOMER_MANAGER or CUSTOMER_USER for TENANT_ADMIN created users
+          if (data.role !== 'CUSTOMER_MANAGER' && data.role !== 'CUSTOMER_USER') {
+            data.role = 'CUSTOMER_MANAGER';
+          }
         }
 
         const requiredFields: (keyof UserFormData)[] = ['email', 'role', 'firstName', 'lastName', 'preferredLanguage'];
@@ -127,7 +129,7 @@ const AddUserModalComponent: React.FC<AddUserModalProps> = ({
     },
   });
 
-  // Determine if customer field should be shown (only for CUSTOMER_USER role)
+  // Determine if customer field should be shown (for CUSTOMER_MANAGER and CUSTOMER_USER roles when created by TENANT_ADMIN)
   // Since role is determined by current user, we can derive this directly
   const shouldShowCustomerField = currentUserRole === 'TENANT_ADMIN';
 
@@ -208,7 +210,17 @@ const AddUserModalComponent: React.FC<AddUserModalProps> = ({
       </FormSection>
 
       {shouldShowCustomerField && (
-        <FormSection title={t('pages.users.addUserForm.accountInformation')} columns={2}>
+        <FormSection title={t('pages.users.addUserForm.roleAndAssignment')} columns={2}>
+          <FormSelectField
+            name="role"
+            label={t('pages.users.addUserForm.role')}
+            control={control}
+            options={[
+              { value: 'CUSTOMER_MANAGER', label: t('pages.users.roles.customerManager') },
+              { value: 'CUSTOMER_USER', label: t('pages.users.roles.customerUser') },
+            ]}
+            required
+          />
           <FormSelectField
             name="customerId"
             label={t('pages.users.addUserForm.customerName')}
