@@ -37,7 +37,7 @@ export const DepthsChart: React.FC<SensorChartProps> = ({ data, isLoading }) => 
           depth1: curr.type === 'depth1' && curr.value ? parseFloat(curr.value) : null,
           depthMm: curr.type === 'depth1' && curr.value ? parseFloat(curr.value) * 25.4 : null,
           msl: curr.type === 'NAVD88D1' && curr.value ? parseFloat(curr.value) / 12 : null,
-          anyAlert: curr.type === 'alert' ? 1 : null,
+          anyAlert: curr.type === 'alert' && curr.value === '1' ? 1 : null,
         });
       }
       return acc;
@@ -67,7 +67,7 @@ export const DepthsChart: React.FC<SensorChartProps> = ({ data, isLoading }) => 
             label={{
               value: `${t('pages.dashboards.sensorData.depthReading')} (in)`,
             }}
-            domain={[(dataMin) => dataMin - 1, (dataMax) => dataMax + 1]}
+            domain={['auto', 'auto']}
           />
         )}
         <Line
@@ -86,7 +86,7 @@ export const DepthsChart: React.FC<SensorChartProps> = ({ data, isLoading }) => 
             label={{
               value: `${t('pages.dashboards.sensorData.depth')} (mm)`,
             }}
-            domain={[(dataMin) => Math.floor(dataMin) - 1, (dataMax) => Math.ceil(dataMax) + 1]}
+            domain={['auto', 'auto']}
           />
         )}
         <Line
@@ -105,6 +105,7 @@ export const DepthsChart: React.FC<SensorChartProps> = ({ data, isLoading }) => 
             value: `MSL ${t('pages.dashboards.sensorData.depth')} (ft)`,
           }}
           orientation="right"
+          domain={['auto', 'auto']}
           hide={!activeLines.has('msl')}
         />
         <Line
@@ -141,6 +142,7 @@ export const DepthsChart: React.FC<SensorChartProps> = ({ data, isLoading }) => 
         <Tooltip
           labelFormatter={(ts) => dayjs(ts).format('YYYY-MM-DD HH:mm:ss')}
           formatter={(value: number, name: string) => {
+            if (!value) return [];
             if (name === 'msl') return [`${value.toFixed(2)} ft`, `MSL ${t('pages.dashboards.sensorData.depth')}`];
             if (name === 'depthMm') return [`${value.toFixed(2)} mm`, t('pages.dashboards.sensorData.depth')];
             if (name === 'anyAlert')

@@ -57,9 +57,9 @@ export const RainfallIntensityChart: React.FC<SensorChartProps> = ({ data, isLoa
         <CustomYAxis
           yAxisId="rainfallAxis"
           label={{
-            value: `${t('pages.dashboards.rainfall')} (inches)`,
+            value: `${t('pages.dashboards.rainfall')} (in)`,
           }}
-          domain={[(dataMin) => Number((dataMin - 0.1).toFixed(1)), (dataMax) => Number((dataMax + 0.1).toFixed(1))]}
+          domain={['auto', 'auto']}
           hide={!activeLines.has('rainfall')}
         />
         <Line
@@ -77,7 +77,7 @@ export const RainfallIntensityChart: React.FC<SensorChartProps> = ({ data, isLoa
           label={{
             value: `${t('pages.dashboards.tips')}`,
           }}
-          domain={[(dataMin) => Number((dataMin - 0.1).toFixed(1)), (dataMax) => Number((dataMax + 0.1).toFixed(1))]}
+          domain={['auto', 'auto']}
           hide={!activeLines.has('tips')}
         />
         <Line
@@ -95,7 +95,7 @@ export const RainfallIntensityChart: React.FC<SensorChartProps> = ({ data, isLoa
           label={{
             value: `${t('pages.dashboards.intensity')} (in/hr)`,
           }}
-          domain={[(dataMin) => dataMin - 1, (dataMax) => dataMax + 1]}
+          domain={['auto', 'auto']}
           orientation="right"
           hide={!activeLines.has('intensity')}
         />
@@ -112,6 +112,7 @@ export const RainfallIntensityChart: React.FC<SensorChartProps> = ({ data, isLoa
         <Tooltip
           labelFormatter={(ts) => dayjs(ts).format('YYYY-MM-DD HH:mm:ss')}
           formatter={(value: number, name: string) => {
+            if (!value) return [];
             if (name === 'rainfall') return [`${value.toFixed(2)} inches`, t('pages.dashboards.rainfall')];
             if (name === 'intensity') return [`${value.toFixed(2)} in/hr`, t('pages.dashboards.intensity')];
             if (name === 'tips') return [`${value.toFixed(2)}`, t('pages.dashboards.tips')];

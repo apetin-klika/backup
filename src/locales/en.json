@@ -97,6 +97,8 @@
     "second": "second",
     "seconds": "seconds",
     "last": "Last",
+    "fullscreen": "Fullscreen",
+    "exitFullscreen": "Exit Fullscreen",
     "errors": {
       "validationFailed": "Validation failed"
     }

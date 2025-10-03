@@ -27,7 +27,7 @@ export const BarometricPressureChart: React.FC<SensorChartProps> = ({ data, isLo
           label={{
             value: `${t('pages.dashboards.sensorData.barometricPressure')} (mbar)`,
           }}
-          domain={[(dataMin) => dataMin - 1, (dataMax) => dataMax + 1]}
+          domain={['auto', 'auto']}
         />
         <Line type="monotone" dataKey="pressure" stroke="#fbcc14" strokeWidth={3} />
         <CommonChartComponents />

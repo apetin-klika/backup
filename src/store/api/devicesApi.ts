@@ -5,6 +5,13 @@ import { customersApi, type CustomerShortInfo } from './customersApi';
 import { deviceProfilesApi, type DeviceProfileInfo } from './deviceProfilesInfoApi';
 import { useAppSelector } from '../index';
 
+export type Days = 'Mon' | 'Tue' | 'Wed' | 'Thu' | 'Fri' | 'Sat' | 'Sun';
+
+export type DeviceImageSchedule = {
+  enabled: boolean;
+  schedule: Partial<Record<Days, string[]>>;
+} | null;
+
 // API response interfaces based on backend mappers
 interface MappedDevice {
   id: string;
@@ -17,6 +24,7 @@ interface MappedDevice {
   tenantId: string;
   type: string | null;
   createdTime: number; // timestamp in milliseconds
+  imageSchedule?: DeviceImageSchedule;
 }
 
 interface PageDataResponse {
@@ -88,6 +96,7 @@ function transformDevice(apiDevice: MappedDevice): Device {
       seconds: Math.floor(apiDevice.createdTime / 1000), // Using createdTime as updatedTime since API doesn't provide it
       nanoseconds: (apiDevice.createdTime % 1000) * 1000000,
     },
+    imageSchedule: apiDevice.imageSchedule,
   };
 }
 
@@ -262,6 +271,7 @@ export const {
   useLazyGetDevicesQuery,
   useGetDevicesForDropdownQuery,
   useGetDeviceByIdQuery,
+  useLazyGetDeviceByIdQuery,
   useSaveDeviceMutation,
   useUpdateDeviceMutation,
   useDeleteDeviceMutation,

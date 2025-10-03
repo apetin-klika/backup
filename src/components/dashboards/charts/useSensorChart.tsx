@@ -64,6 +64,15 @@ export const useSensorChart = ({ chartIds }: UseSensorChartProps) => {
         case 'barometricPressure':
           label = t('pages.dashboards.sensorData.barometricPressure');
           break;
+        case 'rainfall':
+          label = t('pages.dashboards.rainfall');
+          break;
+        case 'intensity':
+          label = t('pages.dashboards.intensity');
+          break;
+        case 'tips':
+          label = t('pages.dashboards.tips');
+          break;
         default:
           break;
       }

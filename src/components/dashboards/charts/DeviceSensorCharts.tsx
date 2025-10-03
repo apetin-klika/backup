@@ -25,6 +25,7 @@ import { useTranslation } from 'react-i18next';
 import './chart.css';
 import { DEFAULT_CHART_TIME_RANGE } from './constants';
 import { ChartPresetProvider } from './ChartPresetContext';
+import { RainfallIntensityChart } from './RainfallIntensityChart';
 
 const getDateRangePresets = (value: string) => {
   const [amount, unit] = value.split('_');
@@ -162,20 +163,7 @@ export const DeviceSensorCharts = ({ deviceId }: DeviceSensorChartsProps) => {
       deviceId,
       startTs: dateRange.start.valueOf(),
       endTs: dateRange.end.valueOf(),
-      keys: [
-        'h2oTemp',
-        'depth1',
-        'baro',
-        'battery',
-        'rssi',
-        'ffi1',
-        'drInd',
-        'depthInd',
-        'NAVD88D1',
-        'rainfall',
-        'intensity',
-        'tips',
-      ],
+      keys: ['h2oTemp', 'depth1', 'baro', 'battery', 'rssi', 'depthInd', 'NAVD88D1', 'rainfall', 'intensity', 'tips'],
     },
     { skip: !deviceId },
   );
@@ -212,6 +200,37 @@ export const DeviceSensorCharts = ({ deviceId }: DeviceSensorChartsProps) => {
       end: dayjs(dateRange.end),
     };
   }, [pendingCustomRange, dateRange]);
+
+  const chartConfigs = useMemo(
+    () => [
+      {
+        key: 'temperature',
+        component: <TemperatureChart data={timeseries} isLoading={loading} />,
+        label: t('pages.dashboards.temperature'),
+      },
+      {
+        key: 'barometric',
+        component: <BarometricPressureChart data={timeseries} isLoading={loading} />,
+        label: t('pages.dashboards.sensorData.barometricPressure'),
+      },
+      {
+        key: 'battery',
+        component: <BatteryVoltageSignalStrengthChart data={timeseries} isLoading={loading} />,
+        label: t('pages.dashboards.sensorData.batteryVoltageSignalStrength'),
+      },
+      {
+        key: 'depths',
+        component: <DepthsChart data={timeseries} isLoading={loading} />,
+        label: t('pages.dashboards.sensorData.depths'),
+      },
+      {
+        key: 'rainfall',
+        component: <RainfallIntensityChart data={timeseries} isLoading={loading} />,
+        label: t('pages.dashboards.rainfall'),
+      },
+    ],
+    [timeseries, loading, t],
+  );
 
   return (
     <>
@@ -328,26 +347,13 @@ export const DeviceSensorCharts = ({ deviceId }: DeviceSensorChartsProps) => {
       </Paper>
       <ChartPresetProvider selectedPreset={selectedPreset}>
         <Grid container spacing={2} sx={{ mb: 2 }}>
-          <Grid size={{ xs: 12, lg: 6 }}>
-            <Paper variant="outlined" sx={{ p: 2, height: '100%' }}>
-              <TemperatureChart data={timeseries} isLoading={loading} />
-            </Paper>
-          </Grid>
-          <Grid size={{ xs: 12, lg: 6 }}>
-            <Paper variant="outlined" sx={{ p: 2, height: '100%' }}>
-              <BarometricPressureChart data={timeseries} isLoading={loading} />
-            </Paper>
-          </Grid>
-          <Grid size={{ xs: 12, lg: 6 }}>
-            <Paper variant="outlined" sx={{ p: 2, height: '100%' }}>
-              <BatteryVoltageSignalStrengthChart data={timeseries} isLoading={loading} />
-            </Paper>
-          </Grid>
-          <Grid size={{ xs: 12, lg: 6 }}>
-            <Paper variant="outlined" sx={{ p: 2, height: '100%' }}>
-              <DepthsChart data={timeseries} isLoading={loading} />
-            </Paper>
-          </Grid>
+          {chartConfigs.map((chart) => (
+            <Grid key={chart.key} size={{ xs: 12, lg: 6 }}>
+              <Paper variant="outlined" sx={{ p: 2, height: '100%' }}>
+                {chart.component}
+              </Paper>
+            </Grid>
+          ))}
         </Grid>
       </ChartPresetProvider>
     </>

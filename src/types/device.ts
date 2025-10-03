@@ -1,3 +1,5 @@
+import type { DeviceImageSchedule } from '../store/api/devicesApi';
+
 export interface Timestamp {
   seconds: number;
   nanoseconds: number;
@@ -15,6 +17,7 @@ export interface Device {
   tenantId: string;
   type: string | null;
   updatedTime: Timestamp;
+  imageSchedule?: DeviceImageSchedule;
 }
 
 export interface DeviceProfile {

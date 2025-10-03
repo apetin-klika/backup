@@ -52,7 +52,7 @@ export const BatteryVoltageSignalStrengthChart: React.FC<SensorChartProps> = ({ 
           label={{
             value: `${t('pages.dashboards.sensorData.batteryVoltage')} (Volts)`,
           }}
-          domain={[(dataMin) => Number((dataMin - 0.1).toFixed(1)), (dataMax) => Number((dataMax + 0.1).toFixed(1))]}
+          domain={['auto', 'auto']}
           hide={!activeLines.has('batteryVoltage')}
         />
         <Line
@@ -71,7 +71,7 @@ export const BatteryVoltageSignalStrengthChart: React.FC<SensorChartProps> = ({ 
             value: `${t('pages.dashboards.sensorData.signalStrength')} (dB)`,
           }}
           allowDecimals={false}
-          domain={[(dataMin) => dataMin - 1, (dataMax) => dataMax + 1]}
+          domain={['auto', 'auto']}
           orientation="right"
           hide={!activeLines.has('signalStrength')}
         />
@@ -88,6 +88,8 @@ export const BatteryVoltageSignalStrengthChart: React.FC<SensorChartProps> = ({ 
         <Tooltip
           labelFormatter={(ts) => dayjs(ts).format('YYYY-MM-DD HH:mm:ss')}
           formatter={(value: number, name: string) => {
+            if (!value) return [];
+
             if (name === 'batteryVoltage')
               return [`${value.toFixed(2)} V`, t('pages.dashboards.sensorData.batteryVoltage')];
             if (name === 'signalStrength')

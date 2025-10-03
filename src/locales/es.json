@@ -97,6 +97,8 @@
     "days": "días",
     "last": "último",
     "invalidData": "Datos inválidos",
+    "fullscreen": "Pantalla Completa",
+    "exitFullscreen": "Salir de Pantalla Completa",
     "errors": {
       "validationFailed": "Error de validación"
     }

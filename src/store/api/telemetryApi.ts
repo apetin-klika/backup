@@ -90,7 +90,7 @@ export const telemetryApi = baseApi.injectEndpoints({
         if (_params.deviceId) {
           dispatch(
             devicesApi.endpoints.getDeviceById.initiate(_params.deviceId, {
-              forceRefetch: false,
+              forceRefetch: true,
               subscribe: false,
             }),
           );
@@ -129,7 +129,7 @@ export const {
 } = telemetryApi;
 
 export const useGetDeviceSnapshot = (deviceId: string | undefined, keys?: string[]) => {
-  const { data, isLoading, isFetching } = telemetryApi.useGetLatestTelemetryForDeviceQuery(
+  const { data, isLoading } = telemetryApi.useGetLatestTelemetryForDeviceQuery(
     {
       deviceId,
       keys,
@@ -137,6 +137,7 @@ export const useGetDeviceSnapshot = (deviceId: string | undefined, keys?: string
     {
       skip: !deviceId,
       refetchOnMountOrArgChange: true,
+      pollingInterval: 60000, // Poll every 60 seconds
     },
   );
 
@@ -151,7 +152,7 @@ export const useGetDeviceSnapshot = (deviceId: string | undefined, keys?: string
 
     return {
       id: deviceId,
-      name: deviceResult.data?.name || '',
+      name: deviceResult.data?.name,
       dataTimestamp: getDataTimestamp(data),
       ...getDeviceMetricsFromTimeseries(data),
     } as DeviceSnapshot;
@@ -159,7 +160,7 @@ export const useGetDeviceSnapshot = (deviceId: string | undefined, keys?: string
 
   return {
     data: deviceSnapshot,
-    isLoading: isLoading || isFetching,
+    isLoading,
   };
 };
 

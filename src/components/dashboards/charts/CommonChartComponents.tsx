@@ -35,7 +35,6 @@ export const CommonChartComponents = () => {
           offset: -20,
           ...chartLabelStyle,
         }}
-        scale="time"
         domain={['auto', 'auto']}
         tickLine={false}
         tick={{ fontSize: 12 }}

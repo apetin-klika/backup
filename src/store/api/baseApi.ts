@@ -49,7 +49,7 @@ const baseQueryWithRetry = retry(
 
     // Don't retry 403, 400 and 409 errors
     if (result.error?.status === 403 || result.error?.status === 400 || result.error?.status === 409) {
-      retry.fail(result.error, result.meta)
+      retry.fail(result.error, result.meta);
     }
 
     return result;
@@ -63,7 +63,19 @@ const baseQueryWithRetry = retry(
 export const baseApi = createApi({
   reducerPath: 'api',
   baseQuery: baseQueryWithRetry, // Use the retry wrapper
-  tagTypes: ['User', 'Profile', 'Device', 'Customer', 'DeviceProfile', 'Tenant', 'Dashboard', 'Telemetry', 'AuditLog', 'DeviceCommand', 'Alarm'],
+  tagTypes: [
+    'User',
+    'Profile',
+    'Device',
+    'Customer',
+    'DeviceProfile',
+    'Tenant',
+    'Dashboard',
+    'Telemetry',
+    'AuditLog',
+    'DeviceCommand',
+    'Alarm',
+  ],
   endpoints: () => ({}),
   keepUnusedDataFor: 300, // Keep data for 5 minutes
   refetchOnFocus: false, // Don't refetch on window focus to reduce unnecessary requests
