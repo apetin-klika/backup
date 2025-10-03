@@ -4,6 +4,7 @@ export { LanguageSwitcher } from './LanguageSwitcher';
 export { PageLoadingBar, LoadingSpinner } from './Loading';
 
 // Modal Components
+export { BaseModal } from './BaseModal';
 export { BaseDetailsModal } from './modals/BaseDetailsModal';
 
 // Field Components

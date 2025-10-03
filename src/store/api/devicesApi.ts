@@ -16,11 +16,14 @@ export type DeviceImageSchedule = {
 interface MappedDevice {
   id: string;
   additionalInfo: string | null;
+  alarmSettings: { enabled: boolean; usersList: string[] } | null;
   config?: Record<string, unknown>;
   customerId: string | null;
   deviceProfileId: string;
+  imageSchedule: { enabled: boolean; schedule: Record<string, string[]> } | null;
   label: string | null;
   name: string;
+  public: boolean;
   tenantId: string;
   type: string | null;
   createdTime: number; // timestamp in milliseconds
@@ -81,14 +84,17 @@ function transformDevice(apiDevice: MappedDevice): Device {
   return {
     id: apiDevice.id,
     additionalInfo: apiDevice.additionalInfo,
+    alarmSettings: apiDevice.alarmSettings,
     createdTime: {
       seconds: Math.floor(apiDevice.createdTime / 1000),
       nanoseconds: (apiDevice.createdTime % 1000) * 1000000,
     },
     customerId: apiDevice.customerId,
     deviceProfileId: apiDevice.deviceProfileId,
+    imageSchedule: apiDevice.imageSchedule,
     label: apiDevice.label,
     name: apiDevice.name,
+    public: apiDevice.public,
     searchText: null, // Not provided by API, will be null
     tenantId: apiDevice.tenantId,
     type: apiDevice.type,
@@ -103,8 +109,82 @@ function transformDevice(apiDevice: MappedDevice): Device {
 // Devices API endpoints
 export const devicesApi = baseApi.injectEndpoints({
   endpoints: (builder) => ({
-    // Get devices with pagination and filtering
+    // Get devices with pagination and filtering (without device profile hydration)
     getDevices: builder.query<
+      { devices: Device[]; totalElements: number; totalPages: number; hasNext: boolean },
+      GetDevicesParams
+    >({
+      query: (params = {}) => {
+        const searchParams = new URLSearchParams();
+
+        // Set default values
+        const page = params.page ?? 1;
+        const limit = params.limit ?? 10;
+
+        searchParams.append('page', page.toString());
+        searchParams.append('limit', limit.toString());
+
+        if (params.textSearch) {
+          searchParams.append('textSearch', params.textSearch);
+        }
+        if (params.type) {
+          searchParams.append('type', params.type);
+        }
+        if (params.deviceProfileId) {
+          searchParams.append('deviceProfileId', params.deviceProfileId);
+        }
+        if (params.customerId !== undefined) {
+          if (params.customerId === null) {
+            searchParams.append('customerIds', 'null');
+          } else {
+            searchParams.append('customerIds', params.customerId);
+          }
+        }
+        if (params.tenantId) {
+          searchParams.append('tenantId', params.tenantId);
+        }
+
+        return `/devices?${searchParams.toString()}`;
+      },
+      providesTags: ['Device'],
+      transformResponse: (response: PageDataResponse) => {
+        return {
+          devices: response.data.map(transformDevice),
+          totalElements: response.totalElements,
+          totalPages: response.totalPages,
+          hasNext: response.hasNext,
+        };
+      },
+      transformErrorResponse: (response: { status: number; data?: unknown }) => {
+        return response;
+      },
+      // Only trigger customer info lookups (no device profiles)
+      async onQueryStarted(_params, { dispatch, queryFulfilled }) {
+        try {
+          const { data } = await queryFulfilled;
+
+          // Extract unique customer IDs from the devices
+          const uniqueCustomerIds = new Set(
+            data.devices.map((device) => device.customerId).filter((id): id is string => id !== null),
+          );
+
+          // Trigger customer short info queries for each unique customer ID
+          uniqueCustomerIds.forEach((customerId) => {
+            dispatch(
+              customersApi.endpoints.getCustomerShortInfo.initiate(customerId, {
+                forceRefetch: false, // Use cache if available
+                subscribe: false, // Don't subscribe to prevent automatic retries
+              }),
+            );
+          });
+        } catch (error) {
+          // Query failed, no need to fetch customer data
+        }
+      },
+    }),
+
+    // Get devices with pagination and filtering (WITH device profile hydration)
+    getDevicesWithDeviceProfiles: builder.query<
       { devices: Device[]; totalElements: number; totalPages: number; hasNext: boolean },
       GetDevicesParams
     >({
@@ -233,6 +313,20 @@ export const devicesApi = baseApi.injectEndpoints({
       transformResponse: (response: MappedDevice) => transformDevice(response),
     }),
 
+    // Update device alert settings
+    updateDeviceAlertSettings: builder.mutation<
+      Device,
+      { deviceId: string; alarmSettings: { enabled: boolean; usersList: string[] } }
+    >({
+      query: ({ deviceId, alarmSettings }) => ({
+        url: `/device/${deviceId}`,
+        method: 'PUT',
+        body: { alarmSettings },
+      }),
+      invalidatesTags: ['Device'],
+      transformResponse: (response: MappedDevice) => transformDevice(response),
+    }),
+
     // Delete device
     deleteDevice: builder.mutation<void, string>({
       query: (deviceId) => ({
@@ -269,11 +363,14 @@ export const devicesApi = baseApi.injectEndpoints({
 export const {
   useGetDevicesQuery,
   useLazyGetDevicesQuery,
+  useGetDevicesWithDeviceProfilesQuery,
+  useLazyGetDevicesWithDeviceProfilesQuery,
   useGetDevicesForDropdownQuery,
   useGetDeviceByIdQuery,
   useLazyGetDeviceByIdQuery,
   useSaveDeviceMutation,
   useUpdateDeviceMutation,
+  useUpdateDeviceAlertSettingsMutation,
   useDeleteDeviceMutation,
   useAssignDeviceToCustomerMutation,
   useUnassignDeviceFromCustomerMutation,
@@ -287,7 +384,7 @@ export const useDevicesWithCustomers = (params?: {
   type?: string;
   customerId?: string | null;
 }) => {
-  const devicesResult = useGetDevicesQuery(params || {});
+  const devicesResult = useGetDevicesWithDeviceProfilesQuery(params || {});
   const { data: devicesData } = devicesResult;
 
   // Use selector to access the RTK Query state

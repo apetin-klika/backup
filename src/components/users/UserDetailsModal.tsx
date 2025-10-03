@@ -103,19 +103,21 @@ export const UserDetailsModal: React.FC<UserDetailsModalProps> = ({
             />
           </GridLayout>
 
-            <GridLayout spacing={2}>
+          <GridLayout spacing={2}>
             <ReadOnlyField
               label={t('modals.userDetails.preferredLanguage')}
               value={getLanguageName(user.preferredLanguage)}
               variant="minimal"
             />
 
-            <ReadOnlyField
-              label={t('pages.users.addUserForm.notificationChannels')}
-              value={getNotificationChannelsDisplay()}
-              variant="minimal"
-            />
-           </GridLayout>
+            {user.role === 'CUSTOMER_USER' && (
+              <ReadOnlyField
+                label={t('pages.users.addUserForm.notificationChannels')}
+                value={getNotificationChannelsDisplay()}
+                variant="minimal"
+              />
+            )}
+          </GridLayout>
         </FieldSection>
        
 

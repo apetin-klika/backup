@@ -23,6 +23,7 @@
     "edit": "Edit",
     "delete": "Delete",
     "save": "Save",
+    "saving": "Saving...",
     "reset": "Reset",
     "cancel": "Cancel",
     "close": "Close",
@@ -35,6 +36,8 @@
     "viewAlarms": "Alarms",
     "viewTelemetry": "Telemetry",
     "viewAttributes": "Attributes",
+    "viewAlertSettings": "Alert Settings",
+    "alertSettings": "Alert Settings",
     "submit": "Submit",
     "confirm": "Confirm",
     "back": "Back",
@@ -447,7 +450,8 @@
         "untitledCustomer": "Untitled Customer",
         "permissionDenied": "You don't have permission to create users",
         "createError": "Failed to create user. Please try again.",
-        "customerRequired": "Customer is required for Customer User role"
+        "customerRequired": "Customer is required for Customer User role",
+        "phoneRequiredForSms": "Phone number is required when SMS notifications are enabled"
       },
       "editUserForm": {
         "updateSuccess": "User {{name}} has been updated successfully",
@@ -754,6 +758,22 @@
       "clientScope": "Client Scope",
       "serverScope": "Server Scope",
       "sharedScope": "Shared Scope"
+    },
+    "alertSettings": {
+      "title": "Alert Settings",
+      "subtitle": "Manage device alert notifications and recipients",
+      "invalidDevice": "Invalid Device",
+      "searchDevices": "Search devices...",
+      "label": "Label",
+      "name": "Name",
+      "customer": "Customer",
+      "alarmEnabled": "Alarm Enabled",
+      "users": "Alert Recipients",
+      "loadError": "Failed to load alert settings",
+      "noDevicesFound": "No devices found",
+      "editNotImplemented": "Edit functionality is not yet implemented",
+      "saveSuccess": "Alert settings saved successfully",
+      "saveError": "Failed to save alert settings"
     }
   },
   "profile": {
@@ -1137,6 +1157,35 @@
       "customerId": "Customer ID",
       "tenantId": "Tenant ID",
       "additionalInfo": "Additional Information"
+    },
+    "alertSettingsDetails": {
+      "title": "Alert Settings Details",
+      "deviceInformation": "Device Information",
+      "deviceName": "Device Name",
+      "deviceLabel": "Device Label",
+      "alertSettings": "Alert Settings",
+      "alarmEnabled": "Alarm Enabled",
+      "alertRecipients": "Alert Recipients",
+      "noRecipients": "No recipients configured",
+      "metadata": "Metadata",
+      "deviceId": "Device ID"
+    },
+    "alertSettingsEdit": {
+      "title": "Edit Alert Settings",
+      "deviceInformation": "Device Information",
+      "enableAlarms": "Enable Alarms",
+      "alertRecipients": "Alert Recipients",
+      "selectedUsers": "Selected Users",
+      "removeAll": "Remove All",
+      "noUsersSelected": "No users selected. Add users to receive alert notifications.",
+      "availableUsers": "Available Users",
+      "addAll": "Add All",
+      "searchUsers": "Search users by name or email...",
+      "noUsersMatchSearch": "No users match your search",
+      "allUsersSelected": "All users have been added",
+      "saveError": "Failed to save alert settings",
+      "noCustomerWarning": "This device is not assigned to a customer. Please assign it to a customer before configuring alert recipients.",
+      "assignCustomerFirst": "Assign this device to a customer to select alert recipients."
     }
   },
   "validation": {

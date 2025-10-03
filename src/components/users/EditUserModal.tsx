@@ -35,10 +35,11 @@ const EditUserModalComponent: React.FC<EditUserModalProps> = ({
   const requireCustomer = currentUserRole === 'TENANT_ADMIN' && user.role === 'CUSTOMER_USER';
 
   const validationSchema = useMemo(() => {
+    let schema = UserFormSchema;
+
+    // For TENANT_ADMIN if he edits CUSTOMER_USER - customize the schema to require customerId
     if (requireCustomer) {
-      // For TENANT_ADMIN if he edits CUSTOMER_USER - customize the schema to require customerId
-      // IF TENANT_ADMIN edits TENANT_ADMIN - no special rules
-      return UserFormSchema.refine(
+      schema = schema.refine(
         (data) => {
           // Ensure customerId is provided when creating CUSTOMER_USER
           return data.customerId && data.customerId.trim() !== '';
@@ -49,8 +50,24 @@ const EditUserModalComponent: React.FC<EditUserModalProps> = ({
         },
       );
     }
-    return UserFormSchema;
-  }, [UserFormSchema, currentUserRole, t]);
+
+    // Make phone required if SMS notification channel is selected
+    schema = schema.refine(
+      (data) => {
+        const hasSms = data.notificationChannels?.includes('sms');
+        if (hasSms) {
+          return data.phone && data.phone.trim() !== '';
+        }
+        return true;
+      },
+      {
+        message: t('pages.users.addUserForm.phoneRequiredForSms'),
+        path: ['phone'],
+      }
+    );
+
+    return schema;
+  }, [UserFormSchema, currentUserRole, t, requireCustomer]);
 
   const defaultValues: UserFormData & { id: string } = {
     id: user.id,
@@ -186,13 +203,15 @@ const EditUserModalComponent: React.FC<EditUserModalProps> = ({
           control={control}
           options={languageOptions}
         />
-        <FormCheckboxGroupField
-          name="notificationChannels"
-          label={t('pages.users.addUserForm.notificationChannels')}
-          control={control}
-          options={notificationChannelOptions}
-          helperText={t('pages.users.addUserForm.notificationChannelsHelperText')}
-        />
+        {user.role === 'CUSTOMER_USER' && (
+          <FormCheckboxGroupField
+            name="notificationChannels"
+            label={t('pages.users.addUserForm.notificationChannels')}
+            control={control}
+            options={notificationChannelOptions}
+            helperText={t('pages.users.addUserForm.notificationChannelsHelperText')}
+          />
+        )}
       </FormSection>
 
       {requireCustomer && (

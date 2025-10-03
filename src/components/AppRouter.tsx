@@ -13,6 +13,7 @@ import { DeviceCommandsPage } from '../pages/DeviceCommandsPage';
 import { DeviceAlarmsPage } from '../pages/DeviceAlarmsPage';
 import { DeviceTelemetryPage } from '../pages/DeviceTelemetryPage';
 import { DeviceAttributesPage } from '../pages/DeviceAttributesPage';
+import { AlertSettingsPage } from '../pages/AlertSettingsPage';
 import { DeviceProfilesPage } from '../pages/DeviceProfilesPage';
 import { UsersPage } from '../pages/UsersPage';
 import { DashboardsPage } from '../pages/DashboardsPage';
@@ -97,6 +98,14 @@ export const AppRouter: React.FC = () => {
                 element={
                   <RoleProtectedRoute allowedRoles={['TENANT_ADMIN']}>
                     <DeviceProfilesPage />
+                  </RoleProtectedRoute>
+                }
+              />
+              <Route
+                path="/alert-settings"
+                element={
+                  <RoleProtectedRoute allowedRoles={['TENANT_ADMIN', 'CUSTOMER_USER']}>
+                    <AlertSettingsPage />
                   </RoleProtectedRoute>
                 }
               />

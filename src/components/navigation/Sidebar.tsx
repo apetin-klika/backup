@@ -26,6 +26,8 @@ import {
   Widgets as WidgetsIcon,
   Settings as SettingsIcon,
   Close as CloseIcon,
+  EditNotifications as EditNotificationsIcon,
+  Notifications as NotificationsIcon,
 } from '@mui/icons-material';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useLocation } from 'react-router-dom';
@@ -56,6 +58,8 @@ const iconComponents: Record<string, React.ComponentType> = {
   Analytics: AnalyticsIcon,
   Widgets: WidgetsIcon,
   Settings: SettingsIcon,
+  EditNotifications: EditNotificationsIcon,
+  Notifications: NotificationsIcon,
 };
 
 interface SidebarProps {

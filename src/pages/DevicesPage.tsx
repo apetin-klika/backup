@@ -7,7 +7,7 @@ import {
   VpnKey as CredentialsIcon,
   Delete as DeleteIcon,
   Terminal as TerminalIcon,
-  Alarm as AlarmIcon,
+  Notifications as NotificationsIcon,
   Analytics as AnalyticsIcon,
   Settings as SettingsIcon,
 } from '@mui/icons-material';
@@ -591,7 +591,7 @@ export const DevicesPage: React.FC = () => {
 
             // View Alarms
             <MenuItem key="alarms" onClick={handleShowAlarms}>
-              <AlarmIcon fontSize="small" sx={{ mr: 1 }} />
+              <NotificationsIcon fontSize="small" sx={{ mr: 1 }} />
               {t('common.viewAlarms')}
             </MenuItem>,
 

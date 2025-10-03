@@ -23,7 +23,7 @@ export const NAVIGATION_ITEMS: NavigationItem[] = [
       {
         id: 'customerAlarms',
         label: 'common.alarms',
-        icon: 'Alarm',
+        icon: 'Notifications',
         path: '/alarms',
       },
     ],
@@ -49,7 +49,7 @@ export const NAVIGATION_ITEMS: NavigationItem[] = [
       {
         id: 'alarms',
         label: 'common.alarms',
-        icon: 'Alarm',
+        icon: 'Notifications',
         path: '/alarm',
       },
       {
@@ -71,6 +71,12 @@ export const NAVIGATION_ITEMS: NavigationItem[] = [
     label: 'common.deviceProfiles',
     icon: 'DeviceHub',
     path: '/device-profiles',
+  },
+  {
+    id: 'alertSettings',
+    label: 'common.alertSettings',
+    icon: 'EditNotifications',
+    path: '/alert-settings',
   },
   {
     id: 'dashboards',
@@ -105,10 +111,21 @@ export const getNavigationItemsWithDeviceContext = (deviceId?: string): Navigati
       // In device context mode, update children paths to include deviceId
       return {
         ...item,
-        children: item.children.map(child => ({
-          ...child,
-          path: `/devices/${deviceId}${child.path === '/command' ? '/commands' : child.path === '/alarm' ? '/alarms' : child.path === '/telemetry' ? '/telemetry' : child.path === '/attributes' ? '/attributes' : child.path}`,
-        })),
+        children: item.children.map(child => {
+          // Map the base paths to their full device context paths
+          let fullPath = child.path;
+          if (child.path === '/command') {
+            fullPath = '/commands';
+          } else if (child.path === '/alarm') {
+            fullPath = '/alarms';
+          }
+          // All other paths (telemetry, attributes, alert-settings) stay as-is
+          
+          return {
+            ...child,
+            path: `/devices/${deviceId}${fullPath}`,
+          };
+        }),
       };
     }
     return item;
@@ -172,8 +189,8 @@ export const isInCustomerContextMode = (pathname: string): boolean => {
 // Role-based navigation mapping
 export const ROLE_NAVIGATION_ITEMS: Record<UserRole, string[]> = {
   SYS_ADMIN: ['home', 'tenants', 'users', 'widgets', 'systemSettings'],
-  TENANT_ADMIN: ['home', 'customers', 'customerAlarms', 'users', 'dashboards', 'devices', 'deviceProfiles', 'commands', 'alarms', 'telemetry', 'attributes', 'auditLogs'],
-  CUSTOMER_USER: ['home', 'dashboards', 'devices', 'commands', 'alarms', 'telemetry', 'attributes'],
+  TENANT_ADMIN: ['home', 'customers', 'customerAlarms', 'users', 'dashboards', 'devices', 'deviceProfiles', 'commands', 'alarms', 'telemetry', 'attributes', 'alertSettings', 'auditLogs'],
+  CUSTOMER_USER: ['home', 'dashboards', 'devices', 'commands', 'alarms', 'telemetry', 'attributes', 'alertSettings'],
 };
 
 export const DRAWER_WIDTH = 280;

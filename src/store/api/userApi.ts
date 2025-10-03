@@ -43,10 +43,7 @@ interface PageDataResponse {
 }
 
 // Simple user interface for dropdown lists
-interface UserDropdownItem {
-  id: string;
-  email: string;
-}
+type UserDropdownItem = Pick<User, 'id' | 'email' | 'firstName' | 'lastName' | 'role'>;
 
 // Transform API response to User interface
 const transformUser = (response: User): User => ({

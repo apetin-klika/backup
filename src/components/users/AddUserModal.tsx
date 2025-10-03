@@ -32,9 +32,11 @@ const AddUserModalComponent: React.FC<AddUserModalProps> = ({
 
   // Create custom validation schema based on current user role
   const validationSchema = useMemo(() => {
+    let schema = UserFormSchema;
+
+    // For TENANT_ADMIN, customize the schema to require customerId
     if (currentUserRole === 'TENANT_ADMIN') {
-      // For TENANT_ADMIN, customize the schema to require customerId
-      return UserFormSchema.refine(
+      schema = schema.refine(
         (data) => {
           // Ensure customerId is provided when creating CUSTOMER_USER
           return data.customerId && data.customerId.trim() !== '';
@@ -45,7 +47,23 @@ const AddUserModalComponent: React.FC<AddUserModalProps> = ({
         }
       );
     }
-    return UserFormSchema;
+
+    // Make phone required if SMS notification channel is selected
+    schema = schema.refine(
+      (data) => {
+        const hasSms = data.notificationChannels?.includes('sms');
+        if (hasSms) {
+          return data.phone && data.phone.trim() !== '';
+        }
+        return true;
+      },
+      {
+        message: t('pages.users.addUserForm.phoneRequiredForSms'),
+        path: ['phone'],
+      }
+    );
+
+    return schema;
   }, [UserFormSchema, currentUserRole, t]);
 
   const defaultValues: UserFormData = {
@@ -178,13 +196,15 @@ const AddUserModalComponent: React.FC<AddUserModalProps> = ({
           control={control}
           options={languageOptions}
         />
-        <FormCheckboxGroupField
-          name="notificationChannels"
-          label={t('pages.users.addUserForm.notificationChannels')}
-          control={control}
-          options={notificationChannelOptions}
-          helperText={t('pages.users.addUserForm.notificationChannelsHelperText')}
-        />
+        {currentUserRole === 'TENANT_ADMIN' && (
+          <FormCheckboxGroupField
+            name="notificationChannels"
+            label={t('pages.users.addUserForm.notificationChannels')}
+            control={control}
+            options={notificationChannelOptions}
+            helperText={t('pages.users.addUserForm.notificationChannelsHelperText')}
+          />
+        )}
       </FormSection>
 
       {shouldShowCustomerField && (

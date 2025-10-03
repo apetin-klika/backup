@@ -23,6 +23,7 @@
     "edit": "Editar",
     "delete": "Eliminar",
     "save": "Guardar",
+    "saving": "Guardando...",
     "reset": "Restablecer",
     "cancel": "Cancelar",
     "close": "Cerrar",
@@ -35,6 +36,8 @@
     "viewAlarms": "Alarmas",
     "viewTelemetry": "Telemetría",
     "viewAttributes": "Atributos",
+    "viewAlertSettings": "Configuración de Alertas",
+    "alertSettings": "Configuración de Alertas",
     "submit": "Enviar",
     "confirm": "Confirmar",
     "back": "Atrás",
@@ -447,7 +450,8 @@
         "untitledCustomer": "Cliente Sin Título",
         "permissionDenied": "No tiene permisos para crear usuarios",
         "createError": "Error al crear usuario. Por favor, inténtelo de nuevo.",
-        "customerRequired": "El cliente es requerido para el rol de Usuario de Cliente"
+        "customerRequired": "El cliente es requerido para el rol de Usuario de Cliente",
+        "phoneRequiredForSms": "El número de teléfono es requerido cuando las notificaciones por SMS están habilitadas"
       },
       "editUserForm": {
         "updateSuccess": "El usuario {{name}} ha sido actualizado exitosamente",
@@ -754,6 +758,22 @@
       "clientScope": "Alcance del Cliente",
       "serverScope": "Alcance del Servidor",
       "sharedScope": "Alcance Compartido"
+    },
+    "alertSettings": {
+      "title": "Configuración de Alertas",
+      "subtitle": "Administrar notificaciones de alertas y destinatarios",
+      "invalidDevice": "Dispositivo Inválido",
+      "searchDevices": "Buscar dispositivos...",
+      "label": "Etiqueta",
+      "name": "Nombre",
+      "customer": "Cliente",
+      "alarmEnabled": "Alarma Habilitada",
+      "users": "Destinatarios de Alertas",
+      "loadError": "Error al cargar configuración de alertas",
+      "noDevicesFound": "No se encontraron dispositivos",
+      "editNotImplemented": "La funcionalidad de edición aún no está implementada",
+      "saveSuccess": "Configuración de alertas guardada exitosamente",
+      "saveError": "Error al guardar configuración de alertas"
     }
   },
   "profile": {
@@ -1139,6 +1159,35 @@
       "customerId": "ID del Cliente",
       "tenantId": "ID del Inquilino",
       "additionalInfo": "Información Adicional"
+    },
+    "alertSettingsDetails": {
+      "title": "Detalles de Configuración de Alertas",
+      "deviceInformation": "Información del Dispositivo",
+      "deviceName": "Nombre del Dispositivo",
+      "deviceLabel": "Etiqueta del Dispositivo",
+      "alertSettings": "Configuración de Alertas",
+      "alarmEnabled": "Alarma Habilitada",
+      "alertRecipients": "Destinatarios de Alertas",
+      "noRecipients": "No hay destinatarios configurados",
+      "metadata": "Metadatos",
+      "deviceId": "ID del Dispositivo"
+    },
+    "alertSettingsEdit": {
+      "title": "Editar Configuración de Alertas",
+      "deviceInformation": "Información del Dispositivo",
+      "enableAlarms": "Habilitar Alarmas",
+      "alertRecipients": "Destinatarios de Alertas",
+      "selectedUsers": "Usuarios Seleccionados",
+      "removeAll": "Eliminar Todos",
+      "noUsersSelected": "No hay usuarios seleccionados. Agregue usuarios para recibir notificaciones de alertas.",
+      "availableUsers": "Usuarios Disponibles",
+      "addAll": "Agregar Todos",
+      "searchUsers": "Buscar usuarios por nombre o correo...",
+      "noUsersMatchSearch": "Ningún usuario coincide con su búsqueda",
+      "allUsersSelected": "Todos los usuarios han sido agregados",
+      "saveError": "Error al guardar configuración de alertas",
+      "noCustomerWarning": "Este dispositivo no está asignado a un cliente. Por favor asígnelo a un cliente antes de configurar los destinatarios de alertas.",
+      "assignCustomerFirst": "Asigne este dispositivo a un cliente para seleccionar destinatarios de alertas."
     }
   },
   "validation": {

@@ -86,6 +86,11 @@ export const EditProfileModal: React.FC<EditProfileModalProps> = ({ open, onClos
         }
         break;
       case 'phone':
+        // Check if SMS notification is enabled for this user
+        const hasSmsEnabled = user?.notificationChannels?.includes('sms');
+        if (hasSmsEnabled && !value.trim()) {
+          return t('pages.users.addUserForm.phoneRequiredForSms');
+        }
         if (value && value.length > 255) {
           return t('validation.maxLength', { max: 255 });
         }
@@ -256,6 +261,7 @@ export const EditProfileModal: React.FC<EditProfileModalProps> = ({ open, onClos
             error={!!errors.phone}
             helperText={errors.phone || t('profile.edit.phoneOptional')}
             fullWidth
+            required={user?.notificationChannels?.includes('sms')}
             variant="outlined"
             inputProps={{ maxLength: 255 }}
             placeholder="+1 (555) 123-4567"
