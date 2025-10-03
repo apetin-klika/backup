@@ -1,7 +1,7 @@
 import React, { memo, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { BaseModal } from '../common/BaseModal';
-import { FormTextField, FormSelectField, FormSection } from '../common/FormField';
+import { FormTextField, FormSelectField, FormSection, FormCheckboxGroupField } from '../common/FormField';
 import { useEntityForm } from '../../hooks/useEntityForm';
 import { useNotification } from '../../hooks/useNotification';
 import { useCreateUserMutation } from '../../store/api';
@@ -57,6 +57,7 @@ const AddUserModalComponent: React.FC<AddUserModalProps> = ({
     lastName: '',
     phone: '',
     preferredLanguage: 'en',
+    notificationChannels: [],
   };
 
   const {
@@ -129,6 +130,12 @@ const AddUserModalComponent: React.FC<AddUserModalProps> = ({
     { value: 'es', label: t('pages.users.languages.spanish') },
   ];
 
+  // Notification channel options
+  const notificationChannelOptions = [
+    { value: 'email', label: t('pages.users.notificationChannels.email') },
+    { value: 'sms', label: t('pages.users.notificationChannels.sms') },
+  ];
+
   return (
     <BaseModal
       open={open}
@@ -170,6 +177,13 @@ const AddUserModalComponent: React.FC<AddUserModalProps> = ({
           label={t('pages.users.addUserForm.preferredLanguage')}
           control={control}
           options={languageOptions}
+        />
+        <FormCheckboxGroupField
+          name="notificationChannels"
+          label={t('pages.users.addUserForm.notificationChannels')}
+          control={control}
+          options={notificationChannelOptions}
+          helperText={t('pages.users.addUserForm.notificationChannelsHelperText')}
         />
       </FormSection>
 

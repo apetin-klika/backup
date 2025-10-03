@@ -10,6 +10,7 @@
     "commands": "Registro de comandos",
     "alarms": "Alarmas",
     "telemetry": "Telemetría",
+    "attributes": "Atributos",
     "dashboards": "Tableros",
     "widgets": "Widgets",
     "systemSettings": "Configuración del Sistema",
@@ -33,6 +34,7 @@
     "viewCommands": "Comandos",
     "viewAlarms": "Alarmas",
     "viewTelemetry": "Telemetría",
+    "viewAttributes": "Atributos",
     "submit": "Enviar",
     "confirm": "Confirmar",
     "back": "Atrás",
@@ -423,6 +425,10 @@
         "english": "Inglés",
         "spanish": "Español"
       },
+      "notificationChannels": {
+        "email": "Correo Electrónico",
+        "sms": "SMS"
+      },
       "addUserForm": {
         "personalInformation": "Información Personal",
         "basicInformation": "Información Básica",
@@ -436,6 +442,8 @@
         "customer": "Cliente",
         "customerName": "Nombre del Cliente",
         "preferredLanguage": "Idioma Preferido",
+        "notificationChannels": "Canales de Notificación",
+        "notificationChannelsHelperText": "Seleccione cómo desea recibir notificaciones",
         "untitledCustomer": "Cliente Sin Título",
         "permissionDenied": "No tiene permisos para crear usuarios",
         "createError": "Error al crear usuario. Por favor, inténtelo de nuevo.",
@@ -729,6 +737,23 @@
       "noTelemetryFound": "No se encontraron datos de telemetría",
       "telemetryKeys": "claves de telemetría",
       "searchPlaceholder": "Buscar claves de telemetría..."
+    },
+    "deviceAttributes": {
+      "title": "Atributos del Dispositivo",
+      "subtitle": "Ver atributos para este dispositivo",
+      "timestamp": "Última Actualización",
+      "key": "Clave",
+      "value": "Valor",
+      "attributeKeys": "claves de atributos",
+      "searchPlaceholder": "Buscar claves de atributos...",
+      "loadError": "Error al cargar atributos",
+      "noAttributesFound": "No hay atributos disponibles",
+      "invalidDevice": "ID de dispositivo inválido",
+      "scope": "Alcance",
+      "allScopes": "Todos los Alcances",
+      "clientScope": "Alcance del Cliente",
+      "serverScope": "Alcance del Servidor",
+      "sharedScope": "Alcance Compartido"
     }
   },
   "profile": {

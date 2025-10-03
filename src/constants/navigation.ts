@@ -58,6 +58,12 @@ export const NAVIGATION_ITEMS: NavigationItem[] = [
         icon: 'Analytics',
         path: '/telemetry',
       },
+      {
+        id: 'attributes',
+        label: 'common.attributes',
+        icon: 'Settings',
+        path: '/attributes',
+      },
     ],
   },
   {
@@ -101,7 +107,7 @@ export const getNavigationItemsWithDeviceContext = (deviceId?: string): Navigati
         ...item,
         children: item.children.map(child => ({
           ...child,
-          path: `/devices/${deviceId}${child.path === '/command' ? '/commands' : child.path === '/alarm' ? '/alarms' : child.path === '/telemetry' ? '/telemetry' : child.path}`,
+          path: `/devices/${deviceId}${child.path === '/command' ? '/commands' : child.path === '/alarm' ? '/alarms' : child.path === '/telemetry' ? '/telemetry' : child.path === '/attributes' ? '/attributes' : child.path}`,
         })),
       };
     }
@@ -143,7 +149,7 @@ export const getNavigationItemsWithContext = (deviceId?: string, customerId?: st
 
 // Function to extract device ID from current path
 export const extractDeviceIdFromPath = (pathname: string): string | null => {
-  const deviceMatch = pathname.match(/^\/devices\/([^/]+)\/(commands|alarms|telemetry)$/);
+  const deviceMatch = pathname.match(/^\/devices\/([^/]+)\/(commands|alarms|telemetry|attributes)$/);
   return deviceMatch ? deviceMatch[1] : null;
 };
 
@@ -155,7 +161,7 @@ export const extractCustomerIdFromPath = (pathname: string): string | null => {
 
 // Function to check if we're in device context mode
 export const isInDeviceContextMode = (pathname: string): boolean => {
-  return /^\/devices\/[^/]+\/(commands|alarms|telemetry)$/.test(pathname);
+  return /^\/devices\/[^/]+\/(commands|alarms|telemetry|attributes)$/.test(pathname);
 };
 
 // Function to check if we're in customer context mode
@@ -166,8 +172,8 @@ export const isInCustomerContextMode = (pathname: string): boolean => {
 // Role-based navigation mapping
 export const ROLE_NAVIGATION_ITEMS: Record<UserRole, string[]> = {
   SYS_ADMIN: ['home', 'tenants', 'users', 'widgets', 'systemSettings'],
-  TENANT_ADMIN: ['home', 'customers', 'customerAlarms', 'users', 'dashboards', 'devices', 'deviceProfiles', 'commands', 'alarms', 'telemetry', 'auditLogs'],
-  CUSTOMER_USER: ['home', 'dashboards', 'devices', 'commands', 'alarms', 'telemetry'],
+  TENANT_ADMIN: ['home', 'customers', 'customerAlarms', 'users', 'dashboards', 'devices', 'deviceProfiles', 'commands', 'alarms', 'telemetry', 'attributes', 'auditLogs'],
+  CUSTOMER_USER: ['home', 'dashboards', 'devices', 'commands', 'alarms', 'telemetry', 'attributes'],
 };
 
 export const DRAWER_WIDTH = 280;

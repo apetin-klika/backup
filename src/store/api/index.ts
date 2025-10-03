@@ -79,6 +79,7 @@ export {
   useGetLatestTelemetryForDevicesQuery,
   useLazyGetLatestTelemetryForDevicesQuery,
   useGetLatestTelemetryForDeviceQuery,
+  useGetAttributesForDeviceQuery,
   useGetDeviceSnapshot,
 } from './telemetryApi';
 export {
