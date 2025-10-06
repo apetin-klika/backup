@@ -12,6 +12,7 @@ import type { DeviceCommand } from '../../../types/deviceCommand';
 import type { Alarm } from '../../../types/alarm';
 import type { DeviceSnapshot } from '../../devices/map/utils';
 import { getUnitTime } from '../../dashboards/utils';
+import { JsonCell } from '../JsonCell';
 
 /**
  * Utility functions for rendering table cells for different entity types
@@ -320,7 +321,8 @@ export const createDeviceLatestTelemetryCellRenderer = (
           </Box>
         );
       case 'value':
-        return item.value || '—';
+        // Let JsonCell handle all value types and JSON detection
+        return <JsonCell value={item.value} />;
       default:
         return String(item[column.id] || '—');
     }
@@ -345,17 +347,12 @@ export const createDeviceAttributesCellRenderer = (
           </Box>
         );
       case 'value':
-        // Handle different value types
-        if (item.value === null || item.value === undefined) {
-          return '—';
-        }
+        // Handle boolean values specially
         if (typeof item.value === 'boolean') {
           return item.value ? t('common.yes') : t('common.no');
         }
-        if (typeof item.value === 'object') {
-          return JSON.stringify(item.value);
-        }
-        return String(item.value);
+        // Let JsonCell handle all other value types and JSON detection
+        return <JsonCell value={item.value} />;
       default:
         return String(item[column.id] || '—');
     }

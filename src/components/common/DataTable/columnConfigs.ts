@@ -410,7 +410,7 @@ export const deviceCommandColumns: ColumnDefinition<DeviceCommand>[] = [
 // Device Latest Telemetry Table Row Interface
 export interface TelemetryTableRow {
   key: string;
-  value: string | null;
+  value: string | number | boolean | object | null;
   timestamp: number;
   formattedTimestamp: string;
 }
@@ -418,7 +418,7 @@ export interface TelemetryTableRow {
 // Device Attributes Table Row Interface
 export interface AttributeTableRow {
   key: string;
-  value: string | null;
+  value: string | number | boolean | object | null;
   timestamp: number;
   formattedTimestamp: string;
 }

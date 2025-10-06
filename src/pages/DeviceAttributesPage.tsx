@@ -28,7 +28,7 @@ import type { AttributeScope, DeviceAttribute } from '../types/telemetry';
 // Transform DeviceAttribute to a more table-friendly format
 interface AttributeTableRowImpl extends AttributeTableRow {
   key: string;
-  value: string | null;
+  value: string | number | boolean | object | null;
   timestamp: number;
   formattedTimestamp: string;
 }
@@ -87,7 +87,8 @@ export const DeviceAttributesPage: React.FC = () => {
     
     return attributesData.map((item: DeviceAttribute): AttributeTableRowImpl => ({
       key: item.key,
-      value: item.value !== null && item.value !== undefined ? String(item.value) : null,
+      // Preserve the original value type - let the cell renderer handle formatting
+      value: item.value,
       timestamp: item.lastUpdateTs,
       formattedTimestamp: new Date(item.lastUpdateTs).toLocaleString(),
     }));
