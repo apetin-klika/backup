@@ -144,6 +144,36 @@ export const telemetryApi = baseApi.injectEndpoints({
           );
         }
       },
+      providesTags: (_result, _error, arg) => [
+        { type: 'DeviceAttributes', id: `${arg.deviceId}-${arg.scope || 'all'}` },
+      ],
+    }),
+    saveDeviceAttributes: builder.mutation<
+      { attributes: DeviceAttribute[] },
+      { deviceId: string; scope: 'SERVER_SCOPE' | 'SHARED_SCOPE'; attributes: Record<string, any> }
+    >({
+      query: ({ deviceId, scope, attributes }) => ({
+        url: `/plugins/telemetry/${deviceId}/${scope}`,
+        method: 'POST',
+        body: { attributes },
+      }),
+      invalidatesTags: (_result, _error, arg) => [
+        { type: 'DeviceAttributes', id: `${arg.deviceId}-${arg.scope}` },
+        { type: 'DeviceAttributes', id: `${arg.deviceId}-all` },
+      ],
+    }),
+    deleteDeviceAttributes: builder.mutation<
+      void,
+      { deviceId: string; scope: 'SERVER_SCOPE' | 'SHARED_SCOPE'; keys: string[] }
+    >({
+      query: ({ deviceId, scope, keys }) => ({
+        url: `/plugins/telemetry/${deviceId}/${scope}?keys=${keys.join(',')}`,
+        method: 'DELETE',
+      }),
+      invalidatesTags: (_result, _error, arg) => [
+        { type: 'DeviceAttributes', id: `${arg.deviceId}-${arg.scope}` },
+        { type: 'DeviceAttributes', id: `${arg.deviceId}-all` },
+      ],
     }),
   }),
 });
@@ -154,6 +184,8 @@ export const {
   useGetLatestTelemetryForDeviceQuery,
   useGetTimeseriesForDeviceQuery,
   useGetAttributesForDeviceQuery,
+  useSaveDeviceAttributesMutation,
+  useDeleteDeviceAttributesMutation,
 } = telemetryApi;
 
 export const useGetDeviceSnapshot = (deviceId: string | undefined, keys?: string[]) => {

@@ -92,7 +92,13 @@ export function DataTableHead<T = any>({
         
         {/* Actions column */}
         {showActions && (
-          <TableCell align="right">
+          <TableCell 
+            align="right"
+            sx={{ 
+              width: '1%',
+              whiteSpace: 'nowrap',
+            }}
+          >
             {defaultActionsLabel}
           </TableCell>
         )}

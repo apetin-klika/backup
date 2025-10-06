@@ -85,6 +85,8 @@ export {
   useGetLatestTelemetryForDeviceQuery,
   useGetAttributesForDeviceQuery,
   useGetDeviceSnapshot,
+  useSaveDeviceAttributesMutation,
+  useDeleteDeviceAttributesMutation,
 } from './telemetryApi';
 export {
   alarmsApi,

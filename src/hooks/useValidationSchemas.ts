@@ -166,6 +166,21 @@ export const useValidationSchemas = () => {
       deviceProfileId: z.string().min(1, t('validation.deviceProfileRequired')),
     });
 
+    // Device Attribute validation schema based on backend SaveAttributesSchema
+    // The backend accepts: boolean, string, number, or object with boolean/string/number values
+    const attributeValueSchema = z.union([
+      z.boolean(),
+      z.string(),
+      z.number(),
+      z.record(z.string(), z.union([z.boolean(), z.string(), z.number()])),
+    ]);
+
+    const AttributeFormSchema = z.object({
+      key: z.string().min(1, t('pages.deviceAttributes.validation.keyRequired')).trim(),
+      value: z.string().min(1, t('pages.deviceAttributes.validation.valueRequired')),
+      scope: z.enum(['SERVER_SCOPE', 'SHARED_SCOPE']),
+    });
+
     return {
       DeviceFormSchema,
       CustomerFormSchema,
@@ -173,6 +188,8 @@ export const useValidationSchemas = () => {
       UserFormSchema,
       DeviceProfileFormSchema,
       DashboardFormSchema,
+      AttributeFormSchema,
+      attributeValueSchema,
     };
   }, [t]);
 };
@@ -234,4 +251,10 @@ export type DeviceProfileFormData = {
   description?: string;
   isDefault?: boolean;
   profileData?: string;
+};
+
+export type AttributeFormData = {
+  key: string;
+  value: string;
+  scope: 'SERVER_SCOPE' | 'SHARED_SCOPE';
 };
