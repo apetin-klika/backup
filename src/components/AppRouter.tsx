@@ -104,7 +104,7 @@ export const AppRouter: React.FC = () => {
               <Route
                 path="/alert-settings"
                 element={
-                  <RoleProtectedRoute allowedRoles={['TENANT_ADMIN', 'CUSTOMER_MANAGER', 'CUSTOMER_USER']}>
+                  <RoleProtectedRoute allowedRoles={['TENANT_ADMIN', 'CUSTOMER_MANAGER']}>
                     <AlertSettingsPage />
                   </RoleProtectedRoute>
                 }
