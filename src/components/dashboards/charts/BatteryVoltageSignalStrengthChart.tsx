@@ -1,11 +1,12 @@
 import React, { useMemo } from 'react';
-import { LineChart, Line, Tooltip, CartesianGrid, Legend } from 'recharts';
+import { LineChart, Tooltip, CartesianGrid, Legend } from 'recharts';
 import dayjs from 'dayjs';
 import { useTranslation } from 'react-i18next';
 import { useSensorChart, type SensorChartProps } from './useSensorChart';
-import { CommonChartComponents } from './CommonChartComponents';
-import { ChartContainer } from './ChartContainer';
-import { CustomYAxis } from './CustomYAxis';
+import { CommonChartComponents } from './components/CommonChartComponents';
+import { ChartContainer } from './components/ChartContainer';
+import { CustomYAxis } from './components/CustomYAxis';
+import { CustomLine } from './components/CustomLine';
 
 export const BatteryVoltageSignalStrengthChart: React.FC<SensorChartProps> = ({ data, isLoading }) => {
   const { t } = useTranslation();
@@ -46,47 +47,44 @@ export const BatteryVoltageSignalStrengthChart: React.FC<SensorChartProps> = ({ 
   return (
     <ChartContainer isLoading={isLoading} title={t('pages.dashboards.sensorData.batteryVoltageSignalStrength')}>
       <LineChart data={batteryVoltageData} margin={{ bottom: 40, top: 5 }}>
-        <CartesianGrid yAxisId="voltageAxis" />
+        <CartesianGrid yAxisId="voltageAxis" xAxisId="timestamp" />
         <CustomYAxis
           yAxisId="voltageAxis"
           label={{
             value: `${t('pages.dashboards.sensorData.batteryVoltage')} (Volts)`,
           }}
-          domain={['auto', 'auto']}
           hide={!activeLines.has('batteryVoltage')}
         />
-        <Line
+        <CustomLine
           yAxisId="voltageAxis"
-          type="monotone"
           dataKey="batteryVoltage"
           stroke="#1f496a"
-          strokeWidth={3}
           hide={!activeLines.has('batteryVoltage')}
         />
 
-        <CartesianGrid yAxisId="signalAxis" />
+        <CartesianGrid yAxisId="signalAxis" xAxisId="timestamp" />
         <CustomYAxis
           yAxisId="signalAxis"
           label={{
             value: `${t('pages.dashboards.sensorData.signalStrength')} (dB)`,
           }}
           allowDecimals={false}
-          domain={['auto', 'auto']}
           orientation="right"
           hide={!activeLines.has('signalStrength')}
         />
-        <Line
+        <CustomLine
           yAxisId="signalAxis"
-          type="monotone"
           dataKey="signalStrength"
           stroke="#b2b3b2"
-          strokeWidth={3}
           hide={!activeLines.has('signalStrength')}
         />
 
         <CommonChartComponents />
         <Tooltip
-          labelFormatter={(ts) => dayjs(ts).format('YYYY-MM-DD HH:mm:ss')}
+          labelFormatter={(label, payload) => {
+            const ts = payload[0]?.payload?.timestamp;
+            return dayjs(ts).format('YYYY-MM-DD HH:mm:ss');
+          }}
           formatter={(value: number, name: string) => {
             if (!value) return [];
 

@@ -1,11 +1,12 @@
 import React, { useMemo } from 'react';
-import { LineChart, Line, Tooltip, CartesianGrid, Legend } from 'recharts';
+import { LineChart, Tooltip, CartesianGrid, Legend } from 'recharts';
 import dayjs from 'dayjs';
 import { useTranslation } from 'react-i18next';
 import { useSensorChart, type SensorChartProps } from './useSensorChart';
-import { CommonChartComponents } from './CommonChartComponents';
-import { ChartContainer } from './ChartContainer';
-import { CustomYAxis } from './CustomYAxis';
+import { CommonChartComponents } from './components/CommonChartComponents';
+import { ChartContainer } from './components/ChartContainer';
+import { CustomYAxis } from './components/CustomYAxis';
+import { CustomLine } from './components/CustomLine';
 
 export const RainfallIntensityChart: React.FC<SensorChartProps> = ({ data, isLoading }) => {
   const { t } = useTranslation();
@@ -53,64 +54,43 @@ export const RainfallIntensityChart: React.FC<SensorChartProps> = ({ data, isLoa
       title={`${t('pages.dashboards.rainfall')}, ${t('pages.dashboards.intensity')}`}
     >
       <LineChart data={rainfallIntensityData} margin={{ bottom: 40, top: 5 }}>
-        <CartesianGrid yAxisId="rainfallAxis" />
+        <CartesianGrid yAxisId="rainfallAxis" xAxisId="timestamp" />
         <CustomYAxis
           yAxisId="rainfallAxis"
           label={{
             value: `${t('pages.dashboards.rainfall')} (in)`,
           }}
-          domain={['auto', 'auto']}
           hide={!activeLines.has('rainfall')}
         />
-        <Line
-          yAxisId="rainfallAxis"
-          type="monotone"
-          dataKey="rainfall"
-          stroke="#af4b87"
-          strokeWidth={3}
-          hide={!activeLines.has('rainfall')}
-        />
+        <CustomLine yAxisId="rainfallAxis" dataKey="rainfall" stroke="#af4b87" hide={!activeLines.has('rainfall')} />
 
-        <CartesianGrid yAxisId="tipsAxis" />
+        <CartesianGrid yAxisId="tipsAxis" xAxisId="timestamp" />
         <CustomYAxis
           yAxisId="tipsAxis"
           label={{
             value: `${t('pages.dashboards.tips')}`,
           }}
-          domain={['auto', 'auto']}
           hide={!activeLines.has('tips')}
         />
-        <Line
-          yAxisId="tipsAxis"
-          type="monotone"
-          dataKey="tips"
-          stroke="#f221d6"
-          strokeWidth={3}
-          hide={!activeLines.has('tips')}
-        />
+        <CustomLine yAxisId="tipsAxis" dataKey="tips" stroke="#f221d6" hide={!activeLines.has('tips')} />
 
-        <CartesianGrid yAxisId="intensityAxis" />
+        <CartesianGrid yAxisId="intensityAxis" xAxisId="timestamp" />
         <CustomYAxis
           yAxisId="intensityAxis"
           label={{
             value: `${t('pages.dashboards.intensity')} (in/hr)`,
           }}
-          domain={['auto', 'auto']}
           orientation="right"
           hide={!activeLines.has('intensity')}
         />
-        <Line
-          yAxisId="intensityAxis"
-          type="monotone"
-          dataKey="intensity"
-          stroke="#36b8f3"
-          strokeWidth={3}
-          hide={!activeLines.has('intensity')}
-        />
+        <CustomLine yAxisId="intensityAxis" dataKey="intensity" stroke="#36b8f3" hide={!activeLines.has('intensity')} />
 
         <CommonChartComponents />
         <Tooltip
-          labelFormatter={(ts) => dayjs(ts).format('YYYY-MM-DD HH:mm:ss')}
+          labelFormatter={(label, payload) => {
+            const ts = payload[0]?.payload?.timestamp;
+            return dayjs(ts).format('YYYY-MM-DD HH:mm:ss');
+          }}
           formatter={(value: number, name: string) => {
             if (!value) return [];
             if (name === 'rainfall') return [`${value.toFixed(2)} inches`, t('pages.dashboards.rainfall')];

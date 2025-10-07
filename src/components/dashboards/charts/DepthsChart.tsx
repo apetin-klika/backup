@@ -1,16 +1,17 @@
 import React, { useMemo } from 'react';
-import { LineChart, Line, Tooltip, CartesianGrid, Legend } from 'recharts';
+import { LineChart, Tooltip, CartesianGrid, Legend } from 'recharts';
 import dayjs from 'dayjs';
 import { useTranslation } from 'react-i18next';
 import { useSensorChart, type SensorChartProps } from './useSensorChart';
-import { CommonChartComponents } from './CommonChartComponents';
-import { ChartContainer } from './ChartContainer';
-import { CustomYAxis } from './CustomYAxis';
+import { CommonChartComponents } from './components/CommonChartComponents';
+import { ChartContainer } from './components/ChartContainer';
+import { CustomYAxis } from './components/CustomYAxis';
+import { CustomLine } from './components/CustomLine';
 
 export const DepthsChart: React.FC<SensorChartProps> = ({ data, isLoading }) => {
   const { t } = useTranslation();
   const { activeLines, handleLegendClick, renderColorfulLegendText } = useSensorChart({
-    chartIds: ['depth1', 'anyAlert'],
+    chartIds: ['depth1', 'anyAlert', 'msl'],
   });
 
   const depthsData = useMemo(() => {
@@ -60,66 +61,47 @@ export const DepthsChart: React.FC<SensorChartProps> = ({ data, isLoading }) => 
       title={`${t('pages.dashboards.sensorData.depths')}, ${t('pages.dashboards.sensorData.alertIndicator')}`}
     >
       <LineChart data={depthsData} margin={{ bottom: 40 }}>
-        <CartesianGrid yAxisId="depthAxis" />
+        <CartesianGrid yAxisId="depthAxis" xAxisId="timestamp" />
         {activeLines.has('depth1') && (
           <CustomYAxis
             yAxisId="depthAxis"
             label={{
               value: `${t('pages.dashboards.sensorData.depthReading')} (in)`,
             }}
-            domain={['auto', 'auto']}
           />
         )}
-        <Line
-          yAxisId="depthAxis"
-          type="monotone"
-          dataKey="depth1"
-          stroke="#2196f3"
-          strokeWidth={3}
-          hide={!activeLines.has('depth1')}
-        />
+        <CustomLine yAxisId="depthAxis" dataKey="depth1" stroke="#2196f3" hide={!activeLines.has('depth1')} />
 
-        <CartesianGrid yAxisId="depthMmAxis" />
+        <CartesianGrid yAxisId="depthMmAxis" xAxisId="timestamp" />
         {activeLines.has('depthMm') && (
           <CustomYAxis
             yAxisId="depthMmAxis"
             label={{
               value: `${t('pages.dashboards.sensorData.depth')} (mm)`,
             }}
-            domain={['auto', 'auto']}
           />
         )}
-        <Line
-          yAxisId="depthMmAxis"
-          type="monotone"
-          dataKey="depthMm"
-          stroke="#9c27b0"
-          strokeWidth={3}
-          hide={!activeLines.has('depthMm')}
-        />
+        <CustomLine yAxisId="depthMmAxis" dataKey="depthMm" stroke="#9c27b0" hide={!activeLines.has('depthMm')} />
 
-        <CartesianGrid yAxisId="mslAxis" />
+        <CartesianGrid yAxisId="mslAxis" xAxisId="timestamp" />
         <CustomYAxis
           yAxisId="mslAxis"
           label={{
             value: `MSL ${t('pages.dashboards.sensorData.depth')} (ft)`,
           }}
           orientation="right"
-          domain={['auto', 'auto']}
           hide={!activeLines.has('msl')}
         />
-        <Line
+        <CustomLine
           yAxisId="mslAxis"
-          type="monotone"
           dataKey="msl"
           stroke="#364ef3"
           strokeOpacity={0.78}
           fillOpacity={0.78}
-          strokeWidth={3}
           hide={!activeLines.has('msl')}
         />
 
-        <CartesianGrid yAxisId="alertAxis" />
+        <CartesianGrid yAxisId="alertAxis" xAxisId="timestamp" />
         {showAlertAxis && (
           <CustomYAxis
             yAxisId="alertAxis"
@@ -129,18 +111,19 @@ export const DepthsChart: React.FC<SensorChartProps> = ({ data, isLoading }) => 
             ticks={[0, 1, 2]}
           />
         )}
-        <Line
+        <CustomLine
           yAxisId={activeLines.has('depth1') ? 'depthAxis' : 'alertAxis'}
-          type="monotone"
           dataKey="anyAlert"
           stroke="#ff0000"
-          strokeWidth={3}
           hide={!activeLines.has('anyAlert')}
         />
 
         <CommonChartComponents />
         <Tooltip
-          labelFormatter={(ts) => dayjs(ts).format('YYYY-MM-DD HH:mm:ss')}
+          labelFormatter={(label, payload) => {
+            const ts = payload[0]?.payload?.timestamp;
+            return dayjs(ts).format('YYYY-MM-DD HH:mm:ss');
+          }}
           formatter={(value: number, name: string) => {
             if (!value) return [];
             if (name === 'msl') return [`${value.toFixed(2)} ft`, `MSL ${t('pages.dashboards.sensorData.depth')}`];

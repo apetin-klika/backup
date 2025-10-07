@@ -1,11 +1,12 @@
 import React, { useMemo } from 'react';
-import { LineChart, Line, Tooltip, CartesianGrid } from 'recharts';
+import { LineChart, Tooltip, CartesianGrid } from 'recharts';
 import dayjs from 'dayjs';
 import { useTranslation } from 'react-i18next';
 import type { SensorChartProps } from './useSensorChart';
-import { CommonChartComponents } from './CommonChartComponents';
-import { ChartContainer } from './ChartContainer';
-import { CustomYAxis } from './CustomYAxis';
+import { CommonChartComponents } from './components/CommonChartComponents';
+import { ChartContainer } from './components/ChartContainer';
+import { CustomYAxis } from './components/CustomYAxis';
+import { CustomLine } from './components/CustomLine';
 
 export const BarometricPressureChart: React.FC<SensorChartProps> = ({ data, isLoading }) => {
   const { t } = useTranslation();
@@ -21,18 +22,21 @@ export const BarometricPressureChart: React.FC<SensorChartProps> = ({ data, isLo
 
   return (
     <ChartContainer isLoading={isLoading} title={t('pages.dashboards.sensorData.barometricPressure')}>
-      <LineChart data={pressureData} margin={{ bottom: 40 }}>
-        <CartesianGrid />
+      <LineChart data={pressureData} margin={{ bottom: 40, right: 40 }}>
+        <CartesianGrid xAxisId="timestamp" />
         <CustomYAxis
           label={{
             value: `${t('pages.dashboards.sensorData.barometricPressure')} (mbar)`,
           }}
-          domain={['auto', 'auto']}
+          allowDecimals={false}
         />
-        <Line type="monotone" dataKey="pressure" stroke="#fbcc14" strokeWidth={3} />
+        <CustomLine dataKey="pressure" stroke="#fbcc14" />
         <CommonChartComponents />
         <Tooltip
-          labelFormatter={(ts) => dayjs(ts).format('YYYY-MM-DD HH:mm:ss')}
+          labelFormatter={(label, payload) => {
+            const ts = payload[0]?.payload?.timestamp;
+            return dayjs(ts).format('YYYY-MM-DD HH:mm:ss');
+          }}
           formatter={(value: number) => `${value} mbar`}
         />
       </LineChart>

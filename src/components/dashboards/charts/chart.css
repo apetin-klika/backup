@@ -3,3 +3,7 @@
         font-size: 10px;
     }
 }
+
+.recharts-xAxis .recharts-cartesian-axis-ticks .recharts-cartesian-axis-tick:last-child {
+    display: none;
+}

@@ -16,54 +16,95 @@ import { DateRange as DateRangeIcon, Clear as ClearIcon, Check as CheckIcon } fr
 import { DateTimePicker } from '@mui/x-date-pickers/DateTimePicker';
 import dayjs, { Dayjs } from 'dayjs';
 import { useCallback, useMemo, useState } from 'react';
-import { useGetTimeseriesForDeviceQuery } from '../../../store/api/telemetryApi';
+import { mockGetTimeseriesForDevice, useGetTimeseriesForDeviceQuery } from '../../../store/api/telemetryApi';
 import { BarometricPressureChart } from './BarometricPressureChart';
 import { BatteryVoltageSignalStrengthChart } from './BatteryVoltageSignalStrengthChart';
 import { DepthsChart } from './DepthsChart';
 import { TemperatureChart } from './TemperatureChart';
 import { useTranslation } from 'react-i18next';
 import './chart.css';
-import { DEFAULT_CHART_TIME_RANGE } from './constants';
-import { ChartPresetProvider } from './ChartPresetContext';
+import { DEFAULT_CHART_TIME_RANGE, getDateRangePresets } from './constants';
 import { RainfallIntensityChart } from './RainfallIntensityChart';
-
-const getDateRangePresets = (value: string) => {
-  const [amount, unit] = value.split('_');
-  const parsedAmount = parseInt(amount, 10);
-  const parsedUnit = unit as 'seconds' | 'minutes' | 'hours' | 'days';
-
-  const end = new Date();
-  const start = new Date();
-
-  switch (parsedUnit) {
-    case 'seconds':
-      start.setSeconds(end.getSeconds() - parsedAmount);
-      break;
-    case 'minutes':
-      start.setMinutes(end.getMinutes() - parsedAmount);
-      break;
-    case 'hours':
-      start.setHours(end.getHours() - parsedAmount);
-      break;
-    case 'days':
-      start.setDate(end.getDate() - parsedAmount);
-      break;
-  }
-
-  return { start, end };
-};
+import { DateRangeProvider, useDateRange, type ChartPreset } from './DateRangeProvider';
 
 interface DeviceSensorChartsProps {
   deviceId?: string;
 }
 
-export const DeviceSensorCharts = ({ deviceId }: DeviceSensorChartsProps) => {
+const DeviceSensorChartsContent = ({ deviceId }: DeviceSensorChartsProps) => {
   const { t } = useTranslation();
-
-  const [dateRange, setDateRange] = useState(() => getDateRangePresets(DEFAULT_CHART_TIME_RANGE));
-  const [selectedPreset, setSelectedPreset] = useState<string>(DEFAULT_CHART_TIME_RANGE);
+  const { dateRange, setDateRange, selectedPreset, setSelectedPreset } = useDateRange();
   const [showCustomRange, setShowCustomRange] = useState<boolean>(false);
   const [pendingCustomRange, setPendingCustomRange] = useState<{ start: Dayjs; end: Dayjs } | null>(null);
+
+  const handleDateRangePreset = useCallback(
+    (event: SelectChangeEvent<ChartPreset>) => {
+      const { value } = event.target;
+      setSelectedPreset(value);
+      setShowCustomRange(false);
+      setPendingCustomRange(null);
+      if (value) {
+        setDateRange(getDateRangePresets(value));
+      }
+    },
+    [setDateRange, setSelectedPreset],
+  );
+
+  const handleCustomRangeToggle = useCallback(() => {
+    setShowCustomRange(true);
+    setSelectedPreset('');
+    setPendingCustomRange({
+      start: dayjs(dateRange.start),
+      end: dayjs(dateRange.end),
+    });
+  }, [dateRange.end, dateRange.start, setSelectedPreset]);
+
+  const handleClearCustomRange = useCallback(() => {
+    setShowCustomRange(false);
+    setPendingCustomRange(null);
+    setSelectedPreset(DEFAULT_CHART_TIME_RANGE);
+    setDateRange(getDateRangePresets(DEFAULT_CHART_TIME_RANGE));
+  }, [setDateRange, setSelectedPreset]);
+
+  const handleStartDateChange = useCallback(
+    (newDate: Dayjs | null) => {
+      if (newDate && newDate.isValid()) {
+        setPendingCustomRange((prev) => {
+          const currentEnd = prev ? prev.end : dayjs(dateRange.end);
+          const adjustedEnd = newDate.isAfter(currentEnd) ? newDate : currentEnd;
+          return { start: newDate, end: adjustedEnd };
+        });
+        setSelectedPreset('');
+        setShowCustomRange(true);
+      }
+    },
+    [dateRange.end, setSelectedPreset],
+  );
+
+  const handleEndDateChange = useCallback(
+    (newDate: Dayjs | null) => {
+      if (newDate && newDate.isValid()) {
+        setPendingCustomRange((prev) => {
+          const currentStart = prev ? prev.start : dayjs(dateRange.start);
+          const adjustedStart = newDate.isBefore(currentStart) ? newDate : currentStart;
+          return { start: adjustedStart, end: newDate };
+        });
+        setSelectedPreset('');
+        setShowCustomRange(true);
+      }
+    },
+    [dateRange.start, setSelectedPreset],
+  );
+
+  const handleApplyCustomRange = useCallback(() => {
+    if (pendingCustomRange) {
+      setDateRange({
+        start: pendingCustomRange.start.toDate(),
+        end: pendingCustomRange.end.toDate(),
+      });
+      setPendingCustomRange(null);
+    }
+  }, [pendingCustomRange, setDateRange]);
 
   const presetOptions = useMemo(() => {
     return [
@@ -80,72 +121,6 @@ export const DeviceSensorCharts = ({ deviceId }: DeviceSensorChartsProps) => {
     ];
   }, [t]);
 
-  const handleDateRangePreset = useCallback((event: SelectChangeEvent<string>) => {
-    const { value } = event.target;
-    setSelectedPreset(value);
-    setShowCustomRange(false);
-    setPendingCustomRange(null);
-    if (value) {
-      setDateRange(getDateRangePresets(value));
-    }
-  }, []);
-
-  const handleCustomRangeToggle = useCallback(() => {
-    setShowCustomRange(true);
-    setSelectedPreset('');
-    setPendingCustomRange({
-      start: dayjs(dateRange.start),
-      end: dayjs(dateRange.end),
-    });
-  }, [dateRange]);
-
-  const handleClearCustomRange = useCallback(() => {
-    setShowCustomRange(false);
-    setPendingCustomRange(null);
-    setSelectedPreset(DEFAULT_CHART_TIME_RANGE);
-    setDateRange(getDateRangePresets(DEFAULT_CHART_TIME_RANGE));
-  }, []);
-
-  const handleStartDateChange = useCallback(
-    (newDate: Dayjs | null) => {
-      if (newDate && newDate.isValid()) {
-        setPendingCustomRange((prev) => {
-          const currentEnd = prev ? prev.end : dayjs(dateRange.end);
-          const adjustedEnd = newDate.isAfter(currentEnd) ? newDate : currentEnd;
-          return { start: newDate, end: adjustedEnd };
-        });
-        setSelectedPreset('');
-        setShowCustomRange(true);
-      }
-    },
-    [dateRange.end],
-  );
-
-  const handleEndDateChange = useCallback(
-    (newDate: Dayjs | null) => {
-      if (newDate && newDate.isValid()) {
-        setPendingCustomRange((prev) => {
-          const currentStart = prev ? prev.start : dayjs(dateRange.start);
-          const adjustedStart = newDate.isBefore(currentStart) ? newDate : currentStart;
-          return { start: adjustedStart, end: newDate };
-        });
-        setSelectedPreset('');
-        setShowCustomRange(true);
-      }
-    },
-    [dateRange.start],
-  );
-
-  const handleApplyCustomRange = useCallback(() => {
-    if (pendingCustomRange) {
-      setDateRange({
-        start: pendingCustomRange.start.toDate(),
-        end: pendingCustomRange.end.toDate(),
-      });
-      setPendingCustomRange(null);
-    }
-  }, [pendingCustomRange]);
-
   const hasPendingChanges = useMemo(() => {
     if (!pendingCustomRange) return false;
     return (
@@ -154,42 +129,42 @@ export const DeviceSensorCharts = ({ deviceId }: DeviceSensorChartsProps) => {
     );
   }, [pendingCustomRange, dateRange]);
 
-  const {
-    data: timeseries,
-    isLoading,
-    isFetching,
-  } = useGetTimeseriesForDeviceQuery(
-    {
-      deviceId,
-      startTs: dateRange.start.valueOf(),
-      endTs: dateRange.end.valueOf(),
-      keys: ['h2oTemp', 'depth1', 'baro', 'battery', 'rssi', 'depthInd', 'NAVD88D1', 'rainfall', 'intensity', 'tips'],
-    },
-    { skip: !deviceId },
-  );
+  // const {
+  //   data: timeseries,
+  //   isLoading,
+  //   isFetching,
+  // } = useGetTimeseriesForDeviceQuery(
+  //   {
+  //     deviceId,
+  //     startTs: dateRange.start.valueOf(),
+  //     endTs: dateRange.end.valueOf(),
+  //     keys: ['h2oTemp', 'depth1', 'baro', 'battery', 'rssi', 'depthInd', 'NAVD88D1', 'rainfall', 'intensity', 'tips'],
+  //   },
+  //   { skip: !deviceId },
+  // );
 
-  const loading = isLoading || isFetching;
+  // const loading = isLoading || isFetching;
 
-  // const timeseries = mockGetTimeseriesForDevice({
-  //   keys: [
-  //     'h2oTemp',
-  //     'depth1',
-  //     'baro',
-  //     'battery',
-  //     'rssi',
-  //     'ffi1',
-  //     'drInd',
-  //     'depthInd',
-  //     'NAVD88D1',
-  //     'rainfall',
-  //     'intensity',
-  //     'tips',
-  //   ],
-  //   startTs: dateRange.start.valueOf(),
-  //   endTs: dateRange.end.valueOf(),
-  // });
+  const timeseries = mockGetTimeseriesForDevice({
+    keys: [
+      'h2oTemp',
+      'depth1',
+      'baro',
+      'battery',
+      'rssi',
+      'ffi1',
+      'drInd',
+      'depthInd',
+      'NAVD88D1',
+      'rainfall',
+      'intensity',
+      'tips',
+    ],
+    startTs: dateRange.start.valueOf(),
+    endTs: dateRange.end.valueOf(),
+  });
 
-  // const loading = false;
+  const loading = false;
 
   const displayRange = useMemo(() => {
     if (pendingCustomRange) {
@@ -345,17 +320,23 @@ export const DeviceSensorCharts = ({ deviceId }: DeviceSensorChartsProps) => {
           </Box>
         </Collapse>
       </Paper>
-      <ChartPresetProvider selectedPreset={selectedPreset}>
-        <Grid container spacing={2} sx={{ mb: 2 }}>
-          {chartConfigs.map((chart) => (
-            <Grid key={chart.key} size={{ xs: 12, lg: 6 }}>
-              <Paper variant="outlined" sx={{ p: 2, height: '100%' }}>
-                {chart.component}
-              </Paper>
-            </Grid>
-          ))}
-        </Grid>
-      </ChartPresetProvider>
+      <Grid container spacing={2} sx={{ mb: 2 }}>
+        {chartConfigs.map((chart) => (
+          <Grid key={chart.key} size={{ xs: 12, lg: 6 }}>
+            <Paper variant="outlined" sx={{ p: 2, height: '100%' }}>
+              {chart.component}
+            </Paper>
+          </Grid>
+        ))}
+      </Grid>
     </>
+  );
+};
+
+export const DeviceSensorCharts = ({ deviceId }: DeviceSensorChartsProps) => {
+  return (
+    <DateRangeProvider>
+      <DeviceSensorChartsContent deviceId={deviceId} />
+    </DateRangeProvider>
   );
 };

@@ -1,12 +1,13 @@
 import React, { useMemo } from 'react';
-import { LineChart, Line, Tooltip, CartesianGrid, Legend } from 'recharts';
+import { LineChart, Tooltip, CartesianGrid, Legend } from 'recharts';
 import dayjs from 'dayjs';
 import { celsiusToFahrenheit } from '../utils';
 import { useTranslation } from 'react-i18next';
 import { useSensorChart, type SensorChartProps } from './useSensorChart';
-import { CommonChartComponents } from './CommonChartComponents';
-import { ChartContainer } from './ChartContainer';
-import { CustomYAxis } from './CustomYAxis';
+import { CommonChartComponents } from './components/CommonChartComponents';
+import { ChartContainer } from './components/ChartContainer';
+import { CustomYAxis } from './components/CustomYAxis';
+import { CustomLine } from './components/CustomLine';
 
 export const TemperatureChart: React.FC<SensorChartProps> = ({ data, isLoading }) => {
   const { t } = useTranslation();
@@ -27,7 +28,7 @@ export const TemperatureChart: React.FC<SensorChartProps> = ({ data, isLoading }
   return (
     <ChartContainer isLoading={isLoading} title={t('pages.dashboards.temperature')}>
       <LineChart data={temperatureData} margin={{ bottom: 40 }}>
-        <CartesianGrid yAxisId="fahrenheitAxis" />
+        <CartesianGrid yAxisId="fahrenheitAxis" xAxisId="timestamp" />
         <CustomYAxis
           yAxisId="fahrenheitAxis"
           label={{
@@ -35,16 +36,14 @@ export const TemperatureChart: React.FC<SensorChartProps> = ({ data, isLoading }
           }}
           hide={!activeLines.has('temperatureFahrenheit')}
         />
-        <Line
+        <CustomLine
           yAxisId="fahrenheitAxis"
-          type="monotone"
           dataKey="temperatureFahrenheit"
           stroke="#06ffa7"
-          strokeWidth={3}
           hide={!activeLines.has('temperatureFahrenheit')}
         />
 
-        <CartesianGrid yAxisId="celciusAxis" />
+        <CartesianGrid yAxisId="celciusAxis" xAxisId="timestamp" />
         <CustomYAxis
           yAxisId="celciusAxis"
           label={{
@@ -53,18 +52,19 @@ export const TemperatureChart: React.FC<SensorChartProps> = ({ data, isLoading }
           orientation="right"
           hide={!activeLines.has('temperatureCelcius')}
         />
-        <Line
+        <CustomLine
           yAxisId="celciusAxis"
-          type="monotone"
           dataKey="temperatureCelcius"
           stroke="#4b5faf"
-          strokeWidth={3}
           hide={!activeLines.has('temperatureCelcius')}
         />
 
         <CommonChartComponents />
         <Tooltip
-          labelFormatter={(ts) => dayjs(ts).format('YYYY-MM-DD HH:mm:ss')}
+          labelFormatter={(label, payload) => {
+            const ts = payload[0]?.payload?.timestamp;
+            return dayjs(ts).format('YYYY-MM-DD HH:mm:ss');
+          }}
           formatter={(value: number, name: string) => {
             if (!value) return [];
             if (name === 'temperatureFahrenheit')
