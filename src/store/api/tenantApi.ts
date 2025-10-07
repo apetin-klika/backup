@@ -57,6 +57,7 @@ interface GetTenantsParams {
 interface TenantDropdownItem {
   id: string;
   name: string;
+  title: string;
 }
 
 // Save tenant request interface

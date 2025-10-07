@@ -12,10 +12,14 @@ import {
 } from '@mui/material';
 import { Visibility as VisibilityIcon, Delete as DeleteIcon } from '@mui/icons-material';
 import { useSearchParams } from 'react-router-dom';
-import { useGetUsersQuery, useDeleteUserMutation, useGetCustomersQuery, useGetTenantsQuery } from '../store/api';
+import {
+  useGetUsersQuery,
+  useDeleteUserMutation,
+  useGetCustomersForDropdownQuery,
+  useGetTenantsForDropdownQuery,
+} from '../store/api';
 import { useNotification } from '../hooks/useNotification';
 import { useRoleUtils } from '../hooks/useRole';
-import { useAppSelector } from '../store';
 import { ConfirmationDialog, ErrorBoundary } from '../components/common';
 import {
   DataTableToolbar,
@@ -37,8 +41,6 @@ export const UsersPage: React.FC = () => {
   const { showSuccess, showError } = useNotification();
   const { canManageUsers, canManageCustomers, canAccessAllTenants } = useRoleUtils();
   const { getUserColumnLabel } = useTableColumnLabels();
-  const customers = useAppSelector((state) => state.customers.customers);
-  const tenants = useAppSelector((state) => state.tenants.tenants);
   const [searchParams, setSearchParams] = useSearchParams();
 
   const [selectedUser, setSelectedUser] = useState<User | null>(null);
@@ -144,28 +146,15 @@ export const UsersPage: React.FC = () => {
     tenantId: debouncedTenantFilter || undefined,
   });
 
-  // TODO: Change to GET <Entity>ShortInfo unpaged query when available on the backend
-  // Only fetch customers if user has permission to manage customers
-  const { data: customersData } = useGetCustomersQuery(
-    {
-      page: 1,
-      limit: 100, // Get all customers for dropdown
-    },
-    {
-      skip: !canManageCustomers, // Only fetch if user can manage customers
-    },
-  );
+  // Fetch all customer names for users with permission (for displaying in the table and filter dropdown)
+  const { data: customersForDropdownData } = useGetCustomersForDropdownQuery(undefined, {
+    skip: !canManageCustomers, // Only fetch if user can manage customers
+  });
 
-  // Only fetch tenants if user has permission to access all tenants (SYS_ADMIN)
-  const { data: tenantsData } = useGetTenantsQuery(
-    {
-      page: 1,
-      limit: 100, // Get all tenants for dropdown
-    },
-    {
-      skip: !canAccessAllTenants, // Only fetch if user can access all tenants
-    },
-  );
+  // Fetch all tenant names for SYS_ADMIN users (for displaying in the table and filter dropdown)
+  const { data: tenantsForDropdownData } = useGetTenantsForDropdownQuery(undefined, {
+    skip: !canAccessAllTenants, // Only fetch if user can access all tenants
+  });
 
   const [deleteUser] = useDeleteUserMutation();
 
@@ -173,49 +162,35 @@ export const UsersPage: React.FC = () => {
   const users = useMemo(() => usersData?.users || [], [usersData]);
   const totalElements = useMemo(() => usersData?.totalElements || 0, [usersData]);
 
-  // Prepare customer lookup
+  // Prepare customer lookup for displaying customer titles in the table
   const customerMap = useMemo(() => {
     const map = new Map<string, string>();
-    customersData?.customers?.forEach((customer) => {
-      map.set(customer.id, customer.title);
-    });
-    customers.forEach((customer) => {
+    customersForDropdownData?.forEach((customer) => {
       map.set(customer.id, customer.title);
     });
     return map;
-  }, [customersData, customers]);
+  }, [customersForDropdownData]);
 
-  // Prepare tenant lookup (for future use when displaying tenant information in user details)
+  // Prepare tenant lookup for displaying tenant titles in the table
   const tenantMap = useMemo(() => {
     const map = new Map<string, string>();
-    tenantsData?.tenants?.forEach((tenant) => {
-      map.set(tenant.id, tenant.title);
-    });
-    tenants.forEach((tenant) => {
+    tenantsForDropdownData?.forEach((tenant) => {
       map.set(tenant.id, tenant.title);
     });
     return map;
-  }, [tenantsData, tenants]);
+  }, [tenantsForDropdownData]);
 
-  // Suppress unused variable warning - tenantMap will be used in future for displaying tenant info
-  void tenantMap;
-
-  // Available customers for the add modal
+  // Available customers for the add modal and filter dropdown
   const availableCustomers = useMemo(() => {
-    // If user doesn't have permission to manage customers, return empty array
     if (!canManageCustomers) {
       return [];
     }
 
-    const allCustomers = [...(customersData?.customers || []), ...customers];
-
-    const uniqueCustomers = Array.from(new Map(allCustomers.map((c) => [c.id, c])).values());
-
-    return uniqueCustomers.map((customer) => ({
+    return (customersForDropdownData || []).map((customer) => ({
       id: customer.id,
       title: customer.title,
     }));
-  }, [customersData, customers, canManageCustomers]);
+  }, [customersForDropdownData, canManageCustomers]);
 
   // Available customers for filter dropdown (includes "Unassigned" option)
   const filterCustomerOptions = useMemo(() => {
@@ -233,22 +208,17 @@ export const UsersPage: React.FC = () => {
     return [...baseOptions, ...availableCustomers];
   }, [availableCustomers, canManageCustomers, t]);
 
-  // Available tenants for SYS_ADMIN users
+  // Available tenants for SYS_ADMIN users (for filter dropdown)
   const availableTenants = useMemo(() => {
-    // If user doesn't have permission to access all tenants, return empty array
     if (!canAccessAllTenants) {
       return [];
     }
 
-    const allTenants = [...(tenantsData?.tenants || []), ...tenants];
-
-    const uniqueTenants = Array.from(new Map(allTenants.map((t) => [t.id, t])).values());
-
-    return uniqueTenants.map((tenant) => ({
+    return (tenantsForDropdownData || []).map((tenant) => ({
       id: tenant.id,
       title: tenant.title,
     }));
-  }, [tenantsData, tenants, canAccessAllTenants]);
+  }, [tenantsForDropdownData, canAccessAllTenants]);
 
   // Available tenants for filter dropdown
   const filterTenantOptions = useMemo(() => {
@@ -432,7 +402,12 @@ export const UsersPage: React.FC = () => {
   };
 
   // Create cell renderer function
-  const renderUserCell = createUserCellRenderer((roleName) => getRoleNameTranslated(roleName, t), customerMap, formatDate);
+  const renderUserCell = createUserCellRenderer(
+    (roleName) => getRoleNameTranslated(roleName, t),
+    customerMap,
+    formatDate,
+    tenantMap,
+  );
   const columnsToUse = canManageCustomers ? userColumns : userForSysAdminColumns;
 
   return (

@@ -417,6 +417,7 @@
         "email": "Email",
         "role": "Role",
         "customer": "Customer",
+        "tenant": "Tenant",
         "phone": "Phone"
       },
       "roles": {

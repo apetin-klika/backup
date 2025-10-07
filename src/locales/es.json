@@ -417,6 +417,7 @@
         "email": "Correo Electrónico",
         "role": "Rol",
         "customer": "Cliente",
+        "tenant": "Inquilino",
         "phone": "Teléfono"
       },
       "roles": {

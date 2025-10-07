@@ -64,6 +64,7 @@ export {
   useSaveTenantMutation,
   useUpdateTenantMutation,
   useDeleteTenantMutation,
+  useGetTenantsForDropdownQuery,
 } from './tenantApi';
 export {
   auditLogsApi,

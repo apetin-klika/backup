@@ -95,6 +95,7 @@ export const createUserCellRenderer = (
   getRoleName: (role: string) => string,
   customerMap: Map<string, string>,
   formatDate: (dateString: string) => string,
+  tenantMap?: Map<string, string>,
 ) => {
   return (item: User, column: ColumnDefinition<User>): React.ReactNode => {
     switch (column.id) {
@@ -121,6 +122,8 @@ export const createUserCellRenderer = (
         );
       case 'customer':
         return item.customerId ? customerMap.get(item.customerId) || '—' : '—';
+      case 'tenant':
+        return item.tenantId && tenantMap ? tenantMap.get(item.tenantId) || '—' : '—';
       case 'phone':
         return item.phone || '—';
       case 'createdTime':
