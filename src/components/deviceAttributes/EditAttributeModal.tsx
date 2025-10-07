@@ -178,8 +178,7 @@ const EditAttributeModalComponent: React.FC<EditAttributeModalProps> = ({
           name="key"
           label={t('pages.deviceAttributes.attributeKey')}
           control={control}
-          required
-          disabled={isReadOnlyScope}
+          disabled
           helperText={t('pages.deviceAttributes.keyCannotBeChanged')}
         />
         <FormTextField
