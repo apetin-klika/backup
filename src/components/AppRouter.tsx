@@ -56,7 +56,7 @@ export const AppRouter: React.FC = () => {
               <Route
                 path="/devices"
                 element={
-                  <RoleProtectedRoute allowedRoles={['TENANT_ADMIN', 'CUSTOMER_USER']}>
+                  <RoleProtectedRoute allowedRoles={['TENANT_ADMIN', 'CUSTOMER_MANAGER', 'CUSTOMER_USER']}>
                     <DevicesPage />
                   </RoleProtectedRoute>
                 }
@@ -64,7 +64,7 @@ export const AppRouter: React.FC = () => {
               <Route
                 path="/devices/:deviceId/commands"
                 element={
-                  <RoleProtectedRoute allowedRoles={['TENANT_ADMIN', 'CUSTOMER_USER']}>
+                  <RoleProtectedRoute allowedRoles={['TENANT_ADMIN', 'CUSTOMER_MANAGER', 'CUSTOMER_USER']}>
                     <DeviceCommandsPage />
                   </RoleProtectedRoute>
                 }
@@ -72,7 +72,7 @@ export const AppRouter: React.FC = () => {
               <Route
                 path="/devices/:deviceId/alarms"
                 element={
-                  <RoleProtectedRoute allowedRoles={['TENANT_ADMIN', 'CUSTOMER_USER']}>
+                  <RoleProtectedRoute allowedRoles={['TENANT_ADMIN', 'CUSTOMER_MANAGER', 'CUSTOMER_USER']}>
                     <DeviceAlarmsPage />
                   </RoleProtectedRoute>
                 }
@@ -80,7 +80,7 @@ export const AppRouter: React.FC = () => {
               <Route
                 path="/devices/:deviceId/telemetry"
                 element={
-                  <RoleProtectedRoute allowedRoles={['TENANT_ADMIN', 'CUSTOMER_USER']}>
+                  <RoleProtectedRoute allowedRoles={['TENANT_ADMIN', 'CUSTOMER_MANAGER', 'CUSTOMER_USER']}>
                     <DeviceTelemetryPage />
                   </RoleProtectedRoute>
                 }
@@ -88,7 +88,7 @@ export const AppRouter: React.FC = () => {
               <Route
                 path="/devices/:deviceId/attributes"
                 element={
-                  <RoleProtectedRoute allowedRoles={['TENANT_ADMIN', 'CUSTOMER_USER']}>
+                  <RoleProtectedRoute allowedRoles={['TENANT_ADMIN', 'CUSTOMER_MANAGER', 'CUSTOMER_USER']}>
                     <DeviceAttributesPage />
                   </RoleProtectedRoute>
                 }
@@ -104,7 +104,7 @@ export const AppRouter: React.FC = () => {
               <Route
                 path="/alert-settings"
                 element={
-                  <RoleProtectedRoute allowedRoles={['TENANT_ADMIN', 'CUSTOMER_USER']}>
+                  <RoleProtectedRoute allowedRoles={['TENANT_ADMIN', 'CUSTOMER_MANAGER']}>
                     <AlertSettingsPage />
                   </RoleProtectedRoute>
                 }
@@ -112,7 +112,7 @@ export const AppRouter: React.FC = () => {
               <Route
                 path="/users"
                 element={
-                  <RoleProtectedRoute allowedRoles={['SYS_ADMIN', 'TENANT_ADMIN']}>
+                  <RoleProtectedRoute allowedRoles={['SYS_ADMIN', 'TENANT_ADMIN', 'CUSTOMER_MANAGER']}>
                     <UsersPage />
                   </RoleProtectedRoute>
                 }
@@ -120,7 +120,7 @@ export const AppRouter: React.FC = () => {
               <Route
                 path="/dashboards"
                 element={
-                  <RoleProtectedRoute allowedRoles={['TENANT_ADMIN', 'CUSTOMER_USER']}>
+                  <RoleProtectedRoute allowedRoles={['TENANT_ADMIN', 'CUSTOMER_MANAGER', 'CUSTOMER_USER']}>
                     <DashboardsPage />
                   </RoleProtectedRoute>
                 }
@@ -128,7 +128,7 @@ export const AppRouter: React.FC = () => {
               <Route
                 path="/dashboards/:id"
                 element={
-                  <RoleProtectedRoute allowedRoles={['TENANT_ADMIN', 'CUSTOMER_USER']}>
+                  <RoleProtectedRoute allowedRoles={['TENANT_ADMIN', 'CUSTOMER_MANAGER', 'CUSTOMER_USER']}>
                     <DashboardDetailsPage />
                   </RoleProtectedRoute>
                 }
@@ -136,7 +136,7 @@ export const AppRouter: React.FC = () => {
               <Route
                 path="/dashboards/:id/devices/:deviceId"
                 element={
-                  <RoleProtectedRoute allowedRoles={['TENANT_ADMIN', 'CUSTOMER_USER']}>
+                  <RoleProtectedRoute allowedRoles={['TENANT_ADMIN', 'CUSTOMER_MANAGER', 'CUSTOMER_USER']}>
                     <DeviceDashboardPage />
                   </RoleProtectedRoute>
                 }

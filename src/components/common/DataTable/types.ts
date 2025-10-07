@@ -9,7 +9,7 @@ export interface FilterOption {
 export interface FilterDefinition {
   id: string;
   label: string;
-  placeholder: string;
+  placeholder?: string;
   value: string;
   options: FilterOption[];
   onChange: (value: string) => void;

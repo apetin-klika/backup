@@ -417,6 +417,7 @@
         "email": "Email",
         "role": "Role",
         "customer": "Customer",
+        "tenant": "Tenant",
         "phone": "Phone"
       },
       "roles": {
@@ -755,10 +756,35 @@
       "noAttributesFound": "No attributes available",
       "invalidDevice": "Invalid device ID",
       "scope": "Scope",
-      "allScopes": "All Scopes",
       "clientScope": "Client Scope",
       "serverScope": "Server Scope",
-      "sharedScope": "Shared Scope"
+      "sharedScope": "Shared Scope",
+      "addAttribute": "Add Attribute",
+      "editAttribute": "Edit Attribute",
+      "attributeDetails": "Attribute Details",
+      "attributeKey": "Attribute Key",
+      "attributeValue": "Attribute Value",
+      "keyHelperText": "Unique identifier for the attribute",
+      "valueHelperText": "Enter a value (string, number, boolean, or JSON object/array)",
+      "scopeHelperText": "Scope determines where the attribute is stored",
+      "keyCannotBeChanged": "Attribute key cannot be changed",
+      "addAttributeSuccess": "Attribute '{{key}}' added successfully",
+      "addAttributeError": "Failed to add attribute",
+      "updateAttributeSuccess": "Attribute '{{key}}' updated successfully",
+      "updateAttributeError": "Failed to update attribute",
+      "deleteAttributeSuccess": "Attribute '{{key}}' deleted successfully",
+      "deleteAttributeError": "Failed to delete attribute",
+      "deleteConfirmTitle": "Delete Attribute",
+      "deleteConfirmMessage": "Are you sure you want to delete the attribute '{{key}}'? This action cannot be undone.",
+      "permissionDenied": "You don't have permission to perform this action",
+      "cannotDeleteClientScope": "Cannot delete client scope attributes",
+      "readOnlyWarning": "Read-Only Attribute",
+      "clientScopeReadOnly": "Client scope attributes are read-only and cannot be edited",
+      "validation": {
+        "keyRequired": "Attribute key is required",
+        "valueRequired": "Attribute value is required",
+        "invalidJsonFormat": "Invalid JSON format. Value must be a valid boolean, string, number, or object with boolean/string/number values."
+      }
     },
     "alertSettings": {
       "title": "Alert Settings",

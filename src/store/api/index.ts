@@ -64,6 +64,7 @@ export {
   useSaveTenantMutation,
   useUpdateTenantMutation,
   useDeleteTenantMutation,
+  useGetTenantsForDropdownQuery,
 } from './tenantApi';
 export {
   auditLogsApi,
@@ -85,6 +86,8 @@ export {
   useGetLatestTelemetryForDeviceQuery,
   useGetAttributesForDeviceQuery,
   useGetDeviceSnapshot,
+  useSaveDeviceAttributesMutation,
+  useDeleteDeviceAttributesMutation,
 } from './telemetryApi';
 export {
   alarmsApi,

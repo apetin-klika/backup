@@ -135,7 +135,13 @@ export function DataTableBody<T = any>({
 
               {/* Actions column */}
               {showActions && onRowMenuClick && (
-                <TableCell align="right">
+                <TableCell 
+                  align="right" 
+                  sx={{ 
+                    width: '1%',
+                    whiteSpace: 'nowrap',
+                  }}
+                >
                   <IconButton
                     size="small"
                     onClick={(event) => {

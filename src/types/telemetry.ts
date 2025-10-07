@@ -51,8 +51,9 @@ export type AttributeScope = 'CLIENT_SCOPE' | 'SERVER_SCOPE' | 'SHARED_SCOPE';
 // Attribute data structure
 export interface DeviceAttribute {
   key: string;
-  value: string | number | boolean | null;
+  value: string | number | boolean | object | null;
   lastUpdateTs: number;
+  scope?: AttributeScope; // Optional scope field returned from API
 }
 
 // Parameters for fetching attributes

@@ -57,6 +57,8 @@ export function useTableColumnLabels() {
         return t('pages.users.table.role');
       case 'customer':
         return t('pages.users.table.customer');
+      case 'tenant':
+        return t('pages.users.table.tenant');
       case 'phone':
         return t('pages.users.table.phone');
       case 'createdTime':
@@ -331,6 +333,7 @@ export const userForSysAdminColumns: ColumnDefinition<User>[] = [
   { id: 'lastName', numeric: false, disablePadding: false },
   { id: 'email', numeric: false, disablePadding: false },
   { id: 'role', numeric: false, disablePadding: false },
+  { id: 'tenant', numeric: false, disablePadding: false },
   {
     id: 'phone',
     numeric: false,
@@ -410,7 +413,7 @@ export const deviceCommandColumns: ColumnDefinition<DeviceCommand>[] = [
 // Device Latest Telemetry Table Row Interface
 export interface TelemetryTableRow {
   key: string;
-  value: string | null;
+  value: string | number | boolean | object | null;
   timestamp: number;
   formattedTimestamp: string;
 }
@@ -418,7 +421,7 @@ export interface TelemetryTableRow {
 // Device Attributes Table Row Interface
 export interface AttributeTableRow {
   key: string;
-  value: string | null;
+  value: string | number | boolean | object | null;
   timestamp: number;
   formattedTimestamp: string;
 }
