@@ -33,7 +33,7 @@ export const BarometricPressureChart: React.FC<SensorChartProps> = ({ data, isLo
         <CustomLine dataKey="pressure" stroke="#fbcc14" />
         <CommonChartComponents />
         <Tooltip
-          labelFormatter={(label, payload) => {
+          labelFormatter={(_, payload) => {
             const ts = payload[0]?.payload?.timestamp;
             return dayjs(ts).format('YYYY-MM-DD HH:mm:ss');
           }}

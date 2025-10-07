@@ -16,7 +16,7 @@ import { DateRange as DateRangeIcon, Clear as ClearIcon, Check as CheckIcon } fr
 import { DateTimePicker } from '@mui/x-date-pickers/DateTimePicker';
 import dayjs, { Dayjs } from 'dayjs';
 import { useCallback, useMemo, useState } from 'react';
-import { mockGetTimeseriesForDevice, useGetTimeseriesForDeviceQuery } from '../../../store/api/telemetryApi';
+import { useGetTimeseriesForDeviceQuery } from '../../../store/api/telemetryApi';
 import { BarometricPressureChart } from './BarometricPressureChart';
 import { BatteryVoltageSignalStrengthChart } from './BatteryVoltageSignalStrengthChart';
 import { DepthsChart } from './DepthsChart';
@@ -129,42 +129,42 @@ const DeviceSensorChartsContent = ({ deviceId }: DeviceSensorChartsProps) => {
     );
   }, [pendingCustomRange, dateRange]);
 
-  // const {
-  //   data: timeseries,
-  //   isLoading,
-  //   isFetching,
-  // } = useGetTimeseriesForDeviceQuery(
-  //   {
-  //     deviceId,
-  //     startTs: dateRange.start.valueOf(),
-  //     endTs: dateRange.end.valueOf(),
-  //     keys: ['h2oTemp', 'depth1', 'baro', 'battery', 'rssi', 'depthInd', 'NAVD88D1', 'rainfall', 'intensity', 'tips'],
-  //   },
-  //   { skip: !deviceId },
-  // );
+  const {
+    data: timeseries,
+    isLoading,
+    isFetching,
+  } = useGetTimeseriesForDeviceQuery(
+    {
+      deviceId,
+      startTs: dateRange.start.valueOf(),
+      endTs: dateRange.end.valueOf(),
+      keys: ['h2oTemp', 'depth1', 'baro', 'battery', 'rssi', 'depthInd', 'NAVD88D1', 'rainfall', 'intensity', 'tips'],
+    },
+    { skip: !deviceId },
+  );
 
-  // const loading = isLoading || isFetching;
+  const loading = isLoading || isFetching;
 
-  const timeseries = mockGetTimeseriesForDevice({
-    keys: [
-      'h2oTemp',
-      'depth1',
-      'baro',
-      'battery',
-      'rssi',
-      'ffi1',
-      'drInd',
-      'depthInd',
-      'NAVD88D1',
-      'rainfall',
-      'intensity',
-      'tips',
-    ],
-    startTs: dateRange.start.valueOf(),
-    endTs: dateRange.end.valueOf(),
-  });
+  // const timeseries = mockGetTimeseriesForDevice({
+  //   keys: [
+  //     'h2oTemp',
+  //     'depth1',
+  //     'baro',
+  //     'battery',
+  //     'rssi',
+  //     'ffi1',
+  //     'drInd',
+  //     'depthInd',
+  //     'NAVD88D1',
+  //     'rainfall',
+  //     'intensity',
+  //     'tips',
+  //   ],
+  //   startTs: dateRange.start.valueOf(),
+  //   endTs: dateRange.end.valueOf(),
+  // });
 
-  const loading = false;
+  // const loading = false;
 
   const displayRange = useMemo(() => {
     if (pendingCustomRange) {
