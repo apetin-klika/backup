@@ -53,8 +53,6 @@ export const DepthsChart: React.FC<SensorChartProps> = ({ data, isLoading }) => 
     }));
   }, [data]);
 
-  const showAlertAxis = !activeLines.has('depth1') && activeLines.has('anyAlert');
-
   return (
     <ChartContainer
       isLoading={isLoading}
@@ -102,21 +100,18 @@ export const DepthsChart: React.FC<SensorChartProps> = ({ data, isLoading }) => 
         />
 
         <CartesianGrid yAxisId="alertAxis" xAxisId="timestamp" />
-        {showAlertAxis && (
-          <CustomYAxis
-            yAxisId="alertAxis"
-            label={{
-              value: t('pages.dashboards.sensorData.alertIndicator'),
-            }}
-            ticks={[0, 1, 2]}
-          />
-        )}
-        <CustomLine
-          yAxisId={activeLines.has('depth1') ? 'depthAxis' : 'alertAxis'}
-          dataKey="anyAlert"
-          stroke="#ff0000"
-          hide={!activeLines.has('anyAlert')}
+        <CustomYAxis
+          yAxisId="alertAxis"
+          label={{
+            value: t('pages.dashboards.sensorData.alertIndicator'),
+          }}
+          hide={true}
+          width={1}
+          orientation="right"
+          // domain={[0, 2]}
+          type="number"
         />
+        <CustomLine yAxisId={'alertAxis'} dataKey="anyAlert" stroke="#ff0000" hide={!activeLines.has('anyAlert')} />
 
         <CommonChartComponents />
         <Tooltip
