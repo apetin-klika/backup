@@ -497,6 +497,7 @@ export const UsersPage: React.FC = () => {
           onClose={() => setAddModalOpen(false)}
           onSuccess={refetchUsers}
           availableCustomers={availableCustomers}
+          availableTenants={availableTenants}
         />
 
         {/* User Details Modal */}
@@ -505,7 +506,9 @@ export const UsersPage: React.FC = () => {
           onClose={() => setModalOpen(false)}
           user={selectedUser}
           customerName={selectedUser?.customerId ? customerMap.get(selectedUser.customerId) : undefined}
+          tenantName={selectedUser?.tenantId ? tenantMap.get(selectedUser.tenantId) : undefined}
           availableCustomers={availableCustomers}
+          availableTenants={availableTenants}
           onEdit={handleEditUser}
         />
 

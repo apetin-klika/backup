@@ -9,13 +9,14 @@ import { transformForUpdate } from '../../utils/formDataTransformer';
 import type { UserFormData } from '../../hooks/useValidationSchemas';
 import type { User } from '../../types/user';
 import { useUpdateUserMutation } from '../../store/api/userApi';
-import { useRole } from '../../hooks/useRole';
+import { useRole, useRoleUtils } from '../../hooks/useRole';
 
 interface EditUserModalProps {
   open: boolean;
   onClose: () => void;
   onSuccess?: (updatedUser: User) => void;
   availableCustomers: Array<{ id: string; title: string }>;
+  availableTenants?: Array<{ id: string; title: string }>;
   user: User;
 }
 
@@ -25,14 +26,16 @@ const EditUserModalComponent: React.FC<EditUserModalProps> = ({
   onSuccess,
   user,
   availableCustomers,
+  availableTenants,
 }) => {
   const { t } = useTranslation();
   const { showSuccess, showError } = useNotification();
-  const { role: currentUserRole } = useRole();
+  const { role: currentUserRole, canAccessAllTenants } = useRole();
+  const { isSysAdmin, isTenantAdmin } = useRoleUtils();
   const { UserFormSchema } = useValidationSchemas();
   const [updateUser, { isLoading: isUpdating }] = useUpdateUserMutation();
 
-  const requireCustomer = currentUserRole === 'TENANT_ADMIN' && (user.role === 'CUSTOMER_USER' || user.role === 'CUSTOMER_MANAGER');
+  const requireCustomer = isTenantAdmin() && (user.role === 'CUSTOMER_USER' || user.role === 'CUSTOMER_MANAGER');
 
   const validationSchema = useMemo(() => {
     let schema = UserFormSchema;
@@ -47,6 +50,23 @@ const EditUserModalComponent: React.FC<EditUserModalProps> = ({
         {
           message: t('pages.users.addUserForm.customerRequired'),
           path: ['customerId'],
+        },
+      );
+    }
+
+    // For SYS_ADMIN - require tenantId (unless editing SYS_ADMIN user)
+    if (isSysAdmin()) {
+      schema = schema.refine(
+        (data) => {
+          // Don't require tenantId for SYS_ADMIN users
+          if (data.role === 'SYS_ADMIN') {
+            return true;
+          }
+          return data.tenantId && data.tenantId.trim() !== '';
+        },
+        {
+          message: t('pages.users.addUserForm.tenantRequired'),
+          path: ['tenantId'],
         },
       );
     }
@@ -67,7 +87,7 @@ const EditUserModalComponent: React.FC<EditUserModalProps> = ({
     );
 
     return schema;
-  }, [UserFormSchema, currentUserRole, t, requireCustomer]);
+  }, [UserFormSchema, currentUserRole, t, requireCustomer, canAccessAllTenants]);
 
   const defaultValues: UserFormData & { id: string } = {
     id: user.id,
@@ -87,6 +107,7 @@ const EditUserModalComponent: React.FC<EditUserModalProps> = ({
     formState: { isSubmitting, isValid },
     reset,
     trigger,
+    watch,
     onSubmit,
   } = useEntityForm({
     schema: validationSchema, // Use the custom schema
@@ -94,10 +115,15 @@ const EditUserModalComponent: React.FC<EditUserModalProps> = ({
     open,
     onSubmit: async (data: UserFormData) => {
       try {
-        const requiredFields: (keyof UserFormData)[] = ['email', 'role', 'firstName', 'lastName', 'preferredLanguage', 'tenantId'];
+        const requiredFields: (keyof UserFormData)[] = ['email', 'role', 'firstName', 'lastName', 'preferredLanguage'];
 
         if (requireCustomer) {
           requiredFields.push('customerId');
+        }
+
+        // Add tenantId to required fields if the role is not SYS_ADMIN
+        if (canAccessAllTenants && data.role !== 'SYS_ADMIN') {
+          requiredFields.push('tenantId');
         }
 
         // Transform form data for update operation
@@ -120,6 +146,10 @@ const EditUserModalComponent: React.FC<EditUserModalProps> = ({
       }
     },
   });
+
+  // Watch the selected role to conditionally show tenant field
+  const selectedRole = watch('role');
+  const requireTenant = isSysAdmin() && selectedRole !== 'SYS_ADMIN';
 
   // Reset form when user or open state changes
   useEffect(() => {
@@ -160,6 +190,12 @@ const EditUserModalComponent: React.FC<EditUserModalProps> = ({
   const customerOptions = availableCustomers.map((customer) => ({
     value: customer.id,
     label: customer.title || t('pages.users.addUserForm.untitledCustomer'),
+  }));
+
+  // Prepare tenant options
+  const tenantOptions = (availableTenants || []).map((tenant) => ({
+    value: tenant.id,
+    label: tenant.title || t('pages.users.addUserForm.untitledTenant'),
   }));
 
   // TODO: Move to utils
@@ -213,6 +249,34 @@ const EditUserModalComponent: React.FC<EditUserModalProps> = ({
           />
         )}
       </FormSection>
+
+      {(isSysAdmin() || requireTenant) && (
+      <FormSection title={t('pages.users.addUserForm.roleAndAssignment')} columns={2}>
+        {canAccessAllTenants && (
+          <FormSelectField
+            name="role"
+            label={t('pages.users.addUserForm.role')}
+            control={control}
+            options={[
+              { value: 'SYS_ADMIN', label: t('pages.users.roles.sysAdmin') },
+              { value: 'TENANT_ADMIN', label: t('pages.users.roles.tenantAdmin') },
+            ]}
+            required
+          />
+        )}
+
+        {requireTenant && (
+          <FormSelectField
+            name="tenantId"
+            label={t('pages.users.addUserForm.tenantName')}
+            control={control}
+            options={tenantOptions}
+            emptyOptionLabel={t('common.selectTenant')}
+            required
+          />
+        )}
+      </FormSection>
+      )}  
 
       {requireCustomer && (
         <FormSection title={t('pages.users.addUserForm.roleAndAssignment')} columns={2}>

@@ -9,13 +9,14 @@ import { useValidationSchemas } from '../../hooks/useValidationSchemas';
 import { transformForCreate } from '../../utils/formDataTransformer';
 import type { UserFormData } from '../../hooks/useValidationSchemas';
 import type { User } from '../../types/user';
-import { useRole } from '../../hooks/useRole';
+import {  useRoleUtils } from '../../hooks/useRole';
 
 interface AddUserModalProps {
   open: boolean;
   onClose: () => void;
   onSuccess?: (createdUser: User) => void;
   availableCustomers: Array<{ id: string; title: string }>;
+  availableTenants?: Array<{ id: string; title: string }>;
 }
 
 const AddUserModalComponent: React.FC<AddUserModalProps> = ({
@@ -23,10 +24,11 @@ const AddUserModalComponent: React.FC<AddUserModalProps> = ({
   onClose,
   onSuccess,
   availableCustomers,
+  availableTenants,
 }) => {
   const { t } = useTranslation();
   const { showSuccess, showError } = useNotification();
-  const { role: currentUserRole } = useRole();
+  const { isSysAdmin, isTenantAdmin } = useRoleUtils();
   const { UserFormSchema } = useValidationSchemas();
   const [createUser, { isLoading: isSaving }] = useCreateUserMutation();
 
@@ -35,7 +37,7 @@ const AddUserModalComponent: React.FC<AddUserModalProps> = ({
     let schema = UserFormSchema;
 
     // For TENANT_ADMIN, customize the schema to require customerId
-    if (currentUserRole === 'TENANT_ADMIN') {
+    if (isTenantAdmin()) {
       schema = schema.refine(
         (data) => {
           // Ensure customerId is provided when creating CUSTOMER_MANAGER or CUSTOMER_USER
@@ -44,6 +46,23 @@ const AddUserModalComponent: React.FC<AddUserModalProps> = ({
         {
           message: t('pages.users.addUserForm.customerRequired'),
           path: ['customerId'],
+        }
+      );
+    }
+
+    // For SYS_ADMIN, customize the schema to require tenantId (unless creating another SYS_ADMIN)
+    if (isSysAdmin()) {
+      schema = schema.refine(
+        (data) => {
+          // Don't require tenantId for SYS_ADMIN users
+          if (data.role === 'SYS_ADMIN') {
+            return true;
+          }
+          return data.tenantId && data.tenantId.trim() !== '';
+        },
+        {
+          message: t('pages.users.addUserForm.tenantRequired'),
+          path: ['tenantId'],
         }
       );
     }
@@ -64,13 +83,13 @@ const AddUserModalComponent: React.FC<AddUserModalProps> = ({
     );
 
     return schema;
-  }, [UserFormSchema, currentUserRole, t]);
+  }, [UserFormSchema, t]);
 
   const defaultValues: UserFormData = {
     email: '',
     customerId: '',
     tenantId: '',
-    role: currentUserRole === 'SYS_ADMIN' ? 'TENANT_ADMIN' : 'CUSTOMER_MANAGER',
+    role: isSysAdmin() ? 'TENANT_ADMIN' : 'CUSTOMER_MANAGER',
     firstName: '',
     lastName: '',
     phone: '',
@@ -82,6 +101,7 @@ const AddUserModalComponent: React.FC<AddUserModalProps> = ({
     control,
     formState: { isSubmitting },
     reset,
+    watch,
     onSubmit,
   } = useEntityForm({
     schema: validationSchema, // Use the custom schema
@@ -90,7 +110,7 @@ const AddUserModalComponent: React.FC<AddUserModalProps> = ({
     onSubmit: async (data: UserFormData) => {
       try {
         // Additional validation for TENANT_ADMIN
-        if (currentUserRole === 'TENANT_ADMIN') {
+        if (isTenantAdmin()) {
           if (!data.customerId) {
             showError(t('pages.users.addUserForm.customerRequired'));
             return;
@@ -101,10 +121,23 @@ const AddUserModalComponent: React.FC<AddUserModalProps> = ({
           }
         }
 
+        // Additional validation for SYS_ADMIN
+        if (isSysAdmin()) {
+          // Only require tenantId for non-SYS_ADMIN roles
+          if (data.role !== 'SYS_ADMIN' && !data.tenantId) {
+            showError(t('pages.users.addUserForm.tenantRequired'));
+            return;
+          }
+        }
+
         const requiredFields: (keyof UserFormData)[] = ['email', 'role', 'firstName', 'lastName', 'preferredLanguage'];
 
-        if (currentUserRole === 'TENANT_ADMIN') {
+        if (isTenantAdmin()) {
           requiredFields.push('customerId');
+        }
+
+        if (isSysAdmin() && data.role !== 'SYS_ADMIN') {
+          requiredFields.push('tenantId');
         }
 
         // Transform form data for create operation - omit empty fields except required ones
@@ -131,7 +164,11 @@ const AddUserModalComponent: React.FC<AddUserModalProps> = ({
 
   // Determine if customer field should be shown (for CUSTOMER_MANAGER and CUSTOMER_USER roles when created by TENANT_ADMIN)
   // Since role is determined by current user, we can derive this directly
-  const shouldShowCustomerField = currentUserRole === 'TENANT_ADMIN';
+  const shouldShowCustomerField = isTenantAdmin();
+  
+  // Watch the selected role to conditionally show tenant field
+  const selectedRole = watch('role');
+  const shouldShowTenantField = isSysAdmin() && selectedRole !== 'SYS_ADMIN'; // SYS_ADMIN can select tenant for non-SYS_ADMIN users
 
   const handleClose = () => {
     reset();
@@ -142,6 +179,12 @@ const AddUserModalComponent: React.FC<AddUserModalProps> = ({
   const customerOptions = availableCustomers.map(customer => ({
     value: customer.id,
     label: customer.title || t('pages.users.addUserForm.untitledCustomer'),
+  }));
+
+  // Prepare tenant options
+  const tenantOptions = (availableTenants || []).map(tenant => ({
+    value: tenant.id,
+    label: tenant.title || t('pages.users.addUserForm.untitledTenant'),
   }));
 
   // Language options
@@ -198,7 +241,7 @@ const AddUserModalComponent: React.FC<AddUserModalProps> = ({
           control={control}
           options={languageOptions}
         />
-        {currentUserRole === 'TENANT_ADMIN' && (
+        {isTenantAdmin() && (
           <FormCheckboxGroupField
             name="notificationChannels"
             label={t('pages.users.addUserForm.notificationChannels')}
@@ -208,6 +251,34 @@ const AddUserModalComponent: React.FC<AddUserModalProps> = ({
           />
         )}
       </FormSection>
+
+      {isSysAdmin() && (
+        <FormSection title={t('pages.users.addUserForm.roleAndAssignment')} columns={2}>
+          <FormSelectField
+            name="role"
+            label={t('pages.users.addUserForm.role')}
+            control={control}
+            options={[
+              { value: 'SYS_ADMIN', label: t('pages.users.roles.sysAdmin') },
+              { value: 'TENANT_ADMIN', label: t('pages.users.roles.tenantAdmin') },
+            ]}
+            required
+          />
+        </FormSection>
+      )}
+
+      {shouldShowTenantField && (
+        <FormSection title={t('pages.users.addUserForm.tenantAssignment')} columns={1}>
+          <FormSelectField
+            name="tenantId"
+            label={t('pages.users.addUserForm.tenantName')}
+            control={control}
+            options={tenantOptions}
+            emptyOptionLabel={t('common.selectTenant')}
+            required
+          />
+        </FormSection>
+      )}
 
       {shouldShowCustomerField && (
         <FormSection title={t('pages.users.addUserForm.roleAndAssignment')} columns={2}>
