@@ -61,11 +61,6 @@ export class FrontendStack extends Stack {
       region: 'us-east-1', // IMPORTANT for CloudFront
     });
 
-    // const certificate = new certificatemanager.Certificate(this, 'Certificate', {
-    //   domainName: fullDomain,
-    //   validation: certificatemanager.CertificateValidation.fromDns(hostedZone),
-    // });
-
     const distribution = new cloudfront.Distribution(this, 'SiteDistribution', {
       defaultRootObject: 'index.html',
       domainNames: [fullDomain],
@@ -77,6 +72,12 @@ export class FrontendStack extends Stack {
         cachePolicy: cloudfront.CachePolicy.CACHING_OPTIMIZED,
       },
       errorResponses: [
+        {
+          httpStatus: 403,
+          responseHttpStatus: 200,
+          responsePagePath: '/index.html',
+          ttl: Duration.minutes(0),
+        },
         {
           httpStatus: 404,
           responseHttpStatus: 200,
