@@ -43,7 +43,6 @@ export const AlertSettingsDetailsModal: React.FC<AlertSettingsDetailsModalProps>
   onSave,
 }) => {
   const { t } = useTranslation();
-  const { canManageTenant } = useRole();
   const [editModalOpen, setEditModalOpen] = useState(false);
 
   if (!device) {
@@ -67,7 +66,7 @@ export const AlertSettingsDetailsModal: React.FC<AlertSettingsDetailsModalProps>
     setEditModalOpen(false);
   };
 
-  const actions = (onSave && canManageTenant) ? (
+  const actions = (onSave) ? (
     <IconButton
       onClick={handleEditClick}
       size="small"
