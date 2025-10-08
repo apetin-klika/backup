@@ -5,7 +5,11 @@ import {
   Chip,
   IconButton,
 } from '@mui/material';
-import { Edit as EditIcon } from '@mui/icons-material';
+import {
+  Edit as EditIcon,
+  ExpandMore as ExpandMoreIcon,
+  ExpandLess as ExpandLessIcon,
+} from '@mui/icons-material';
 import { useTranslation } from 'react-i18next';
 import type { Device } from '../../types/device';
 import { formatRole } from '../../utils/roleFormatUtils';
@@ -16,7 +20,6 @@ import {
   GridLayout,
 } from '../common';
 import { AlertSettingsEditModal } from './AlertSettingsEditModal';
-import { useRole } from '../../hooks/useRole';
 
 // UserDropdownItem type matches the API response from useGetUsersForDropdownQuery
 type UserDropdownItem = {
@@ -44,6 +47,7 @@ export const AlertSettingsDetailsModal: React.FC<AlertSettingsDetailsModalProps>
 }) => {
   const { t } = useTranslation();
   const [editModalOpen, setEditModalOpen] = useState(false);
+  const [isRecipientsExpanded, setIsRecipientsExpanded] = useState(false);
 
   if (!device) {
     return null;
@@ -122,14 +126,35 @@ export const AlertSettingsDetailsModal: React.FC<AlertSettingsDetailsModalProps>
         </Box>
 
         <Box sx={{ mt: 2 }}>
-          <Typography variant="body2" color="text.secondary" gutterBottom>
-            {t('modals.alertSettingsDetails.alertRecipients')}:
-          </Typography>
+          <Box
+            sx={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: 1,
+              mb: 1,
+              cursor: alarmSettings?.usersList && alarmSettings.usersList.length > 0 ? 'pointer' : 'default',
+            }}
+            onClick={() => {
+              if (alarmSettings?.usersList && alarmSettings.usersList.length > 0) {
+                setIsRecipientsExpanded(!isRecipientsExpanded);
+              }
+            }}
+          >
+            <Typography variant="body2" color="text.secondary">
+              {t('modals.alertSettingsDetails.alertRecipients')}
+              {alarmSettings?.usersList && alarmSettings.usersList.length > 0 && ` (${alarmSettings.usersList.length})`}:
+            </Typography>
+            {alarmSettings?.usersList && alarmSettings.usersList.length > 0 && (
+              <IconButton size="small" sx={{ p: 0 }}>
+                {isRecipientsExpanded ? <ExpandLessIcon fontSize="small" /> : <ExpandMoreIcon fontSize="small" />}
+              </IconButton>
+            )}
+          </Box>
           {!alarmSettings?.usersList || alarmSettings.usersList.length === 0 ? (
             <Typography variant="body2" color="text.secondary">
               {t('modals.alertSettingsDetails.noRecipients')}
             </Typography>
-          ) : (
+          ) : isRecipientsExpanded ? (
             <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1, mt: 1 }}>
               {alarmSettings.usersList.map((userId) => {
                 const user = userIdToUserMap.get(userId);
@@ -156,6 +181,10 @@ export const AlertSettingsDetailsModal: React.FC<AlertSettingsDetailsModalProps>
                 );
               })}
             </Box>
+          ) : (
+            <Typography variant="body2" color="text.secondary" sx={{ fontStyle: 'italic', ml: 1 }}>
+              {t('modals.alertSettingsDetails.recipientsCollapsed', { count: alarmSettings.usersList.length })}
+            </Typography>
           )}
         </Box>
       </FieldSection>

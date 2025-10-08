@@ -20,6 +20,8 @@ import {
   Add as AddIcon,
   Delete as DeleteIcon,
   PersonAdd as PersonAddIcon,
+  ExpandMore as ExpandMoreIcon,
+  ExpandLess as ExpandLessIcon,
 } from '@mui/icons-material';
 import { useTranslation } from 'react-i18next';
 import type { Device } from '../../types/device';
@@ -54,6 +56,7 @@ export const AlertSettingsEditModal: React.FC<AlertSettingsEditModalProps> = ({
   const [alarmEnabled, setAlarmEnabled] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
+  const [isSelectedUsersExpanded, setIsSelectedUsersExpanded] = useState(true);
 
   // Fetch all users for the device's customer (handles pagination automatically)
   const { data: allUsers, isLoading: usersLoading } = useFetchAllUsers(
@@ -93,9 +96,27 @@ export const AlertSettingsEditModal: React.FC<AlertSettingsEditModalProps> = ({
   }, [filteredUsers, selectedUserIds]);
 
   // Get selected users with full info
+  // Create a map for efficient lookup
+  const usersMap = useMemo(() => {
+    const map = new Map<string, UserDropdownItem>();
+    allUsers.forEach((user) => map.set(user.id, user));
+    return map;
+  }, [allUsers]);
+
+  // Get selected users - includes all IDs even if user data isn't loaded yet
   const selectedUsers = useMemo(() => {
-    return allUsers.filter((user) => selectedUserIds.includes(user.id));
-  }, [allUsers, selectedUserIds]);
+    return selectedUserIds.map((userId) => {
+      const user = usersMap.get(userId);
+      // If user data is available, return it; otherwise return a placeholder
+      return user || {
+        id: userId,
+        email: userId, // Fallback to showing ID as email
+        firstName: '',
+        lastName: '',
+        role: '',
+      };
+    });
+  }, [selectedUserIds, usersMap]);
 
   // Handlers
   const handleAddUser = useCallback((userId: string) => {
@@ -135,7 +156,8 @@ export const AlertSettingsEditModal: React.FC<AlertSettingsEditModalProps> = ({
   }, [device, alarmEnabled, selectedUserIds, onSave, onClose, t]);
 
   const getUserDisplayName = useCallback((user: UserDropdownItem) => {
-    return `${user.firstName} ${user.lastName}`.trim() || user.email;
+    const fullName = `${user.firstName} ${user.lastName}`.trim();
+    return fullName || user.email || user.id;
   }, []);
 
   if (!device) {
@@ -193,19 +215,43 @@ export const AlertSettingsEditModal: React.FC<AlertSettingsEditModalProps> = ({
 
           {/* Selected Users */}
           <Box sx={{ mb: 2 }}>
-            <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 1 }}>
-              <Typography variant="body2" color="text.secondary">
-                {t('modals.alertSettingsEdit.selectedUsers')} ({selectedUserIds.length})
-              </Typography>
-              {selectedUserIds.length > 0 && (
-                <Button size="small" onClick={handleRemoveAllUsers} color="error" disabled={!hasCustomer}>
+            <Box 
+              sx={{ 
+                display: 'flex', 
+                justifyContent: 'space-between', 
+                alignItems: 'center', 
+                mb: 1,
+                cursor: selectedUserIds.length > 0 ? 'pointer' : 'default',
+              }}
+              onClick={() => selectedUserIds.length > 0 && setIsSelectedUsersExpanded(!isSelectedUsersExpanded)}
+            >
+              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                <Typography variant="body2" color="text.secondary">
+                  {t('modals.alertSettingsEdit.selectedUsers')} ({selectedUserIds.length})
+                </Typography>
+                {selectedUserIds.length > 0 && (
+                  <IconButton size="small" sx={{ p: 0 }}>
+                    {isSelectedUsersExpanded ? <ExpandLessIcon fontSize="small" /> : <ExpandMoreIcon fontSize="small" />}
+                  </IconButton>
+                )}
+              </Box>
+              {selectedUserIds.length > 0 && isSelectedUsersExpanded && (
+                <Button 
+                  size="small" 
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    handleRemoveAllUsers();
+                  }} 
+                  color="error" 
+                  disabled={!hasCustomer}
+                >
                   {t('modals.alertSettingsEdit.removeAll')}
                 </Button>
               )}
             </Box>
             {selectedUserIds.length === 0 ? (
               <Alert severity="info">{t('modals.alertSettingsEdit.noUsersSelected')}</Alert>
-            ) : (
+            ) : isSelectedUsersExpanded ? (
               <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
                 {selectedUsers.map((user) => (
                   <Chip
@@ -219,6 +265,10 @@ export const AlertSettingsEditModal: React.FC<AlertSettingsEditModalProps> = ({
                   />
                 ))}
               </Box>
+            ) : (
+              <Typography variant="body2" color="text.secondary" sx={{ fontStyle: 'italic', ml: 1 }}>
+                {t('modals.alertSettingsEdit.usersCollapsed', { count: selectedUserIds.length })}
+              </Typography>
             )}
           </Box>
 

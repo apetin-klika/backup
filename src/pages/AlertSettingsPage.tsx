@@ -10,8 +10,14 @@ import {
   ListItemIcon,
   ListItemText,
   Chip,
+  IconButton,
 } from '@mui/material';
-import { Visibility as VisibilityIcon, Edit as EditIcon } from '@mui/icons-material';
+import {
+  Visibility as VisibilityIcon,
+  Edit as EditIcon,
+  ExpandMore as ExpandMoreIcon,
+  ExpandLess as ExpandLessIcon,
+} from '@mui/icons-material';
 import { useTranslation } from 'react-i18next';
 import { useUpdateDeviceAlertSettingsMutation } from '../store/api';
 import { useGetDevicesQuery, useGetUsersForDropdownQuery, useGetCustomersForDropdownQuery, customersApi } from '../store/api';
@@ -88,6 +94,7 @@ export const AlertSettingsPage: React.FC = () => {
   const [detailsModalOpen, setDetailsModalOpen] = useState(false);
   const [editModalOpen, setEditModalOpen] = useState(false);
   const [selectedDevice, setSelectedDevice] = useState<Device | null>(null);
+  const [expandedUserRows, setExpandedUserRows] = useState<Set<string>>(new Set());
 
   // Mutations
   const [updateDeviceAlertSettings] = useUpdateDeviceAlertSettingsMutation();
@@ -236,6 +243,18 @@ export const AlertSettingsPage: React.FC = () => {
 
   // #region Event handlers
 
+  const handleToggleUserRowExpand = useCallback((deviceId: string) => {
+    setExpandedUserRows((prev) => {
+      const newSet = new Set(prev);
+      if (newSet.has(deviceId)) {
+        newSet.delete(deviceId);
+      } else {
+        newSet.add(deviceId);
+      }
+      return newSet;
+    });
+  }, []);
+
   const handleCustomerFilterChange = useCallback((value: string) => {
     setCustomerFilter(value);
   }, []);
@@ -346,43 +365,70 @@ export const AlertSettingsPage: React.FC = () => {
               size="small"
             />
           );
-        case 'users':
+        case 'users': {
           if (!item.alarmSettings?.usersList || item.alarmSettings.usersList.length === 0) {
             return <Typography color="text.secondary">—</Typography>;
           }
+          const isExpanded = expandedUserRows.has(item.id);
+          const usersList = item.alarmSettings.usersList;
           return (
-            <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5 }}>
-              {item.alarmSettings.usersList.map((userId) => {
-                const user = userIdToUserMap.get(userId);
-                if (!user) {
-                  return (
-                    <Chip
-                      key={userId}
-                      label={userId}
-                      size="small"
-                      variant="outlined"
-                    />
-                  );
-                }
-                const fullName = `${user.firstName} ${user.lastName}`.trim();
-                const roleFormatted = formatRole(user.role, t);
-                const label = `${fullName || user.email} (${roleFormatted})`;
-                return (
-                  <Chip
-                    key={userId}
-                    label={label}
-                    size="small"
-                    variant="outlined"
-                  />
-                );
-              })}
+            <Box>
+              <Box
+                sx={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 0.5,
+                  cursor: 'pointer',
+                  mb: isExpanded ? 0.5 : 0,
+                }}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  handleToggleUserRowExpand(item.id);
+                }}
+              >
+                <Typography variant="body2" color="text.secondary">
+                  {usersList.length} {usersList.length === 1 ? t('common.userSingular') : t('common.usersPlural')}
+                </Typography>
+                <IconButton size="small" sx={{ p: 0 }}>
+                  {isExpanded ? <ExpandLessIcon fontSize="small" /> : <ExpandMoreIcon fontSize="small" />}
+                </IconButton>
+              </Box>
+              {isExpanded && (
+                <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5, mt: 0.5 }}>
+                  {usersList.map((userId) => {
+                    const user = userIdToUserMap.get(userId);
+                    if (!user) {
+                      return (
+                        <Chip
+                          key={userId}
+                          label={userId}
+                          size="small"
+                          variant="outlined"
+                        />
+                      );
+                    }
+                    const fullName = `${user.firstName} ${user.lastName}`.trim();
+                    const roleFormatted = formatRole(user.role, t);
+                    const label = `${fullName || user.email} (${roleFormatted})`;
+                    return (
+                      <Chip
+                        key={userId}
+                        label={label}
+                        size="small"
+                        variant="outlined"
+                      />
+                    );
+                  })}
+                </Box>
+              )}
             </Box>
           );
+        }
         default:
           return '—';
       }
     },
-    [t, userIdToUserMap, getCustomerTitle]
+    [t, userIdToUserMap, getCustomerTitle, expandedUserRows, handleToggleUserRowExpand]
   );
 
   const getColumnLabel = useCallback(
