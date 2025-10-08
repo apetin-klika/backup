@@ -233,7 +233,7 @@ export const mockGetTimeseriesForDevice = ({
   startTs?: number;
   endTs?: number;
 }) => {
-  const result: Record<string, { ts: number; value: string }[]> = {};
+  const result: Record<string, { ts: number; value: string | null }[]> = {};
 
   (keys || Object.keys(mockTimeseries)).forEach((key) => {
     if (mockTimeseries[key as keyof typeof mockTimeseries]) {
