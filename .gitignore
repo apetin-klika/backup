@@ -10,6 +10,8 @@ lerna-debug.log*
 
 node_modules
 .tmp
+cdk.out
+cdk.context.json
 dist
 dist
 dist-ssr

@@ -85,12 +85,6 @@ export const NAVIGATION_ITEMS: NavigationItem[] = [
     path: '/dashboards',
   },
   {
-    id: 'widgets',
-    label: 'common.widgets',
-    icon: 'Widgets',
-    path: '/widgets',
-  },
-  {
     id: 'systemSettings',
     label: 'common.systemSettings',
     icon: 'Settings',
@@ -188,7 +182,7 @@ export const isInCustomerContextMode = (pathname: string): boolean => {
 
 // Role-based navigation mapping
 export const ROLE_NAVIGATION_ITEMS: Record<UserRole, string[]> = {
-  SYS_ADMIN: ['home', 'tenants', 'users', 'widgets', 'systemSettings'],
+  SYS_ADMIN: ['home', 'tenants', 'users', 'systemSettings'],
   TENANT_ADMIN: ['home', 'customers', 'customerAlarms', 'users', 'dashboards', 'devices', 'deviceProfiles', 'commands', 'alarms', 'telemetry', 'attributes', 'alertSettings', 'auditLogs'],
   CUSTOMER_MANAGER: ['home', 'dashboards', 'devices', 'commands', 'alarms', 'telemetry', 'attributes', 'alertSettings', 'users'],
   CUSTOMER_USER: ['home', 'dashboards', 'devices', 'commands', 'alarms', 'telemetry', 'attributes'],

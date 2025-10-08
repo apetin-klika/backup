@@ -14,7 +14,9 @@ interface UserDetailsModalProps {
   onEdit?: (updatedUser: User) => void;
   user: User | null;
   customerName?: string;
+  tenantName?: string;
   availableCustomers: Array<{ id: string; title: string }>;
+  availableTenants?: Array<{ id: string; title: string }>;
 }
 
 export const UserDetailsModal: React.FC<UserDetailsModalProps> = ({
@@ -23,10 +25,12 @@ export const UserDetailsModal: React.FC<UserDetailsModalProps> = ({
   onEdit,
   user,
   customerName,
+  tenantName,
   availableCustomers,
+  availableTenants,
 }) => {
   const { t } = useTranslation();
-  const { canManageUsers } = useRole();
+  const { canManageUsers, canAccessAllTenants } = useRole();
   const [editModalOpen, setEditModalOpen] = useState(false);
 
   if (!user) return null;
@@ -129,6 +133,13 @@ export const UserDetailsModal: React.FC<UserDetailsModalProps> = ({
               value={getRoleNameTranslated(user.role, t)}
               type="chip"
             />
+            {canAccessAllTenants && user.role !== 'SYS_ADMIN' && (
+              <ReadOnlyField
+                label={t('modals.userDetails.tenantName')}
+                value={tenantName || t('common.unassigned')}
+                variant="minimal"
+              />
+            )}
             {shouldShowCustomerField && (
               <ReadOnlyField
                 label={t('modals.userDetails.customerName')}
@@ -145,7 +156,8 @@ export const UserDetailsModal: React.FC<UserDetailsModalProps> = ({
         onClose={handleEditClose}
         onSuccess={handleEditSave}
         user={user}
-        availableCustomers={availableCustomers} // Pass actual available customers if needed
+        availableCustomers={availableCustomers}
+        availableTenants={availableTenants}
       />
     </>
   );
