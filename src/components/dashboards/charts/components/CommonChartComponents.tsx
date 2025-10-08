@@ -21,9 +21,9 @@ function getTicksForPreset(preset: ChartPreset) {
   const amount = parseInt(amountStr, 10);
   const now = dayjs();
   const start = now.subtract(amount, unit as dayjs.ManipulateType);
-  const timeScale = scaleTime().domain([start, now]).nice(5);
+  const timeScale = scaleTime().domain([start, now]);
 
-  const ticks = timeScale.ticks(5).map((d) => d.getTime());
+  const ticks = timeScale.ticks(7).map((d) => d.getTime());
 
   return {
     domain: timeScale.domain().map((d) => d.getTime()),
