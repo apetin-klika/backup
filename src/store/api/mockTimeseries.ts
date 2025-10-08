@@ -4,7 +4,7 @@ const days = 7;
 const totalPoints = days * 24;
 
 function randomValue(min: number, max: number, nullChance = 0.1) {
-  if (Math.random() < nullChance) return 'null';
+  if (Math.random() < nullChance) return null;
   return (Math.random() * (max - min) + min).toFixed(2);
 }
 
