@@ -156,9 +156,14 @@ export const AlertSettingsEditModal: React.FC<AlertSettingsEditModalProps> = ({
   }, [device, alarmEnabled, selectedUserIds, onSave, onClose, t]);
 
   const getUserDisplayName = useCallback((user: UserDropdownItem) => {
+    // Check if this is a placeholder user (email equals ID, which means it's a UUID fallback)
+    // Real users have email addresses, not UUIDs
+    if (user.email === user.id && !user.firstName && !user.lastName) {
+      return t('common.unknownUser');
+    }
     const fullName = `${user.firstName} ${user.lastName}`.trim();
-    return fullName || user.email || user.id;
-  }, []);
+    return fullName || user.email;
+  }, [t]);
 
   if (!device) {
     return null;
@@ -253,17 +258,21 @@ export const AlertSettingsEditModal: React.FC<AlertSettingsEditModalProps> = ({
               <Alert severity="info">{t('modals.alertSettingsEdit.noUsersSelected')}</Alert>
             ) : isSelectedUsersExpanded ? (
               <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
-                {selectedUsers.map((user) => (
-                  <Chip
-                    key={user.id}
-                    label={getUserDisplayName(user)}
-                    onDelete={hasCustomer ? () => handleRemoveUser(user.id) : undefined}
-                    deleteIcon={<DeleteIcon />}
-                    variant="filled"
-                    color="primary"
-                    disabled={!hasCustomer}
-                  />
-                ))}
+                {selectedUsers.map((user) => {
+                  const isUnknownUser = user.email === user.id && !user.firstName && !user.lastName;
+                  return (
+                    <Chip
+                      key={user.id}
+                      label={getUserDisplayName(user)}
+                      onDelete={hasCustomer ? () => handleRemoveUser(user.id) : undefined}
+                      deleteIcon={<DeleteIcon />}
+                      variant="filled"
+                      color={isUnknownUser ? 'default' : 'primary'}
+                      disabled={!hasCustomer}
+                      sx={isUnknownUser ? { opacity: 0.6 } : undefined}
+                    />
+                  );
+                })}
               </Box>
             ) : (
               <Typography variant="body2" color="text.secondary" sx={{ fontStyle: 'italic', ml: 1 }}>

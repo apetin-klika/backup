@@ -162,9 +162,11 @@ export const AlertSettingsDetailsModal: React.FC<AlertSettingsDetailsModalProps>
                   return (
                     <Chip
                       key={userId}
-                      label={userId}
+                      label={t('common.unknownUser')}
                       size="small"
                       variant="outlined"
+                      color="default"
+                      sx={{ opacity: 0.6 }}
                     />
                   );
                 }

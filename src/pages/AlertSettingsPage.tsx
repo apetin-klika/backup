@@ -10,19 +10,15 @@ import {
   ListItemIcon,
   ListItemText,
   Chip,
-  IconButton,
 } from '@mui/material';
 import {
   Visibility as VisibilityIcon,
   Edit as EditIcon,
-  ExpandMore as ExpandMoreIcon,
-  ExpandLess as ExpandLessIcon,
 } from '@mui/icons-material';
 import { useTranslation } from 'react-i18next';
 import { useUpdateDeviceAlertSettingsMutation } from '../store/api';
 import { useGetDevicesQuery, useGetUsersForDropdownQuery, useGetCustomersForDropdownQuery, customersApi } from '../store/api';
-import { ErrorBoundary } from '../components/common/ErrorBoundary';
-import { formatRole } from '../utils/roleFormatUtils';
+import { ErrorBoundary, CollapsibleUserList } from '../components/common';
 import { DataTablePagination } from '../components/common/DataTable/DataTablePagination';
 import { AlertSettingsDetailsModal } from '../components/devices/AlertSettingsDetailsModal';
 import { AlertSettingsEditModal } from '../components/devices/AlertSettingsEditModal';
@@ -366,62 +362,17 @@ export const AlertSettingsPage: React.FC = () => {
             />
           );
         case 'users': {
-          if (!item.alarmSettings?.usersList || item.alarmSettings.usersList.length === 0) {
-            return <Typography color="text.secondary">—</Typography>;
-          }
+          const usersList = item.alarmSettings?.usersList || [];
           const isExpanded = expandedUserRows.has(item.id);
-          const usersList = item.alarmSettings.usersList;
+          
           return (
-            <Box>
-              <Box
-                sx={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: 0.5,
-                  cursor: 'pointer',
-                  mb: isExpanded ? 0.5 : 0,
-                }}
-                onClick={(e) => {
-                  e.stopPropagation();
-                  handleToggleUserRowExpand(item.id);
-                }}
-              >
-                <Typography variant="body2" color="text.secondary">
-                  {usersList.length} {usersList.length === 1 ? t('common.userSingular') : t('common.usersPlural')}
-                </Typography>
-                <IconButton size="small" sx={{ p: 0 }}>
-                  {isExpanded ? <ExpandLessIcon fontSize="small" /> : <ExpandMoreIcon fontSize="small" />}
-                </IconButton>
-              </Box>
-              {isExpanded && (
-                <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5, mt: 0.5 }}>
-                  {usersList.map((userId) => {
-                    const user = userIdToUserMap.get(userId);
-                    if (!user) {
-                      return (
-                        <Chip
-                          key={userId}
-                          label={userId}
-                          size="small"
-                          variant="outlined"
-                        />
-                      );
-                    }
-                    const fullName = `${user.firstName} ${user.lastName}`.trim();
-                    const roleFormatted = formatRole(user.role, t);
-                    const label = `${fullName || user.email} (${roleFormatted})`;
-                    return (
-                      <Chip
-                        key={userId}
-                        label={label}
-                        size="small"
-                        variant="outlined"
-                      />
-                    );
-                  })}
-                </Box>
-              )}
-            </Box>
+            <CollapsibleUserList
+              userIds={usersList}
+              userIdToUserMap={userIdToUserMap}
+              isExpanded={isExpanded}
+              onToggle={() => handleToggleUserRowExpand(item.id)}
+              showRoles={true}
+            />
           );
         }
         default:

@@ -63,6 +63,7 @@
     "retry": "Reintentar",
     "refresh": "Actualizar",
     "unknown": "Desconocido",
+    "unknownUser": "Usuario Desconocido",
     "notSpecified": "No especificado",
     "notAssigned": "Sin Asignar",
     "notApplicable": "No Aplicable",
