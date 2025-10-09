@@ -51,7 +51,10 @@ export const DeviceSnapshotsTable: React.FC<DeviceSnapshotsTableProps> = ({ data
     [navigate, dashboardId],
   );
 
-  const renderDeviceSnapshotCell = useMemo(() => createTelemetryCellRenderer(handleViewAction), [handleViewAction]);
+  const renderDeviceSnapshotCell = useMemo(
+    () => createTelemetryCellRenderer(handleViewAction, t),
+    [handleViewAction, t],
+  );
 
   return (
     <Paper>

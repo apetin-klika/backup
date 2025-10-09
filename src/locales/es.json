@@ -521,6 +521,7 @@
       "saveImageSchedule": "Guardar todos los cambios",
       "mapOverview": "Resumen del Mapa",
       "imageSchedule": "Horario de Imágenes",
+      "camera": "cámara",
       "deviceImageSchedules": {
         "name": "Nombre del Dispositivo",
         "imei": "IMEI",

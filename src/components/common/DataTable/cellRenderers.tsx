@@ -169,11 +169,32 @@ export const createTenantCellRenderer = (
   };
 };
 
-export const createTelemetryCellRenderer = (handleViewAction: (deviceId: string) => void) => {
+function checkCameraAvailable(item: DeviceSnapshot) {
+  const value = item.pict;
+
+  if (!value) return false;
+
+  if (
+    String(value)
+      .charAt(0)
+      .match(/^[0-9]+$/)
+  ) {
+    return true;
+  }
+
+  return false;
+}
+
+export const createTelemetryCellRenderer = (
+  handleViewAction: (deviceId: string) => void,
+  t: (key: string) => string,
+) => {
   return (item: DeviceSnapshot, column: ColumnDefinition<DeviceSnapshot>): React.ReactNode => {
     switch (column.id) {
       case 'name':
         return item.name || '—';
+      case 'camera':
+        return checkCameraAvailable(item) ? t('pages.dashboards.camera') : '—';
       case 'timestamp':
         return getUnitTime(item.timestamp) || '-';
       case 'view-action':

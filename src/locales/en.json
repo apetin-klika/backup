@@ -521,6 +521,7 @@
       "saveImageSchedule": "Save All Changes",
       "mapOverview": "Map Overview",
       "imageSchedule": "Image Schedule",
+      "camera": "camera",
       "deviceImageSchedules": {
         "name": "Device Name",
         "imei": "IMEI",
