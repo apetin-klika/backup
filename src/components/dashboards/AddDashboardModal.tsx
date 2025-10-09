@@ -6,7 +6,7 @@ import { useEntityForm } from '../../hooks/useEntityForm';
 import { BaseModal } from '../common/BaseModal';
 import { FormTextField, FormSelectField, FormSection } from '../common/FormField';
 import type { DashboardFormData } from '../../schemas/validationSchemas';
-import { useGetCustomersQuery, useGetDeviceProfileInfosQuery } from '../../store/api';
+import { useGetCustomersForDropdownQuery, useGetDeviceProfilesForDropdownQuery } from '../../store/api';
 import { useValidationSchemas } from '../../hooks/useValidationSchemas';
 
 interface AddDashboardModalProps {
@@ -23,12 +23,9 @@ const AddDashboardModalComponent: React.FC<AddDashboardModalProps> = ({ open, on
   const [createDashboard, { isLoading: isSaving }] = useCreateDashboardMutation();
   const [updateDashboard, { isLoading: isUpdating }] = useUpdateDashboardMutation();
 
-  const { data: { customers = [] } = {}, isLoading: isLoadingCustomers } = useGetCustomersQuery({});
+  const { data: customers = [], isLoading: isLoadingCustomers } = useGetCustomersForDropdownQuery();
 
-  const { data: deviceProfiles = [], isLoading: isLoadingDeviceProfiles } = useGetDeviceProfileInfosQuery({
-    limit: 100,
-    page: 1,
-  });
+  const { data: deviceProfiles = [], isLoading: isLoadingDeviceProfiles } = useGetDeviceProfilesForDropdownQuery();
 
   const defaultValues: DashboardFormData = {
     description: '',
@@ -49,9 +46,9 @@ const AddDashboardModalComponent: React.FC<AddDashboardModalProps> = ({ open, on
 
   const deviceProfileOptions = useMemo(
     () =>
-      deviceProfiles?.map((profile) => ({
+      deviceProfiles.map((profile) => ({
         value: profile.id,
-        label: profile.name || '',
+        label: profile.name,
       })),
     [deviceProfiles],
   );
