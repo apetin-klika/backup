@@ -725,7 +725,18 @@
       "last7Days": "Últimos 7 Días",
       "last30Days": "Últimos 30 Días",
       "customRange": "Rango Personalizado",
-      "customRangeActive": "Rango de Fechas Personalizado"
+      "customRangeActive": "Rango de Fechas Personalizado",
+      "filters": "Filtros",
+      "entityTypeFilter": "Tipo de Entidad",
+      "allEntityTypes": "Todos los Tipos de Entidad",
+      "entityTypeOption": {
+        "alarm": "Alarma",
+        "customer": "Cliente",
+        "dashboard": "Panel",
+        "device": "Dispositivo",
+        "device_profile": "Perfil de Dispositivo",
+        "user": "Usuario"
+      }
     },
     "deviceCommands": {
       "title": "Registro de comandos del dispositivo",
