@@ -104,5 +104,6 @@ export const {
   useGetDeviceProfileInfosQuery,
   useLazyGetDeviceProfileInfoQuery,
   useLazyGetDeviceProfileInfosQuery,
-  useGetDeviceProfilesForDropdownQuery
+  useGetDeviceProfilesForDropdownQuery,
+  useLazyGetDeviceProfilesForDropdownQuery,
 } = deviceProfilesApi;

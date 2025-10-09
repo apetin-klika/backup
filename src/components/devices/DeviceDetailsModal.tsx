@@ -11,7 +11,7 @@ import {
   MetadataSection,
 } from '../common';
 import { EditDeviceModal } from './EditDeviceModal';
-import { useRole } from '../../hooks/useRole';
+import { useRole, useRoleUtils } from '../../hooks/useRole';
 
 interface DeviceDetailsModalProps {
   open: boolean;
@@ -36,7 +36,11 @@ export const DeviceDetailsModal: React.FC<DeviceDetailsModalProps> = ({
 }) => {
   const { t } = useTranslation();
   const { canManageCustomers } = useRole();
+  const { isCustomerUser, isCustomerManager } = useRoleUtils();
   const [editModalOpen, setEditModalOpen] = useState(false);
+
+  // Check if user is CUSTOMER_USER or CUSTOMER_MANAGER
+  const isCustomerRole = isCustomerUser() || isCustomerManager();
 
   if (!device) return null;
 
@@ -113,23 +117,28 @@ export const DeviceDetailsModal: React.FC<DeviceDetailsModalProps> = ({
           type="chip"
         />
 
-        <ReadOnlyField
-          label={t('modals.deviceDetails.deviceProfile')}
-          value={currentDeviceProfileName}
-          variant="minimal"
-        />
-      </FieldSection>
-
-      {/* Assignment Information */}
-      <FieldSection title={t('modals.deviceDetails.assignmentInformation')}>
-        <GridLayout>
+        {/* Hide Device Profile for CUSTOMER_USER and CUSTOMER_MANAGER */}
+        {!isCustomerRole && (
           <ReadOnlyField
-            label={t('modals.deviceDetails.customer')}
-            value={currentCustomerName}
+            label={t('modals.deviceDetails.deviceProfile')}
+            value={currentDeviceProfileName}
             variant="minimal"
           />
-        </GridLayout>
+        )}
       </FieldSection>
+
+      {/* Hide Assignment Information for CUSTOMER_USER and CUSTOMER_MANAGER */}
+      {!isCustomerRole && (
+        <FieldSection title={t('modals.deviceDetails.assignmentInformation')}>
+          <GridLayout>
+            <ReadOnlyField
+              label={t('modals.deviceDetails.customer')}
+              value={currentCustomerName}
+              variant="minimal"
+            />
+          </GridLayout>
+        </FieldSection>
+      )}
 
       {/* Additional Information */}
       <FieldSection title={t('modals.deviceDetails.additionalInformation')}>

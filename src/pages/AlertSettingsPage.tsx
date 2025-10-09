@@ -45,7 +45,7 @@ type UserDropdownItem = {
 export const AlertSettingsPage: React.FC = () => {
   const { t } = useTranslation();
   const { showError, showSuccess } = useNotification();
-  const { isTenantAdmin } = useRoleUtils();
+  const { isTenantAdmin, role, isAuthenticated } = useRoleUtils();
   const { user } = useAuth();
 
   // Column definitions for alert settings table - dynamic based on role
@@ -147,7 +147,10 @@ export const AlertSettingsPage: React.FC = () => {
   );
 
   // Fetch all customers for dropdown - single request
-  const { data: allCustomers } = useGetCustomersForDropdownQuery();
+  // Skip for CUSTOMER_MANAGER and CUSTOMER_USER as they don't have access to this endpoint (403)
+  const { data: allCustomers } = useGetCustomersForDropdownQuery(undefined, {
+    skip: !isAuthenticated || !role || role !== 'TENANT_ADMIN',
+  });
 
   // Create a map of userId -> full user object
   const userIdToUserMap = useMemo(() => {

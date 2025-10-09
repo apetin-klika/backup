@@ -144,6 +144,7 @@ export const {
   useGetCustomersQuery,
   useLazyGetCustomersQuery,
   useGetCustomersForDropdownQuery,
+  useLazyGetCustomersForDropdownQuery,
   useGetCustomerShortInfoQuery,
   useLazyGetCustomerShortInfoQuery,
   useSaveCustomerMutation,

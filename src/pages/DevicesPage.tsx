@@ -34,8 +34,8 @@ import {
   useDeleteDeviceMutation,
   useUpdateDeviceMutation,
   useUnassignDeviceFromCustomerMutation,
-  useGetCustomersForDropdownQuery,
-  useGetDeviceProfilesForDropdownQuery,
+  useLazyGetCustomersForDropdownQuery,
+  useLazyGetDeviceProfilesForDropdownQuery,
 } from '../store/api';
 import type { Device } from '../types/device';
 import { useRoleUtils } from '../hooks/useRole';
@@ -48,6 +48,9 @@ export const DevicesPage: React.FC = () => {
   const customers = useAppSelector((state) => state.customers.customers);
   const [searchParams, setSearchParams] = useSearchParams();
   const navigate = useNavigate();
+
+  // Get role information early to prevent queries before role is determined
+  const { isTenantAdmin, isCustomerUser, isCustomerManager, canManageCustomers, role, isAuthenticated } = useRoleUtils();
 
   const [selectedDevice, setSelectedDevice] = useState<Device | null>(null);
   const [modalOpen, setModalOpen] = useState(false);
@@ -435,18 +438,24 @@ export const DevicesPage: React.FC = () => {
     return new Date(timestamp.seconds * 1000).toLocaleDateString();
   }, []);
 
-  const { isTenantAdmin, isCustomerUser, canManageCustomers } = useRoleUtils();
   const showCheckbox = isTenantAdmin();
 
-  // Fetch tenant customers for TENANT_ADMIN users
-  const { data: tenantCustomers } = useGetCustomersForDropdownQuery(undefined, {
-    skip: !canManageCustomers, // Only fetch if user can manage customers
-  });
+  // Determine if user can view column data
+  // CUSTOMER_MANAGER and CUSTOMER_USER don't have access to these endpoints (403)
+  const canViewDeviceProfiles = isTenantAdmin();
+  const canViewCustomers = isTenantAdmin();
 
-  // Fetch device profiles for users with appropriate permissions
-  const { data: deviceProfiles } = useGetDeviceProfilesForDropdownQuery(undefined, {
-    skip: !(isTenantAdmin() || isCustomerUser()), // Only fetch if user is TENANT_ADMIN or CUSTOMER_USER
-  });
+  // Fetch tenant customers and device profiles for TENANT_ADMIN users
+  const [triggerGetCustomers, { data: tenantCustomers }] = useLazyGetCustomersForDropdownQuery();
+  const [triggerGetDeviceProfiles, { data: deviceProfiles }] = useLazyGetDeviceProfilesForDropdownQuery();
+
+  // Manually trigger queries ONLY for TENANT_ADMIN role
+  useEffect(() => {
+    if (role === 'TENANT_ADMIN' && isAuthenticated) {
+      triggerGetCustomers();
+      triggerGetDeviceProfiles();
+    }
+  }, [role, isAuthenticated, triggerGetCustomers, triggerGetDeviceProfiles]);
 
   const availableDeviceProfiles = deviceProfiles || [];
 
@@ -499,6 +508,10 @@ export const DevicesPage: React.FC = () => {
     onChange: handleCustomerFilterChange,
   };
 
+  // Determine if customer filter should be shown
+  // Hide for CUSTOMER_USER and CUSTOMER_MANAGER as they can only see their own customer's devices
+  const shouldShowCustomerFilter = !isCustomerUser() && !isCustomerManager();
+
   // Get the currently selected device for menu actions
   const currentSelectedDevice = useMemo(() => {
     if (!selectedRowId) return null;
@@ -510,6 +523,18 @@ export const DevicesPage: React.FC = () => {
     () => createDeviceCellRenderer(getDeviceProfileName, getCustomerTitle, formatTimestamp),
     [getDeviceProfileName, getCustomerTitle, formatTimestamp],
   );
+
+  // Filter columns based on user role
+  // CUSTOMER_MANAGER and CUSTOMER_USER should not see Device Profile and Customer columns
+  const visibleDeviceColumns = useMemo(() => {
+    if (!canViewDeviceProfiles || !canViewCustomers) {
+      // Filter out 'deviceProfile' and 'customer' columns
+      return deviceColumns.filter(
+        (col) => col.id !== 'deviceProfile' && col.id !== 'customer'
+      );
+    }
+    return deviceColumns;
+  }, [canViewDeviceProfiles, canViewCustomers]);
 
   return (
     <ErrorBoundary>
@@ -532,14 +557,14 @@ export const DevicesPage: React.FC = () => {
             numSelected={selected.length}
             onDeleteSelected={handleDeleteSelected}
             onAdd={handleAddDevice}
-            filters={[customerFilterDef]}
+            filters={shouldShowCustomerFilter ? [customerFilterDef] : []}
             showAddButton={isTenantAdmin()}
           />
 
           <TableContainer>
             <Table sx={{ minWidth: 750 }} aria-labelledby="tableTitle" size="small">
               <DataTableHead<Device>
-                columns={deviceColumns}
+                columns={visibleDeviceColumns}
                 numSelected={selected.length}
                 onSelectAllClick={handleSelectAllClick}
                 rowCount={paginatedDevices.length}
@@ -550,7 +575,7 @@ export const DevicesPage: React.FC = () => {
               />
               <DataTableBody<Device>
                 data={paginatedDevices}
-                columns={deviceColumns}
+                columns={visibleDeviceColumns}
                 showCheckbox={showCheckbox}
                 selected={selected}
                 onCheckboxClick={handleClick}

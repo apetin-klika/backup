@@ -664,7 +664,7 @@
           "invalidFlashFloodThreshold": "Invalid Flash Flood Threshold",
           "invalidDropRateThreshold": "Invalid Drop Rate Threshold",
           "mustBe2Digits": "Must be 2 digits",
-          "numberBetween1And508": "Must be a number between 1 and 508",
+          "mustBe3DigitsBetween1And508": "Must be exactly 3 digits between 001 and 508",
           "invalidIpFormat": "Invalid IP format",
           "mustBe5Digits": "Must be 5 digits",
           "invalidCalibrationFormat": "Invalid calibration format"
@@ -725,7 +725,18 @@
       "last7Days": "Last 7 Days",
       "last30Days": "Last 30 Days",
       "customRange": "Custom Range",
-      "customRangeActive": "Custom Date Range"
+      "customRangeActive": "Custom Date Range",
+      "filters": "Filters",
+      "entityTypeFilter": "Entity Type",
+      "allEntityTypes": "All Entity Types",
+      "entityTypeOption": {
+        "alarm": "Alarm",
+        "customer": "Customer",
+        "dashboard": "Dashboard",
+        "device": "Device",
+        "device_profile": "Device Profile",
+        "user": "User"
+      }
     },
     "deviceCommands": {
       "title": "Device Command Log",

@@ -9,10 +9,16 @@ import {
   MenuItem,
   ListItemIcon,
   ListItemText,
+  FormControl,
+  InputLabel,
+  Select,
+  Button,
+  OutlinedInput,
+  Chip,
 } from '@mui/material';
 import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
 import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
-import { Visibility as VisibilityIcon } from '@mui/icons-material';
+import { Visibility as VisibilityIcon, FilterList as FilterIcon } from '@mui/icons-material';
 import { useTranslation } from 'react-i18next';
 import { useGetAuditLogsQuery } from '../store/api';
 import { ErrorBoundary } from '../components/common/ErrorBoundary';
@@ -27,7 +33,17 @@ import {
   auditLogColumns,
   createAuditLogCellRenderer,
 } from '../components/common/DataTable';
-import type { AuditLog } from '../types/auditLog';
+import type { AuditLog, AuditLogEntityType } from '../types/auditLog';
+
+// TODO: UPDATE BACKEND TO SUPPORT MULTIPLE ENTITY TYPES
+const ENTITY_TYPE_OPTIONS: AuditLogEntityType[] = [
+  'ALARM',
+  'CUSTOMER',
+  'DASHBOARD',
+  'DEVICE',
+  'DEVICE_PROFILE',
+  'USER',
+];
 
 export const AuditLogsPage: React.FC = () => {
   const { t } = useTranslation();
@@ -42,6 +58,9 @@ export const AuditLogsPage: React.FC = () => {
   const [debouncedSearchTerm, setDebouncedSearchTerm] = useState('');
   const [rowMenuAnchor, setRowMenuAnchor] = useState<null | HTMLElement>(null);
   const [selectedRowId, setSelectedRowId] = useState<string | null>(null);
+  
+  // Filter state
+  const [entityTypeFilter, setEntityTypeFilter] = useState<AuditLogEntityType[]>([]);
   
   // Date range state
   const [dateRange, setDateRange] = useState<DateRange>(() => {
@@ -62,7 +81,7 @@ export const AuditLogsPage: React.FC = () => {
   // Reset search when filters change to avoid confusion
   useEffect(() => {
     setPage(0);
-  }, [debouncedSearchTerm]);
+  }, [debouncedSearchTerm, entityTypeFilter]);
 
   const {
     data: auditLogsData,
@@ -74,6 +93,7 @@ export const AuditLogsPage: React.FC = () => {
     textSearch: debouncedSearchTerm || undefined,
     startDate: dateRange.start.toISOString(),
     endDate: dateRange.end.toISOString(),
+    entityType: entityTypeFilter.length > 0 ? entityTypeFilter : undefined,
   });
 
   // Extract audit logs and pagination info from API response
@@ -133,6 +153,17 @@ export const AuditLogsPage: React.FC = () => {
     setPage(0); // Reset pagination when date range changes
   }, []);
 
+  const handleEntityTypeFilterChange = useCallback((event: any) => {
+    const value = event.target.value;
+    setEntityTypeFilter(typeof value === 'string' ? value.split(',') : value);
+    setPage(0);
+  }, []);
+
+  const handleClearFilters = useCallback(() => {
+    setEntityTypeFilter([]);
+    setPage(0);
+  }, []);
+
   // #endregion Event handlers
 
   const formatTimestamp = useCallback(
@@ -175,6 +206,52 @@ export const AuditLogsPage: React.FC = () => {
             onDateRangeChange={handleDateRangeChange}
             translationPrefix="pages.auditLogs"
           />
+
+          {/* Entity Type Filter */}
+          <Paper sx={{ p: 3, mb: 2 }}>
+            <Typography variant="h6" sx={{ mb: 2, display: 'flex', alignItems: 'center', gap: 1 }}>
+              <FilterIcon />
+              {t('pages.auditLogs.filters')}
+            </Typography>
+            
+            <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '1fr auto' }, gap: 2, alignItems: 'end' }}>
+              <FormControl size="small" fullWidth>
+                <InputLabel>{t('pages.auditLogs.entityTypeFilter')}</InputLabel>
+                <Select<AuditLogEntityType[]>
+                  multiple
+                  value={entityTypeFilter}
+                  onChange={handleEntityTypeFilterChange}
+                  input={<OutlinedInput label={t('pages.auditLogs.entityTypeFilter')} />}
+                  renderValue={(selected) => (
+                    <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5 }}>
+                      {(selected as AuditLogEntityType[]).map((value) => (
+                        <Chip 
+                          key={value} 
+                          label={t(`pages.auditLogs.entityTypeOption.${value.toLowerCase()}`)} 
+                          size="small" 
+                        />
+                      ))}
+                    </Box>
+                  )}
+                >
+                  {ENTITY_TYPE_OPTIONS.map((entityType) => (
+                    <MenuItem key={entityType} value={entityType}>
+                      {t(`pages.auditLogs.entityTypeOption.${entityType.toLowerCase()}`)}
+                    </MenuItem>
+                  ))}
+                </Select>
+              </FormControl>
+
+              <Button
+                variant="outlined"
+                onClick={handleClearFilters}
+                disabled={entityTypeFilter.length === 0}
+                sx={{ height: '40px' }}
+              >
+                {t('common.clearFilters')}
+              </Button>
+            </Box>
+          </Paper>
 
           <Paper sx={{ width: '100%', mb: 2 }}>
             <DataTableToolbar

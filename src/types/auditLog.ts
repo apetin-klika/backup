@@ -14,6 +14,9 @@ export interface AuditLog {
   userName: string | null;
 }
 
+// Entity types for filtering audit logs
+export type AuditLogEntityType = 'ALARM' | 'CUSTOMER' | 'DASHBOARD' | 'DEVICE' | 'DEVICE_PROFILE' | 'USER';
+
 // Parameters for fetching audit logs
 export interface GetAuditLogsParams {
   page?: number;
@@ -22,6 +25,8 @@ export interface GetAuditLogsParams {
   actionTypes?: string[];
   startDate: string; // ISO date string
   endDate: string; // ISO date string
+  entityType?: AuditLogEntityType[]; // Support multiple entity types
+  entityId?: string;
 }
 
 // Paginated response type for audit logs using OffsetPageData structure

@@ -664,7 +664,7 @@
           "invalidFlashFloodThreshold": "Umbral de Inundación Repentina Inválido",
           "invalidDropRateThreshold": "Umbral de Tasa de Caída Inválido",
           "mustBe2Digits": "Debe ser de 2 dígitos",
-          "numberBetween1And508": "Debe ser un número entre 1 y 508",
+          "mustBe3DigitsBetween1And508": "Debe tener exactamente 3 dígitos entre 001 y 508",
           "invalidIpFormat": "Formato de IP inválido",
           "mustBe5Digits": "Debe ser de 5 dígitos",
           "invalidCalibrationFormat": "Formato de calibración inválido"
@@ -725,7 +725,18 @@
       "last7Days": "Últimos 7 Días",
       "last30Days": "Últimos 30 Días",
       "customRange": "Rango Personalizado",
-      "customRangeActive": "Rango de Fechas Personalizado"
+      "customRangeActive": "Rango de Fechas Personalizado",
+      "filters": "Filtros",
+      "entityTypeFilter": "Tipo de Entidad",
+      "allEntityTypes": "Todos los Tipos de Entidad",
+      "entityTypeOption": {
+        "alarm": "Alarma",
+        "customer": "Cliente",
+        "dashboard": "Panel",
+        "device": "Dispositivo",
+        "device_profile": "Perfil de Dispositivo",
+        "user": "Usuario"
+      }
     },
     "deviceCommands": {
       "title": "Registro de comandos del dispositivo",

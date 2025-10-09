@@ -30,6 +30,16 @@ export const auditLogsApi = baseApi.injectEndpoints({
           });
         }
 
+        if (params.entityType && params.entityType.length > 0) {
+          params.entityType.forEach((entityType) => {
+            searchParams.append('entityType', entityType);
+          });
+        }
+
+        if (params.entityId) {
+          searchParams.append('entityId', params.entityId);
+        }
+
         return `/audit/logs?${searchParams.toString()}`;
       },
       providesTags: ['AuditLog'],
