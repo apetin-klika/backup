@@ -63,12 +63,15 @@
     "retry": "Retry",
     "refresh": "Refresh",
     "unknown": "Unknown",
+    "unknownUser": "Unknown User",
     "notSpecified": "Not specified",
     "notAssigned": "Not assigned",
     "notApplicable": "Not applicable",
     "none": "None",
     "yes": "Yes",
     "no": "No",
+    "userSingular": "user",
+    "usersPlural": "users",
     "clearFilters": "Clear Filters",
     "exitDeviceMode": "Exit Device Mode",
     "exitCustomerMode": "Exit Customer Mode",
@@ -664,6 +667,34 @@
           "invalidIpFormat": "Invalid IP format",
           "mustBe5Digits": "Must be 5 digits",
           "invalidCalibrationFormat": "Invalid calibration format"
+        },
+        "commandDescriptions": {
+          "reportingMode": "Set reporting mode to {{value}}",
+          "requestImage": "Request a new image from device",
+          "samplingPeriod": "Set sampling period to {{value}} seconds",
+          "flashFloodThreshold": "Set flash flood threshold to {{value}} inches per second",
+          "dropRateThreshold": "Set drop rate threshold to {{value}} inches per second",
+          "imageHoldoff": "Set image holdoff period from {{start}}:00 to {{end}}:00 UTC",
+          "depthHoldoff": "Set depth detection holdoff to {{value}} hours",
+          "depth1Level": "Set depth alert level 1 to {{value}}",
+          "depth2Level": "Set depth alert level 2 to {{value}}",
+          "depth3Level": "Set depth alert level 3 to {{value}}",
+          "ipAddress": "Set IP address to {{address}} and port to {{port}}",
+          "calibration": "Set calibration type {{type}} to value {{value}}",
+          "rebootUnit": "Reboot device unit",
+          "gpsResync": "Trigger GPS re-synchronization",
+          "depthDetectionImaging": "Set depth detection imaging to {{value}}",
+          "flashFloodImaging": "Set flash flood imaging to {{value}}",
+          "dropRateImaging": "Set drop rate imaging to {{value}}",
+          "highResolutionImaging": "Set high resolution imaging to {{value}}",
+          "saltwaterAdjustment": "Set saltwater adjustment to {{value}}",
+          "enabledValue": "enabled",
+          "disabledValue": "disabled",
+          "reportingModeAuto": "automatic",
+          "reportingModeFast": "fast",
+          "reportingModeSlow": "slow",
+          "calibrationTypeLps": "Lower Pressure Sensor",
+          "calibrationTypeWlr": "Water Level Radar"
         }
       }
     },
@@ -824,8 +855,8 @@
       "label": "Label",
       "name": "Name",
       "customer": "Customer",
-      "alarmEnabled": "Alarm Enabled",
-      "users": "Alert Recipients",
+      "alarmEnabled": "Enabled",
+      "users": "Recipients",
       "loadError": "Failed to load alert settings",
       "noDevicesFound": "No devices found",
       "editNotImplemented": "Edit functionality is not yet implemented",
@@ -1227,7 +1258,8 @@
       "alertRecipients": "Alert Recipients",
       "noRecipients": "No recipients configured",
       "metadata": "Metadata",
-      "deviceId": "Device ID"
+      "deviceId": "Device ID",
+      "recipientsCollapsed": "Click to expand and view {{count}} recipients"
     },
     "alertSettingsEdit": {
       "title": "Edit Alert Settings",
@@ -1244,7 +1276,8 @@
       "allUsersSelected": "All users have been added",
       "saveError": "Failed to save alert settings",
       "noCustomerWarning": "This device is not assigned to a customer. Please assign it to a customer before configuring alert recipients.",
-      "assignCustomerFirst": "Assign this device to a customer to select alert recipients."
+      "assignCustomerFirst": "Assign this device to a customer to select alert recipients.",
+      "usersCollapsed": "Click to expand and view {{count}} selected users"
     }
   },
   "validation": {

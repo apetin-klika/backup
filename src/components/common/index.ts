@@ -3,6 +3,7 @@ export { ConfirmationDialog } from './ConfirmationDialog';
 export { LanguageSwitcher } from './LanguageSwitcher';
 export { PageLoadingBar, LoadingSpinner } from './Loading';
 export { JsonCell } from './JsonCell';
+export { CollapsibleUserList } from './CollapsibleUserList';
 
 // Modal Components
 export { BaseModal } from './BaseModal';

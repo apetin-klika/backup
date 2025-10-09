@@ -63,6 +63,7 @@
     "retry": "Reintentar",
     "refresh": "Actualizar",
     "unknown": "Desconocido",
+    "unknownUser": "Usuario Desconocido",
     "notSpecified": "No especificado",
     "notAssigned": "Sin Asignar",
     "notApplicable": "No Aplicable",
@@ -80,6 +81,8 @@
     "open": "Abrir",
     "yes": "Sí",
     "no": "No",
+    "userSingular": "usuario",
+    "usersPlural": "usuarios",
     "clearFilters": "Limpiar Filtros",
     "filterByCustomer": "Filtrar por Cliente",
     "allCustomers": "Todos los Clientes",
@@ -664,6 +667,34 @@
           "invalidIpFormat": "Formato de IP inválido",
           "mustBe5Digits": "Debe ser de 5 dígitos",
           "invalidCalibrationFormat": "Formato de calibración inválido"
+        },
+        "commandDescriptions": {
+          "reportingMode": "Establecer modo de reporte a {{value}}",
+          "requestImage": "Solicitar una nueva imagen del dispositivo",
+          "samplingPeriod": "Establecer período de muestreo a {{value}} segundos",
+          "flashFloodThreshold": "Establecer umbral de inundación repentina a {{value}} pulgadas por segundo",
+          "dropRateThreshold": "Establecer umbral de tasa de caída a {{value}} pulgadas por segundo",
+          "imageHoldoff": "Establecer período de suspensión de imagen de {{start}}:00 a {{end}}:00 UTC",
+          "depthHoldoff": "Establecer suspensión de detección de profundidad a {{value}} horas",
+          "depth1Level": "Establecer nivel de alerta de profundidad 1 a {{value}}",
+          "depth2Level": "Establecer nivel de alerta de profundidad 2 a {{value}}",
+          "depth3Level": "Establecer nivel de alerta de profundidad 3 a {{value}}",
+          "ipAddress": "Establecer dirección IP a {{address}} y puerto a {{port}}",
+          "calibration": "Establecer calibración tipo {{type}} a valor {{value}}",
+          "rebootUnit": "Reiniciar unidad del dispositivo",
+          "gpsResync": "Activar re-sincronización GPS",
+          "depthDetectionImaging": "Establecer imágenes de detección de profundidad a {{value}}",
+          "flashFloodImaging": "Establecer imágenes de inundación repentina a {{value}}",
+          "dropRateImaging": "Establecer imágenes de tasa de caída a {{value}}",
+          "highResolutionImaging": "Establecer imágenes de alta resolución a {{value}}",
+          "saltwaterAdjustment": "Establecer ajuste de agua salada a {{value}}",
+          "enabledValue": "habilitado",
+          "disabledValue": "deshabilitado",
+          "reportingModeAuto": "automático",
+          "reportingModeFast": "rápido",
+          "reportingModeSlow": "lento",
+          "calibrationTypeLps": "Sensor de Presión Inferior",
+          "calibrationTypeWlr": "Radar de Nivel de Agua"
         }
       }
     },
@@ -824,8 +855,8 @@
       "label": "Etiqueta",
       "name": "Nombre",
       "customer": "Cliente",
-      "alarmEnabled": "Alarma Habilitada",
-      "users": "Destinatarios de Alertas",
+      "alarmEnabled": "Habilitada",
+      "users": "Destinatarios",
       "loadError": "Error al cargar configuración de alertas",
       "noDevicesFound": "No se encontraron dispositivos",
       "editNotImplemented": "La funcionalidad de edición aún no está implementada",
@@ -1229,7 +1260,8 @@
       "alertRecipients": "Destinatarios de Alertas",
       "noRecipients": "No hay destinatarios configurados",
       "metadata": "Metadatos",
-      "deviceId": "ID del Dispositivo"
+      "deviceId": "ID del Dispositivo",
+      "recipientsCollapsed": "Haga clic para expandir y ver {{count}} destinatarios"
     },
     "alertSettingsEdit": {
       "title": "Editar Configuración de Alertas",
@@ -1246,7 +1278,8 @@
       "allUsersSelected": "Todos los usuarios han sido agregados",
       "saveError": "Error al guardar configuración de alertas",
       "noCustomerWarning": "Este dispositivo no está asignado a un cliente. Por favor asígnelo a un cliente antes de configurar los destinatarios de alertas.",
-      "assignCustomerFirst": "Asigne este dispositivo a un cliente para seleccionar destinatarios de alertas."
+      "assignCustomerFirst": "Asigne este dispositivo a un cliente para seleccionar destinatarios de alertas.",
+      "usersCollapsed": "Haga clic para expandir y ver {{count}} usuarios seleccionados"
     }
   },
   "validation": {
