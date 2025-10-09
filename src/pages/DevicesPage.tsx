@@ -435,7 +435,7 @@ export const DevicesPage: React.FC = () => {
     return new Date(timestamp.seconds * 1000).toLocaleDateString();
   }, []);
 
-  const { isTenantAdmin, isCustomerUser, canManageCustomers } = useRoleUtils();
+  const { isTenantAdmin, isCustomerUser, isCustomerManager, canManageCustomers } = useRoleUtils();
   const showCheckbox = isTenantAdmin();
 
   // Fetch tenant customers for TENANT_ADMIN users
@@ -499,6 +499,10 @@ export const DevicesPage: React.FC = () => {
     onChange: handleCustomerFilterChange,
   };
 
+  // Determine if customer filter should be shown
+  // Hide for CUSTOMER_USER and CUSTOMER_MANAGER as they can only see their own customer's devices
+  const shouldShowCustomerFilter = !isCustomerUser() && !isCustomerManager();
+
   // Get the currently selected device for menu actions
   const currentSelectedDevice = useMemo(() => {
     if (!selectedRowId) return null;
@@ -532,7 +536,7 @@ export const DevicesPage: React.FC = () => {
             numSelected={selected.length}
             onDeleteSelected={handleDeleteSelected}
             onAdd={handleAddDevice}
-            filters={[customerFilterDef]}
+            filters={shouldShowCustomerFilter ? [customerFilterDef] : []}
             showAddButton={isTenantAdmin()}
           />
 
