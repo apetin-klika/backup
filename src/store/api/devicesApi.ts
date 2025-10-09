@@ -3,7 +3,6 @@ import { baseApi } from './baseApi';
 import type { Device } from '../../types/device';
 import { customersApi, type CustomerShortInfo } from './customersApi';
 import { deviceProfilesApi, type DeviceProfileInfo } from './deviceProfilesInfoApi';
-import { useAppSelector } from '../index';
 
 export type Days = 'Mon' | 'Tue' | 'Wed' | 'Thu' | 'Fri' | 'Sat' | 'Sun';
 
@@ -151,29 +150,6 @@ export const devicesApi = baseApi.injectEndpoints({
       transformErrorResponse: (response: { status: number; data?: unknown }) => {
         return response;
       },
-      // Only trigger customer info lookups (no device profiles)
-      async onQueryStarted(_params, { dispatch, queryFulfilled }) {
-        try {
-          const { data } = await queryFulfilled;
-
-          // Extract unique customer IDs from the devices
-          const uniqueCustomerIds = new Set(
-            data.devices.map((device) => device.customerId).filter((id): id is string => id !== null),
-          );
-
-          // Trigger customer short info queries for each unique customer ID
-          uniqueCustomerIds.forEach((customerId) => {
-            dispatch(
-              customersApi.endpoints.getCustomerShortInfo.initiate(customerId, {
-                forceRefetch: false, // Use cache if available
-                subscribe: false, // Don't subscribe to prevent automatic retries
-              }),
-            );
-          });
-        } catch (error) {
-          // Query failed, no need to fetch customer data
-        }
-      },
     }),
 
     // Get devices with pagination and filtering (WITH device profile hydration)
@@ -224,44 +200,6 @@ export const devicesApi = baseApi.injectEndpoints({
       },
       transformErrorResponse: (response: { status: number; data?: unknown }) => {
         return response;
-      },
-      // After devices are fetched, trigger parallel customer and device profile lookups for unique IDs
-      async onQueryStarted(_params, { dispatch, queryFulfilled }) {
-        try {
-          const { data } = await queryFulfilled;
-
-          // Extract unique customer IDs from the devices
-          const uniqueCustomerIds = new Set(
-            data.devices.map((device) => device.customerId).filter((id): id is string => id !== null),
-          );
-
-          // Extract unique device profile IDs from the devices
-          const uniqueDeviceProfileIds = new Set(
-            data.devices.map((device) => device.deviceProfileId).filter((id): id is string => id !== null),
-          );
-
-          // Trigger customer short info queries for each unique customer ID
-          uniqueCustomerIds.forEach((customerId) => {
-            dispatch(
-              customersApi.endpoints.getCustomerShortInfo.initiate(customerId, {
-                forceRefetch: false, // Use cache if available
-                subscribe: false, // Don't subscribe to prevent automatic retries
-              }),
-            );
-          });
-
-          // Trigger device profile info queries for each unique device profile ID
-          uniqueDeviceProfileIds.forEach((deviceProfileId) => {
-            dispatch(
-              deviceProfilesApi.endpoints.getDeviceProfileInfo.initiate(deviceProfileId, {
-                forceRefetch: false, // Use cache if available
-                subscribe: false, // Don't subscribe to prevent automatic retries
-              }),
-            );
-          });
-        } catch (error) {
-          // Query failed, no need to fetch customer or device profile data
-        }
       },
     }),
 
@@ -380,94 +318,46 @@ export const useDevicesWithCustomers = (params?: {
   const devicesResult = useGetDevicesWithDeviceProfilesQuery(params || {});
   const { data: devicesData } = devicesResult;
 
-  // Use selector to access the RTK Query state
-  const apiState = useAppSelector((state) => state.api);
+  // Fetch all customers and device profiles for dropdown/lookup
+  const { data: allCustomers } = customersApi.endpoints.getCustomersForDropdown.useQuery();
+  const { data: allDeviceProfiles } = deviceProfilesApi.endpoints.getDeviceProfilesForDropdown.useQuery();
 
-  // Extract unique customer IDs from devices
-  const uniqueCustomerIds = useMemo(() => {
-    if (!devicesData?.devices) return [];
-    return Array.from(
-      new Set(devicesData.devices.map((device) => device.customerId).filter((id): id is string => id !== null)),
-    );
-  }, [devicesData?.devices]);
-
-  // Extract unique device profile IDs from devices
-  const uniqueDeviceProfileIds = useMemo(() => {
-    if (!devicesData?.devices) return [];
-    return Array.from(
-      new Set(devicesData.devices.map((device) => device.deviceProfileId).filter((id): id is string => id !== null)),
-    );
-  }, [devicesData?.devices]);
-
-  // Get customer data from cache
+  // Create customer map from dropdown data
   const customerMap = useMemo(() => {
     const map = new Map<string, CustomerShortInfo>();
-    uniqueCustomerIds.forEach((customerId) => {
-      const customerResult = customersApi.endpoints.getCustomerShortInfo.select(customerId)({ api: apiState });
-
-      if (customerResult.data) {
-        map.set(customerId, customerResult.data);
-      } else if (customerResult.error) {
-        // Handle error cases (like 403) by providing fallback customer data
-        const errorStatus = (customerResult.error as any)?.status;
-        if (errorStatus === 403) {
-          // For 403 errors, provide fallback data to prevent UI from breaking
-          map.set(customerId, {
-            id: customerId,
-            title: '####',
-            tenantId: 'unknown',
-          });
-        } else {
-          // For other errors, provide generic fallback
-          map.set(customerId, {
-            id: customerId,
-            title: '####',
-            tenantId: 'unknown',
-          });
-        }
-      }
-    });
+    
+    if (allCustomers) {
+      allCustomers.forEach((customer) => {
+        map.set(customer.id, {
+          id: customer.id,
+          title: customer.title,
+          tenantId: 'unknown', // Dropdown doesn't include tenantId, but it's not critical for display
+        });
+      });
+    }
+    
     return map;
-  }, [uniqueCustomerIds, apiState]);
+  }, [allCustomers]);
 
-  // Get device profile data from cache
+  // Create device profile map from dropdown data
   const deviceProfileMap = useMemo(() => {
     const map = new Map<string, DeviceProfileInfo>();
-    uniqueDeviceProfileIds.forEach((deviceProfileId) => {
-      const deviceProfileResult = deviceProfilesApi.endpoints.getDeviceProfileInfo.select(deviceProfileId)({
-        api: apiState,
+    
+    if (allDeviceProfiles) {
+      allDeviceProfiles.forEach((profile) => {
+        map.set(profile.id, {
+          id: profile.id,
+          name: profile.name,
+          description: null, // Dropdown doesn't include description
+          isDefault: false, // Dropdown doesn't include isDefault
+          tenantId: 'unknown', // Dropdown doesn't include tenantId
+          profileData: null, // Dropdown doesn't include full profileData
+        });
       });
-
-      if (deviceProfileResult.data) {
-        map.set(deviceProfileId, deviceProfileResult.data);
-      } else if (deviceProfileResult.error) {
-        // Handle error cases (like 403) by providing fallback device profile data
-        const errorStatus = (deviceProfileResult.error as any)?.status;
-        if (errorStatus === 403) {
-          // For 403 errors, provide fallback data to prevent UI from breaking
-          map.set(deviceProfileId, {
-            id: deviceProfileId,
-            name: '####',
-            description: null,
-            isDefault: false,
-            tenantId: 'unknown',
-            profileData: null,
-          });
-        } else {
-          // For other errors, provide generic fallback
-          map.set(deviceProfileId, {
-            id: deviceProfileId,
-            name: '####',
-            description: null,
-            isDefault: false,
-            tenantId: 'unknown',
-            profileData: null,
-          });
-        }
-      }
-    });
+    }
+    
     return map;
-  }, [uniqueDeviceProfileIds, apiState]);
+  }, [allDeviceProfiles]);
 
   // Merge devices with customer and device profile data
   const devicesWithCustomers = useMemo(() => {

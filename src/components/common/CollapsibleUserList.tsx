@@ -14,6 +14,7 @@ type UserDropdownItem = {
   firstName: string;
   lastName: string;
   role: string;
+  customerId?: string | null;
 };
 
 interface CollapsibleUserListProps {
@@ -23,6 +24,8 @@ interface CollapsibleUserListProps {
   onToggle: () => void;
   showRoles?: boolean;
   emptyText?: string;
+  deviceCustomerId?: string | null;
+  currentUserCustomerId?: string | null;
 }
 
 /**
@@ -35,6 +38,8 @@ interface CollapsibleUserListProps {
  * @param onToggle - Callback to toggle expansion state
  * @param showRoles - Whether to show user roles in the chips (default: true)
  * @param emptyText - Text to show when no users (default: "—")
+ * @param deviceCustomerId - The customerId of the device (for cross-customer check)
+ * @param currentUserCustomerId - The customerId of the current user (for cross-customer check)
  */
 export const CollapsibleUserList: React.FC<CollapsibleUserListProps> = ({
   userIds,
@@ -43,6 +48,7 @@ export const CollapsibleUserList: React.FC<CollapsibleUserListProps> = ({
   onToggle,
   showRoles = true,
   emptyText = '—',
+  deviceCustomerId,
 }) => {
   const { t } = useTranslation();
 
@@ -82,8 +88,19 @@ export const CollapsibleUserList: React.FC<CollapsibleUserListProps> = ({
           {userIds.map((userId) => {
             const user = userIdToUserMap.get(userId);
             
-            // If user data is not available, show "Unknown User"
-            if (!user) {
+            // Check if user is unknown (not in map OR is a placeholder with email === id)
+            const isUnknownUser = !user || (user.email === user.id && !user.firstName && !user.lastName);
+            
+            // Check if device and user belong to different customers
+            // If deviceCustomerId is set and user has a different customerId, show as unknown
+            const isCrossCustomer = deviceCustomerId && user?.customerId && deviceCustomerId !== user.customerId;
+            
+            // Check if user has an invalid role for alert recipients
+            // Only CUSTOMER_MANAGER and CUSTOMER_USER should be shown
+            const hasInvalidRole = user?.role && user.role !== 'CUSTOMER_MANAGER' && user.role !== 'CUSTOMER_USER';
+            
+            // If user is unknown, from a different customer, or has invalid role, show "Unknown User"
+            if (isUnknownUser || isCrossCustomer || hasInvalidRole) {
               return (
                 <Chip
                   key={userId}

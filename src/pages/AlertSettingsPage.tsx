@@ -17,7 +17,7 @@ import {
 } from '@mui/icons-material';
 import { useTranslation } from 'react-i18next';
 import { useUpdateDeviceAlertSettingsMutation } from '../store/api';
-import { useGetDevicesQuery, useGetUsersForDropdownQuery, useGetCustomersForDropdownQuery, customersApi } from '../store/api';
+import { useGetDevicesQuery, useGetCustomersForDropdownQuery } from '../store/api';
 import { ErrorBoundary, CollapsibleUserList } from '../components/common';
 import { DataTablePagination } from '../components/common/DataTable/DataTablePagination';
 import { AlertSettingsDetailsModal } from '../components/devices/AlertSettingsDetailsModal';
@@ -32,7 +32,8 @@ import {
 import type { Device } from '../types/device';
 import { useNotification } from '../hooks/useNotification';
 import { useRoleUtils } from '../hooks/useRole';
-import { useAppSelector } from '../store';
+import { useFetchAllUsers } from '../hooks/useFetchAllUsers';
+import { useAuth } from '../hooks/useAuth';
 
 // UserDropdownItem type matches the API response from useGetUsersForDropdownQuery
 type UserDropdownItem = {
@@ -41,14 +42,14 @@ type UserDropdownItem = {
   firstName: string;
   lastName: string;
   role: string;
+  customerId?: string | null;
 };
 
 export const AlertSettingsPage: React.FC = () => {
   const { t } = useTranslation();
   const { showError, showSuccess } = useNotification();
   const { isTenantAdmin } = useRoleUtils();
-  const customers = useAppSelector((state) => state.customers.customers);
-  const apiState = useAppSelector((state) => state.api);
+  const { user } = useAuth();
 
   // Column definitions for alert settings table - dynamic based on role
   const alertSettingsColumns: ColumnDefinition<Device>[] = useMemo(() => {
@@ -133,13 +134,17 @@ export const AlertSettingsPage: React.FC = () => {
   const devices = useMemo(() => devicesData?.devices || [], [devicesData?.devices]);
   const totalElements = devicesData?.totalElements || 0;
 
-  // Fetch all users for dropdown (gets all users without pagination)
-  const { data: allUsers = [] } = useGetUsersForDropdownQuery();
+  // Fetch all users for the current user's context (handles pagination automatically)
+  // This will fetch users based on the current user's role and permissions
+  const { data: allUsers } = useFetchAllUsers(
+    {
+      customerId: undefined, // No filter - gets users based on current user's context
+    },
+    true // Always fetch
+  );
 
-  // Fetch tenant customers for TENANT_ADMIN users
-  const { data: tenantCustomers } = useGetCustomersForDropdownQuery(undefined, {
-    skip: !isTenantAdmin(), // Only fetch if user is TENANT_ADMIN
-  });
+  // Fetch all customers for dropdown - single request
+  const { data: allCustomers } = useGetCustomersForDropdownQuery();
 
   // Create a map of userId -> full user object
   const userIdToUserMap = useMemo(() => {
@@ -150,45 +155,32 @@ export const AlertSettingsPage: React.FC = () => {
     return map;
   }, [allUsers]);
 
-  // Extract unique customer IDs from devices and create customer map from cache
+  // Create customer map from the dropdown data (single API call)
   const customerMap = useMemo(() => {
-    const map = new Map<string, { id: string; title: string; tenantId: string }>();
+    const map = new Map<string, { id: string; title: string }>();
     
-    if (!devices) return map;
-    
-    // Get unique customer IDs
-    const uniqueCustomerIds = Array.from(
-      new Set(devices.map((device) => device.customerId).filter((id): id is string => id !== null))
-    );
-    
-    // Access cached customer data from RTK Query
-    uniqueCustomerIds.forEach((customerId) => {
-      const customerResult = customersApi.endpoints.getCustomerShortInfo.select(customerId)({ api: apiState });
-      
-      if (customerResult.data) {
-        map.set(customerId, customerResult.data);
-      }
-    });
+    if (allCustomers) {
+      allCustomers.forEach((customer) => {
+        map.set(customer.id, {
+          id: customer.id,
+          title: customer.title,
+        });
+      });
+    }
     
     return map;
-  }, [devices, apiState]);
+  }, [allCustomers]);
 
   // Helper function to get customer name
   const getCustomerTitle = useCallback(
     (device: Device) => {
       if (!device.customerId) return null;
 
-      // Use cached customer data from RTK Query
+      // Use customer data from dropdown query (single API call)
       const customer = customerMap.get(device.customerId);
-      if (customer) {
-        return customer.title || t('common.untitledCustomer');
-      }
-
-      // Fallback to customers from Redux store
-      const storeCustomer = customers.find((c) => c.id === device.customerId);
-      return storeCustomer ? storeCustomer.title || t('common.untitledCustomer') : t('common.untitledCustomer');
+      return customer ? customer.title || t('common.untitledCustomer') : t('common.untitledCustomer');
     },
-    [customerMap, customers, t]
+    [customerMap, t]
   );
 
   // Reset pagination when search changes
@@ -196,34 +188,10 @@ export const AlertSettingsPage: React.FC = () => {
     setPage(0);
   }, [debouncedSearchTerm, debouncedCustomerFilter]);
 
-  // Create dropdown data for customers
+  // Use all customers from dropdown query for filters
   const availableCustomers = useMemo(() => {
-    const customersMap = new Map<string, { id: string; title: string }>();
-
-    // If user is TENANT_ADMIN and we have tenant customers data, use that
-    if (isTenantAdmin() && tenantCustomers) {
-      tenantCustomers.forEach((customer) => {
-        customersMap.set(customer.id, {
-          id: customer.id,
-          title: customer.title,
-        });
-      });
-    }
-    // Always add/override with hydrated customer data from current devices
-    devices.forEach((device) => {
-      if (device.customerId) {
-        const customer = customerMap.get(device.customerId);
-        if (customer) {
-          customersMap.set(customer.id, {
-            id: customer.id,
-            title: customer.title,
-          });
-        }
-      }
-    });
-
-    return Array.from(customersMap.values());
-  }, [devices, isTenantAdmin, tenantCustomers, customerMap]);
+    return allCustomers || [];
+  }, [allCustomers]);
 
   // Available customers for filter dropdown (includes "Unassigned" option)
   const filterCustomerOptions = useMemo(() => {
@@ -372,6 +340,8 @@ export const AlertSettingsPage: React.FC = () => {
               isExpanded={isExpanded}
               onToggle={() => handleToggleUserRowExpand(item.id)}
               showRoles={true}
+              deviceCustomerId={item.customerId}
+              currentUserCustomerId={user?.customerId}
             />
           );
         }
@@ -470,7 +440,6 @@ export const AlertSettingsPage: React.FC = () => {
           open={detailsModalOpen}
           onClose={handleDetailsModalClose}
           device={selectedDevice}
-          userIdToUserMap={userIdToUserMap}
           onSave={handleSaveAlertSettings}
         />
 

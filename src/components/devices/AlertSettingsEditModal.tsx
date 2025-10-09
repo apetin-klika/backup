@@ -161,6 +161,11 @@ export const AlertSettingsEditModal: React.FC<AlertSettingsEditModalProps> = ({
     if (user.email === user.id && !user.firstName && !user.lastName) {
       return t('common.unknownUser');
     }
+    // Check if user has an invalid role for alert recipients
+    // Only CUSTOMER_MANAGER and CUSTOMER_USER should be shown
+    if (user.role && user.role !== 'CUSTOMER_MANAGER' && user.role !== 'CUSTOMER_USER') {
+      return t('common.unknownUser');
+    }
     const fullName = `${user.firstName} ${user.lastName}`.trim();
     return fullName || user.email;
   }, [t]);
@@ -260,6 +265,10 @@ export const AlertSettingsEditModal: React.FC<AlertSettingsEditModalProps> = ({
               <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
                 {selectedUsers.map((user) => {
                   const isUnknownUser = user.email === user.id && !user.firstName && !user.lastName;
+                  // Check if user has an invalid role for alert recipients
+                  const hasInvalidRole = user.role && user.role !== 'CUSTOMER_MANAGER' && user.role !== 'CUSTOMER_USER';
+                  const shouldShowAsUnknown = isUnknownUser || hasInvalidRole;
+                  
                   return (
                     <Chip
                       key={user.id}
@@ -267,9 +276,9 @@ export const AlertSettingsEditModal: React.FC<AlertSettingsEditModalProps> = ({
                       onDelete={hasCustomer ? () => handleRemoveUser(user.id) : undefined}
                       deleteIcon={<DeleteIcon />}
                       variant="filled"
-                      color={isUnknownUser ? 'default' : 'primary'}
+                      color={shouldShowAsUnknown ? 'default' : 'primary'}
                       disabled={!hasCustomer}
-                      sx={isUnknownUser ? { opacity: 0.6 } : undefined}
+                      sx={shouldShowAsUnknown ? { opacity: 0.6 } : undefined}
                     />
                   );
                 })}
