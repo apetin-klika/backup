@@ -4,6 +4,7 @@ import { CommandForm } from './CommandForm';
 import type { DeviceSnapshot } from '../devices/map/utils';
 import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useRoleUtils } from '../../hooks/useRole';
 import { TabPanel } from '../common';
 
 interface SensorDataContainerProps {
@@ -13,7 +14,10 @@ interface SensorDataContainerProps {
 
 export const SensorDataContainer: React.FC<SensorDataContainerProps> = ({ snapshot, loading }) => {
   const { t } = useTranslation();
+  const { isTenantAdmin, isCustomerManager } = useRoleUtils();
   const [value, setValue] = useState(0);
+
+  const canAccessCommands = isTenantAdmin() || isCustomerManager();
 
   const handleTabChange = useCallback((_event: React.SyntheticEvent, newValue: number) => {
     setValue(newValue);
@@ -24,7 +28,7 @@ export const SensorDataContainer: React.FC<SensorDataContainerProps> = ({ snapsh
       <Box sx={{ borderBottom: 1, borderColor: 'divider' }}>
         <Tabs value={value} onChange={handleTabChange}>
           <Tab label={t('pages.dashboards.data')} />
-          <Tab label={t('pages.dashboards.settings')} />
+          {canAccessCommands && <Tab label={t('pages.dashboards.settings')} />}
         </Tabs>
       </Box>
       <TabPanel value={value} index={0}>
@@ -36,21 +40,23 @@ export const SensorDataContainer: React.FC<SensorDataContainerProps> = ({ snapsh
           <Typography color="error">{t('pages.dashboards.noTelemetryData')}</Typography>
         )}
       </TabPanel>
-      <TabPanel value={value} index={1}>
-        {loading ? (
-          <CircularProgress />
-        ) : snapshot ? (
-          <CommandForm
-            deviceId={snapshot.id}
-            snapshot={snapshot}
-            onCommandSent={() => {
-              console.log('Command sent successfully');
-            }}
-          />
-        ) : (
-          <Typography color="error">{t('pages.dashboards.noTelemetryData')}</Typography>
-        )}
-      </TabPanel>
+      {canAccessCommands && (
+        <TabPanel value={value} index={1}>
+            {loading ? (
+              <CircularProgress />
+            ) : snapshot ? (
+            <CommandForm 
+              deviceId={snapshot.id} 
+              snapshot={snapshot} 
+                onCommandSent={() => {
+                  console.log('Command sent successfully');
+              }} 
+              />
+            ) : (
+              <Typography color="error">{t('pages.dashboards.noTelemetryData')}</Typography>
+            )}
+        </TabPanel>
+      )}
     </Box>
   );
 };
