@@ -14,7 +14,12 @@ import {
 import { Visibility as VisibilityIcon, Edit as EditIcon } from '@mui/icons-material';
 import { useTranslation } from 'react-i18next';
 import { useUpdateDeviceAlertSettingsMutation } from '../store/api';
-import { useGetDevicesQuery, useGetUsersForDropdownQuery, useGetCustomersForDropdownQuery, customersApi } from '../store/api';
+import {
+  useGetDevicesQuery,
+  useGetUsersForDropdownQuery,
+  useGetCustomersForDropdownQuery,
+  customersApi,
+} from '../store/api';
 import { ErrorBoundary } from '../components/common/ErrorBoundary';
 import { formatRole } from '../utils/roleFormatUtils';
 import { DataTablePagination } from '../components/common/DataTable/DataTablePagination';
@@ -67,8 +72,14 @@ export const AlertSettingsPage: React.FC = () => {
     }
 
     baseColumns.push(
-      { id: 'alarmEnabled', label: t('pages.alertSettings.alarmEnabled'), sortable: false, numeric: false, disablePadding: false },
-      { id: 'users', label: t('pages.alertSettings.users'), sortable: false, numeric: false, disablePadding: false }
+      {
+        id: 'alarmEnabled',
+        label: t('pages.alertSettings.alarmEnabled'),
+        sortable: false,
+        numeric: false,
+        disablePadding: false,
+      },
+      { id: 'users', label: t('pages.alertSettings.users'), sortable: false, numeric: false, disablePadding: false },
     );
 
     return baseColumns;
@@ -119,10 +130,10 @@ export const AlertSettingsPage: React.FC = () => {
     page: page + 1, // API uses 1-based pagination
     limit: rowsPerPage,
     textSearch: debouncedSearchTerm || undefined,
-    customerId: debouncedCustomerFilter
+    customerIds: debouncedCustomerFilter
       ? debouncedCustomerFilter === 'unassigned'
-        ? null
-        : debouncedCustomerFilter
+        ? undefined
+        : [debouncedCustomerFilter]
       : undefined,
   });
 
@@ -150,23 +161,23 @@ export const AlertSettingsPage: React.FC = () => {
   // Extract unique customer IDs from devices and create customer map from cache
   const customerMap = useMemo(() => {
     const map = new Map<string, { id: string; title: string; tenantId: string }>();
-    
+
     if (!devices) return map;
-    
+
     // Get unique customer IDs
     const uniqueCustomerIds = Array.from(
-      new Set(devices.map((device) => device.customerId).filter((id): id is string => id !== null))
+      new Set(devices.map((device) => device.customerId).filter((id): id is string => id !== null)),
     );
-    
+
     // Access cached customer data from RTK Query
     uniqueCustomerIds.forEach((customerId) => {
       const customerResult = customersApi.endpoints.getCustomerShortInfo.select(customerId)({ api: apiState });
-      
+
       if (customerResult.data) {
         map.set(customerId, customerResult.data);
       }
     });
-    
+
     return map;
   }, [devices, apiState]);
 
@@ -185,7 +196,7 @@ export const AlertSettingsPage: React.FC = () => {
       const storeCustomer = customers.find((c) => c.id === device.customerId);
       return storeCustomer ? storeCustomer.title || t('common.untitledCustomer') : t('common.untitledCustomer');
     },
-    [customerMap, customers, t]
+    [customerMap, customers, t],
   );
 
   // Reset pagination when search changes
@@ -314,7 +325,7 @@ export const AlertSettingsPage: React.FC = () => {
         throw error; // Re-throw to let the modal handle it
       }
     },
-    [updateDeviceAlertSettings, showSuccess, showError, t]
+    [updateDeviceAlertSettings, showSuccess, showError, t],
   );
 
   // #endregion Event handlers
@@ -355,26 +366,12 @@ export const AlertSettingsPage: React.FC = () => {
               {item.alarmSettings.usersList.map((userId) => {
                 const user = userIdToUserMap.get(userId);
                 if (!user) {
-                  return (
-                    <Chip
-                      key={userId}
-                      label={userId}
-                      size="small"
-                      variant="outlined"
-                    />
-                  );
+                  return <Chip key={userId} label={userId} size="small" variant="outlined" />;
                 }
                 const fullName = `${user.firstName} ${user.lastName}`.trim();
                 const roleFormatted = formatRole(user.role, t);
                 const label = `${fullName || user.email} (${roleFormatted})`;
-                return (
-                  <Chip
-                    key={userId}
-                    label={label}
-                    size="small"
-                    variant="outlined"
-                  />
-                );
+                return <Chip key={userId} label={label} size="small" variant="outlined" />;
               })}
             </Box>
           );
@@ -382,14 +379,14 @@ export const AlertSettingsPage: React.FC = () => {
           return '—';
       }
     },
-    [t, userIdToUserMap, getCustomerTitle]
+    [t, userIdToUserMap, getCustomerTitle],
   );
 
   const getColumnLabel = useCallback(
     (columnId: string) => {
       return t(`pages.alertSettings.${columnId}`);
     },
-    [t]
+    [t],
   );
 
   const showCheckbox = false; // No selection needed for this view
