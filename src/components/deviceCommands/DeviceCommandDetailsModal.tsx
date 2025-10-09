@@ -12,6 +12,7 @@ import {
   FieldSection,
   GridLayout,
 } from '../common';
+import { useRoleUtils } from '../../hooks/useRole';
 
 interface DeviceCommandDetailsModalProps {
   open: boolean;
@@ -25,6 +26,10 @@ export const DeviceCommandDetailsModal: React.FC<DeviceCommandDetailsModalProps>
   deviceCommand,
 }) => {
   const { t } = useTranslation();
+  const { isCustomerManager, isCustomerUser } = useRoleUtils();
+
+  // Determine if we should hide customer and tenant fields
+  const shouldHideCustomerAndTenant = isCustomerManager() || isCustomerUser();
 
   // Fetch related data for display names
   const { data: device, isLoading: deviceLoading } = useGetDeviceByIdQuery(deviceCommand?.deviceId || '', {
@@ -32,11 +37,11 @@ export const DeviceCommandDetailsModal: React.FC<DeviceCommandDetailsModalProps>
   });
   
   const { data: customer, isLoading: customerLoading } = useGetCustomerShortInfoQuery(deviceCommand?.customerId || '', {
-    skip: !deviceCommand?.customerId,
+    skip: !deviceCommand?.customerId || shouldHideCustomerAndTenant,
   });
   
   const { data: tenant, isLoading: tenantLoading } = useGetTenantByIdQuery(deviceCommand?.tenantId || '', {
-    skip: !deviceCommand?.tenantId,
+    skip: !deviceCommand?.tenantId || shouldHideCustomerAndTenant,
   });
 
   if (!deviceCommand) return null;
@@ -159,16 +164,20 @@ export const DeviceCommandDetailsModal: React.FC<DeviceCommandDetailsModalProps>
             value={getDeviceDisplayName()}
             variant="minimal"
           />
-          <ReadOnlyField
-            label={t('modals.deviceCommandDetails.customer')}
-            value={getCustomerDisplayName()}
-            variant="minimal"
-          />
-          <ReadOnlyField
-            label={t('modals.deviceCommandDetails.tenant')}
-            value={getTenantDisplayName()}
-            variant="minimal"
-          />
+          {!shouldHideCustomerAndTenant && (
+            <ReadOnlyField
+              label={t('modals.deviceCommandDetails.customer')}
+              value={getCustomerDisplayName()}
+              variant="minimal"
+            />
+          )}
+          {!shouldHideCustomerAndTenant && (
+            <ReadOnlyField
+              label={t('modals.deviceCommandDetails.tenant')}
+              value={getTenantDisplayName()}
+              variant="minimal"
+            />
+          )}
           <ReadOnlyField
             label={t('modals.deviceCommandDetails.commandId')}
             value={deviceCommand.id}

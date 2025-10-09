@@ -3,6 +3,7 @@ import { baseApi } from './baseApi';
 import type { Device } from '../../types/device';
 import { customersApi, type CustomerShortInfo } from './customersApi';
 import { deviceProfilesApi, type DeviceProfileInfo } from './deviceProfilesInfoApi';
+import { useRoleUtils } from '../../hooks/useRole';
 
 // API response interfaces based on backend mappers
 interface MappedDevice {
@@ -309,9 +310,18 @@ export const useDevicesWithCustomers = (params?: {
   const devicesResult = useGetDevicesWithDeviceProfilesQuery(params || {});
   const { data: devicesData } = devicesResult;
 
-  // Fetch all customers and device profiles for dropdown/lookup
-  const { data: allCustomers } = customersApi.endpoints.getCustomersForDropdown.useQuery();
-  const { data: allDeviceProfiles } = deviceProfilesApi.endpoints.getDeviceProfilesForDropdown.useQuery();
+  // Get user role to determine if we should fetch lookup data
+  // Only TENANT_ADMIN should fetch customers and device profiles
+  const { isTenantAdmin } = useRoleUtils();
+  const shouldFetchLookupData = isTenantAdmin();
+
+  // Fetch all customers and device profiles for dropdown/lookup - ONLY for TENANT_ADMIN
+  const { data: allCustomers } = customersApi.endpoints.getCustomersForDropdown.useQuery(undefined, {
+    skip: !shouldFetchLookupData,
+  });
+  const { data: allDeviceProfiles } = deviceProfilesApi.endpoints.getDeviceProfilesForDropdown.useQuery(undefined, {
+    skip: !shouldFetchLookupData,
+  });
 
   // Create customer map from dropdown data
   const customerMap = useMemo(() => {

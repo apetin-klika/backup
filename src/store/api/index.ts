@@ -43,6 +43,7 @@ export {
   useUpdateCustomerMutation,
   useDeleteCustomerMutation,
   useGetCustomersForDropdownQuery,
+  useLazyGetCustomersForDropdownQuery,
   type CustomerShortInfo,
 } from './customersApi';
 export {
@@ -52,6 +53,7 @@ export {
   useLazyGetDeviceProfileInfoQuery,
   useLazyGetDeviceProfileInfosQuery,
   useGetDeviceProfilesForDropdownQuery,
+  useLazyGetDeviceProfilesForDropdownQuery,
   type DeviceProfileInfo,
 } from './deviceProfilesInfoApi';
 export {
