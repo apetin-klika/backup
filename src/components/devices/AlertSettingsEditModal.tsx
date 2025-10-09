@@ -27,6 +27,7 @@ import { useTranslation } from 'react-i18next';
 import type { Device } from '../../types/device';
 import { BaseModal } from '../common';
 import { useFetchAllUsers } from '../../hooks/useFetchAllUsers';
+import { formatRole } from '../../utils/roleFormatUtils';
 
 // UserDropdownItem type matches the API response
 type UserDropdownItem = {
@@ -167,7 +168,8 @@ export const AlertSettingsEditModal: React.FC<AlertSettingsEditModalProps> = ({
       return t('common.unknownUser');
     }
     const fullName = `${user.firstName} ${user.lastName}`.trim();
-    return fullName || user.email;
+    const roleFormatted = formatRole(user.role, t);
+    return `${fullName || user.email} (${roleFormatted})`;
   }, [t]);
 
   if (!device) {
