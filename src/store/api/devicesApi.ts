@@ -5,8 +5,6 @@ import { customersApi, type CustomerShortInfo } from './customersApi';
 import { deviceProfilesApi, type DeviceProfileInfo } from './deviceProfilesInfoApi';
 import { useAppSelector } from '../index';
 
-export type Days = 'Mon' | 'Tue' | 'Wed' | 'Thu' | 'Fri' | 'Sat' | 'Sun';
-
 // API response interfaces based on backend mappers
 interface MappedDevice {
   id: string;
@@ -38,7 +36,7 @@ interface GetDevicesParams {
   textSearch?: string;
   type?: string;
   deviceProfileId?: string;
-  customerId?: string | null;
+  customerIds?: string[];
   tenantId?: string;
 }
 
@@ -51,6 +49,7 @@ interface SaveDeviceRequest {
   deviceProfileId?: string;
   customerId?: string | null;
   additionalInfo?: string | null;
+  imageSchedule?: { enabled: boolean; schedule: Partial<Record<string, string[]>> } | null;
 }
 
 // Enhanced device type with customer and device profile data joined
@@ -126,12 +125,8 @@ export const devicesApi = baseApi.injectEndpoints({
         if (params.deviceProfileId) {
           searchParams.append('deviceProfileId', params.deviceProfileId);
         }
-        if (params.customerId !== undefined) {
-          if (params.customerId === null) {
-            searchParams.append('customerIds', 'null');
-          } else {
-            searchParams.append('customerIds', params.customerId);
-          }
+        if (params.customerIds !== undefined && params.customerIds.length > 0) {
+          searchParams.append('customerIds', params.customerIds.join(','));
         }
         if (params.tenantId) {
           searchParams.append('tenantId', params.tenantId);
@@ -200,12 +195,8 @@ export const devicesApi = baseApi.injectEndpoints({
         if (params.deviceProfileId) {
           searchParams.append('deviceProfileId', params.deviceProfileId);
         }
-        if (params.customerId !== undefined) {
-          if (params.customerId === null) {
-            searchParams.append('customerIds', 'null');
-          } else {
-            searchParams.append('customerIds', params.customerId);
-          }
+        if (params.customerIds !== undefined && params.customerIds.length > 0) {
+          searchParams.append('customerIds', params.customerIds.join(','));
         }
         if (params.tenantId) {
           searchParams.append('tenantId', params.tenantId);

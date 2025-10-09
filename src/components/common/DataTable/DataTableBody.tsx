@@ -37,6 +37,7 @@ export interface DataTableBodyProps<T = any> {
   noDataText?: string;
   /** Number of columns for loader span calculation */
   totalColumns?: number;
+  rowHover?: boolean;
 }
 
 /**
@@ -63,6 +64,7 @@ export function DataTableBody<T = any>({
   errorText,
   noDataText,
   totalColumns,
+  rowHover = true,
 }: DataTableBodyProps<T>) {
   // Calculate total columns for loader span
   const colSpan = totalColumns || columns.length + (showCheckbox ? 1 : 0) + (showActions ? 1 : 0);
@@ -88,7 +90,7 @@ export function DataTableBody<T = any>({
 
           return (
             <TableRow
-              hover
+              hover={rowHover}
               role="checkbox"
               aria-checked={isItemSelected}
               tabIndex={-1}
@@ -135,9 +137,9 @@ export function DataTableBody<T = any>({
 
               {/* Actions column */}
               {showActions && onRowMenuClick && (
-                <TableCell 
-                  align="right" 
-                  sx={{ 
+                <TableCell
+                  align="right"
+                  sx={{
                     width: '1%',
                     whiteSpace: 'nowrap',
                   }}

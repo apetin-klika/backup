@@ -1,3 +1,4 @@
+import type { DeviceImageSchedule } from '../../../types/device';
 import type { DeviceTimeseries, Telemetry, TelemetryForDevice } from '../../../types/telemetry';
 
 interface DeviceMetrics {
@@ -18,6 +19,18 @@ export type DeviceSnapshot = {
   name: string;
   dataTimestamp?: number;
 } & DeviceMetrics;
+
+export interface DeviceWithSchedule {
+  id: string;
+  name: string;
+  scheduleEnabled: boolean;
+  imei?: string | null;
+  nodeId?: string | null;
+  imgHoldEnable?: string | null;
+  imgHoldStart?: string | null;
+  imgHoldEnd?: string | null;
+  schedule: DeviceImageSchedule['schedule'];
+}
 
 export const getDeviceSnapshot = (data: TelemetryForDevice): DeviceSnapshot => {
   const unpacked = unpackTelemetry(data.telemetry);

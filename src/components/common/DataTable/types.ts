@@ -24,6 +24,7 @@ export interface ActionDefinition {
   color?: 'primary' | 'secondary' | 'error' | 'info' | 'success' | 'warning';
   variant?: 'text' | 'outlined' | 'contained';
   disabled?: boolean;
+  loading?: boolean;
 }
 
 export interface DataTableToolbarConfig {
@@ -41,6 +42,7 @@ export interface DataTableToolbarConfig {
   showAddButton?: boolean;
   showSearch?: boolean;
   searchBarSx?: SxProps<Theme>;
+  ref?: React.Ref<HTMLDivElement>;
 }
 
 export interface DataTableToolbarProps extends DataTableToolbarConfig {}

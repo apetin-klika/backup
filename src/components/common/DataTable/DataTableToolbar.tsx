@@ -32,6 +32,7 @@ export const DataTableToolbar: React.FC<DataTableToolbarProps> = ({
   showAddButton = true,
   showSearch = true,
   searchBarSx = {},
+  ref,
 }) => {
   const filterContent = filters.map((filter) => (
     <FormControl key={filter.id} size="small" sx={{ minWidth: 200, flex: { xs: 1, sm: 0 } }}>
@@ -61,6 +62,7 @@ export const DataTableToolbar: React.FC<DataTableToolbarProps> = ({
 
   return (
     <Toolbar
+      ref={ref}
       sx={{
         pl: { sm: 2 },
         pt: 2,
@@ -156,7 +158,7 @@ export const DataTableToolbar: React.FC<DataTableToolbarProps> = ({
 
       {/* Action buttons for desktop (right-aligned) */}
       {numSelected === 0 && (
-        <Box sx={{ display: { xs: 'none', sm: 'flex' }, alignItems: 'center', gap: 1 }}>
+        <Box sx={{ display: { xs: 'none', sm: 'flex' }, alignItems: 'center', gap: 1, flexShrink: 0, ml: 2 }}>
           {/* Custom actions */}
           {actions.map((action) => (
             <Tooltip key={action.id} title={action.tooltip || action.label}>
@@ -168,6 +170,7 @@ export const DataTableToolbar: React.FC<DataTableToolbarProps> = ({
                   size="small"
                   startIcon={action.icon}
                   disabled={action.disabled}
+                  loading={action.loading}
                 >
                   {action.label}
                 </Button>

@@ -10,7 +10,7 @@ export interface DeviceAlarmSettings {
 
 export interface DeviceImageSchedule {
   enabled: boolean;
-  schedule: Partial<Record<string, string[]>>;
+  schedule: Record<string, string[]>;
 }
 
 export interface Device {

@@ -12,7 +12,6 @@
     "telemetry": "Telemetry",
     "attributes": "Attributes",
     "dashboards": "Dashboards",
-    
     "systemSettings": "System Settings",
     "auditLogs": "Audit Logs",
     "profile": "Profile",
@@ -105,6 +104,15 @@
     "last": "Last",
     "fullscreen": "Fullscreen",
     "exitFullscreen": "Exit Fullscreen",
+    "daysOfWeek": {
+      "Mon": "Mon",
+      "Tue": "Tue",
+      "Wed": "Wed",
+      "Thu": "Thu",
+      "Fri": "Fri",
+      "Sat": "Sat",
+      "Sun": "Sun"
+    },
     "errors": {
       "validationFailed": "Validation failed"
     }
@@ -507,6 +515,23 @@
       "rainfall": "Rainfall",
       "intensity": "Intensity",
       "tips": "Tips",
+      "saveImageSchedule": "Save All Changes",
+      "mapOverview": "Map Overview",
+      "imageSchedule": "Image Schedule",
+      "deviceImageSchedules": {
+        "name": "Device Name",
+        "imei": "IMEI",
+        "nodeId": "Node ID",
+        "imgHoldEnable": "Image Hold",
+        "imgHoldStart": "Hold Start",
+        "imgHoldEnd": "Hold End",
+        "scheduleEnabled": "Schedule Enabled",
+        "currentDays": "Current Days",
+        "currentTime": "Current Times (UTC)",
+        "enable": "Enable",
+        "schedule": "Schedule",
+        "clearSchedule": "Clear"
+      },
       "addDashboardForm": {
         "customerTitle": "Customer Title",
         "titleHelperText": "Dashboard title (required)",

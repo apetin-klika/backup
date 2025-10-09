@@ -1,5 +1,5 @@
 import React from 'react';
-import { Box, Typography, Chip, IconButton } from '@mui/material';
+import { Box, Typography, Chip, IconButton, Checkbox } from '@mui/material';
 import { Visibility as VisibilityIcon } from '@mui/icons-material';
 import type { ColumnDefinition } from './types';
 import type { Device } from '../../../types/device';
@@ -10,9 +10,10 @@ import type { DeviceProfile } from '../../../types/deviceProfile';
 import type { AuditLog } from '../../../types/auditLog';
 import type { DeviceCommand } from '../../../types/deviceCommand';
 import type { Alarm } from '../../../types/alarm';
-import type { DeviceSnapshot } from '../../devices/map/utils';
+import type { DeviceSnapshot, DeviceWithSchedule } from '../../devices/map/utils';
 import { getUnitTime } from '../../dashboards/utils';
 import { JsonCell } from '../JsonCell';
+import { ScheduleInputCell } from './ScheduleInputCellRenderer';
 
 /**
  * Utility functions for rendering table cells for different entity types
@@ -412,51 +413,81 @@ export const createAlarmCellRenderer = (
         );
       case 'severity':
         return (
-          <Chip 
-            label={item.severity} 
-            size="small" 
+          <Chip
+            label={item.severity}
+            size="small"
             color={getSeverityColor(item.severity) as any}
             variant="outlined"
             sx={{ textTransform: 'capitalize' }}
           />
         );
       case 'status':
-        const status = item.cleared 
-          ? (item.acknowledged ? t('pages.deviceAlarms.clearedAck') : t('pages.deviceAlarms.cleared'))
-          : (item.acknowledged ? t('pages.deviceAlarms.activeAck') : t('pages.deviceAlarms.active'));
-        
-        const statusColor = item.cleared 
-          ? 'success' 
-          : (item.acknowledged ? 'info' : 'error');
-          
-        return (
-          <Chip 
-            label={status} 
-            size="small" 
-            color={statusColor as any}
-            variant="outlined"
-          />
-        );
+        const status = item.cleared
+          ? item.acknowledged
+            ? t('pages.deviceAlarms.clearedAck')
+            : t('pages.deviceAlarms.cleared')
+          : item.acknowledged
+          ? t('pages.deviceAlarms.activeAck')
+          : t('pages.deviceAlarms.active');
+
+        const statusColor = item.cleared ? 'success' : item.acknowledged ? 'info' : 'error';
+
+        return <Chip label={status} size="small" color={statusColor as any} variant="outlined" />;
       case 'acknowledged':
         return (
-          <Chip 
-            label={item.acknowledged ? t('common.yes') : t('common.no')} 
-            size="small" 
+          <Chip
+            label={item.acknowledged ? t('common.yes') : t('common.no')}
+            size="small"
             color={item.acknowledged ? 'success' : 'default'}
             variant="outlined"
           />
         );
       case 'cleared':
         return (
-          <Chip 
-            label={item.cleared ? t('common.yes') : t('common.no')} 
-            size="small" 
+          <Chip
+            label={item.cleared ? t('common.yes') : t('common.no')}
+            size="small"
             color={item.cleared ? 'success' : 'error'}
             variant="outlined"
           />
         );
       default:
         return String(item[column.id as keyof Alarm] || '—');
+    }
+  };
+};
+
+export const createImageScheduleCellRenderer = (
+  toggleDeviceEnabled: (deviceId: string) => void,
+  updateDeviceInput: (deviceId: string, field: string, value: Record<string, string[]>) => void,
+) => {
+  return (item: DeviceWithSchedule, column: ColumnDefinition<DeviceWithSchedule>): React.ReactNode => {
+    switch (column.id) {
+      case 'name':
+        return item.name || '—';
+      case 'imei':
+        return item.imei || '-';
+      case 'nodeId':
+        return item.nodeId || '-';
+      case 'imgHoldEnable':
+        return item.imgHoldEnable || '-';
+      case 'imgHoldStart':
+        return item.imgHoldStart || '-';
+      case 'imgHoldEnd':
+        return item.imgHoldEnd || '-';
+      case 'scheduleEnabled':
+        return (
+          <Checkbox color="primary" checked={item.scheduleEnabled} onChange={() => toggleDeviceEnabled(item.id)} />
+        );
+      case 'scheduleInput':
+        return (
+          <ScheduleInputCell
+            value={item.schedule}
+            onChange={(newValue) => updateDeviceInput(item.id, 'schedule', newValue)}
+          />
+        );
+      default:
+        return String(item[column.id as keyof DeviceWithSchedule] || '—');
     }
   };
 };

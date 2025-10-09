@@ -18,3 +18,5 @@ export { GridLayout } from './layout/GridLayout';
 
 // Section Components
 export { MetadataSection } from './sections/MetadataSection';
+
+export { TabPanel } from './TabPanel';

@@ -8,7 +8,7 @@ import type { DeviceProfile } from '../../../types/deviceProfile';
 import type { AuditLog } from '../../../types/auditLog';
 import type { DeviceCommand } from '../../../types/deviceCommand';
 import type { Alarm } from '../../../types/alarm';
-import type { DeviceSnapshot } from '../../devices/map/utils';
+import type { DeviceSnapshot, DeviceWithSchedule } from '../../devices/map/utils';
 import type { Dashboard } from '../../../types';
 
 /**
@@ -276,6 +276,37 @@ export function useTableColumnLabels() {
     }
   };
 
+  const getDeviceImageScheduleColumnLabel = (columnId: string): string => {
+    switch (columnId) {
+      case 'name':
+        return t('pages.dashboards.deviceImageSchedules.name');
+      case 'imei':
+        return t('pages.dashboards.deviceImageSchedules.imei');
+      case 'nodeId':
+        return t('pages.dashboards.deviceImageSchedules.nodeId');
+      case 'imgHoldEnable':
+        return t('pages.dashboards.deviceImageSchedules.imgHoldEnable');
+      case 'imgHoldStart':
+        return t('pages.dashboards.deviceImageSchedules.imgHoldStart');
+      case 'imgHoldEnd':
+        return t('pages.dashboards.deviceImageSchedules.imgHoldEnd');
+      case 'scheduleEnabled':
+        return t('pages.dashboards.deviceImageSchedules.scheduleEnabled');
+      case 'currentDays':
+        return t('pages.dashboards.deviceImageSchedules.currentDays');
+      case 'currentTime':
+        return t('pages.dashboards.deviceImageSchedules.currentTime');
+      case 'enable':
+        return t('pages.dashboards.deviceImageSchedules.enable');
+      case 'scheduleInput':
+        return t('pages.dashboards.deviceImageSchedules.schedule');
+      case 'clearSchedule':
+        return t('pages.dashboards.deviceImageSchedules.clearSchedule');
+      default:
+        return columnId;
+    }
+  };
+
   return {
     getCustomerColumnLabel,
     getUserColumnLabel,
@@ -289,6 +320,7 @@ export function useTableColumnLabels() {
     getDeviceLatestTelemetryColumnLabel,
     getDeviceAttributesColumnLabel,
     getAlarmColumnLabel,
+    getDeviceImageScheduleColumnLabel,
   };
 }
 
@@ -410,6 +442,17 @@ export const deviceCommandColumns: ColumnDefinition<DeviceCommand>[] = [
   { id: 'issuer', numeric: false, disablePadding: false },
 ];
 
+export const deviceImageScheduleColumns: ColumnDefinition<DeviceWithSchedule>[] = [
+  { id: 'name', numeric: false, disablePadding: false },
+  { id: 'imei', numeric: false, disablePadding: false },
+  { id: 'nodeId', numeric: false, disablePadding: false },
+  { id: 'imgHoldEnable', numeric: false, disablePadding: false, label: '' },
+  { id: 'imgHoldStart', numeric: false, disablePadding: false, label: '' },
+  { id: 'imgHoldEnd', numeric: false, disablePadding: false, label: '' },
+  { id: 'scheduleEnabled', numeric: false, disablePadding: false, label: '' },
+  { id: 'scheduleInput', numeric: false, disablePadding: false, label: '' },
+];
+
 // Device Latest Telemetry Table Row Interface
 export interface TelemetryTableRow {
   key: string;
@@ -428,46 +471,46 @@ export interface AttributeTableRow {
 
 // Device latest telemetry table columns
 export const deviceLatestTelemetryColumns: ColumnDefinition<TelemetryTableRow>[] = [
-  { 
-    id: 'formattedTimestamp', 
-    numeric: false, 
+  {
+    id: 'formattedTimestamp',
+    numeric: false,
     disablePadding: false,
-    cellStyle: { 
-      width: '1%', 
-      whiteSpace: 'nowrap' 
-    }
+    cellStyle: {
+      width: '1%',
+      whiteSpace: 'nowrap',
+    },
   },
-  { 
-    id: 'key', 
-    numeric: false, 
+  {
+    id: 'key',
+    numeric: false,
     disablePadding: false,
-    cellStyle: { 
-      width: '1%', 
-      whiteSpace: 'nowrap' 
-    }
+    cellStyle: {
+      width: '1%',
+      whiteSpace: 'nowrap',
+    },
   },
   { id: 'value', numeric: false, disablePadding: false },
 ];
 
 // Device attributes table columns
 export const deviceAttributesColumns: ColumnDefinition<AttributeTableRow>[] = [
-  { 
-    id: 'formattedTimestamp', 
-    numeric: false, 
+  {
+    id: 'formattedTimestamp',
+    numeric: false,
     disablePadding: false,
-    cellStyle: { 
-      width: '1%', 
-      whiteSpace: 'nowrap' 
-    }
+    cellStyle: {
+      width: '1%',
+      whiteSpace: 'nowrap',
+    },
   },
-  { 
-    id: 'key', 
-    numeric: false, 
+  {
+    id: 'key',
+    numeric: false,
     disablePadding: false,
-    cellStyle: { 
-      width: '1%', 
-      whiteSpace: 'nowrap' 
-    }
+    cellStyle: {
+      width: '1%',
+      whiteSpace: 'nowrap',
+    },
   },
   { id: 'value', numeric: false, disablePadding: false },
 ];

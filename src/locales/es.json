@@ -104,6 +104,15 @@
     "invalidData": "Datos inválidos",
     "fullscreen": "Pantalla Completa",
     "exitFullscreen": "Salir de Pantalla Completa",
+    "daysOfWeek": {
+      "Mon": "Lun",
+      "Tue": "Mar",
+      "Wed": "Mié",
+      "Thu": "Jue",
+      "Fri": "Vie",
+      "Sat": "Sáb",
+      "Sun": "Dom"
+    },
     "errors": {
       "validationFailed": "Error de validación"
     }
@@ -506,6 +515,23 @@
       "rainfall": "Precipitación",
       "intensity": "Intensidad",
       "tips": "Consejos",
+      "saveImageSchedule": "Guardar todos los cambios",
+      "mapOverview": "Resumen del Mapa",
+      "imageSchedule": "Horario de Imágenes",
+      "deviceImageSchedules": {
+        "name": "Nombre del Dispositivo",
+        "imei": "IMEI",
+        "nodeId": "Node ID",
+        "imgHoldEnable": "Habilitar Retención de Imagen",
+        "imgHoldStart": "Inicio de Retención",
+        "imgHoldEnd": "Fin de Retención",
+        "scheduleEnabled": "Habilitar Programación",
+        "currentDays": "Días Actuales",
+        "currentTimes": "Hora Actual (UTC)",
+        "enable": "Habilitar",
+        "schedule": "Programar",
+        "clearSchedule": "Borrar"
+      },
       "addDashboardForm": {
         "customerTitle": "Título del Cliente",
         "titleHelperText": "Título del tablero (requerido)",

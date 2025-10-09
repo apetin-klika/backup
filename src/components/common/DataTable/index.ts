@@ -16,6 +16,7 @@ export {
   deviceLatestTelemetryColumns,
   deviceAttributesColumns,
   alarmColumns,
+  deviceImageScheduleColumns,
   type TelemetryTableRow,
   type AttributeTableRow,
 } from './columnConfigs';
