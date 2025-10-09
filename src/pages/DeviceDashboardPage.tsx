@@ -74,7 +74,7 @@ export const DeviceDashboardPage: React.FC = () => {
             <DeviceMap data={memoizedDeviceSnapshot} isLoading={isLoading} />
           </Box>
         </Paper>
-        <DeviceSensorCharts deviceId={deviceId} />
+        <DeviceSensorCharts deviceId={deviceId} snapshot={memoizedDeviceSnapshot[0]} />
         <Paper variant="outlined" sx={{ p: { xs: 0, sm: 2 } }}>
           <SensorDataContainer snapshot={memoizedDeviceSnapshot[0]} loading={isLoading} />
         </Paper>

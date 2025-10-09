@@ -26,12 +26,14 @@ import './chart.css';
 import { DEFAULT_CHART_TIME_RANGE, getDateRangePresets } from './constants';
 import { RainfallIntensityChart } from './RainfallIntensityChart';
 import { DateRangeProvider, useDateRange, type ChartPreset } from './DateRangeProvider';
+import type { DeviceSnapshot } from '../../devices/map/utils';
 
 interface DeviceSensorChartsProps {
   deviceId?: string;
+  snapshot?: DeviceSnapshot;
 }
 
-const DeviceSensorChartsContent = ({ deviceId }: DeviceSensorChartsProps) => {
+const DeviceSensorChartsContent = ({ deviceId, snapshot }: DeviceSensorChartsProps) => {
   const { t } = useTranslation();
   const { dateRange, setDateRange, selectedPreset, setSelectedPreset } = useDateRange();
   const [showCustomRange, setShowCustomRange] = useState<boolean>(false);
@@ -198,13 +200,17 @@ const DeviceSensorChartsContent = ({ deviceId }: DeviceSensorChartsProps) => {
         component: <DepthsChart data={timeseries} isLoading={loading} />,
         label: t('pages.dashboards.sensorData.depths'),
       },
-      {
-        key: 'rainfall',
-        component: <RainfallIntensityChart data={timeseries} isLoading={loading} />,
-        label: t('pages.dashboards.rainfall'),
-      },
+      ...(snapshot?.model === '3'
+        ? [
+            {
+              key: 'rainfall',
+              component: <RainfallIntensityChart data={timeseries} isLoading={loading} />,
+              label: t('pages.dashboards.rainfall'),
+            },
+          ]
+        : []),
     ],
-    [timeseries, loading, t],
+    [timeseries, loading, t, snapshot?.model],
   );
 
   return (
