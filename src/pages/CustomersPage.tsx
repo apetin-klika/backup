@@ -11,11 +11,12 @@ import {
   ListItemIcon,
   ListItemText,
 } from '@mui/material';
-import { Visibility as VisibilityIcon, Delete as DeleteIcon, People as PeopleIcon, Sensors as SensorsIcon, Dashboard as DashboardIcon, Alarm as AlarmIcon } from '@mui/icons-material';
+import { Visibility as VisibilityIcon, Delete as DeleteIcon, People as PeopleIcon, Sensors as SensorsIcon, Dashboard as DashboardIcon, Alarm as AlarmIcon, SendToMobile as DataForwardingIcon } from '@mui/icons-material';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { CustomerDetailsModal } from '../components/customers/CustomerDetailsModal';
 import { AddCustomerModal } from '../components/customers/AddCustomerModal';
+import { DataForwardingModal } from '../components/customers/DataForwardingModal';
 import { ErrorBoundary } from '../components/common/ErrorBoundary';
 import { ConfirmationDialog } from '../components/common/ConfirmationDialog';
 import {
@@ -41,6 +42,7 @@ export const CustomersPage: React.FC = () => {
   const [selectedCustomer, setSelectedCustomer] = useState<Customer | null>(null);
   const [modalOpen, setModalOpen] = useState(false);
   const [addModalOpen, setAddModalOpen] = useState(false);
+  const [dataForwardingModalOpen, setDataForwardingModalOpen] = useState(false);
   const [selected, setSelected] = useState<readonly string[]>([]);
   const [page, setPage] = useState(0);
   const [rowsPerPage, setRowsPerPage] = useState(() => {
@@ -242,6 +244,22 @@ export const CustomersPage: React.FC = () => {
     handleRowMenuClose();
   }, [selectedRowId, navigate, handleRowMenuClose]);
 
+  const handleDataForwarding = useCallback(() => {
+    if (selectedRowId) {
+      const customer = customers.find((c) => c.id === selectedRowId);
+      if (customer) {
+        setSelectedCustomer(customer);
+        setDataForwardingModalOpen(true);
+      }
+    }
+    handleRowMenuClose();
+  }, [selectedRowId, customers, handleRowMenuClose]);
+
+  const handleDataForwardingModalClose = useCallback(() => {
+    setDataForwardingModalOpen(false);
+    setSelectedCustomer(null);
+  }, []);
+
   const handleDeleteConfirm = useCallback(async () => {
     if (customerToDelete) {
       try {
@@ -327,6 +345,10 @@ export const CustomersPage: React.FC = () => {
 
   const { isTenantAdmin } = useRoleUtils();
   const showCheckbox = isTenantAdmin();
+
+  // Check if user can manage data forwarding (TENANT_ADMIN or CUSTOMER_MANAGER)
+  const { isTenantAdmin: isTenantAdminFn, isCustomerManager } = useRoleUtils();
+  const canManageDataForwarding = isTenantAdminFn() || isCustomerManager();
 
   // Create cell renderer function
   const renderCustomerCell = createCustomerCellRenderer(formatTimestamp);
@@ -427,6 +449,14 @@ export const CustomersPage: React.FC = () => {
             </ListItemIcon>
             <ListItemText>{t('pages.customers.showAlarms')}</ListItemText>
           </MenuItem>
+          {canManageDataForwarding && (
+            <MenuItem onClick={handleDataForwarding}>
+              <ListItemIcon>
+                <DataForwardingIcon fontSize="small" />
+              </ListItemIcon>
+              <ListItemText>{t('pages.customers.dataForwarding.menuLabel')}</ListItemText>
+            </MenuItem>
+          )}
           <MenuItem onClick={handleDeleteCustomer}>
             <ListItemIcon>
               <DeleteIcon fontSize="small" />
@@ -443,6 +473,13 @@ export const CustomersPage: React.FC = () => {
         />
 
         <AddCustomerModal open={addModalOpen} onClose={handleAddModalClose} onSave={handleAddCustomerSave} />
+
+        <DataForwardingModal
+          open={dataForwardingModalOpen}
+          onClose={handleDataForwardingModalClose}
+          customerId={selectedCustomer?.id || ''}
+          customerName={selectedCustomer?.title || selectedCustomer?.name}
+        />
 
         <ConfirmationDialog
           open={deleteConfirmOpen}

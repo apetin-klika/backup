@@ -41,6 +41,56 @@ interface CustomersListResponse {
   hasNext: boolean;
 }
 
+// Data forwarding types based on backend schema
+interface MQTTCredentials {
+  type: 'Anonymous' | 'Basic' | 'PEM';
+  username?: string;
+  password?: string;
+  caCert?: string;
+  caCertFileName?: string;
+  cert?: string;
+  certFileName?: string;
+  privateKey?: string;
+  privateKeyFileName?: string;
+}
+
+interface TCPForwardingConfig {
+  type: 'TCP';
+  hosts: string[];
+  ports: number[];
+}
+
+interface MQTTForwardingConfig {
+  type: 'MQTT';
+  clientId: string;
+  host: string;
+  topicPattern: string;
+  port: number;
+  ssl: boolean;
+  credentials: MQTTCredentials;
+}
+
+type ForwardingConfig = TCPForwardingConfig | MQTTForwardingConfig;
+
+export interface DataForwarding {
+  enabled: boolean;
+  config: ForwardingConfig | Record<string, never>;
+}
+
+export interface CustomerConfig {
+  dataForwarding: DataForwarding;
+}
+
+// API response wrapper - backend returns { config: { dataForwarding: {...} } }
+interface CustomerConfigResponse {
+  config: CustomerConfig;
+}
+
+export interface SetCustomerConfigRequest {
+  customerId: string;
+  dataForwarding: DataForwarding;
+}
+
 export const customersApi = baseApi.injectEndpoints({
   endpoints: (builder) => ({
     // Get customers with pagination and filtering
@@ -136,6 +186,27 @@ export const customersApi = baseApi.injectEndpoints({
       }),
       invalidatesTags: ['Customer'],
     }),
+
+    // Get customer configuration (data forwarding settings)
+    getCustomerConfig: builder.query<CustomerConfig, string>({
+      query: (customerId) => `/customer/${customerId}/config`,
+      providesTags: (_result, _error, customerId) => [{ type: 'Customer', id: `${customerId}-config` }],
+      transformResponse: (response: CustomerConfigResponse) => {
+        // Backend returns { config: { dataForwarding: {...} } }
+        // Extract the inner config object
+        return response.config;
+      },
+    }),
+
+    // Set customer configuration (data forwarding settings)
+    setCustomerConfig: builder.mutation<CustomerConfig, SetCustomerConfigRequest>({
+      query: ({ customerId, ...body }) => ({
+        url: `/customer/${customerId}/config`,
+        method: 'POST',
+        body,
+      }),
+      invalidatesTags: (_result, _error, { customerId }) => [{ type: 'Customer', id: `${customerId}-config` }],
+    }),
   }),
   overrideExisting: false,
 });
@@ -150,4 +221,7 @@ export const {
   useSaveCustomerMutation,
   useUpdateCustomerMutation,
   useDeleteCustomerMutation,
+  useGetCustomerConfigQuery,
+  useLazyGetCustomerConfigQuery,
+  useSetCustomerConfigMutation,
 } = customersApi;
