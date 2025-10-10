@@ -11,6 +11,7 @@ import {
   MetadataSection,
 } from '../common';
 import { EditDeviceModal } from './EditDeviceModal';
+import { EditDeviceLabelModal } from './EditDeviceLabelModal';
 import { useRole, useRoleUtils } from '../../hooks/useRole';
 
 interface DeviceDetailsModalProps {
@@ -20,6 +21,7 @@ interface DeviceDetailsModalProps {
   deviceProfileName?: string;
   customerName?: string;
   onEdit?: (device: { id: string; name: string; label?: string | null; type?: string | null; deviceProfileId?: string; customerId?: string | null; additionalInfo?: string | null }) => void;
+  onEditLabel?: (deviceId: string, label: string | null) => Promise<void>;
   availableCustomers?: Array<{ id: string; title: string }>;
   availableDeviceProfiles?: Array<{ id: string; name: string }>;
 }
@@ -31,13 +33,15 @@ export const DeviceDetailsModal: React.FC<DeviceDetailsModalProps> = ({
   deviceProfileName,
   customerName,
   onEdit,
+  onEditLabel,
   availableCustomers = [],
   availableDeviceProfiles = [],
 }) => {
   const { t } = useTranslation();
   const { canManageCustomers } = useRole();
-  const { isCustomerUser, isCustomerManager } = useRoleUtils();
+  const { isCustomerUser, isCustomerManager, isTenantAdmin } = useRoleUtils();
   const [editModalOpen, setEditModalOpen] = useState(false);
+  const [editLabelModalOpen, setEditLabelModalOpen] = useState(false);
 
   // Check if user is CUSTOMER_USER or CUSTOMER_MANAGER
   const isCustomerRole = isCustomerUser() || isCustomerManager();
@@ -55,11 +59,19 @@ export const DeviceDetailsModal: React.FC<DeviceDetailsModalProps> = ({
     : customerName || t('common.unassigned');
 
   const handleEditClick = () => {
-    setEditModalOpen(true);
+    if (isTenantAdmin()) {
+      setEditModalOpen(true);
+    } else if (isCustomerManager()) {
+      setEditLabelModalOpen(true);
+    }
   };
 
   const handleEditClose = () => {
     setEditModalOpen(false);
+  };
+
+  const handleEditLabelClose = () => {
+    setEditLabelModalOpen(false);
   };
 
   const handleEditSave = (updatedDevice: { id: string; name: string; label?: string | null; type?: string | null; deviceProfileId?: string; customerId?: string | null; additionalInfo?: string | null }) => {
@@ -67,10 +79,21 @@ export const DeviceDetailsModal: React.FC<DeviceDetailsModalProps> = ({
     setEditModalOpen(false);
   };
 
+  const handleEditLabelSave = async (deviceId: string, label: string | null) => {
+    if (onEditLabel) {
+      await onEditLabel(deviceId, label);
+    }
+    setEditLabelModalOpen(false);
+  };
+
   // Temporarily hide edit button
   // const actions = null;
   
-  const actions = (onEdit && canManageCustomers && availableDeviceProfiles.length > 0) ? (
+  // Show edit button for TENANT_ADMIN (full edit) or CUSTOMER_MANAGER (label edit only)
+  const actions = (
+    (isTenantAdmin() && onEdit && canManageCustomers && availableDeviceProfiles.length > 0) ||
+    (isCustomerManager() && onEditLabel)
+  ) ? (
     <IconButton
       onClick={handleEditClick}
       size="small"
@@ -166,6 +189,13 @@ export const DeviceDetailsModal: React.FC<DeviceDetailsModalProps> = ({
         device={device}
         availableCustomers={availableCustomers}
         availableDeviceProfiles={availableDeviceProfiles}
+      />
+
+      <EditDeviceLabelModal
+        open={editLabelModalOpen}
+        onClose={handleEditLabelClose}
+        onSave={handleEditLabelSave}
+        device={device}
       />
     </>
   );

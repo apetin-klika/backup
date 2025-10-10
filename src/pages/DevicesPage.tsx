@@ -10,12 +10,14 @@ import {
   Notifications as NotificationsIcon,
   Analytics as AnalyticsIcon,
   Settings as SettingsIcon,
+  Edit as EditIcon,
 } from '@mui/icons-material';
 import { useTranslation } from 'react-i18next';
 import { useSearchParams, useNavigate } from 'react-router-dom';
 import { DeviceDetailsModal } from '../components/devices/DeviceDetailsModal';
 import { AddDeviceModal } from '../components/devices/AddDeviceModal';
 import { AssignCustomerModal } from '../components/devices/AssignCustomerModal';
+import { EditDeviceLabelModal } from '../components/devices/EditDeviceLabelModal';
 import { ErrorBoundary } from '../components/common/ErrorBoundary';
 import { ConfirmationDialog } from '../components/common/ConfirmationDialog';
 import {
@@ -77,6 +79,8 @@ export const DevicesPage: React.FC = () => {
   const [unassignConfirmOpen, setUnassignConfirmOpen] = useState(false);
   const [deviceToAssign, setDeviceToAssign] = useState<Device | null>(null);
   const [deviceToUnassign, setDeviceToUnassign] = useState<Device | null>(null);
+  const [editLabelModalOpen, setEditLabelModalOpen] = useState(false);
+  const [deviceToEditLabel, setDeviceToEditLabel] = useState<Device | null>(null);
 
   // Debounce search term to avoid too many API calls
   useEffect(() => {
@@ -404,6 +408,36 @@ export const DevicesPage: React.FC = () => {
     setDeviceToUnassign(null);
   }, []);
 
+  const handleEditLabel = useCallback(() => {
+    if (selectedRowId) {
+      const device = devices.find((d) => d.id === selectedRowId);
+      if (device) {
+        setDeviceToEditLabel(device);
+        setEditLabelModalOpen(true);
+      }
+    }
+    handleRowMenuClose();
+  }, [selectedRowId, devices, handleRowMenuClose]);
+
+  const handleEditLabelModalClose = useCallback(() => {
+    setEditLabelModalOpen(false);
+    setDeviceToEditLabel(null);
+  }, []);
+
+  const handleEditLabelSave = useCallback(
+    async (deviceId: string, label: string | null) => {
+      try {
+        await updateDeviceMutation({ id: deviceId, label } as Parameters<typeof updateDeviceMutation>[0]).unwrap();
+        showSuccess(t('pages.devices.labelUpdated'));
+        refetchDevices();
+      } catch (error) {
+        console.error('Failed to update device label:', error);
+        showError(t('pages.devices.updateError'));
+      }
+    },
+    [updateDeviceMutation, showSuccess, showError, t, refetchDevices],
+  );
+
   const handleShowCommands = useCallback(async () => {
     if (selectedRowId) {
       navigate(`/devices/${selectedRowId}/commands`);
@@ -632,6 +666,16 @@ export const DevicesPage: React.FC = () => {
               {t('common.viewAttributes')}
             </MenuItem>,
 
+            // Edit Label - Available to CUSTOMER_MANAGER only
+            ...(isCustomerManager()
+              ? [
+                  <MenuItem key="editLabel" onClick={handleEditLabel}>
+                    <EditIcon fontSize="small" sx={{ mr: 1 }} />
+                    {t('pages.devices.editLabel')}
+                  </MenuItem>,
+                ]
+              : []),
+
             // Additional menu items for TENANT_ADMIN only
             ...(isTenantAdmin()
               ? [
@@ -670,6 +714,7 @@ export const DevicesPage: React.FC = () => {
           deviceProfileName={selectedDevice ? getDeviceProfileName(selectedDevice) : undefined}
           customerName={selectedDevice ? getCustomerTitle(selectedDevice) || undefined : undefined}
           onEdit={handleEditDeviceSave}
+          onEditLabel={handleEditLabelSave}
           availableCustomers={availableCustomers}
           availableDeviceProfiles={availableDeviceProfiles}
         />
@@ -708,6 +753,13 @@ export const DevicesPage: React.FC = () => {
           onSuccess={handleAssignModalSuccess}
           device={deviceToAssign}
           availableCustomers={availableCustomers}
+        />
+
+        <EditDeviceLabelModal
+          open={editLabelModalOpen}
+          onClose={handleEditLabelModalClose}
+          onSave={handleEditLabelSave}
+          device={deviceToEditLabel}
         />
 
         <ConfirmationDialog
