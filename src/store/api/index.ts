@@ -44,7 +44,13 @@ export {
   useDeleteCustomerMutation,
   useGetCustomersForDropdownQuery,
   useLazyGetCustomersForDropdownQuery,
+  useGetCustomerConfigQuery,
+  useLazyGetCustomerConfigQuery,
+  useSetCustomerConfigMutation,
   type CustomerShortInfo,
+  type CustomerConfig,
+  type DataForwarding,
+  type SetCustomerConfigRequest,
 } from './customersApi';
 export {
   deviceProfilesApi,

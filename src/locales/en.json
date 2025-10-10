@@ -251,7 +251,30 @@
       "additionalInfoHelperText": "Any additional notes or information about this customer",
       "editCustomer": "Edit Customer",
       "customerUpdated": "Customer \"{{name}}\" has been updated successfully",
-      "additionalInfo": "Additional Information"
+      "additionalInfo": "Additional Information",
+      "dataForwarding": {
+        "menuLabel": "Data Forwarding",
+        "title": "Data Forwarding Configuration",
+        "description": "Configure TCP endpoints to forward device data in real-time. You can specify up to 3 host-port pairs.",
+        "enableForwarding": "Enable Data Forwarding",
+        "tcpEndpoints": "TCP Endpoints",
+        "host": "Host (IP Address)",
+        "port": "Port",
+        "addEndpoint": "Add Endpoint",
+        "helperText": "Enter IP addresses and ports where device data will be forwarded. All fields are required when forwarding is enabled.",
+        "saveSuccess": "Data forwarding configuration for \"{{name}}\" has been saved successfully",
+        "saveError": "Failed to save data forwarding configuration",
+        "loadError": "Failed to load data forwarding configuration",
+        "duplicateEndpointError": "Duplicate host:port pairs are not allowed. Each endpoint must be unique",
+        "validation": {
+          "hostNotEmpty": "Host cannot be empty",
+          "maxHosts": "Maximum 3 hosts allowed",
+          "portRange": "Port must be between 1 and 65535",
+          "maxPorts": "Maximum 3 ports allowed",
+          "hostsPortsMatch": "Number of hosts and ports must be equal and at least one entry is required",
+          "duplicateEndpoints": "Duplicate host:port pairs are not allowed. Each endpoint must be unique"
+        }
+      }
     },
     "customerAlarms": {
       "title": "Customer Alarms",
