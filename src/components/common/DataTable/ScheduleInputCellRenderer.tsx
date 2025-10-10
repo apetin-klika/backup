@@ -78,8 +78,8 @@ export const ScheduleInputCell: React.FC<ScheduleInputCellProps> = ({ value, onC
   return (
     <Stack spacing={1} sx={{ maxWidth: 400 }}>
       {DAYS.map((day) => (
-        <>
-          <Box key={day} sx={{ display: 'flex', alignItems: 'start', gap: 1 }}>
+        <React.Fragment key={day}>
+          <Box sx={{ display: 'flex', alignItems: 'start', gap: 1 }}>
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
               <Typography variant="body2" sx={{ minWidth: 70 }}>
                 {DAY_LABELS[day]}
@@ -143,7 +143,7 @@ export const ScheduleInputCell: React.FC<ScheduleInputCellProps> = ({ value, onC
               slotProps={{ textField: { size: 'small', sx: { width: 120 } }, actionBar: {} }}
             />
           )}
-        </>
+        </React.Fragment>
       ))}
     </Stack>
   );
