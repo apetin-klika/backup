@@ -32,7 +32,7 @@ export const auditLogsApi = baseApi.injectEndpoints({
 
         if (params.entityType && params.entityType.length > 0) {
           params.entityType.forEach((entityType) => {
-            searchParams.append('entityType', entityType);
+            searchParams.append('entityTypes', entityType);
           });
         }
 
