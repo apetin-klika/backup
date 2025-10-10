@@ -64,7 +64,7 @@ const DeviceScheduleManager = ({ snapshots, deviceProfileId, customerIds }: Devi
 
   const { getDeviceImageScheduleColumnLabel } = useTableColumnLabels();
 
-  const { data: devicesData } = useGetDevicesQuery({ deviceProfileId, customerIds });
+  const { data: devicesData, isLoading: devicesLoading } = useGetDevicesQuery({ deviceProfileId, customerIds });
 
   const [updateDevice] = useUpdateDeviceMutation();
 
@@ -193,7 +193,7 @@ const DeviceScheduleManager = ({ snapshots, deviceProfileId, customerIds }: Devi
               getItemId={(device) => device.id}
               renderCell={renderDeviceImageScheduleCell}
               showActions={false}
-              isLoading={false}
+              isLoading={devicesLoading}
               isError={false}
               noDataText={t('pages.devices.noDevicesFound')}
               rowHover={false}

@@ -339,10 +339,10 @@ const DeviceSensorChartsContent = ({ deviceId, snapshot }: DeviceSensorChartsPro
   );
 };
 
-export const DeviceSensorCharts = ({ deviceId }: DeviceSensorChartsProps) => {
+export const DeviceSensorCharts = (props: DeviceSensorChartsProps) => {
   return (
     <DateRangeProvider>
-      <DeviceSensorChartsContent deviceId={deviceId} />
+      <DeviceSensorChartsContent {...props} />
     </DateRangeProvider>
   );
 };

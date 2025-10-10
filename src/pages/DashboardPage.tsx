@@ -25,8 +25,10 @@ const DashboardDetailsPage: React.FC = () => {
 
   const [
     fetchTelemetryForDevices,
-    { data: telemetryData, isLoading: telemetryLoading, isFetching: telemetryFetching },
+    { data: telemetryData, isLoading: telemetryLoading, isUninitialized: telemetryUninitialized },
   ] = useLazyGetLatestTelemetryForDevicesQuery({});
+
+  const telemetryDataLoading = telemetryLoading || telemetryUninitialized;
 
   const deviceSnapshots = useMemo(() => telemetryData?.map(getDeviceSnapshot), [telemetryData]);
 
@@ -70,44 +72,43 @@ const DashboardDetailsPage: React.FC = () => {
           <Typography variant="body1" color="text.secondary" gutterBottom>
             {dashboard.description}
           </Typography>
+
           <Box sx={{ height: '100%', mt: 2 }}>
-            <Box sx={{ borderBottom: 1, borderColor: 'divider' }}>
-              <Tabs value={value} onChange={handleTabChange}>
-                <Tab label={t('pages.dashboards.mapOverview')} />
-                <Tab label={t('pages.dashboards.imageSchedule')} />
-              </Tabs>
-            </Box>
-            <TabPanel value={value} index={0} sx={{ height: '100%' }}>
-              {telemetryLoading || telemetryFetching ? (
-                <CircularProgress />
-              ) : deviceSnapshots ? (
-                <Grid container spacing={2} sx={{ height: '100%' }}>
-                  <Grid size={{ xs: 12, md: 8 }}>
-                    <Box sx={{ height: { xs: '280px', sm: '100%' }, width: '100%' }}>
-                      <DeviceMap data={deviceSnapshots} />
-                    </Box>
+            {telemetryDataLoading ? (
+              <CircularProgress />
+            ) : deviceSnapshots && deviceSnapshots.length > 0 ? (
+              <>
+                <Box sx={{ borderBottom: 1, borderColor: 'divider' }}>
+                  <Tabs value={value} onChange={handleTabChange}>
+                    <Tab label={t('pages.dashboards.mapOverview')} />
+                    <Tab label={t('pages.dashboards.imageSchedule')} />
+                  </Tabs>
+                </Box>
+                <TabPanel value={value} index={0} sx={{ height: '100%' }}>
+                  <Grid container spacing={2} sx={{ height: '100%' }}>
+                    <Grid size={{ xs: 12, md: 8 }}>
+                      <Box sx={{ height: { xs: '280px', sm: '100%' }, width: '100%' }}>
+                        <DeviceMap data={deviceSnapshots} />
+                      </Box>
+                    </Grid>
+                    <Grid size={{ xs: 12, md: 4 }}>
+                      <DeviceSnapshotsTable data={deviceSnapshots} />
+                    </Grid>
                   </Grid>
-                  <Grid size={{ xs: 12, md: 4 }}>
-                    <DeviceSnapshotsTable data={deviceSnapshots} />
-                  </Grid>
-                </Grid>
-              ) : (
-                <Typography color="error">{t('pages.dashboards.noTelemetryData')}</Typography>
-              )}
-            </TabPanel>
-            <TabPanel value={value} index={1} sx={{ height: '100%' }}>
-              {telemetryLoading || telemetryFetching ? (
-                <CircularProgress />
-              ) : deviceSnapshots ? (
-                <DeviceScheduleManager
-                  snapshots={deviceSnapshots}
-                  deviceProfileId={dashboard?.config?.filters.deviceProfileId}
-                  customerIds={dashboard?.assignedCustomers?.map((c) => c.id)}
-                />
-              ) : (
-                <Typography color="error">{t('pages.dashboards.noTelemetryData')}</Typography>
-              )}
-            </TabPanel>
+                </TabPanel>
+                <TabPanel value={value} index={1} sx={{ height: '100%' }}>
+                  <DeviceScheduleManager
+                    snapshots={deviceSnapshots}
+                    deviceProfileId={dashboard?.config?.filters.deviceProfileId}
+                    customerIds={dashboard?.assignedCustomers?.map((c) => c.id)}
+                  />
+                </TabPanel>
+              </>
+            ) : (
+              <Typography color="error" align="center">
+                {t('pages.dashboards.noTelemetryData')}
+              </Typography>
+            )}
           </Box>
         </>
       ) : (
