@@ -194,6 +194,18 @@ export const AlertSettingsPage: React.FC = () => {
     setPage(0);
   }, [debouncedSearchTerm, debouncedCustomerFilter]);
 
+  // Sync selectedDevice with devices array when data changes (e.g., after mutation)
+  // This ensures modals always show fresh data after edits
+  useEffect(() => {
+    if (selectedDevice && devices.length > 0) {
+      const updatedDevice = devices.find((d) => d.id === selectedDevice.id);
+      if (updatedDevice) {
+        // Update selectedDevice with fresh data from the refetched array
+        setSelectedDevice(updatedDevice);
+      }
+    }
+  }, [devices, selectedDevice]);
+
   // Use all customers from dropdown query for filters
   const availableCustomers = useMemo(() => {
     return allCustomers || [];
