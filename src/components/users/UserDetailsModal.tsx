@@ -6,7 +6,7 @@ import { getRoleNameTranslated } from '../../utils/roleFormatUtils';
 import { EditUserModal } from './EditUserModal';
 import { IconButton } from '@mui/material';
 import { Edit as EditIcon } from '@mui/icons-material';
-import { useRole } from '../../hooks/useRole';
+import { useRoleUtils } from '../../hooks/useRole';
 
 interface UserDetailsModalProps {
   open: boolean;
@@ -30,7 +30,7 @@ export const UserDetailsModal: React.FC<UserDetailsModalProps> = ({
   availableTenants,
 }) => {
   const { t } = useTranslation();
-  const { canManageUsers, canAccessAllTenants } = useRole();
+  const { canManageUsers, canAccessAllTenants, isTenantAdmin } = useRoleUtils();
   const [editModalOpen, setEditModalOpen] = useState(false);
 
   if (!user) return null;
@@ -71,7 +71,11 @@ export const UserDetailsModal: React.FC<UserDetailsModalProps> = ({
   // Determine if customer field should be shown (for CUSTOMER_USER and CUSTOMER_MANAGER roles)
   const shouldShowCustomerField = user.role === 'CUSTOMER_USER' || user.role === 'CUSTOMER_MANAGER';
 
-  const actions = canManageUsers && (
+  // Determine if edit button should be shown
+  // TENANT_ADMIN can only edit CUSTOMER_MANAGER and CUSTOMER_USER
+  const canEditUser = canManageUsers && (!isTenantAdmin() || user.role === 'CUSTOMER_MANAGER' || user.role === 'CUSTOMER_USER');
+
+  const actions = canEditUser && (
     <IconButton
       onClick={handleEditClick}
       size="small"
