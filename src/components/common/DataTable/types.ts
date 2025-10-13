@@ -27,7 +27,7 @@ export interface ActionDefinition {
   loading?: boolean;
 }
 
-export interface DataTableToolbarConfig {
+export interface DataTableToolbarProps {
   searchPlaceholder: string;
   addButtonLabel?: string;
   deleteSelectedLabel?: string;
@@ -44,8 +44,6 @@ export interface DataTableToolbarConfig {
   searchBarSx?: SxProps<Theme>;
   ref?: React.Ref<HTMLDivElement>;
 }
-
-export interface DataTableToolbarProps extends DataTableToolbarConfig {}
 
 // Column configuration for DataTableHead
 export interface ColumnDefinition<T = any> {

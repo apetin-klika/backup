@@ -307,7 +307,18 @@ export const useDevicesWithCustomers = (params?: {
   type?: string;
   customerId?: string | null;
 }) => {
-  const devicesResult = useGetDevicesWithDeviceProfilesQuery(params || {});
+  // Convert customerId to customerIds array for the API query
+  const queryParams = useMemo(() => {
+    if (!params) return {};
+    
+    const { customerId, ...restParams } = params;
+    
+    const customerIds = customerId === null ? [] : customerId ? [customerId] : undefined;
+    
+    return { ...restParams, customerIds };
+  }, [params]);
+
+  const devicesResult = useGetDevicesWithDeviceProfilesQuery(queryParams);
   const { data: devicesData } = devicesResult;
 
   // Get user role to determine if we should fetch lookup data

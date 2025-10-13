@@ -37,7 +37,6 @@ export type {
   FilterOption,
   FilterDefinition,
   ActionDefinition,
-  DataTableToolbarConfig,
   DataTableToolbarProps,
   ColumnDefinition,
   DataTableHeadProps,
