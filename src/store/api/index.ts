@@ -29,9 +29,12 @@ export {
   useDeleteDeviceMutation,
   useAssignDeviceToCustomerMutation,
   useUnassignDeviceFromCustomerMutation,
+  useExportDevicesMutation,
   useDevicesWithCustomers,
   type DeviceWithCustomer,
   type DevicesListResult,
+  type ExportDevicesRequest,
+  type ExportDevicesResponse,
 } from './devicesApi';
 export {
   customersApi,

@@ -42,6 +42,8 @@ export interface DataTableToolbarProps {
   showAddButton?: boolean;
   showSearch?: boolean;
   searchBarSx?: SxProps<Theme>;
+  onExportSelected?: () => void;
+  exportSelectedLabel?: string;
   ref?: React.Ref<HTMLDivElement>;
 }
 

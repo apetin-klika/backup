@@ -14,7 +14,7 @@ import {
   Button,
   alpha,
 } from '@mui/material';
-import { Search as SearchIcon, Add as AddIcon, Delete as DeleteIcon } from '@mui/icons-material';
+import { Search as SearchIcon, Add as AddIcon, Delete as DeleteIcon, FileDownload as ExportIcon } from '@mui/icons-material';
 import type { DataTableToolbarProps } from './types';
 
 export const DataTableToolbar: React.FC<DataTableToolbarProps> = ({
@@ -32,6 +32,8 @@ export const DataTableToolbar: React.FC<DataTableToolbarProps> = ({
   showAddButton = true,
   showSearch = true,
   searchBarSx = {},
+  onExportSelected,
+  exportSelectedLabel,
   ref,
 }) => {
   const filterContent = filters.map((filter) => (
@@ -203,6 +205,16 @@ export const DataTableToolbar: React.FC<DataTableToolbarProps> = ({
       {/* Delete button for selected items */}
       {numSelected > 0 && (
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+          {/* Export button */}
+          {onExportSelected && (
+            <Tooltip title={exportSelectedLabel || 'Export'}>
+              <IconButton onClick={onExportSelected} color="primary">
+                <ExportIcon />
+              </IconButton>
+            </Tooltip>
+          )}
+          
+          {/* Delete button */}
           <Tooltip title={deleteSelectedLabel}>
             <IconButton onClick={onDeleteSelected} color="error">
               <DeleteIcon />

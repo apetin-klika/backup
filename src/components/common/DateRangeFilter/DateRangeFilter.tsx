@@ -49,6 +49,12 @@ export interface DateRangeFilterProps {
   translationPrefix?: string;
   className?: string;
   sx?: any;
+  /**
+   * If true, shows an "Apply" button for custom ranges and requires explicit confirmation.
+   * If false, changes are applied immediately as user interacts with date pickers.
+   * @default true
+   */
+  requireApply?: boolean;
 }
 
 export const DateRangeFilter: React.FC<DateRangeFilterProps> = ({
@@ -57,6 +63,7 @@ export const DateRangeFilter: React.FC<DateRangeFilterProps> = ({
   translationPrefix = 'common',
   className,
   sx,
+  requireApply = true,
 }) => {
   const { t } = useTranslation();
   
@@ -64,6 +71,7 @@ export const DateRangeFilter: React.FC<DateRangeFilterProps> = ({
   const [showCustomRange, setShowCustomRange] = useState<boolean>(false);
   
   // Add state for pending custom range changes using dayjs
+  // Only used when requireApply is true
   const [pendingCustomRange, setPendingCustomRange] = useState<{ start: Dayjs; end: Dayjs } | null>(null);
 
   const handleDateRangePreset = useCallback((preset: string) => {
@@ -80,11 +88,14 @@ export const DateRangeFilter: React.FC<DateRangeFilterProps> = ({
     setShowCustomRange(true);
     setSelectedPreset('');
     // Initialize pending range with current applied range (convert Date to Dayjs)
-    setPendingCustomRange({
-      start: dayjs(dateRange.start),
-      end: dayjs(dateRange.end)
-    });
-  }, [dateRange]);
+    // Only needed when requireApply is true
+    if (requireApply) {
+      setPendingCustomRange({
+        start: dayjs(dateRange.start),
+        end: dayjs(dateRange.end)
+      });
+    }
+  }, [dateRange, requireApply]);
 
   const handleClearCustomRange = useCallback(() => {
     setShowCustomRange(false);
@@ -97,29 +108,51 @@ export const DateRangeFilter: React.FC<DateRangeFilterProps> = ({
 
   const handleStartDateChange = useCallback((newDate: Dayjs | null) => {
     if (newDate && newDate.isValid()) {
-      setPendingCustomRange(prev => {
-        const currentEnd = prev ? prev.end : dayjs(dateRange.end);
-        // If new start date is after end date, adjust end date to be same as start date
+      if (requireApply) {
+        // Deferred mode: Store in pending state
+        setPendingCustomRange(prev => {
+          const currentEnd = prev ? prev.end : dayjs(dateRange.end);
+          // If new start date is after end date, adjust end date to be same as start date
+          const adjustedEnd = newDate.isAfter(currentEnd) ? newDate : currentEnd;
+          return { start: newDate, end: adjustedEnd };
+        });
+      } else {
+        // Auto-apply mode: Apply immediately
+        const currentEnd = dayjs(dateRange.end);
         const adjustedEnd = newDate.isAfter(currentEnd) ? newDate : currentEnd;
-        return { start: newDate, end: adjustedEnd };
-      });
+        onDateRangeChange({
+          start: newDate.toDate(),
+          end: adjustedEnd.toDate()
+        });
+      }
       setSelectedPreset('');
       setShowCustomRange(true);
     }
-  }, [dateRange.end]);
+  }, [dateRange.end, onDateRangeChange, requireApply]);
 
   const handleEndDateChange = useCallback((newDate: Dayjs | null) => {
     if (newDate && newDate.isValid()) {
-      setPendingCustomRange(prev => {
-        const currentStart = prev ? prev.start : dayjs(dateRange.start);
-        // If new end date is before start date, adjust start date to be same as end date
+      if (requireApply) {
+        // Deferred mode: Store in pending state
+        setPendingCustomRange(prev => {
+          const currentStart = prev ? prev.start : dayjs(dateRange.start);
+          // If new end date is before start date, adjust start date to be same as end date
+          const adjustedStart = newDate.isBefore(currentStart) ? newDate : currentStart;
+          return { start: adjustedStart, end: newDate };
+        });
+      } else {
+        // Auto-apply mode: Apply immediately
+        const currentStart = dayjs(dateRange.start);
         const adjustedStart = newDate.isBefore(currentStart) ? newDate : currentStart;
-        return { start: adjustedStart, end: newDate };
-      });
+        onDateRangeChange({
+          start: adjustedStart.toDate(),
+          end: newDate.toDate()
+        });
+      }
       setSelectedPreset('');
       setShowCustomRange(true);
     }
-  }, [dateRange.start]);
+  }, [dateRange.start, onDateRangeChange, requireApply]);
 
   const handleApplyCustomRange = useCallback(() => {
     if (pendingCustomRange) {
@@ -132,22 +165,24 @@ export const DateRangeFilter: React.FC<DateRangeFilterProps> = ({
   }, [pendingCustomRange, onDateRangeChange]);
 
   // Check if there are pending changes
+  // Only relevant when requireApply is true
   const hasPendingChanges = useMemo(() => {
+    if (!requireApply) return false;
     if (!pendingCustomRange) return false;
     return pendingCustomRange.start.toDate().getTime() !== dateRange.start.getTime() || 
            pendingCustomRange.end.toDate().getTime() !== dateRange.end.getTime();
-  }, [pendingCustomRange, dateRange]);
+  }, [pendingCustomRange, dateRange, requireApply]);
 
   // Get display range for inputs (pending if available, otherwise current)
   const displayRange = useMemo(() => {
-    if (pendingCustomRange) {
+    if (requireApply && pendingCustomRange) {
       return pendingCustomRange;
     }
     return {
       start: dayjs(dateRange.start),
       end: dayjs(dateRange.end)
     };
-  }, [pendingCustomRange, dateRange]);
+  }, [pendingCustomRange, dateRange, requireApply]);
 
   return (
     <Paper sx={{ p: 3, mb: 2, ...sx }} className={className}>
@@ -226,7 +261,10 @@ export const DateRangeFilter: React.FC<DateRangeFilterProps> = ({
           <Box
             sx={{ 
               display: 'grid', 
-              gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, 1fr) auto' }, 
+              gridTemplateColumns: { 
+                xs: '1fr', 
+                sm: requireApply ? 'repeat(2, 1fr) auto' : 'repeat(2, 1fr)' 
+              }, 
               gap: 2,
               alignItems: 'end',
             }}
@@ -258,21 +296,24 @@ export const DateRangeFilter: React.FC<DateRangeFilterProps> = ({
               />
             </LocalizationProvider>
             
-            <Button
-              variant="contained"
-              size="small"
-              onClick={handleApplyCustomRange}
-              disabled={!hasPendingChanges}
-              sx={{ 
-                minWidth: 'auto',
-                height: '40px', // Match TextField small size height
-                px: 1.5,
-                gridColumn: { xs: '1 / -1', sm: 'auto' },
-                justifySelf: { xs: 'center', sm: 'start' }
-              }}
-            >
-              <CheckIcon fontSize="small" />
-            </Button>
+            {/* Apply button - only show when requireApply is true */}
+            {requireApply && (
+              <Button
+                variant="contained"
+                size="small"
+                onClick={handleApplyCustomRange}
+                disabled={!hasPendingChanges}
+                sx={{ 
+                  minWidth: 'auto',
+                  height: '40px', // Match TextField small size height
+                  px: 1.5,
+                  gridColumn: { xs: '1 / -1', sm: 'auto' },
+                  justifySelf: { xs: 'center', sm: 'start' }
+                }}
+              >
+                <CheckIcon fontSize="small" />
+              </Button>
+            )}
           </Box>
         </Box>
       </Collapse>
