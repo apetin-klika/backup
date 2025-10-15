@@ -73,10 +73,24 @@ export const NAVIGATION_ITEMS: NavigationItem[] = [
     path: '/device-profiles',
   },
   {
-    id: 'alertSettings',
-    label: 'common.alertSettings',
-    icon: 'EditNotifications',
-    path: '/alert-settings',
+    id: 'activityCenter',
+    label: 'common.activityCenter',
+    icon: 'Alarm',
+    path: '#', // No actual path, just a toggle for children
+    children: [
+      {
+        id: 'alertSettings',
+        label: 'common.alertSettings',
+        icon: 'EditNotifications',
+        path: '/alert-settings',
+      },
+      {
+        id: 'exports',
+        label: 'common.exports',
+        icon: 'Analytics',
+        path: '/exports',
+      },
+    ],
   },
   {
     id: 'dashboards',
@@ -183,8 +197,8 @@ export const isInCustomerContextMode = (pathname: string): boolean => {
 // Role-based navigation mapping
 export const ROLE_NAVIGATION_ITEMS: Record<UserRole, string[]> = {
   SYS_ADMIN: ['home', 'tenants', 'users', 'systemSettings'],
-  TENANT_ADMIN: ['home', 'customers', 'customerAlarms', 'users', 'dashboards', 'devices', 'deviceProfiles', 'commands', 'alarms', 'telemetry', 'attributes', 'alertSettings', 'auditLogs'],
-  CUSTOMER_MANAGER: ['home', 'dashboards', 'devices', 'commands', 'alarms', 'telemetry', 'attributes', 'alertSettings', 'users'],
+  TENANT_ADMIN: ['home', 'customers', 'customerAlarms', 'users', 'dashboards', 'devices', 'deviceProfiles', 'commands', 'alarms', 'telemetry', 'attributes', 'activityCenter', 'alertSettings', 'exports', 'auditLogs'],
+  CUSTOMER_MANAGER: ['home', 'dashboards', 'devices', 'commands', 'alarms', 'telemetry', 'attributes', 'activityCenter', 'alertSettings', 'exports', 'users'],
   CUSTOMER_USER: ['home', 'dashboards', 'devices', 'commands', 'alarms', 'telemetry', 'attributes'],
 };
 

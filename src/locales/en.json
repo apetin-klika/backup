@@ -38,6 +38,8 @@
     "viewAttributes": "Attributes",
     "viewAlertSettings": "Alert Settings",
     "alertSettings": "Alert Settings",
+    "activityCenter": "Activity Center",
+    "exports": "Exports",
     "submit": "Submit",
     "confirm": "Confirm",
     "back": "Back",
@@ -903,6 +905,11 @@
       "editNotImplemented": "Edit functionality is not yet implemented",
       "saveSuccess": "Alert settings saved successfully",
       "saveError": "Failed to save alert settings"
+    },
+    "exports": {
+      "title": "Exports",
+      "subtitle": "Export data and reports",
+      "comingSoon": "Exports functionality coming soon..."
     }
   },
   "profile": {

@@ -38,6 +38,8 @@
     "viewAttributes": "Atributos",
     "viewAlertSettings": "Configuración de Alertas",
     "alertSettings": "Configuración de Alertas",
+    "activityCenter": "Centro de Actividad",
+    "exports": "Exportaciones",
     "submit": "Enviar",
     "confirm": "Confirmar",
     "back": "Atrás",
@@ -903,6 +905,11 @@
       "editNotImplemented": "La funcionalidad de edición aún no está implementada",
       "saveSuccess": "Configuración de alertas guardada exitosamente",
       "saveError": "Error al guardar configuración de alertas"
+    },
+    "exports": {
+      "title": "Exportaciones",
+      "subtitle": "Exportar datos e informes",
+      "comingSoon": "Funcionalidad de exportaciones próximamente..."
     }
   },
   "profile": {

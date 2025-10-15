@@ -1,4 +1,4 @@
-import React, { memo } from 'react';
+import React, { memo, useState } from 'react';
 import {
   Drawer,
   List,
@@ -73,6 +73,11 @@ const SidebarComponent: React.FC<SidebarProps> = ({ open, onClose, variant = 'pe
   const location = useLocation();
   const { role } = useRole();
 
+  // State to track which parent items are expanded (collapsed by default)
+  const [expandedItems, setExpandedItems] = useState<Record<string, boolean>>({
+    activityCenter: false, // Activity Center is collapsed by default
+  });
+
   // Check if we're in device context mode
   const inDeviceContextMode = isInDeviceContextMode(location.pathname);
   const currentDeviceId = extractDeviceIdFromPath(location.pathname);
@@ -124,6 +129,9 @@ const SidebarComponent: React.FC<SidebarProps> = ({ open, onClose, variant = 'pe
               // Hide children when not in customer context mode
               item.children = [];
             }
+          } else if (item.id === 'activityCenter') {
+            // Always show Activity Center children when they are allowed
+            item.children = item.children.filter(child => allowedItemIds.includes(child.id));
           } else {
             item.children = item.children.filter(child => allowedItemIds.includes(child.id));
           }
@@ -144,7 +152,16 @@ const SidebarComponent: React.FC<SidebarProps> = ({ open, onClose, variant = 'pe
   };
 
   const handleParentClick = (item: any) => {
-    handleNavigation(item.path);
+    // For Activity Center, just toggle expand/collapse without navigation
+    if (item.id === 'activityCenter') {
+      setExpandedItems(prev => ({
+        ...prev,
+        activityCenter: !prev.activityCenter,
+      }));
+    } else {
+      // For other items, navigate as usual
+      handleNavigation(item.path);
+    }
   };
 
   const handleExitDeviceContext = () => {
@@ -168,6 +185,11 @@ const SidebarComponent: React.FC<SidebarProps> = ({ open, onClose, variant = 'pe
     const hasChildren = item.children && item.children.length > 0;
     const isDevicesInContext = item.id === 'devices' && inDeviceContextMode;
     const isCustomersInContext = item.id === 'customers' && inCustomerContextMode;
+    const isActivityCenter = item.id === 'activityCenter';
+    const isExpanded = isActivityCenter ? expandedItems.activityCenter : true;
+
+    // Determine if children should be shown
+    const shouldShowChildren = hasChildren && (isActivityCenter ? isExpanded : true);
 
     return (
       <React.Fragment key={item.id}>
@@ -259,8 +281,8 @@ const SidebarComponent: React.FC<SidebarProps> = ({ open, onClose, variant = 'pe
           </ListItemButton>
         </ListItem>
         
-        {/* Always show children if they exist */}
-        {hasChildren && (
+        {/* Show children only if item should be expanded */}
+        {shouldShowChildren && (
           <List component="div" disablePadding sx={{
             mr: 1,
             ml: 1,
