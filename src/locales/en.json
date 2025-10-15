@@ -133,10 +133,12 @@
       "totalDevices": "Total Devices",
       "activeTenants": "Active Tenants",
       "totalCustomers": "Total Customers",
+      "totalUsers": "Total Users",
       "dataPoints": "Data Points",
       "activeFloodSensors": "Active flood sensors",
       "organizationsUsingPlatform": "Organizations using the platform",
       "registeredCustomerAccounts": "Registered customer accounts",
+      "registeredUserAccounts": "Registered user accounts",
       "sensorReadingsToday": "Sensor readings today",
       "systemStatus": "System Status",
       "systemStatusMessage": "All systems operational. Ready to connect flood sensors and start monitoring."

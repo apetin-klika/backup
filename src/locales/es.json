@@ -133,10 +133,12 @@
       "totalDevices": "Total de Dispositivos",
       "activeTenants": "Inquilinos Activos",
       "totalCustomers": "Total de Clientes",
+      "totalUsers": "Total de Usuarios",
       "dataPoints": "Puntos de Datos",
       "activeFloodSensors": "Sensores de inundación activos",
       "organizationsUsingPlatform": "Organizaciones usando la plataforma",
       "registeredCustomerAccounts": "Cuentas de clientes registradas",
+      "registeredUserAccounts": "Cuentas de usuarios registradas",
       "sensorReadingsToday": "Lecturas de sensores hoy",
       "systemStatus": "Estado del Sistema",
       "systemStatusMessage": "Todos los sistemas operativos. Listo para conectar sensores de inundación y comenzar el monitoreo."
