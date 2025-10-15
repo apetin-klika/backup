@@ -51,6 +51,7 @@
     "info": "Info",
     "required": "Required",
     "optional": "Optional",
+    "to": "to",
     "name": "Name",
     "description": "Description",
     "email": "Email",
@@ -908,8 +909,28 @@
     },
     "exports": {
       "title": "Exports",
-      "subtitle": "Export data and reports",
-      "comingSoon": "Exports functionality coming soon..."
+      "subtitle": "View and download your export jobs",
+      "jobs": "jobs",
+      "devices": "devices",
+      "searchJobs": "Search export jobs...",
+      "refreshJobs": "Refresh export jobs",
+      "downloadExport": "Download export file",
+      "loadError": "Failed to load export jobs",
+      "noJobsFound": "No export jobs found",
+      "table": {
+        "status": "Status",
+        "deviceCount": "Devices",
+        "dateRange": "Date Range",
+        "createdAt": "Created At",
+        "completedAt": "Completed At",
+        "download": ""
+      },
+      "status": {
+        "pending": "Pending",
+        "running": "Running",
+        "completed": "Completed",
+        "failed": "Failed"
+      }
     }
   },
   "profile": {

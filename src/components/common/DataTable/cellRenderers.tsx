@@ -1,6 +1,6 @@
 import React from 'react';
-import { Box, Typography, Chip, IconButton, Checkbox } from '@mui/material';
-import { Visibility as VisibilityIcon } from '@mui/icons-material';
+import { Box, Typography, Chip, IconButton, Checkbox, Tooltip } from '@mui/material';
+import { Visibility as VisibilityIcon, Download as DownloadIcon } from '@mui/icons-material';
 import type { ColumnDefinition } from './types';
 import type { Device } from '../../../types/device';
 import type { Customer } from '../../../types/customer';
@@ -11,6 +11,8 @@ import type { AuditLog } from '../../../types/auditLog';
 import type { DeviceCommand } from '../../../types/deviceCommand';
 import type { Alarm } from '../../../types/alarm';
 import type { DeviceSnapshot, DeviceWithSchedule } from '../../devices/map/utils';
+import type { ExportJob } from '../../../store/api/exportJobApi';
+import type { TFunction } from 'i18next';
 import { getUnitTime } from '../../dashboards/utils';
 import { JsonCell } from '../JsonCell';
 import { ScheduleInputCell } from './ScheduleInputCellRenderer';
@@ -509,6 +511,90 @@ export const createImageScheduleCellRenderer = (
         );
       default:
         return String(item[column.id as keyof DeviceWithSchedule] || '—');
+    }
+  };
+};
+
+// Export job cell renderer
+export const createExportJobCellRenderer = (
+  formatTimestamp: (timestamp: number) => string,
+  formatISODate: (isoDate: string) => string,
+  handleDownload: (exportJob: ExportJob) => void,
+  t: TFunction,
+) => {
+  return (item: ExportJob, column: ColumnDefinition<ExportJob>): React.ReactNode => {
+    switch (column.id) {
+      case 'status': {
+        let color: 'default' | 'warning' | 'info' | 'success' | 'error' = 'default';
+        let label: string = item.status;
+
+        switch (item.status) {
+          case 'PENDING':
+            color = 'warning';
+            label = t('pages.exports.status.pending');
+            break;
+          case 'RUNNING':
+            color = 'info';
+            label = t('pages.exports.status.running');
+            break;
+          case 'COMPLETED':
+            color = 'success';
+            label = t('pages.exports.status.completed');
+            break;
+          case 'FAILED':
+            color = 'error';
+            label = t('pages.exports.status.failed');
+            break;
+        }
+
+        return <Chip label={label} size="small" color={color} />;
+      }
+      case 'deviceCount':
+        return (
+          <Typography variant="body2">
+            {item.deviceIds.length} {t('pages.exports.devices')}
+          </Typography>
+        );
+      case 'dateRange': {
+        const startDate = new Date(item.startDate).toLocaleDateString();
+        const endDate = new Date(item.endDate).toLocaleDateString();
+        return (
+          <Box sx={{ whiteSpace: 'nowrap' }}>
+            <Typography variant="body2" component="span" sx={{ fontSize: '0.875rem' }}>
+              {startDate}
+            </Typography>
+            <Typography variant="body2" component="span" sx={{ fontSize: '0.75rem', color: 'text.secondary', mx: 0.5 }}>
+              —
+            </Typography>
+            <Typography variant="body2" component="span" sx={{ fontSize: '0.875rem' }}>
+              {endDate}
+            </Typography>
+          </Box>
+        );
+      }
+      case 'createdAt':
+        return formatTimestamp(item.createdAt);
+      case 'completedAt':
+        return item.completedAt ? formatISODate(item.completedAt) : '—';
+      case 'download':
+        return item.status === 'COMPLETED' && item.signedUrl ? (
+          <Tooltip title={t('pages.exports.downloadExport')}>
+            <IconButton 
+              size="small" 
+              onClick={() => handleDownload(item)}
+              sx={{
+                color: 'action.active',
+                '&:hover': {
+                  color: 'primary.main',
+                },
+              }}
+            >
+              <DownloadIcon fontSize="small" />
+            </IconButton>
+          </Tooltip>
+        ) : null;
+      default:
+        return String(item[column.id as keyof ExportJob] || '—');
     }
   };
 };

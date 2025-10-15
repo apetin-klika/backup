@@ -10,6 +10,7 @@ import type { DeviceCommand } from '../../../types/deviceCommand';
 import type { Alarm } from '../../../types/alarm';
 import type { DeviceSnapshot, DeviceWithSchedule } from '../../devices/map/utils';
 import type { Dashboard } from '../../../types';
+import type { ExportJob } from '../../../store/api/exportJobApi';
 
 /**
  * Hook that provides column label functions for different entity types.
@@ -307,6 +308,28 @@ export function useTableColumnLabels() {
     }
   };
 
+  /**
+   * Get label for export job table columns
+   */
+  const getExportJobColumnLabel = (columnId: string): string => {
+    switch (columnId) {
+      case 'status':
+        return t('pages.exports.table.status');
+      case 'deviceCount':
+        return t('pages.exports.table.deviceCount');
+      case 'dateRange':
+        return t('pages.exports.table.dateRange');
+      case 'createdAt':
+        return t('pages.exports.table.createdAt');
+      case 'completedAt':
+        return t('pages.exports.table.completedAt');
+      case 'download':
+        return t('pages.exports.table.download');
+      default:
+        return columnId;
+    }
+  };
+
   return {
     getCustomerColumnLabel,
     getUserColumnLabel,
@@ -321,6 +344,7 @@ export function useTableColumnLabels() {
     getDeviceAttributesColumnLabel,
     getAlarmColumnLabel,
     getDeviceImageScheduleColumnLabel,
+    getExportJobColumnLabel,
   };
 }
 
@@ -523,4 +547,13 @@ export const alarmColumns: ColumnDefinition<Alarm>[] = [
   { id: 'status', numeric: false, disablePadding: false },
   { id: 'startTs', numeric: false, disablePadding: false },
   { id: 'endTs', numeric: false, disablePadding: false },
+];
+
+export const exportJobColumns: ColumnDefinition<ExportJob>[] = [
+  { id: 'status', numeric: false, disablePadding: false },
+  { id: 'deviceCount', numeric: false, disablePadding: false },
+  { id: 'dateRange', numeric: false, disablePadding: false },
+  { id: 'createdAt', numeric: false, disablePadding: false },
+  { id: 'completedAt', numeric: false, disablePadding: false },
+  { id: 'download', numeric: false, disablePadding: false, label: '' },
 ];

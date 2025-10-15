@@ -51,6 +51,7 @@
     "info": "Información",
     "required": "Requerido",
     "optional": "Opcional",
+    "to": "a",
     "name": "Nombre",
     "description": "Descripción",
     "email": "Correo Electrónico",
@@ -908,8 +909,28 @@
     },
     "exports": {
       "title": "Exportaciones",
-      "subtitle": "Exportar datos e informes",
-      "comingSoon": "Funcionalidad de exportaciones próximamente..."
+      "subtitle": "Ver y descargar sus trabajos de exportación",
+      "jobs": "trabajos",
+      "devices": "dispositivos",
+      "searchJobs": "Buscar trabajos de exportación...",
+      "refreshJobs": "Actualizar trabajos de exportación",
+      "downloadExport": "Descargar archivo de exportación",
+      "loadError": "Error al cargar trabajos de exportación",
+      "noJobsFound": "No se encontraron trabajos de exportación",
+      "table": {
+        "status": "Estado",
+        "deviceCount": "Dispositivos",
+        "dateRange": "Rango de Fechas",
+        "createdAt": "Creado",
+        "completedAt": "Completado",
+        "download": ""
+      },
+      "status": {
+        "pending": "Pendiente",
+        "running": "En Ejecución",
+        "completed": "Completado",
+        "failed": "Fallido"
+      }
     }
   },
   "profile": {

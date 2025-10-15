@@ -113,7 +113,7 @@ export const AppRouter: React.FC = () => {
               <Route
                 path="/exports"
                 element={
-                  <RoleProtectedRoute allowedRoles={['TENANT_ADMIN', 'CUSTOMER_MANAGER']}>
+                  <RoleProtectedRoute allowedRoles={['TENANT_ADMIN', 'CUSTOMER_MANAGER', 'CUSTOMER_USER']}>
                     <ExportsPage />
                   </RoleProtectedRoute>
                 }

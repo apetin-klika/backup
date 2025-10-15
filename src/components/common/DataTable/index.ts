@@ -2,6 +2,7 @@ export { DataTableToolbar } from './DataTableToolbar';
 export { DataTableHead } from './DataTableHead';
 export { DataTableBody } from './DataTableBody';
 export { TableLoader } from './TableLoader';
+export { DataTablePagination } from './DataTablePagination';
 export {
   useTableColumnLabels,
   customerColumns,
@@ -17,6 +18,7 @@ export {
   deviceAttributesColumns,
   alarmColumns,
   deviceImageScheduleColumns,
+  exportJobColumns,
   type TelemetryTableRow,
   type AttributeTableRow,
 } from './columnConfigs';
@@ -32,6 +34,7 @@ export {
   createDeviceLatestTelemetryCellRenderer,
   createDeviceAttributesCellRenderer,
   createAlarmCellRenderer,
+  createExportJobCellRenderer,
 } from './cellRenderers';
 export type {
   FilterOption,
