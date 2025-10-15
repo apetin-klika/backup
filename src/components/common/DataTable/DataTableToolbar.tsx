@@ -30,6 +30,7 @@ export const DataTableToolbar: React.FC<DataTableToolbarProps> = ({
   filters = [],
   actions = [],
   showAddButton = true,
+  showDeleteButton = true,
   showSearch = true,
   searchBarSx = {},
   onExportSelected,
@@ -215,11 +216,13 @@ export const DataTableToolbar: React.FC<DataTableToolbarProps> = ({
           )}
           
           {/* Delete button */}
-          <Tooltip title={deleteSelectedLabel}>
-            <IconButton onClick={onDeleteSelected} color="error">
-              <DeleteIcon />
-            </IconButton>
-          </Tooltip>
+          {showDeleteButton && (
+            <Tooltip title={deleteSelectedLabel}>
+              <IconButton onClick={onDeleteSelected} color="error">
+                <DeleteIcon />
+              </IconButton>
+            </Tooltip>
+          )}
         </Box>
       )}
     </Toolbar>

@@ -482,7 +482,7 @@ export const DevicesPage: React.FC = () => {
     return new Date(timestamp.seconds * 1000).toLocaleDateString();
   }, []);
 
-  const showCheckbox = isTenantAdmin();
+  const showCheckbox = isTenantAdmin() || isCustomerManager();
 
   // Determine if user can view column data
   // CUSTOMER_MANAGER and CUSTOMER_USER don't have access to these endpoints (403)
@@ -605,6 +605,7 @@ export const DevicesPage: React.FC = () => {
             onAdd={handleAddDevice}
             filters={shouldShowCustomerFilter ? [customerFilterDef] : []}
             showAddButton={isTenantAdmin()}
+            showDeleteButton={isTenantAdmin()}
           />
 
           <TableContainer>

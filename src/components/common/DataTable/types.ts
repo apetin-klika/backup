@@ -40,6 +40,7 @@ export interface DataTableToolbarProps {
   filters?: FilterDefinition[];
   actions?: ActionDefinition[];
   showAddButton?: boolean;
+  showDeleteButton?: boolean;
   showSearch?: boolean;
   searchBarSx?: SxProps<Theme>;
   onExportSelected?: () => void;
