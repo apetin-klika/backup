@@ -14,6 +14,9 @@ import { SelectAll as SelectAllIcon, Clear as ClearIcon } from '@mui/icons-mater
 import { useTranslation } from 'react-i18next';
 import { BaseModal } from '../common/BaseModal';
 import { DateRangeFilter, type DateRange } from '../common/DateRangeFilter/DateRangeFilter';
+import { useCreateExportJobMutation } from '../../store/api';
+import { useNotification } from '../../hooks/useNotification';
+import { useApiErrorNotification } from '../../hooks/useApiErrorNotification';
 
 // Date range presets - same as in DateRangeFilter
 const DATE_RANGE_PRESETS = {
@@ -34,115 +37,128 @@ const DATE_RANGE_PRESETS = {
   },
 };
 
-// Available export fields
-const EXPORT_FIELDS = [
-  'Depth',
-  'Rise Rate Indicator',
-  'Drop Rate Indicator',
-  'Depth Alert Indicator',
-  'Latitude',
-  'Longitude',
-  'Elevation',
-  'Water Temp.',
-  'Baro. Press.',
-  'Battery Level',
-  'RSSI',
-  'Sampling Mode',
-  'Reporting Mode',
-  'Calib. Value',
-  'MSL Offset',
-  'MSL Depth',
-  'Image File',
-  'Gateway Type',
-  'Calibration Type',
-  'Depth Det. Image Enable',
-  'Depth Alert Level 1',
-  'Depth Alert Level 2',
-  'Depth Alert Level 3',
-  'Depth Det. Holdoff',
-  'Depth Hold Hours',
-  'Drop Rate Image Enable',
-  'Drop Rate Enable',
-  'Rise Rate Threshold',
-  'Rise Rate Trigger Enable',
-  'Rise Rate Image Enable',
-  'GPS Sync',
-  'High Res. Imaging Enable',
-  'Image Hold Enable',
-  'Image Hold End Hour',
-  'Image Hold Start Hour',
-  'IP Address',
-  'Port',
-  'Previous Command',
-  'Protocol',
-  'Tips',
-  'Rainfall',
-  'Intensity',
-] as const;
+// Metric field definition - maps UI labels to backend metric keys
+interface MetricField {
+  label: string;
+  key: string;
+}
+
+// Available export fields - matching backend metricDefinitions.ts
+// Note: 'timestamp' is always included by backend, so we don't show it in UI
+const EXPORT_FIELDS: MetricField[] = [
+  { label: 'IMEI', key: 'IMEI' },
+  { label: 'Node Number', key: 'NI' },
+  { label: 'Depth Reading', key: 'depth1' },
+  { label: 'Flash Flood Indicator', key: 'ffi1' },
+  { label: 'Drop Rate Indicator', key: 'drInd' },
+  { label: 'Depth Indicator', key: 'depthInd' },
+  { label: 'Latitude', key: 'lat' },
+  { label: 'Longitude', key: 'lon' },
+  { label: 'Elevation', key: 'elev' },
+  { label: 'Water Temperature', key: 'h2oTemp' },
+  { label: 'Barometric Pressure', key: 'baro' },
+  { label: 'Battery Level', key: 'battery' },
+  { label: 'RSSI', key: 'rssi' },
+  { label: 'Sample Mode', key: 'samp' },
+  { label: 'Reporting Mode', key: 'mode' },
+  { label: 'Calibration Value', key: 'calibration' },
+  { label: 'MSL Offset', key: 'NAVD88O' },
+  { label: 'MSL Depth', key: 'NAVD88D1' },
+  { label: 'Image Filename', key: 'pict' },
+  { label: 'Gateway Type', key: 'gatewayType' },
+  { label: 'Calibration Type', key: 'calType' },
+  { label: 'Depth Detection Image Enable', key: 'dDetImgEnable' },
+  { label: 'Depth Alert Level 1', key: 'depthDet1' },
+  { label: 'Depth Alert Level 2', key: 'depthDet2' },
+  { label: 'Depth Alert Level 3', key: 'depthDet3' },
+  { label: 'Depth Alert Holdoff', key: 'depthHoldEnable' },
+  { label: 'Depth Hold Hours', key: 'depthHoldHours' },
+  { label: 'Drop Rate Imaging', key: 'dRateImgEnable' },
+  { label: 'Drop Rate Enable', key: 'dRenable' },
+  { label: 'Flash Flood Threshold', key: 'ffThreshold' },
+  { label: 'Flash Flood Enable', key: 'ffEnable' },
+  { label: 'Flash Flood Image Enable', key: 'ffImgEnable' },
+  { label: 'GPS Sync', key: 'gpsSync' },
+  { label: 'High Resolution Imaging', key: 'hResImgEnable' },
+  { label: 'Image Hold Enable', key: 'imgHoldEnable' },
+  { label: 'Image Hold End Hour', key: 'imgHoldEnd' },
+  { label: 'Image Hold Start Hour', key: 'imgHoldStart' },
+  { label: 'IP Address', key: 'ipAddress' },
+  { label: 'Port Number', key: 'port' },
+  { label: 'Previous Command', key: 'pCommand' },
+  { label: 'Protocol Version', key: 'protocol' },
+  { label: 'Tips', key: 'tips' },
+  { label: 'Rainfall', key: 'rainfall' },
+  { label: 'Intensity', key: 'intensity' },
+];
 
 interface ExportDevicesModalProps {
   open: boolean;
   onClose: () => void;
   selectedDeviceIds: readonly string[];
-  onExport: (params: ExportDevicesParams) => void;
-}
-
-export interface ExportDevicesParams {
-  deviceIds: readonly string[];
-  dateRange: DateRange;
-  fields: string[];
 }
 
 export const ExportDevicesModal: React.FC<ExportDevicesModalProps> = ({
   open,
   onClose,
   selectedDeviceIds,
-  onExport,
 }) => {
   const { t } = useTranslation();
+  const { showSuccess } = useNotification();
+  const { handleError } = useApiErrorNotification();
+  const [createExportJob, { isLoading }] = useCreateExportJobMutation();
 
   // Initialize with last 24 hours
   const [dateRange, setDateRange] = useState<DateRange>(() => DATE_RANGE_PRESETS.last24Hours());
   
-  // Initialize with all fields selected
-  const [selectedFields, setSelectedFields] = useState<Set<string>>(new Set(EXPORT_FIELDS));
+  // Initialize with all fields selected (store keys, not full objects)
+  const [selectedFieldKeys, setSelectedFieldKeys] = useState<Set<string>>(
+    () => new Set(EXPORT_FIELDS.map(f => f.key))
+  );
 
-  const handleFieldToggle = useCallback((field: string) => {
-    setSelectedFields((prev) => {
+  const handleFieldToggle = useCallback((key: string) => {
+    setSelectedFieldKeys((prev) => {
       const newSet = new Set(prev);
-      if (newSet.has(field)) {
-        newSet.delete(field);
+      if (newSet.has(key)) {
+        newSet.delete(key);
       } else {
-        newSet.add(field);
+        newSet.add(key);
       }
       return newSet;
     });
   }, []);
 
   const handleSelectAll = useCallback(() => {
-    setSelectedFields(new Set(EXPORT_FIELDS));
+    setSelectedFieldKeys(new Set(EXPORT_FIELDS.map(f => f.key)));
   }, []);
 
   const handleDeselectAll = useCallback(() => {
-    setSelectedFields(new Set());
+    setSelectedFieldKeys(new Set());
   }, []);
 
   const allFieldsSelected = useMemo(() => {
-    return selectedFields.size === EXPORT_FIELDS.length;
-  }, [selectedFields]);
+    return selectedFieldKeys.size === EXPORT_FIELDS.length;
+  }, [selectedFieldKeys]);
 
   const noFieldsSelected = useMemo(() => {
-    return selectedFields.size === 0;
-  }, [selectedFields]);
+    return selectedFieldKeys.size === 0;
+  }, [selectedFieldKeys]);
 
-  const handleExport = useCallback(() => {
-    onExport({
-      deviceIds: selectedDeviceIds,
-      dateRange,
-      fields: Array.from(selectedFields),
-    });
-    onClose();
-  }, [selectedDeviceIds, dateRange, selectedFields, onExport, onClose]);
+  const handleExport = useCallback(async () => {
+    try {
+      await createExportJob({
+        deviceIds: [...selectedDeviceIds],
+        startDate: dateRange.start.toISOString(),
+        endDate: dateRange.end.toISOString(),
+        metricKeys: Array.from(selectedFieldKeys),
+      }).unwrap();
+
+      showSuccess(t('modals.exportDevices.exportScheduled'));
+      onClose();
+    } catch (error) {
+      handleError(error, t('modals.exportDevices.exportError'));
+    }
+  }, [selectedDeviceIds, dateRange, selectedFieldKeys, createExportJob, showSuccess, t, onClose, handleError]);
 
   const handleCancel = useCallback(() => {
     onClose();
@@ -159,6 +175,7 @@ export const ExportDevicesModal: React.FC<ExportDevicesModalProps> = ({
       onConfirm={handleExport}
       confirmText={t('modals.exportDevices.export')}
       confirmDisabled={noFieldsSelected}
+      isLoading={isLoading}
     >
       <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
         {/* Selected devices info */}
@@ -200,7 +217,7 @@ export const ExportDevicesModal: React.FC<ExportDevicesModalProps> = ({
             >
               <Typography variant="h6">{t('modals.exportDevices.selectFields')}</Typography>
               <Chip
-                label={t('modals.exportDevices.fieldsSelected', { count: selectedFields.size })}
+                label={t('modals.exportDevices.fieldsSelected', { count: selectedFieldKeys.size })}
                 size="small"
                 color={noFieldsSelected ? 'error' : 'primary'}
                 variant="outlined"
@@ -252,15 +269,15 @@ export const ExportDevicesModal: React.FC<ExportDevicesModalProps> = ({
             <FormGroup>
               {EXPORT_FIELDS.map((field) => (
                 <FormControlLabel
-                  key={field}
+                  key={field.key}
                   control={
                     <Checkbox
-                      checked={selectedFields.has(field)}
-                      onChange={() => handleFieldToggle(field)}
+                      checked={selectedFieldKeys.has(field.key)}
+                      onChange={() => handleFieldToggle(field.key)}
                       size="small"
                     />
                   }
-                  label={field}
+                  label={field.label}
                 />
               ))}
             </FormGroup>

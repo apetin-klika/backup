@@ -64,23 +64,6 @@ interface DeviceDropdownItem {
   name: string;
 }
 
-// Export devices request interface
-export interface ExportDevicesRequest {
-  deviceIds: string[];
-  dateRange: {
-    start: Date;
-    end: Date;
-  };
-  fields: string[];
-}
-
-// Export devices response interface (dummy for now)
-export interface ExportDevicesResponse {
-  jobId: string;
-  status: 'pending' | 'processing' | 'completed' | 'failed';
-  message: string;
-}
-
 // Result type for devices list with hydrated customer data
 export interface DevicesListResult {
   devices: DeviceWithCustomer[];
@@ -295,35 +278,6 @@ export const devicesApi = baseApi.injectEndpoints({
       invalidatesTags: ['Device', 'Customer'],
       transformResponse: (response: MappedDevice) => transformDevice(response),
     }),
-
-    // Export devices data (DUMMY IMPLEMENTATION - Backend endpoint not yet available)
-    exportDevices: builder.mutation<ExportDevicesResponse, ExportDevicesRequest>({
-      queryFn: async (request) => {
-        // Simulate API call delay
-        await new Promise((resolve) => setTimeout(resolve, 500));
-        
-        // Log the export request for debugging
-        console.log('[DUMMY API] Export Devices Request:', {
-          deviceIds: request.deviceIds,
-          dateRange: {
-            start: request.dateRange.start.toISOString(),
-            end: request.dateRange.end.toISOString(),
-          },
-          fields: request.fields,
-          fieldCount: request.fields.length,
-        });
-
-        // Return dummy success response
-        const dummyResponse: ExportDevicesResponse = {
-          jobId: `export-job-${Date.now()}`,
-          status: 'pending',
-          message: 'Export job has been scheduled successfully',
-        };
-
-        return { data: dummyResponse };
-      },
-      // No cache invalidation needed for export operation
-    }),
   }),
   overrideExisting: false,
 });
@@ -343,7 +297,6 @@ export const {
   useDeleteDeviceMutation,
   useAssignDeviceToCustomerMutation,
   useUnassignDeviceFromCustomerMutation,
-  useExportDevicesMutation,
 } = devicesApi;
 
 // Custom hook to get devices with customer and device profile information

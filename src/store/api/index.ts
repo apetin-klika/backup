@@ -29,12 +29,9 @@ export {
   useDeleteDeviceMutation,
   useAssignDeviceToCustomerMutation,
   useUnassignDeviceFromCustomerMutation,
-  useExportDevicesMutation,
   useDevicesWithCustomers,
   type DeviceWithCustomer,
   type DevicesListResult,
-  type ExportDevicesRequest,
-  type ExportDevicesResponse,
 } from './devicesApi';
 export {
   customersApi,
@@ -112,3 +109,13 @@ export {
   useClearAlarmMutation,
   useDeleteAlarmMutation,
 } from './alarmsApi';
+export {
+  exportJobApi,
+  useCreateExportJobMutation,
+  useGetExportJobsQuery,
+  useLazyGetExportJobsQuery,
+  type ExportJob,
+  type ExportJobStatus,
+  type CreateExportJobRequest,
+  type CreateExportJobResponse,
+} from './exportJobApi';

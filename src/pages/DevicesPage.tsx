@@ -19,7 +19,6 @@ import { AddDeviceModal } from '../components/devices/AddDeviceModal';
 import { AssignCustomerModal } from '../components/devices/AssignCustomerModal';
 import { EditDeviceLabelModal } from '../components/devices/EditDeviceLabelModal';
 import { ExportDevicesModal } from '../components/devices/ExportDevicesModal';
-import type { ExportDevicesParams } from '../components/devices/ExportDevicesModal';
 import { ErrorBoundary } from '../components/common/ErrorBoundary';
 import { ConfirmationDialog } from '../components/common/ConfirmationDialog';
 import {
@@ -40,7 +39,6 @@ import {
   useUnassignDeviceFromCustomerMutation,
   useLazyGetCustomersForDropdownQuery,
   useLazyGetDeviceProfilesForDropdownQuery,
-  useExportDevicesMutation,
 } from '../store/api';
 import type { Device } from '../types/device';
 import { useRoleUtils } from '../hooks/useRole';
@@ -143,7 +141,6 @@ export const DevicesPage: React.FC = () => {
   const [deleteDeviceMutation] = useDeleteDeviceMutation();
   const [updateDeviceMutation] = useUpdateDeviceMutation();
   const [unassignDeviceFromCustomer] = useUnassignDeviceFromCustomerMutation();
-  const [exportDevicesMutation] = useExportDevicesMutation();
 
   // Helper functions to get related data
   const getDeviceProfileName = useCallback(
@@ -479,28 +476,6 @@ export const DevicesPage: React.FC = () => {
     setExportModalOpen(false);
   }, []);
 
-  const handleExport = useCallback(
-    async (params: ExportDevicesParams) => {
-      try {
-        const result = await exportDevicesMutation({
-          deviceIds: Array.from(params.deviceIds),
-          dateRange: params.dateRange,
-          fields: params.fields,
-        }).unwrap();
-
-        showSuccess(t('modals.exportDevices.exportScheduled'));
-        console.log('[Export] Job scheduled:', result);
-        
-        // Clear selection after export
-        setSelected([]);
-      } catch (error) {
-        console.error('Failed to export devices:', error);
-        showError(t('modals.exportDevices.exportError'));
-      }
-    },
-    [exportDevicesMutation, showSuccess, showError, t],
-  );
-
   // #endregion Event handlers
 
   const formatTimestamp = useCallback((timestamp: { seconds: number; nanoseconds: number }) => {
@@ -815,7 +790,6 @@ export const DevicesPage: React.FC = () => {
           open={exportModalOpen}
           onClose={handleExportModalClose}
           selectedDeviceIds={selected}
-          onExport={handleExport}
         />
       </Box>
     </ErrorBoundary>
