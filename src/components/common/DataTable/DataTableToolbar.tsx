@@ -154,7 +154,7 @@ export const DataTableToolbar: React.FC<DataTableToolbarProps> = ({
             </Box>
 
             {/* Second row: Filters for Mobile */}
-            {filters.length > 0 && <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap' }}>{filterContent}</Box>}
+            {filters.length > 0 && <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap', mt: 2 }}>{filterContent}</Box>}
           </Box>
         </>
       )}
