@@ -6,7 +6,6 @@ import {
   Container,
   TableContainer,
   Table,
-  Chip,
 } from '@mui/material';
 import { useTranslation } from 'react-i18next';
 import { Refresh as RefreshIcon } from '@mui/icons-material';
