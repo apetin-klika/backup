@@ -103,12 +103,14 @@ const DeviceScheduleManager = ({ snapshots, deviceProfileId, customerIds }: Devi
   };
 
   const updateDeviceInput = useCallback((deviceId: string, field: string, value: Record<string, string[]>) => {
+    const scheduleEnabled = Object.keys(value).some((day) => value[day] && value[day].length > 0);
     setDevices((prevDevices) =>
       prevDevices.map((device) =>
         device.id === deviceId
           ? {
               ...device,
               [field]: value,
+              scheduleEnabled,
             }
           : device,
       ),
@@ -157,7 +159,10 @@ const DeviceScheduleManager = ({ snapshots, deviceProfileId, customerIds }: Devi
 
   return (
     <Paper>
-      <LocalizationProvider dateAdapter={AdapterDayjs}>
+      <LocalizationProvider
+        dateAdapter={AdapterDayjs}
+        localeText={{ okButtonLabel: t('common.save'), cancelButtonLabel: t('common.cancel') }}
+      >
         <DataTableToolbar
           ref={toolbarRef}
           searchPlaceholder={t('pages.devices.searchDevices')}

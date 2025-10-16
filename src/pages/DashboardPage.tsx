@@ -10,10 +10,12 @@ import { useTranslation } from 'react-i18next';
 import { useBreadcrumb } from '../contexts/BreadcrumbContext';
 import { TabPanel } from '../components/common';
 import DeviceScheduleManager from '../components/devices/DeviceScheduleManager';
+import { useRoleUtils } from '../hooks/useRole';
 
 const DashboardDetailsPage: React.FC = () => {
   const { t } = useTranslation();
   const { id } = useParams<{ id: string }>();
+  const { isTenantAdmin } = useRoleUtils();
   const breadcrumbContext = useBreadcrumb();
   const { data: dashboard, isLoading: dashboardLoading } = useGetDashboardByIdQuery(id!);
 
@@ -81,17 +83,17 @@ const DashboardDetailsPage: React.FC = () => {
                 <Box sx={{ borderBottom: 1, borderColor: 'divider' }}>
                   <Tabs value={value} onChange={handleTabChange}>
                     <Tab label={t('pages.dashboards.mapOverview')} />
-                    <Tab label={t('pages.dashboards.imageSchedule')} />
+                    {isTenantAdmin() && <Tab label={t('pages.dashboards.imageSchedule')} />}
                   </Tabs>
                 </Box>
                 <TabPanel value={value} index={0} sx={{ height: '100%' }}>
-                  <Grid container spacing={2} sx={{ height: '100%' }}>
-                    <Grid size={{ xs: 12, md: 8 }}>
+                  <Grid container spacing={2} sx={{ height: { xs: 'auto', sm: '100%' } }}>
+                    <Grid size={{ xs: 12, lg: 8 }}>
                       <Box sx={{ height: { xs: '280px', sm: '100%' }, width: '100%' }}>
                         <DeviceMap data={deviceSnapshots} />
                       </Box>
                     </Grid>
-                    <Grid size={{ xs: 12, md: 4 }}>
+                    <Grid size={{ xs: 12, lg: 4 }}>
                       <DeviceSnapshotsTable data={deviceSnapshots} />
                     </Grid>
                   </Grid>
