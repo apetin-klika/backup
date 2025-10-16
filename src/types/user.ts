@@ -23,5 +23,6 @@ export interface User {
   createdTime: string;
   lastLoginTs?: string;
   notificationChannels?: NotificationChannel[];
-  notificationPreferences?: NotificationPreferences; 
+  notificationPreferences?: NotificationPreferences;
+  profilePictureUrl?: string; // Data URI from backend (binary converted to base64)
 }

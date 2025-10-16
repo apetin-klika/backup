@@ -13,6 +13,7 @@ import {
   Button,
   CircularProgress,
   Alert,
+  Badge,
 } from '@mui/material';
 import {
   Close as CloseIcon,
@@ -24,15 +25,21 @@ import {
   VpnKey as VpnKeyIcon,
   Refresh as RefreshIcon,
   Edit as EditIcon,
+  Delete as DeleteIcon,
 } from '@mui/icons-material';
 import { useTranslation } from 'react-i18next';
 import { ChangePasswordModal } from '../auth/ChangePasswordModal';
 import { EditProfileModal } from './EditProfileModal';
 import { LanguageSwitcher } from '../common/LanguageSwitcher';
 import { CompanyName } from '../common/CompanyName';
-import { useGetUserProfileQuery } from '../../store/api/userApi';
+import {
+  useGetUserProfileQuery,
+  useUploadProfilePictureMutation,
+  useDeleteProfilePictureMutation,
+} from '../../store/api/userApi';
 import { useUserProfile } from '../../hooks/useUserProfile';
 import { useBreakpoints } from '../../hooks/useBreakpoints';
+import { useNotification } from '../../hooks/useNotification';
 
 interface ProfileModalProps {
   open: boolean;
@@ -45,6 +52,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({ open, onClose }) => 
   const { t } = useTranslation();
   const { getFormattedProfile, formatDate } = useUserProfile();
   const { isMobile } = useBreakpoints();
+  const notification = useNotification();
 
   // Fetch user profile data using RTK Query
   const {
@@ -55,6 +63,9 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({ open, onClose }) => 
   } = useGetUserProfileQuery(undefined, {
     skip: !open, // Only fetch when modal is open
   });
+
+  const [uploadProfilePicture, { isLoading: isUploading }] = useUploadProfilePictureMutation();
+  const [deleteProfilePicture, { isLoading: isDeleting }] = useDeleteProfilePictureMutation();
 
   const { fullName, displayRole, roleStyle, initials } = getFormattedProfile(user);
 
@@ -78,6 +89,48 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({ open, onClose }) => 
 
   const handleRefresh = () => {
     refetch();
+  };
+
+  const handleProfilePictureChange = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+
+    // Validate file size (2MB max)
+    const maxSize = 2 * 1024 * 1024; // 2MB
+    if (file.size > maxSize) {
+      notification.showError(t('profile.picture.tooLarge'));
+      return;
+    }
+
+    // Validate file type
+    const allowedTypes = ['image/jpeg', 'image/png', 'image/webp'];
+    if (!allowedTypes.includes(file.type)) {
+      notification.showError(t('profile.picture.invalidType'));
+      return;
+    }
+
+    try {
+      await uploadProfilePicture(file).unwrap();
+      notification.showSuccess(t('profile.picture.uploaded'));
+    } catch (error) {
+      console.error('Error uploading profile picture:', error);
+      notification.showError(t('profile.picture.uploadError'));
+    }
+    
+    // Reset input value to allow uploading the same file again
+    event.target.value = '';
+  };
+
+  const handleDeleteProfilePicture = async () => {
+    if (!user?.profilePictureUrl) return;
+
+    try {
+      await deleteProfilePicture().unwrap();
+      notification.showSuccess(t('profile.picture.deleted'));
+    } catch (error) {
+      console.error('Error deleting profile picture:', error);
+      notification.showError(t('profile.picture.deleteError'));
+    }
   };
 
   // #endregion Handlers
@@ -120,19 +173,65 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({ open, onClose }) => 
       <DialogContent sx={{ pt: 2 }}>
         {/* Avatar and Basic Info */}
         <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', mb: 3 }}>
-          <Avatar
-            sx={{
-              width: 80,
-              height: 80,
-              mb: 2,
-              bgcolor: 'primary.main',
-              fontSize: '2rem',
-              fontWeight: 500,
-            }}
+          <Badge
+            overlap="circular"
+            anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
+            badgeContent={
+              <IconButton
+                size="small"
+                component="label"
+                disabled={isUploading}
+                sx={{
+                color: 'grey.500',
+                '&:hover': {
+                  color: 'primary.main',
+                  backgroundColor: 'grey.100',
+                },
+              }}
+              >
+                {isUploading ? (
+                  <CircularProgress size={16} sx={{ color: 'white' }} />
+                ) : (
+                  <EditIcon fontSize="small" />
+                )}
+                <input
+                  type="file"
+                  hidden
+                  accept="image/jpeg,image/png,image/webp"
+                  onChange={handleProfilePictureChange}
+                  disabled={isUploading}
+                />
+              </IconButton>
+            }
           >
-            {initials}
-          </Avatar>
-          <Typography variant="h6" sx={{ fontWeight: 500, mb: 0.5 }}>
+            <Avatar
+              src={user.profilePictureUrl}
+              sx={{
+                width: 80,
+                height: 80,
+                mb: 2,
+                bgcolor: 'primary.main',
+                fontSize: '2rem',
+                fontWeight: 500,
+              }}
+            >
+              {!user.profilePictureUrl && initials}
+            </Avatar>
+          </Badge>
+
+          {user.profilePictureUrl && (
+            <Button
+              size="small"
+              startIcon={isDeleting ? <CircularProgress size={16} /> : <DeleteIcon />}
+              onClick={handleDeleteProfilePicture}
+              disabled={isDeleting}
+              sx={{ mt: 1, textTransform: 'none' }}
+            >
+              {t('profile.picture.remove')}
+            </Button>
+          )}
+
+          <Typography variant="h6" sx={{ fontWeight: 500, mb: 0.5, mt: user.profilePictureUrl ? 1 : 2 }}>
             {fullName}
           </Typography>
           {user.role && (
@@ -161,9 +260,10 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({ open, onClose }) => 
               size="small"
               title={t('profile.edit.title')}
               sx={{
-                color: 'primary.main',
+                color: 'grey.500',
                 '&:hover': {
-                  backgroundColor: 'primary.50',
+                  color: 'primary.main',
+                  backgroundColor: 'grey.100',
                 },
               }}
             >

@@ -948,6 +948,16 @@
     "language": "Language",
     "errorLoading": "Failed to load profile data. Please try again.",
     "noData": "No profile data available.",
+    "picture": {
+      "upload": "Upload Photo",
+      "remove": "Remove Photo",
+      "tooLarge": "Image must be smaller than 2MB",
+      "invalidType": "Only JPG, PNG, and WebP images are allowed",
+      "uploaded": "Profile picture updated successfully",
+      "deleted": "Profile picture removed successfully",
+      "uploadError": "Failed to upload profile picture",
+      "deleteError": "Failed to remove profile picture"
+    },
     "edit": {
       "title": "Edit Profile",
       "titleShort": "Edit Profile",
