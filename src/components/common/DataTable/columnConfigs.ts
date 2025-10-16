@@ -401,13 +401,13 @@ export const userForSysAdminColumns: ColumnDefinition<User>[] = [
 
 // Device table columns
 export const deviceColumns: ColumnDefinition<Device>[] = [
-  { id: 'name', numeric: false, disablePadding: false },
+  { id: 'name', numeric: false, disablePadding: false, sortable: true },
   { id: 'label', numeric: false, disablePadding: false },
   { id: 'additionalInfo', numeric: false, disablePadding: false },
   { id: 'type', numeric: false, disablePadding: false },
   { id: 'deviceProfile', numeric: false, disablePadding: false },
   { id: 'customer', numeric: false, disablePadding: false },
-  { id: 'createdTime', numeric: false, disablePadding: false },
+  { id: 'createdTime', numeric: false, disablePadding: false, sortable: true },
   { id: 'updatedTime', numeric: false, disablePadding: false },
 ];
 
