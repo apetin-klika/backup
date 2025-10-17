@@ -1,5 +1,6 @@
-import { YAxis, type YAxisProps } from 'recharts';
+import { getNiceTickValues, YAxis, type YAxisProps } from 'recharts';
 import { chartLabelStyle } from '../constants';
+import { useMemo } from 'react';
 
 const chartYAxisLabelStyle = {
   angle: -90,
@@ -8,18 +9,28 @@ const chartYAxisLabelStyle = {
   ...chartLabelStyle,
 };
 
-export const CustomYAxis = (props: YAxisProps) => {
+interface CustomYAxisProps extends YAxisProps {
+  minValue?: number;
+  maxValue?: number;
+  ticksCount?: number;
+}
+
+export const CustomYAxis = (props: CustomYAxisProps) => {
+  const { minValue, maxValue, allowDecimals, ticksCount } = props;
+  const ticks = useMemo(
+    () =>
+      minValue != undefined && maxValue != undefined
+        ? getNiceTickValues([minValue - 1, maxValue + 1], ticksCount ?? 7, allowDecimals ?? true)
+        : undefined,
+    [minValue, maxValue, allowDecimals, ticksCount],
+  );
+
   return (
     <YAxis
       tick={{ fontSize: 12 }}
       tickLine={false}
       allowDecimals
-      // domain={([dataMin, dataMax]) => {
-      //   const min = Math.floor(dataMin - Math.abs(Math.round(dataMin * 0.1)));
-      //   const max = Math.ceil(dataMax + Math.abs(Math.round(dataMax * 0.1)));
-      //   return [min, max];
-      // }}
-      domain={['auto', 'auto']}
+      ticks={ticks}
       {...props}
       label={
         typeof props.label === 'object'

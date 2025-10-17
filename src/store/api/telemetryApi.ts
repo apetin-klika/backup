@@ -119,6 +119,13 @@ export const telemetryApi = baseApi.injectEndpoints({
           method: 'GET',
         };
       },
+      transformResponse: (response: Record<string, { ts: number; value: string | null }[]>) => {
+        const result: Record<string, TimeseriesTelemetry[]> = {};
+        Object.keys(response).forEach((key) => {
+          result[key] = response[key].sort((a, b) => a.ts - b.ts);
+        });
+        return result;
+      },
     }),
     getAttributesForDevice: builder.query<DeviceAttribute[], GetAttributesParams>({
       query: ({ deviceId, scope, keys }) => {

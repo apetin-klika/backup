@@ -47,12 +47,14 @@ export const BatteryVoltageSignalStrengthChart: React.FC<SensorChartProps> = ({ 
   return (
     <ChartContainer isLoading={isLoading} title={t('pages.dashboards.sensorData.batteryVoltageSignalStrength')}>
       <LineChart data={batteryVoltageData} margin={{ bottom: 40, top: 5 }}>
-        <CartesianGrid yAxisId="voltageAxis" xAxisId="timestamp" />
+        <CartesianGrid yAxisId="voltageAxis" />
         <CustomYAxis
           yAxisId="voltageAxis"
           label={{
             value: `${t('pages.dashboards.sensorData.batteryVoltage')} (Volts)`,
           }}
+          minValue={Math.min(...batteryVoltageData.map((d) => d.batteryVoltage ?? Infinity))}
+          maxValue={Math.max(...batteryVoltageData.map((d) => d.batteryVoltage ?? -Infinity))}
           hide={!activeLines.has('batteryVoltage')}
         />
         <CustomLine
@@ -62,12 +64,14 @@ export const BatteryVoltageSignalStrengthChart: React.FC<SensorChartProps> = ({ 
           hide={!activeLines.has('batteryVoltage')}
         />
 
-        <CartesianGrid yAxisId="signalAxis" xAxisId="timestamp" />
+        <CartesianGrid yAxisId="signalAxis" />
         <CustomYAxis
           yAxisId="signalAxis"
           label={{
             value: `${t('pages.dashboards.sensorData.signalStrength')} (dB)`,
           }}
+          minValue={Math.min(...batteryVoltageData.map((d) => d.signalStrength ?? Infinity))}
+          maxValue={Math.max(...batteryVoltageData.map((d) => d.signalStrength ?? -Infinity))}
           allowDecimals={false}
           orientation="right"
           hide={!activeLines.has('signalStrength')}
@@ -86,7 +90,7 @@ export const BatteryVoltageSignalStrengthChart: React.FC<SensorChartProps> = ({ 
             return dayjs(ts).format('YYYY-MM-DD HH:mm:ss');
           }}
           formatter={(value: number, name: string) => {
-            if (!value) return [];
+            if (value == undefined) return [];
 
             if (name === 'batteryVoltage')
               return [`${value.toFixed(2)} V`, t('pages.dashboards.sensorData.batteryVoltage')];

@@ -23,12 +23,14 @@ export const BarometricPressureChart: React.FC<SensorChartProps> = ({ data, isLo
   return (
     <ChartContainer isLoading={isLoading} title={t('pages.dashboards.sensorData.barometricPressure')}>
       <LineChart data={pressureData} margin={{ bottom: 40, right: 40 }}>
-        <CartesianGrid xAxisId="timestamp" />
+        <CartesianGrid />
         <CustomYAxis
           label={{
             value: `${t('pages.dashboards.sensorData.barometricPressure')} (mbar)`,
           }}
           allowDecimals={false}
+          minValue={Math.min(...pressureData.map((d) => d.pressure ?? Infinity))}
+          maxValue={Math.max(...pressureData.map((d) => d.pressure ?? -Infinity))}
         />
         <CustomLine dataKey="pressure" stroke="#fbcc14" />
         <CommonChartComponents />

@@ -20,20 +20,22 @@ export const TemperatureChart: React.FC<SensorChartProps> = ({ data, isLoading }
 
     return data['h2oTemp'].map((d) => ({
       timestamp: d.ts,
-      temperatureCelcius: d.value ? parseFloat(d.value) : null,
-      temperatureFahrenheit: d.value ? celsiusToFahrenheit(parseFloat(d.value)) : null,
+      temperatureCelcius: d.value != undefined ? parseFloat(d.value) : null,
+      temperatureFahrenheit: d.value != undefined ? celsiusToFahrenheit(parseFloat(d.value)) : null,
     }));
   }, [data]);
 
   return (
     <ChartContainer isLoading={isLoading} title={t('pages.dashboards.temperature')}>
       <LineChart data={temperatureData} margin={{ bottom: 40 }}>
-        <CartesianGrid yAxisId="fahrenheitAxis" xAxisId="timestamp" />
+        <CartesianGrid yAxisId={activeLines.has('temperatureFahrenheit') ? 'fahrenheitAxis' : 'celciusAxis'} />
         <CustomYAxis
           yAxisId="fahrenheitAxis"
           label={{
             value: `${t('pages.dashboards.waterTemperature')} (°F)`,
           }}
+          minValue={Math.min(...temperatureData.map((d) => d.temperatureFahrenheit ?? Infinity))}
+          maxValue={Math.max(...temperatureData.map((d) => d.temperatureFahrenheit ?? -Infinity))}
           hide={!activeLines.has('temperatureFahrenheit')}
         />
         <CustomLine
@@ -43,12 +45,14 @@ export const TemperatureChart: React.FC<SensorChartProps> = ({ data, isLoading }
           hide={!activeLines.has('temperatureFahrenheit')}
         />
 
-        <CartesianGrid yAxisId="celciusAxis" xAxisId="timestamp" />
         <CustomYAxis
           yAxisId="celciusAxis"
           label={{
             value: `${t('pages.dashboards.waterTemperature')} (°C)`,
           }}
+          minValue={Math.min(...temperatureData.map((d) => d.temperatureCelcius ?? Infinity))}
+          maxValue={Math.max(...temperatureData.map((d) => d.temperatureCelcius ?? -Infinity))}
+          ticksCount={5}
           orientation="right"
           hide={!activeLines.has('temperatureCelcius')}
         />

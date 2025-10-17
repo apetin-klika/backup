@@ -2,7 +2,7 @@ import dayjs from 'dayjs';
 import { useTranslation } from 'react-i18next';
 import { XAxis } from 'recharts';
 import { chartLabelStyle } from '../constants';
-import { useCallback } from 'react';
+import { useCallback, useMemo } from 'react';
 import { useDateRange, type ChartPreset } from '../DateRangeProvider';
 import { scaleTime } from 'd3-scale';
 import type { RechartsScale } from 'recharts/types/util/ChartUtils';
@@ -16,45 +16,20 @@ function getXAxisConfig(dateRange: { start: Date; end: Date }, preset: ChartPres
 }
 
 function getTicksForPreset(preset: ChartPreset) {
-  // New implementation for better tick distribution
   const [amountStr, unit] = preset.split('_');
   const amount = parseInt(amountStr, 10);
   const now = dayjs();
   const start = now.subtract(amount, unit as dayjs.ManipulateType);
-  const timeScale = scaleTime().domain([start, now]);
 
-  const ticks = timeScale.ticks(7).map((d) => d.getTime());
+  const timeScale = scaleTime().domain([start.valueOf(), now.valueOf()]);
+
+  const ticks = timeScale.ticks(5).map((d) => d.valueOf());
 
   return {
-    domain: timeScale.domain().map((d) => d.getTime()),
+    domain: timeScale.domain().map((d) => d.valueOf()),
     scale: timeScale as RechartsScale,
     ticks: ticks,
   };
-
-  // Example presets: "2_hours", "7_days", "30_minutes"
-  // const [amountStr, unit] = preset.split('_');
-  // const amount = parseInt(amountStr, 10);
-  // const now = dayjs().endOf('hour').add(1, 'minute'); // round to next hour
-
-  // const start = now.subtract(amount, unit as dayjs.ManipulateType);
-
-  // let intervalMs = 60 * 60 * 1000; // default 1 hour
-
-  // if (unit.startsWith('minute') || preset === '2_hours' || preset === '1_hours') intervalMs = 10 * 60 * 1000; // 10 min
-  // else if (preset === '5_hours') intervalMs = 30 * 60 * 1000; // 30 min
-  // else if (unit.startsWith('hour')) intervalMs = 2 * 60 * 60 * 1000; // 2 hour
-  // else if (unit.startsWith('day')) intervalMs = 24 * 60 * 60 * 1000; // 1 day
-
-  // const ticks: number[] = [];
-  // let current = start.startOf(unit as dayjs.OpUnitType);
-
-  // while (current.isBefore(now)) {
-  //   ticks.push(current.valueOf());
-  //   current = current.add(intervalMs, 'millisecond');
-  // }
-  // ticks.push(now.valueOf());
-
-  // return ticks;
 }
 
 type IntervalOption = {
@@ -91,25 +66,13 @@ function getInterval(start: Date | number, end: Date | number) {
 function getTicksForDateRange(start: Date | number, end: Date | number) {
   const startTs = typeof start === 'number' ? start : dayjs(start).valueOf();
   const endTs = typeof end === 'number' ? end : dayjs(end).valueOf();
-  // const chosenInterval = getInterval(startTs, endTs);
 
-  // // Generate ticks
-  // const ticks: number[] = [];
-  // let current = Math.ceil(startTs / chosenInterval.ms) * chosenInterval.ms;
-  // while (current < endTs) {
-  //   ticks.push(current);
-  //   current += chosenInterval.ms;
-  // }
-  // ticks.push(endTs);
+  const timeScale = scaleTime().domain([startTs, endTs]);
 
-  const timeScale = scaleTime()
-    .domain([dayjs(startTs), dayjs(endTs)])
-    .nice(5);
-
-  const ticks = timeScale.ticks(5).map((d) => d.getTime());
+  const ticks = timeScale.ticks(5).map((d) => d.valueOf());
 
   return {
-    domain: timeScale.domain().map((d) => d.getTime()),
+    domain: timeScale.domain().map((d) => d.valueOf()),
     scale: timeScale as RechartsScale,
     ticks: ticks,
   };
@@ -119,6 +82,8 @@ export const CommonChartComponents = () => {
   const { t } = useTranslation();
   const { selectedPreset, dateRange } = useDateRange();
   const interval = !selectedPreset ? getInterval(dateRange.start, dateRange.end) : undefined;
+
+  const config = useMemo(() => getXAxisConfig(dateRange, selectedPreset), [dateRange, selectedPreset]);
 
   const handleTickFormat = useCallback(
     (ts: number) => {
@@ -139,7 +104,6 @@ export const CommonChartComponents = () => {
 
   return (
     <XAxis
-      xAxisId="timestamp"
       dataKey="timestamp"
       tickFormatter={handleTickFormat}
       type="number"
@@ -150,10 +114,9 @@ export const CommonChartComponents = () => {
         ...chartLabelStyle,
       }}
       tickLine={false}
-      allowDuplicatedCategory={false}
-      {...getXAxisConfig(dateRange, selectedPreset)}
+      {...config}
       tick={{ fontSize: 12 }}
-      padding={{ left: 20 }}
+      padding={{ left: 20, right: 10 }}
     />
   );
 };

@@ -54,32 +54,38 @@ export const RainfallIntensityChart: React.FC<SensorChartProps> = ({ data, isLoa
       title={`${t('pages.dashboards.rainfall')}, ${t('pages.dashboards.intensity')}`}
     >
       <LineChart data={rainfallIntensityData} margin={{ bottom: 40, top: 5 }}>
-        <CartesianGrid yAxisId="rainfallAxis" xAxisId="timestamp" />
+        <CartesianGrid yAxisId="rainfallAxis" />
         <CustomYAxis
           yAxisId="rainfallAxis"
           label={{
             value: `${t('pages.dashboards.rainfall')} (in)`,
           }}
+          minValue={Math.min(...rainfallIntensityData.map((d) => d.rainfall ?? Infinity))}
+          maxValue={Math.max(...rainfallIntensityData.map((d) => d.rainfall ?? -Infinity))}
           hide={!activeLines.has('rainfall')}
         />
         <CustomLine yAxisId="rainfallAxis" dataKey="rainfall" stroke="#af4b87" hide={!activeLines.has('rainfall')} />
 
-        <CartesianGrid yAxisId="tipsAxis" xAxisId="timestamp" />
+        <CartesianGrid yAxisId="tipsAxis" />
         <CustomYAxis
           yAxisId="tipsAxis"
           label={{
             value: `${t('pages.dashboards.tips')}`,
           }}
+          minValue={Math.min(...rainfallIntensityData.map((d) => d.tips ?? Infinity))}
+          maxValue={Math.max(...rainfallIntensityData.map((d) => d.tips ?? -Infinity))}
           hide={!activeLines.has('tips')}
         />
         <CustomLine yAxisId="tipsAxis" dataKey="tips" stroke="#f221d6" hide={!activeLines.has('tips')} />
 
-        <CartesianGrid yAxisId="intensityAxis" xAxisId="timestamp" />
+        <CartesianGrid yAxisId="intensityAxis" />
         <CustomYAxis
           yAxisId="intensityAxis"
           label={{
             value: `${t('pages.dashboards.intensity')} (in/hr)`,
           }}
+          minValue={Math.min(...rainfallIntensityData.map((d) => d.intensity ?? Infinity))}
+          maxValue={Math.max(...rainfallIntensityData.map((d) => d.intensity ?? -Infinity))}
           orientation="right"
           hide={!activeLines.has('intensity')}
         />

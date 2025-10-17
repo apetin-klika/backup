@@ -59,34 +59,40 @@ export const DepthsChart: React.FC<SensorChartProps> = ({ data, isLoading }) => 
       title={`${t('pages.dashboards.sensorData.depths')}, ${t('pages.dashboards.sensorData.alertIndicator')}`}
     >
       <LineChart data={depthsData} margin={{ bottom: 40 }}>
-        <CartesianGrid yAxisId="depthAxis" xAxisId="timestamp" />
+        <CartesianGrid yAxisId="depthAxis" />
         {activeLines.has('depth1') && (
           <CustomYAxis
             yAxisId="depthAxis"
             label={{
               value: `${t('pages.dashboards.sensorData.depthReading')} (in)`,
             }}
+            minValue={Math.min(...depthsData.map((d) => d.depth1 ?? Infinity))}
+            maxValue={Math.max(...depthsData.map((d) => d.depth1 ?? -Infinity))}
           />
         )}
         <CustomLine yAxisId="depthAxis" dataKey="depth1" stroke="#2196f3" hide={!activeLines.has('depth1')} />
 
-        <CartesianGrid yAxisId="depthMmAxis" xAxisId="timestamp" />
+        <CartesianGrid yAxisId="depthMmAxis" />
         {activeLines.has('depthMm') && (
           <CustomYAxis
             yAxisId="depthMmAxis"
             label={{
               value: `${t('pages.dashboards.sensorData.depth')} (mm)`,
             }}
+            minValue={Math.min(...depthsData.map((d) => d.depthMm ?? Infinity))}
+            maxValue={Math.max(...depthsData.map((d) => d.depthMm ?? -Infinity))}
           />
         )}
         <CustomLine yAxisId="depthMmAxis" dataKey="depthMm" stroke="#9c27b0" hide={!activeLines.has('depthMm')} />
 
-        <CartesianGrid yAxisId="mslAxis" xAxisId="timestamp" />
+        <CartesianGrid yAxisId="mslAxis" />
         <CustomYAxis
           yAxisId="mslAxis"
           label={{
             value: `MSL ${t('pages.dashboards.sensorData.depth')} (ft)`,
           }}
+          minValue={Math.min(...depthsData.map((d) => d.msl ?? Infinity))}
+          maxValue={Math.max(...depthsData.map((d) => d.msl ?? -Infinity))}
           orientation="right"
           hide={!activeLines.has('msl')}
         />
@@ -99,7 +105,7 @@ export const DepthsChart: React.FC<SensorChartProps> = ({ data, isLoading }) => 
           hide={!activeLines.has('msl')}
         />
 
-        <CartesianGrid yAxisId="alertAxis" xAxisId="timestamp" />
+        <CartesianGrid yAxisId="alertAxis" />
         <CustomYAxis
           yAxisId="alertAxis"
           label={{
@@ -108,7 +114,6 @@ export const DepthsChart: React.FC<SensorChartProps> = ({ data, isLoading }) => 
           hide={true}
           width={1}
           orientation="right"
-          // domain={[0, 2]}
           type="number"
         />
         <CustomLine yAxisId={'alertAxis'} dataKey="anyAlert" stroke="#ff0000" hide={!activeLines.has('anyAlert')} />
@@ -120,7 +125,7 @@ export const DepthsChart: React.FC<SensorChartProps> = ({ data, isLoading }) => 
             return dayjs(ts).format('YYYY-MM-DD HH:mm:ss');
           }}
           formatter={(value: number, name: string) => {
-            if (!value) return [];
+            if (value == undefined) return [];
             if (name === 'msl') return [`${value.toFixed(2)} ft`, `MSL ${t('pages.dashboards.sensorData.depth')}`];
             if (name === 'depthMm') return [`${value.toFixed(2)} mm`, t('pages.dashboards.sensorData.depth')];
             if (name === 'anyAlert')
