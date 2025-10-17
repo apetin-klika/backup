@@ -15,7 +15,7 @@ import { useRoleUtils } from '../hooks/useRole';
 const DashboardDetailsPage: React.FC = () => {
   const { t } = useTranslation();
   const { id } = useParams<{ id: string }>();
-  const { isTenantAdmin } = useRoleUtils();
+  const { isCustomerUser } = useRoleUtils();
   const breadcrumbContext = useBreadcrumb();
   const { data: dashboard, isLoading: dashboardLoading } = useGetDashboardByIdQuery(id!);
 
@@ -83,7 +83,7 @@ const DashboardDetailsPage: React.FC = () => {
                 <Box sx={{ borderBottom: 1, borderColor: 'divider' }}>
                   <Tabs value={value} onChange={handleTabChange}>
                     <Tab label={t('pages.dashboards.mapOverview')} />
-                    {isTenantAdmin() && <Tab label={t('pages.dashboards.imageSchedule')} />}
+                    {!isCustomerUser() && <Tab label={t('pages.dashboards.imageSchedule')} />}
                   </Tabs>
                 </Box>
                 <TabPanel value={value} index={0} sx={{ height: '100%' }}>
