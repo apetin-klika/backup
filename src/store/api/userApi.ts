@@ -189,6 +189,29 @@ export const userApi = baseApi.injectEndpoints({
       }),
       invalidatesTags: ['User'],
     }),
+
+    // Upload profile picture
+    uploadProfilePicture: builder.mutation<void, File>({
+      query: (file) => {
+        const formData = new FormData();
+        formData.append('picture', file);
+        return {
+          url: '/user/profile/picture',
+          method: 'POST',
+          body: formData,
+        };
+      },
+      invalidatesTags: ['User', 'Profile'],
+    }),
+
+    // Delete profile picture
+    deleteProfilePicture: builder.mutation<void, void>({
+      query: () => ({
+        url: '/user/profile/picture',
+        method: 'DELETE',
+      }),
+      invalidatesTags: ['User', 'Profile'],
+    }),
   }),
   overrideExisting: false,
 });
@@ -204,4 +227,6 @@ export const {
   useCreateUserMutation,
   useUpdateUserMutation,
   useDeleteUserMutation,
+  useUploadProfilePictureMutation,
+  useDeleteProfilePictureMutation,
 } = userApi;

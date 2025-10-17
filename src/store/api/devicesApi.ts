@@ -38,6 +38,8 @@ interface GetDevicesParams {
   deviceProfileId?: string;
   customerIds?: string[];
   tenantId?: string;
+  sortBy?: 'name' | 'createdAt';
+  sortOrder?: 'asc' | 'desc';
 }
 
 // Save device request interface
@@ -131,6 +133,12 @@ export const devicesApi = baseApi.injectEndpoints({
         if (params.tenantId) {
           searchParams.append('tenantId', params.tenantId);
         }
+        if (params.sortBy) {
+          searchParams.append('sortBy', params.sortBy);
+        }
+        if (params.sortOrder) {
+          searchParams.append('sortOrder', params.sortOrder);
+        }
 
         return `/devices?${searchParams.toString()}`;
       },
@@ -177,6 +185,12 @@ export const devicesApi = baseApi.injectEndpoints({
         }
         if (params.tenantId) {
           searchParams.append('tenantId', params.tenantId);
+        }
+        if (params.sortBy) {
+          searchParams.append('sortBy', params.sortBy);
+        }
+        if (params.sortOrder) {
+          searchParams.append('sortOrder', params.sortOrder);
         }
 
         return `/devices?${searchParams.toString()}`;
@@ -306,6 +320,8 @@ export const useDevicesWithCustomers = (params?: {
   textSearch?: string;
   type?: string;
   customerId?: string | null;
+  sortBy?: 'name' | 'createdAt';
+  sortOrder?: 'asc' | 'desc';
 }) => {
   // Convert customerId to customerIds array for the API query
   const queryParams = useMemo(() => {

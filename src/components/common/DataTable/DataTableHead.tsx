@@ -3,6 +3,7 @@ import {
   TableRow,
   TableCell,
   Checkbox,
+  TableSortLabel,
 } from '@mui/material';
 import { useTranslation } from 'react-i18next';
 import type { DataTableHeadProps, ColumnDefinition } from './types';
@@ -23,6 +24,9 @@ export function DataTableHead<T = any>({
   actionsLabel,
   selectAllAriaLabel,
   getColumnLabel,
+  sortBy,
+  sortOrder,
+  onSort,
 }: DataTableHeadProps<T>) {
   const { t } = useTranslation();
 
@@ -60,6 +64,15 @@ export function DataTableHead<T = any>({
     return column.numeric ? 'right' : 'left';
   };
 
+  /**
+   * Handle sort request for a column
+   */
+  const handleSortRequest = (columnId: string) => {
+    if (onSort) {
+      onSort(columnId);
+    }
+  };
+
   return (
     <TableHead>
       <TableRow>
@@ -79,16 +92,32 @@ export function DataTableHead<T = any>({
         )}
         
         {/* Data columns */}
-        {columns.map((column) => (
-          <TableCell
-            key={String(column.id)}
-            align={getColumnAlign(column)}
-            padding={column.disablePadding ? 'none' : 'normal'}
-            style={column.cellStyle}
-          >
-            {getHeaderLabel(column)}
-          </TableCell>
-        ))}
+        {columns.map((column) => {
+          const columnId = String(column.id);
+          const isActive = sortBy === columnId;
+          
+          return (
+            <TableCell
+              key={columnId}
+              align={getColumnAlign(column)}
+              padding={column.disablePadding ? 'none' : 'normal'}
+              style={column.cellStyle}
+              sortDirection={isActive ? sortOrder : false}
+            >
+              {column.sortable && onSort ? (
+                <TableSortLabel
+                  active={isActive}
+                  direction={isActive ? sortOrder : 'asc'}
+                  onClick={() => handleSortRequest(columnId)}
+                >
+                  {getHeaderLabel(column)}
+                </TableSortLabel>
+              ) : (
+                getHeaderLabel(column)
+              )}
+            </TableCell>
+          );
+        })}
         
         {/* Actions column */}
         {showActions && (

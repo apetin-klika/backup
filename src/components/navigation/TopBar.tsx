@@ -13,7 +13,6 @@ import {
 } from '@mui/material';
 import {
   Menu as MenuIcon,
-  Search as SearchIcon,
   AccountCircle as AccountCircleIcon,
   Home as HomeIcon,
   KeyboardDoubleArrowLeft as KeyboardDoubleArrowLeftIcon,
@@ -276,10 +275,6 @@ const TopBarComponent: React.FC<TopBarProps> = ({ onMenuClick, drawerOpen, drawe
 
         {/* Right side actions */}
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexShrink: 0 }}>
-          <IconButton color="inherit" aria-label="search" sx={{ '&:hover': { backgroundColor: 'rgba(0,0,0,0.04)' } }}>
-            <SearchIcon />
-          </IconButton>
-
           <IconButton
             color="inherit"
             onClick={handleMenuOpen}

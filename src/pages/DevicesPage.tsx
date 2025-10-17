@@ -71,6 +71,14 @@ export const DevicesPage: React.FC = () => {
     return searchParams.get('customerId') || '';
   });
   const [debouncedCustomerFilter, setDebouncedCustomerFilter] = useState(customerFilter);
+  const [sortBy, setSortBy] = useState<'name' | 'createdTime'>(() => {
+    const saved = localStorage.getItem('devicesPage-sortBy');
+    return (saved === 'name' || saved === 'createdTime') ? saved : 'name';
+  });
+  const [sortOrder, setSortOrder] = useState<'asc' | 'desc'>(() => {
+    const saved = localStorage.getItem('devicesPage-sortOrder');
+    return (saved === 'asc' || saved === 'desc') ? saved : 'asc';
+  });
   const [rowMenuAnchor, setRowMenuAnchor] = useState<null | HTMLElement>(null);
   const [selectedRowId, setSelectedRowId] = useState<string | null>(null);
   const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
@@ -113,10 +121,10 @@ export const DevicesPage: React.FC = () => {
     setSearchParams(newSearchParams, { replace: true });
   }, [customerFilter, searchParams, setSearchParams]);
 
-  // Reset page when filters change to avoid confusion
+  // Reset page when filters or sorting changes to avoid confusion
   useEffect(() => {
     setPage(0);
-  }, [debouncedSearchTerm, debouncedCustomerFilter]);
+  }, [debouncedSearchTerm, debouncedCustomerFilter, sortBy, sortOrder]);
 
   const {
     data: devicesData,
@@ -132,6 +140,8 @@ export const DevicesPage: React.FC = () => {
         ? null
         : debouncedCustomerFilter
       : undefined,
+    sortBy: sortBy === 'createdTime' ? 'createdAt' : sortBy, // Map frontend column ID to backend field
+    sortOrder,
   });
 
   // Extract devices and pagination info from API response
@@ -476,6 +486,24 @@ export const DevicesPage: React.FC = () => {
     setExportModalOpen(false);
   }, []);
 
+  const handleSort = useCallback((columnId: string) => {
+    // Map frontend column IDs to backend field names
+    const columnIdMapped = columnId === 'createdTime' ? 'createdTime' : columnId;
+    
+    if (sortBy === columnIdMapped) {
+      // Toggle sort order if clicking the same column
+      const newSortOrder = sortOrder === 'asc' ? 'desc' : 'asc';
+      setSortOrder(newSortOrder);
+      localStorage.setItem('devicesPage-sortOrder', newSortOrder);
+    } else {
+      // Change sort column and reset to ascending
+      setSortBy(columnIdMapped as 'name' | 'createdTime');
+      setSortOrder('asc');
+      localStorage.setItem('devicesPage-sortBy', columnIdMapped);
+      localStorage.setItem('devicesPage-sortOrder', 'asc');
+    }
+  }, [sortBy, sortOrder]);
+
   // #endregion Event handlers
 
   const formatTimestamp = useCallback((timestamp: { seconds: number; nanoseconds: number }) => {
@@ -619,6 +647,9 @@ export const DevicesPage: React.FC = () => {
                 getColumnLabel={getDeviceColumnLabel}
                 selectAllAriaLabel={t('pages.devices.selectAllDevices')}
                 actionsLabel={t('pages.devices.actions')}
+                sortBy={sortBy}
+                sortOrder={sortOrder}
+                onSort={handleSort}
               />
               <DataTableBody<Device>
                 data={paginatedDevices}

@@ -40,7 +40,6 @@ export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ children }) => {
       <>
         <LoginModal
           open={!isAuthenticated}
-          onClose={() => {}} // Cannot close login modal when not authenticated
           onForgotPasswordClick={() => setIsForgotPasswordModalOpen(true)}
         />
       </>

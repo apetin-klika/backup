@@ -70,6 +70,10 @@ export interface DataTableHeadProps<T = any> {
   actionsLabel?: string;
   selectAllAriaLabel?: string;
   getColumnLabel?: (columnId: string) => string;
+  // Sorting props
+  sortBy?: string;
+  sortOrder?: 'asc' | 'desc';
+  onSort?: (columnId: string) => void;
 }
 
 // Props for DataTableBody component

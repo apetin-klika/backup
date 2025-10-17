@@ -13,8 +13,16 @@ import {
   Alert,
   IconButton,
   Button,
+  ToggleButtonGroup,
+  ToggleButton,
+  Select,
+  MenuItem,
+  FormControl,
+  InputLabel,
+  FormHelperText,
+  Divider,
 } from '@mui/material';
-import { Add as AddIcon, Delete as DeleteIcon } from '@mui/icons-material';
+import { Add as AddIcon, Delete as DeleteIcon, Upload as UploadIcon } from '@mui/icons-material';
 import { BaseModal } from '../common/BaseModal';
 import { useNotification } from '../../hooks/useNotification';
 import { useGetCustomerConfigQuery, useSetCustomerConfigMutation } from '../../store/api/customersApi';
@@ -31,13 +39,35 @@ interface DataForwardingModalProps {
 const createDataForwardingSchema = (t: (key: string) => string) => {
   return z.object({
     enabled: z.boolean(),
+    forwardingType: z.enum(['TCP', 'MQTT']),
+    // TCP fields
     hosts: z.array(z.string().min(1, t('pages.customers.dataForwarding.validation.hostNotEmpty'))).max(3, t('pages.customers.dataForwarding.validation.maxHosts')).optional(),
     ports: z.array(z.number().min(1, t('pages.customers.dataForwarding.validation.portRange')).max(65535, t('pages.customers.dataForwarding.validation.portRange'))).max(3, t('pages.customers.dataForwarding.validation.maxPorts')).optional(),
+    // MQTT fields
+    clientId: z.string().optional(),
+    mqttHost: z.string().optional(),
+    topicPattern: z.string().optional(),
+    mqttPort: z.number().optional(),
+    ssl: z.boolean().optional(),
+    credentialsType: z.enum(['Anonymous', 'Basic', 'PEM']).optional(),
+    // Basic auth
+    username: z.string().optional(),
+    password: z.string().optional(),
+    // PEM auth
+    caCert: z.string().optional(),
+    caCertFileName: z.string().optional(),
+    cert: z.string().optional(),
+    certFileName: z.string().optional(),
+    privateKey: z.string().optional(),
+    privateKeyFileName: z.string().optional(),
   }).refine(
     (data) => {
       if (!data.enabled) return true;
-      if (!data.hosts || !data.ports) return false;
-      return data.hosts.length === data.ports.length && data.hosts.length > 0;
+      if (data.forwardingType === 'TCP') {
+        if (!data.hosts || !data.ports) return false;
+        return data.hosts.length === data.ports.length && data.hosts.length > 0;
+      }
+      return true;
     },
     {
       message: t('pages.customers.dataForwarding.validation.hostsPortsMatch'),
@@ -45,7 +75,7 @@ const createDataForwardingSchema = (t: (key: string) => string) => {
     }
   ).refine(
     (data) => {
-      if (!data.enabled || !data.hosts || !data.ports) return true;
+      if (!data.enabled || data.forwardingType !== 'TCP' || !data.hosts || !data.ports) return true;
       
       // Check for duplicate host:port pairs
       const pairs = new Set<string>();
@@ -62,10 +92,51 @@ const createDataForwardingSchema = (t: (key: string) => string) => {
       message: t('pages.customers.dataForwarding.validation.duplicateEndpoints'),
       path: ['hosts'],
     }
+  ).refine(
+    (data) => {
+      if (!data.enabled || data.forwardingType !== 'MQTT') return true;
+      return !!data.clientId && !!data.mqttHost && !!data.topicPattern && data.mqttPort !== undefined;
+    },
+    {
+      message: t('pages.customers.dataForwarding.validation.mqttRequired'),
+      path: ['clientId'],
+    }
+  ).refine(
+    (data) => {
+      if (!data.enabled || data.forwardingType !== 'MQTT' || data.credentialsType !== 'Basic') return true;
+      return !!data.username && !!data.password;
+    },
+    {
+      message: t('pages.customers.dataForwarding.validation.basicAuthRequired'),
+      path: ['username'],
+    }
+  ).refine(
+    (data) => {
+      if (!data.enabled || data.forwardingType !== 'MQTT' || data.credentialsType !== 'PEM') return true;
+      return !!data.caCert && !!data.cert && !!data.privateKey;
+    },
+    {
+      message: t('pages.customers.dataForwarding.validation.pemRequired'),
+      path: ['caCert'],
+    }
   );
 };
 
 type DataForwardingFormData = z.infer<ReturnType<typeof createDataForwardingSchema>>;
+
+interface ValidationError {
+  path: string[];
+  message: string;
+}
+
+interface BackendError {
+  data?: {
+    message?: string;
+    errors?: ValidationError[];
+    errorCode?: string;
+  };
+  status?: number;
+}
 
 export const DataForwardingModal: React.FC<DataForwardingModalProps> = ({
   open,
@@ -78,6 +149,7 @@ export const DataForwardingModal: React.FC<DataForwardingModalProps> = ({
   const [hostPortPairs, setHostPortPairs] = useState<Array<{ host: string; port: string }>>([
     { host: '', port: '' },
   ]);
+  const [backendErrors, setBackendErrors] = useState<Record<string, string>>({});
 
   const {
     data: configData,
@@ -102,12 +174,29 @@ export const DataForwardingModal: React.FC<DataForwardingModalProps> = ({
     resolver: zodResolver(createDataForwardingSchema(t)),
     defaultValues: {
       enabled: false,
+      forwardingType: 'TCP',
       hosts: [],
       ports: [],
+      clientId: '',
+      mqttHost: '',
+      topicPattern: '',
+      mqttPort: 1883,
+      ssl: false,
+      credentialsType: 'Anonymous',
+      username: '',
+      password: '',
+      caCert: '',
+      caCertFileName: '',
+      cert: '',
+      certFileName: '',
+      privateKey: '',
+      privateKeyFileName: '',
     },
   });
 
   const isEnabled = watch('enabled');
+  const forwardingType = watch('forwardingType');
+  const credentialsType = watch('credentialsType');
 
   // Refetch config when modal opens
   useEffect(() => {
@@ -124,24 +213,52 @@ export const DataForwardingModal: React.FC<DataForwardingModalProps> = ({
       
       setValue('enabled', isForwardingEnabled);
 
-      if (isForwardingEnabled && forwarding.config && 'type' in forwarding.config && forwarding.config.type === 'TCP') {
-        const tcpConfig = forwarding.config;
-        setValue('hosts', tcpConfig.hosts);
-        setValue('ports', tcpConfig.ports);
+      if (isForwardingEnabled && forwarding.config && 'type' in forwarding.config) {
+        if (forwarding.config.type === 'TCP') {
+          const tcpConfig = forwarding.config;
+          setValue('forwardingType', 'TCP');
+          setValue('hosts', tcpConfig.hosts);
+          setValue('ports', tcpConfig.ports);
 
-        // Populate host-port pairs for display
-        const pairs = tcpConfig.hosts.map((host, idx) => ({
-          host,
-          port: tcpConfig.ports[idx]?.toString() || '',
-        }));
-        setHostPortPairs(pairs.length > 0 ? pairs : [{ host: '', port: '' }]);
+          // Populate host-port pairs for display
+          const pairs = tcpConfig.hosts.map((host, idx) => ({
+            host,
+            port: tcpConfig.ports[idx]?.toString() || '',
+          }));
+          setHostPortPairs(pairs.length > 0 ? pairs : [{ host: '', port: '' }]);
+        } else if (forwarding.config.type === 'MQTT') {
+          const mqttConfig = forwarding.config;
+          setValue('forwardingType', 'MQTT');
+          setValue('clientId', mqttConfig.clientId);
+          setValue('mqttHost', mqttConfig.host);
+          setValue('topicPattern', mqttConfig.topicPattern);
+          setValue('mqttPort', mqttConfig.port);
+          setValue('ssl', mqttConfig.ssl);
+
+          // Handle credentials
+          const creds = mqttConfig.credentials;
+          setValue('credentialsType', creds.type);
+          if (creds.type === 'Basic') {
+            setValue('username', creds.username);
+            setValue('password', creds.password);
+          } else if (creds.type === 'PEM') {
+            setValue('caCert', creds.caCert || '');
+            setValue('caCertFileName', creds.caCertFileName || '');
+            setValue('cert', creds.cert || '');
+            setValue('certFileName', creds.certFileName || '');
+            setValue('privateKey', creds.privateKey || '');
+            setValue('privateKeyFileName', creds.privateKeyFileName || '');
+          }
+        }
       } else {
         // Reset to default if no valid config
+        setValue('forwardingType', 'TCP');
         setHostPortPairs([{ host: '', port: '' }]);
       }
     } else if (open && !isLoadingConfig) {
       // If modal is open but no config data yet, reset to defaults
       setValue('enabled', false);
+      setValue('forwardingType', 'TCP');
       setHostPortPairs([{ host: '', port: '' }]);
     }
   }, [open, configData, setValue, isLoadingConfig]);
@@ -149,7 +266,69 @@ export const DataForwardingModal: React.FC<DataForwardingModalProps> = ({
   const handleClose = () => {
     reset();
     setHostPortPairs([{ host: '', port: '' }]);
+    setBackendErrors({});
     onClose();
+  };
+
+  // Parse backend validation errors
+  const parseBackendErrors = (error: BackendError): Record<string, string> => {
+    const errorMap: Record<string, string> = {};
+    
+    if (error.data?.errors) {
+      error.data.errors.forEach((err) => {
+        const path = err.path;
+        const message = err.message;
+        
+        // Map error paths to form field names
+        if (path.includes('caCert')) {
+          errorMap.caCert = message;
+        } else if (path.includes('cert') && !path.includes('caCert')) {
+          errorMap.cert = message;
+        } else if (path.includes('privateKey')) {
+          errorMap.privateKey = message;
+        } else if (path.includes('username')) {
+          errorMap.username = message;
+        } else if (path.includes('password')) {
+          errorMap.password = message;
+        } else if (path.includes('clientId')) {
+          errorMap.clientId = message;
+        } else if (path.includes('host') && path.includes('mqtt')) {
+          errorMap.mqttHost = message;
+        } else if (path.includes('topicPattern')) {
+          errorMap.topicPattern = message;
+        } else if (path.includes('port') && path.includes('mqtt')) {
+          errorMap.mqttPort = message;
+        } else if (path.includes('hosts')) {
+          errorMap.hosts = message;
+        } else if (path.includes('ports')) {
+          errorMap.ports = message;
+        }
+      });
+    }
+    
+    return errorMap;
+  };
+
+  const handleFileUpload = (
+    event: React.ChangeEvent<HTMLInputElement>,
+    field: 'caCert' | 'cert' | 'privateKey'
+  ) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      const content = e.target?.result as string;
+      setValue(field, content);
+      setValue(`${field}FileName` as keyof DataForwardingFormData, file.name);
+      // Clear backend error for this field when user uploads a new file
+      setBackendErrors((prev) => {
+        const newErrors = { ...prev };
+        delete newErrors[field];
+        return newErrors;
+      });
+    };
+    reader.readAsText(file);
   };
 
   const addHostPortPair = () => {
@@ -179,20 +358,62 @@ export const DataForwardingModal: React.FC<DataForwardingModalProps> = ({
 
   const onSubmit = async (data: DataForwardingFormData) => {
     try {
+      // Clear previous backend errors
+      setBackendErrors({});
+
       // Build the data forwarding payload according to backend schema
-      const dataForwarding: DataForwarding = data.enabled
-        ? {
-            enabled: true,
-            config: {
-              type: 'TCP',
-              hosts: data.hosts || [],
-              ports: data.ports || [],
-            },
-          }
-        : {
-            enabled: false,
-            config: {},
+      let dataForwarding: DataForwarding;
+
+      if (!data.enabled) {
+        dataForwarding = {
+          enabled: false,
+          config: {},
+        };
+      } else if (data.forwardingType === 'TCP') {
+        dataForwarding = {
+          enabled: true,
+          config: {
+            type: 'TCP',
+            hosts: data.hosts || [],
+            ports: data.ports || [],
+          },
+        };
+      } else {
+        // MQTT configuration
+        let credentials;
+        if (data.credentialsType === 'Anonymous') {
+          credentials = { type: 'Anonymous' as const };
+        } else if (data.credentialsType === 'Basic') {
+          credentials = {
+            type: 'Basic' as const,
+            username: data.username || '',
+            password: data.password || '',
           };
+        } else {
+          credentials = {
+            type: 'PEM' as const,
+            caCert: data.caCert || '',
+            caCertFileName: data.caCertFileName || '',
+            cert: data.cert || '',
+            certFileName: data.certFileName || '',
+            privateKey: data.privateKey || '',
+            privateKeyFileName: data.privateKeyFileName || '',
+          };
+        }
+
+        dataForwarding = {
+          enabled: true,
+          config: {
+            type: 'MQTT',
+            clientId: data.clientId || '',
+            host: data.mqttHost || '',
+            topicPattern: data.topicPattern || '',
+            port: data.mqttPort || 1883,
+            ssl: data.ssl || false,
+            credentials,
+          },
+        };
+      }
 
       await setCustomerConfig({
         customerId,
@@ -203,7 +424,25 @@ export const DataForwardingModal: React.FC<DataForwardingModalProps> = ({
       handleClose();
     } catch (error) {
       console.error('Failed to save data forwarding config:', error);
-      showError(t('pages.customers.dataForwarding.saveError'));
+      
+      // Handle validation errors from backend
+      const backendError = error as BackendError;
+      if (backendError.status === 400 && backendError.data?.errorCode === 'VALIDATION_FAILED') {
+        const parsedErrors = parseBackendErrors(backendError);
+        setBackendErrors(parsedErrors);
+        
+        // Show a general error message
+        const errorCount = Object.keys(parsedErrors).length;
+        if (errorCount > 0) {
+          showError(
+            t('pages.customers.dataForwarding.validationError', { count: errorCount })
+          );
+        } else {
+          showError(t('pages.customers.dataForwarding.saveError'));
+        }
+      } else {
+        showError(t('pages.customers.dataForwarding.saveError'));
+      }
     }
   };
 
@@ -253,68 +492,350 @@ export const DataForwardingModal: React.FC<DataForwardingModalProps> = ({
 
           {isEnabled && (
             <Box>
-              <Typography variant="subtitle2" sx={{ mb: 2, fontWeight: 500 }}>
-                {t('pages.customers.dataForwarding.tcpEndpoints')}
-              </Typography>
+              {/* Forwarding Type Selector */}
+              <Box sx={{ mb: 3 }}>
+                <Typography variant="subtitle2" sx={{ mb: 1.5, fontWeight: 500 }}>
+                  {t('pages.customers.dataForwarding.forwardingType')}
+                </Typography>
+                <Controller
+                  name="forwardingType"
+                  control={control}
+                  render={({ field }) => (
+                    <ToggleButtonGroup
+                      {...field}
+                      exclusive
+                      fullWidth
+                      size="small"
+                      sx={{ mb: 2 }}
+                    >
+                      <ToggleButton value="TCP">
+                        {t('pages.customers.dataForwarding.tcp')}
+                      </ToggleButton>
+                      <ToggleButton value="MQTT">
+                        {t('pages.customers.dataForwarding.mqtt')}
+                      </ToggleButton>
+                    </ToggleButtonGroup>
+                  )}
+                />
+              </Box>
 
-              {hostPortPairs.map((pair, index) => (
-                <Box key={index} sx={{ display: 'flex', gap: 2, mb: 2, alignItems: 'flex-start' }}>
-                  <TextField
-                    label={t('pages.customers.dataForwarding.host')}
-                    value={pair.host}
-                    onChange={(e) => updateHostPortPair(index, 'host', e.target.value)}
-                    error={!!errors.hosts}
-                    helperText={index === 0 && errors.hosts ? errors.hosts.message : ''}
-                    fullWidth
-                    size="small"
-                    placeholder="192.168.1.100"
-                    required
-                  />
-                  <TextField
-                    label={t('pages.customers.dataForwarding.port')}
-                    value={pair.port}
-                    onChange={(e) => updateHostPortPair(index, 'port', e.target.value)}
-                    error={!!errors.ports}
-                    type="number"
-                    inputProps={{ min: 1, max: 65535 }}
-                    fullWidth
-                    size="small"
-                    placeholder="8080"
-                    required
-                  />
-                  <IconButton
-                    onClick={() => removeHostPortPair(index)}
-                    disabled={hostPortPairs.length === 1}
-                    color="error"
-                    size="small"
-                    sx={{ mt: 0.5 }}
-                  >
-                    <DeleteIcon />
-                  </IconButton>
+              <Divider sx={{ mb: 3 }} />
+
+              {/* TCP Configuration */}
+              {forwardingType === 'TCP' && (
+                <Box>
+                  <Typography variant="subtitle2" sx={{ mb: 2, fontWeight: 500 }}>
+                    {t('pages.customers.dataForwarding.tcpEndpoints')}
+                  </Typography>
+
+                  {hostPortPairs.map((pair, index) => (
+                    <Box key={index} sx={{ display: 'flex', gap: 2, mb: 2, alignItems: 'flex-start' }}>
+                      <TextField
+                        label={t('pages.customers.dataForwarding.host')}
+                        value={pair.host}
+                        onChange={(e) => updateHostPortPair(index, 'host', e.target.value)}
+                        error={!!errors.hosts}
+                        helperText={index === 0 && errors.hosts ? errors.hosts.message : ''}
+                        fullWidth
+                        size="small"
+                        placeholder="192.168.1.100"
+                        required
+                      />
+                      <TextField
+                        label={t('pages.customers.dataForwarding.port')}
+                        value={pair.port}
+                        onChange={(e) => updateHostPortPair(index, 'port', e.target.value)}
+                        error={!!errors.ports}
+                        type="number"
+                        inputProps={{ min: 1, max: 65535 }}
+                        fullWidth
+                        size="small"
+                        placeholder="8080"
+                        required
+                      />
+                      <IconButton
+                        onClick={() => removeHostPortPair(index)}
+                        disabled={hostPortPairs.length === 1}
+                        color="error"
+                        size="small"
+                        sx={{ mt: 0.5 }}
+                      >
+                        <DeleteIcon />
+                      </IconButton>
+                    </Box>
+                  ))}
+
+                  {errors.hosts && (
+                    <Alert severity="error" sx={{ mb: 2 }}>
+                      {errors.hosts.message}
+                    </Alert>
+                  )}
+
+                  {hostPortPairs.length < 3 && (
+                    <Button
+                      startIcon={<AddIcon />}
+                      onClick={addHostPortPair}
+                      variant="outlined"
+                      size="small"
+                      sx={{ textTransform: 'none' }}
+                    >
+                      {t('pages.customers.dataForwarding.addEndpoint')}
+                    </Button>
+                  )}
+
+                  <Typography variant="caption" color="text.secondary" display="block" sx={{ mt: 2 }}>
+                    {t('pages.customers.dataForwarding.tcpHelperText')}
+                  </Typography>
                 </Box>
-              ))}
-
-              {errors.hosts && (
-                <Alert severity="error" sx={{ mb: 2 }}>
-                  {errors.hosts.message}
-                </Alert>
               )}
 
-              {hostPortPairs.length < 3 && (
-                <Button
-                  startIcon={<AddIcon />}
-                  onClick={addHostPortPair}
-                  variant="outlined"
-                  size="small"
-                  sx={{ textTransform: 'none' }}
-                >
-                  {t('pages.customers.dataForwarding.addEndpoint')}
-                </Button>
-              )}
+              {/* MQTT Configuration */}
+              {forwardingType === 'MQTT' && (
+                <Box>
+                  <Typography variant="subtitle2" sx={{ mb: 2, fontWeight: 500 }}>
+                    {t('pages.customers.dataForwarding.mqttConfiguration')}
+                  </Typography>
 
-              <Typography variant="caption" color="text.secondary" display="block" sx={{ mt: 2 }}>
-                {t('pages.customers.dataForwarding.helperText')}
-              </Typography>
+                  <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+                    <Controller
+                      name="clientId"
+                      control={control}
+                      render={({ field }) => (
+                        <TextField
+                          {...field}
+                          label={t('pages.customers.dataForwarding.clientId')}
+                          size="small"
+                          fullWidth
+                          required
+                          error={!!errors.clientId || !!backendErrors.clientId}
+                          helperText={backendErrors.clientId || errors.clientId?.message}
+                          placeholder="my-mqtt-client"
+                        />
+                      )}
+                    />
+
+                    <Controller
+                      name="mqttHost"
+                      control={control}
+                      render={({ field }) => (
+                        <TextField
+                          {...field}
+                          label={t('pages.customers.dataForwarding.mqttHost')}
+                          size="small"
+                          fullWidth
+                          required
+                          error={!!errors.mqttHost || !!backendErrors.mqttHost}
+                          helperText={backendErrors.mqttHost || errors.mqttHost?.message}
+                          placeholder="mqtt.example.com"
+                        />
+                      )}
+                    />
+
+                    <Box sx={{ display: 'flex', gap: 2 }}>
+                      <Controller
+                        name="mqttPort"
+                        control={control}
+                        render={({ field }) => (
+                          <TextField
+                            {...field}
+                            label={t('pages.customers.dataForwarding.mqttPort')}
+                            type="number"
+                            inputProps={{ min: 0, max: 65535 }}
+                            size="small"
+                            sx={{ width: '150px' }}
+                            required
+                            error={!!errors.mqttPort || !!backendErrors.mqttPort}
+                            helperText={backendErrors.mqttPort || errors.mqttPort?.message}
+                          />
+                        )}
+                      />
+
+                      <Controller
+                        name="ssl"
+                        control={control}
+                        render={({ field }) => (
+                          <FormControlLabel
+                            control={<Switch {...field} checked={field.value} />}
+                            label={t('pages.customers.dataForwarding.ssl')}
+                          />
+                        )}
+                      />
+                    </Box>
+
+                    <Controller
+                      name="topicPattern"
+                      control={control}
+                      render={({ field }) => (
+                        <TextField
+                          {...field}
+                          label={t('pages.customers.dataForwarding.topicPattern')}
+                          size="small"
+                          fullWidth
+                          required
+                          error={!!errors.topicPattern || !!backendErrors.topicPattern}
+                          helperText={backendErrors.topicPattern || errors.topicPattern?.message || t('pages.customers.dataForwarding.topicPatternHelper')}
+                          placeholder="devices/{deviceId}/data"
+                        />
+                      )}
+                    />
+
+                    <Divider sx={{ my: 2 }} />
+
+                    <Typography variant="subtitle2" sx={{ mb: 1, fontWeight: 500 }}>
+                      {t('pages.customers.dataForwarding.credentials')}
+                    </Typography>
+
+                    <Controller
+                      name="credentialsType"
+                      control={control}
+                      render={({ field }) => (
+                        <FormControl fullWidth size="small">
+                          <InputLabel>{t('pages.customers.dataForwarding.credentialsType')}</InputLabel>
+                          <Select {...field} label={t('pages.customers.dataForwarding.credentialsType')}>
+                            <MenuItem value="Anonymous">{t('pages.customers.dataForwarding.anonymous')}</MenuItem>
+                            <MenuItem value="Basic">{t('pages.customers.dataForwarding.basicAuth')}</MenuItem>
+                            <MenuItem value="PEM">{t('pages.customers.dataForwarding.pemCertificates')}</MenuItem>
+                          </Select>
+                        </FormControl>
+                      )}
+                    />
+
+                    {credentialsType === 'Basic' && (
+                      <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2, mt: 1 }}>
+                        <Controller
+                          name="username"
+                          control={control}
+                          render={({ field }) => (
+                            <TextField
+                              {...field}
+                              label={t('pages.customers.dataForwarding.username')}
+                              size="small"
+                              fullWidth
+                              required
+                              error={!!errors.username || !!backendErrors.username}
+                              helperText={backendErrors.username || errors.username?.message}
+                            />
+                          )}
+                        />
+                        <Controller
+                          name="password"
+                          control={control}
+                          render={({ field }) => (
+                            <TextField
+                              {...field}
+                              label={t('pages.customers.dataForwarding.password')}
+                              type="password"
+                              size="small"
+                              fullWidth
+                              required
+                              error={!!errors.password || !!backendErrors.password}
+                              helperText={backendErrors.password || errors.password?.message}
+                            />
+                          )}
+                        />
+                      </Box>
+                    )}
+
+                    {credentialsType === 'PEM' && (
+                      <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2, mt: 1 }}>
+                        <Box>
+                          <Button
+                            variant="outlined"
+                            component="label"
+                            startIcon={<UploadIcon />}
+                            size="small"
+                            fullWidth
+                            color={backendErrors.caCert ? 'error' : 'primary'}
+                          >
+                            {t('pages.customers.dataForwarding.uploadCaCert')}
+                            <input
+                              type="file"
+                              hidden
+                              accept=".pem,.crt,.cer"
+                              onChange={(e) => handleFileUpload(e, 'caCert')}
+                            />
+                          </Button>
+                          <Controller
+                            name="caCertFileName"
+                            control={control}
+                            render={({ field }) => (
+                              <FormHelperText error={!!backendErrors.caCert}>
+                                {backendErrors.caCert || field.value || t('pages.customers.dataForwarding.noFileSelected')}
+                              </FormHelperText>
+                            )}
+                          />
+                        </Box>
+
+                        <Box>
+                          <Button
+                            variant="outlined"
+                            component="label"
+                            startIcon={<UploadIcon />}
+                            size="small"
+                            fullWidth
+                            color={backendErrors.cert ? 'error' : 'primary'}
+                          >
+                            {t('pages.customers.dataForwarding.uploadClientCert')}
+                            <input
+                              type="file"
+                              hidden
+                              accept=".pem,.crt,.cer"
+                              onChange={(e) => handleFileUpload(e, 'cert')}
+                            />
+                          </Button>
+                          <Controller
+                            name="certFileName"
+                            control={control}
+                            render={({ field }) => (
+                              <FormHelperText error={!!backendErrors.cert}>
+                                {backendErrors.cert || field.value || t('pages.customers.dataForwarding.noFileSelected')}
+                              </FormHelperText>
+                            )}
+                          />
+                        </Box>
+
+                        <Box>
+                          <Button
+                            variant="outlined"
+                            component="label"
+                            startIcon={<UploadIcon />}
+                            size="small"
+                            fullWidth
+                            color={backendErrors.privateKey ? 'error' : 'primary'}
+                          >
+                            {t('pages.customers.dataForwarding.uploadPrivateKey')}
+                            <input
+                              type="file"
+                              hidden
+                              accept=".pem,.key"
+                              onChange={(e) => handleFileUpload(e, 'privateKey')}
+                            />
+                          </Button>
+                          <Controller
+                            name="privateKeyFileName"
+                            control={control}
+                            render={({ field }) => (
+                              <FormHelperText error={!!backendErrors.privateKey}>
+                                {backendErrors.privateKey || field.value || t('pages.customers.dataForwarding.noFileSelected')}
+                              </FormHelperText>
+                            )}
+                          />
+                        </Box>
+
+                        {(errors.caCert || Object.keys(backendErrors).length > 0) && (
+                          <Alert severity="error">
+                            {errors.caCert?.message || t('pages.customers.dataForwarding.certificateValidationError')}
+                          </Alert>
+                        )}
+                      </Box>
+                    )}
+
+                    <Typography variant="caption" color="text.secondary" display="block" sx={{ mt: 1 }}>
+                      {t('pages.customers.dataForwarding.mqttHelperText')}
+                    </Typography>
+                  </Box>
+                </Box>
+              )}
             </Box>
           )}
         </Box>

@@ -14,7 +14,6 @@ import {
   Link,
 } from '@mui/material';
 import {
-  Close as CloseIcon,
   Visibility as VisibilityIcon,
   VisibilityOff as VisibilityOffIcon,
 } from '@mui/icons-material';
@@ -25,11 +24,10 @@ import type { LoginCredentials } from '../../types/auth';
 
 interface LoginModalProps {
   open: boolean;
-  onClose: () => void;
   onForgotPasswordClick: () => void;
 }
 
-export const LoginModal: React.FC<LoginModalProps> = ({ open, onClose, onForgotPasswordClick }) => {
+export const LoginModal: React.FC<LoginModalProps> = ({ open, onForgotPasswordClick }) => {
   const { t } = useTranslation();
   const { login, isLoading, error, clearError } = useAuth();
 
@@ -86,18 +84,10 @@ export const LoginModal: React.FC<LoginModalProps> = ({ open, onClose, onForgotP
       // Reset form and close modal on successful login
       setCredentials({ email: '', password: '' });
       setValidationErrors({});
-      onClose();
     } catch (error) {
       // Error is handled by AuthContext, just log for debugging
       console.error('Login error:', error);
     }
-  };
-
-  const handleClose = () => {
-    setCredentials({ email: '', password: '' });
-    setValidationErrors({});
-    clearError();
-    onClose();
   };
 
   const togglePasswordVisibility = () => {
@@ -113,12 +103,6 @@ export const LoginModal: React.FC<LoginModalProps> = ({ open, onClose, onForgotP
   return (
     <Dialog
       open={open}
-      onClose={(_event, reason) => {
-        if (reason === 'backdropClick') {
-          return; // Prevent closing on backdrop click
-        }
-        handleClose();
-      }}
       maxWidth="sm"
       fullWidth
       disableRestoreFocus
@@ -153,17 +137,6 @@ export const LoginModal: React.FC<LoginModalProps> = ({ open, onClose, onForgotP
 
         <Box sx={{ display: 'flex', alignItems: 'center' }}>
           <LanguageSwitcher />
-          <IconButton
-            onClick={handleClose}
-            sx={{
-              color: 'grey.500',
-              '&:hover': {
-                backgroundColor: 'grey.100',
-              },
-            }}
-          >
-            <CloseIcon />
-          </IconButton>
         </Box>
       </DialogTitle>
 
@@ -191,6 +164,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({ open, onClose, onForgotP
               helperText={validationErrors.email}
               margin="normal"
               autoComplete="email"
+              autoFocus
             />
 
             <TextField
@@ -206,7 +180,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({ open, onClose, onForgotP
               autoComplete="current-password"
               InputProps={{
                 endAdornment: (
-                  <IconButton onClick={togglePasswordVisibility} edge="end" size="small" sx={{ mr: 1 }}>
+                  <IconButton onClick={togglePasswordVisibility} edge="end" size="small" sx={{ mr: 1 }} tabIndex={-1}>
                     {showPassword ? <VisibilityOffIcon /> : <VisibilityIcon />}
                   </IconButton>
                 ),
@@ -219,6 +193,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({ open, onClose, onForgotP
                 type="button"
                 variant="body2"
                 onClick={handleForgotPassword}
+                tabIndex={-1}
                 sx={{
                   textDecoration: 'none',
                   color: 'primary.main',
@@ -235,9 +210,6 @@ export const LoginModal: React.FC<LoginModalProps> = ({ open, onClose, onForgotP
         </DialogContent>
 
         <DialogActions sx={{ p: 3, pt: 0 }}>
-          <Button onClick={handleClose} variant="outlined" sx={{ textTransform: 'none' }} disabled={isLoading}>
-            {t('common.cancel')}
-          </Button>
           <Button
             type="submit"
             variant="contained"
