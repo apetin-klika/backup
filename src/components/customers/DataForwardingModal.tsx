@@ -638,6 +638,11 @@ export const DataForwardingModal: React.FC<DataForwardingModalProps> = ({
                         render={({ field }) => (
                           <TextField
                             {...field}
+                            value={field.value}
+                            onChange={(e) => {
+                              const value = e.target.value;
+                              field.onChange(value === '' ? undefined : Number(value));
+                            }}
                             label={t('pages.customers.dataForwarding.mqttPort')}
                             type="number"
                             inputProps={{ min: 0, max: 65535 }}
