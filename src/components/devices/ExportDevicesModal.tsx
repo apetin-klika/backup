@@ -44,10 +44,8 @@ interface MetricField {
 }
 
 // Available export fields - matching backend metricDefinitions.ts
-// Note: 'timestamp' is always included by backend, so we don't show it in UI
+// Note: 'timestamp', 'IMEI', and 'NI' (Node ID) are always included by backend, so we don't show them in UI
 const EXPORT_FIELDS: MetricField[] = [
-  { label: 'IMEI', key: 'IMEI' },
-  { label: 'Node Number', key: 'NI' },
   { label: 'Depth Reading', key: 'depth1' },
   { label: 'Flash Flood Indicator', key: 'ffi1' },
   { label: 'Drop Rate Indicator', key: 'drInd' },
@@ -146,11 +144,20 @@ export const ExportDevicesModal: React.FC<ExportDevicesModalProps> = ({
 
   const handleExport = useCallback(async () => {
     try {
+      // Always include IMEI and NI (Node ID) in the export
+      const metricKeys = Array.from(selectedFieldKeys);
+      if (!metricKeys.includes('IMEI')) {
+        metricKeys.push('IMEI');
+      }
+      if (!metricKeys.includes('NI')) {
+        metricKeys.push('NI');
+      }
+      
       await createExportJob({
         deviceIds: [...selectedDeviceIds],
         startDate: dateRange.start.toISOString(),
         endDate: dateRange.end.toISOString(),
-        metricKeys: Array.from(selectedFieldKeys),
+        metricKeys,
       }).unwrap();
 
       showSuccess(t('modals.exportDevices.exportScheduled'));

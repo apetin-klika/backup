@@ -115,7 +115,14 @@ export const DataTableToolbar: React.FC<DataTableToolbarProps> = ({
           {/* Mobile layout: Search + Add on first line, Filters on second line */}
           <Box sx={{ flex: '1 1 100%', display: { xs: 'block', sm: 'none' } }}>
             {/* First row: Search + Add */}
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: filters.length > 0 ? 1 : 0 }}>
+            <Box
+              sx={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: 1,
+                mb: filters.length > 0 || actions.length > 0 ? 1 : 0,
+              }}
+            >
               {showSearch && (
                 <TextField
                   size="small"
@@ -132,6 +139,25 @@ export const DataTableToolbar: React.FC<DataTableToolbarProps> = ({
                   sx={{ flex: 1, minWidth: 0 }}
                 />
               )}
+
+              {/* Custom actions for mobile */}
+              {actions.map((action) => (
+                <Tooltip key={action.id} title={action.tooltip || action.label}>
+                  <span>
+                    <Button
+                      onClick={action.onClick}
+                      color={action.color || 'primary'}
+                      variant={action.variant || 'outlined'}
+                      size="small"
+                      startIcon={action.icon}
+                      disabled={action.disabled}
+                      loading={action.loading}
+                    >
+                      {action.label}
+                    </Button>
+                  </span>
+                </Tooltip>
+              ))}
 
               {showAddButton && (
                 <Tooltip title={addButtonLabel}>
@@ -214,7 +240,7 @@ export const DataTableToolbar: React.FC<DataTableToolbarProps> = ({
               </IconButton>
             </Tooltip>
           )}
-          
+
           {/* Delete button */}
           {showDeleteButton && (
             <Tooltip title={deleteSelectedLabel}>

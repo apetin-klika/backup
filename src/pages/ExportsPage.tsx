@@ -42,7 +42,8 @@ export const ExportsPage: React.FC = () => {
 
   // Extract export jobs from API response
   const exportJobs = exportJobsData?.data || [];
-  const totalElements = exportJobsData?.totalElements || 0;
+  // Use actual data length for client-side pagination since backend doesn't return totalElements
+  const totalElements = exportJobs.length;
 
   // Format timestamp for display
   const formatTimestamp = useCallback((timestamp: number) => {
