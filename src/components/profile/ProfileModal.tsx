@@ -14,6 +14,10 @@ import {
   CircularProgress,
   Alert,
   Badge,
+  Menu,
+  MenuItem,
+  ListItemIcon,
+  ListItemText,
 } from '@mui/material';
 import {
   Close as CloseIcon,
@@ -26,6 +30,7 @@ import {
   Refresh as RefreshIcon,
   Edit as EditIcon,
   Delete as DeleteIcon,
+  Upload as UploadIcon,
 } from '@mui/icons-material';
 import { useTranslation } from 'react-i18next';
 import { ChangePasswordModal } from '../auth/ChangePasswordModal';
@@ -49,6 +54,7 @@ interface ProfileModalProps {
 export const ProfileModal: React.FC<ProfileModalProps> = ({ open, onClose }) => {
   const [isChangePasswordModalOpen, setIsChangePasswordModalOpen] = useState(false);
   const [isEditProfileModalOpen, setIsEditProfileModalOpen] = useState(false);
+  const [photoMenuAnchor, setPhotoMenuAnchor] = useState<null | HTMLElement>(null);
   const { t } = useTranslation();
   const { getFormattedProfile, formatDate } = useUserProfile();
   const { isMobile } = useBreakpoints();
@@ -89,6 +95,36 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({ open, onClose }) => 
 
   const handleRefresh = () => {
     refetch();
+  };
+
+  const handlePhotoMenuOpen = (event: React.MouseEvent<HTMLElement>) => {
+    setPhotoMenuAnchor(event.currentTarget);
+  };
+
+  const handlePhotoMenuClose = () => {
+    setPhotoMenuAnchor(null);
+  };
+
+  const handleUploadClick = () => {
+    handlePhotoMenuClose();
+    // Trigger file input click
+    const fileInput = document.getElementById('profile-picture-input') as HTMLInputElement;
+    if (fileInput) {
+      fileInput.click();
+    }
+  };
+
+  const handleRemoveClick = async () => {
+    handlePhotoMenuClose();
+    if (!user?.profilePictureUrl) return;
+
+    try {
+      await deleteProfilePicture().unwrap();
+      notification.showSuccess(t('profile.picture.deleted'));
+    } catch (error) {
+      console.error('Error deleting profile picture:', error);
+      notification.showError(t('profile.picture.deleteError'));
+    }
   };
 
   const handleProfilePictureChange = async (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -133,18 +169,6 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({ open, onClose }) => 
     
     // Reset input value to allow uploading the same file again
     event.target.value = '';
-  };
-
-  const handleDeleteProfilePicture = async () => {
-    if (!user?.profilePictureUrl) return;
-
-    try {
-      await deleteProfilePicture().unwrap();
-      notification.showSuccess(t('profile.picture.deleted'));
-    } catch (error) {
-      console.error('Error deleting profile picture:', error);
-      notification.showError(t('profile.picture.deleteError'));
-    }
   };
 
   // #endregion Handlers
@@ -193,8 +217,8 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({ open, onClose }) => 
             badgeContent={
               <IconButton
                 size="small"
-                component="label"
-                disabled={isUploading}
+                onClick={handlePhotoMenuOpen}
+                disabled={isUploading || isDeleting}
                 sx={{
                 color: 'grey.500',
                 '&:hover': {
@@ -203,18 +227,11 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({ open, onClose }) => 
                 },
               }}
               >
-                {isUploading ? (
+                {isUploading || isDeleting ? (
                   <CircularProgress size={16} sx={{ color: 'white' }} />
                 ) : (
                   <EditIcon fontSize="small" />
                 )}
-                <input
-                  type="file"
-                  hidden
-                  accept="image/jpeg,image/png,image/webp"
-                  onChange={handleProfilePictureChange}
-                  disabled={isUploading}
-                />
               </IconButton>
             }
           >
@@ -233,19 +250,47 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({ open, onClose }) => 
             </Avatar>
           </Badge>
 
-          {user.profilePictureUrl && (
-            <Button
-              size="small"
-              startIcon={isDeleting ? <CircularProgress size={16} /> : <DeleteIcon />}
-              onClick={handleDeleteProfilePicture}
-              disabled={isDeleting}
-              sx={{ mt: 1, textTransform: 'none' }}
-            >
-              {t('profile.picture.remove')}
-            </Button>
-          )}
+          {/* Hidden file input */}
+          <input
+            id="profile-picture-input"
+            type="file"
+            hidden
+            accept="image/jpeg,image/png,image/webp"
+            onChange={handleProfilePictureChange}
+            disabled={isUploading}
+          />
 
-          <Typography variant="h6" sx={{ fontWeight: 500, mb: 0.5, mt: user.profilePictureUrl ? 1 : 2 }}>
+          {/* Photo Menu */}
+          <Menu
+            anchorEl={photoMenuAnchor}
+            open={Boolean(photoMenuAnchor)}
+            onClose={handlePhotoMenuClose}
+            anchorOrigin={{
+              vertical: 'bottom',
+              horizontal: 'center',
+            }}
+            transformOrigin={{
+              vertical: 'top',
+              horizontal: 'center',
+            }}
+          >
+            <MenuItem onClick={handleUploadClick}>
+              <ListItemIcon>
+                <UploadIcon fontSize="small" />
+              </ListItemIcon>
+              <ListItemText>{t('profile.picture.upload')}</ListItemText>
+            </MenuItem>
+            {user.profilePictureUrl && (
+              <MenuItem onClick={handleRemoveClick}>
+                <ListItemIcon>
+                  <DeleteIcon fontSize="small" />
+                </ListItemIcon>
+                <ListItemText>{t('profile.picture.remove')}</ListItemText>
+              </MenuItem>
+            )}
+          </Menu>
+
+          <Typography variant="h6" sx={{ fontWeight: 500, mb: 0.5, mt: 2 }}>
             {fullName}
           </Typography>
           {user.role && (
