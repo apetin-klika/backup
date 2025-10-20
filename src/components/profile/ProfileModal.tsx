@@ -110,10 +110,24 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({ open, onClose }) => 
     }
 
     try {
-      await uploadProfilePicture(file).unwrap();
-      notification.showSuccess(t('profile.picture.uploaded'));
+      // Convert file to base64
+      const reader = new FileReader();
+      reader.onloadend = async () => {
+        const base64String = reader.result as string;
+        try {
+          await uploadProfilePicture(base64String).unwrap();
+          notification.showSuccess(t('profile.picture.uploaded'));
+        } catch (error) {
+          console.error('Error uploading profile picture:', error);
+          notification.showError(t('profile.picture.uploadError'));
+        }
+      };
+      reader.onerror = () => {
+        notification.showError(t('profile.picture.uploadError'));
+      };
+      reader.readAsDataURL(file);
     } catch (error) {
-      console.error('Error uploading profile picture:', error);
+      console.error('Error processing profile picture:', error);
       notification.showError(t('profile.picture.uploadError'));
     }
     

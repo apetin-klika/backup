@@ -191,16 +191,12 @@ export const userApi = baseApi.injectEndpoints({
     }),
 
     // Upload profile picture
-    uploadProfilePicture: builder.mutation<void, File>({
-      query: (file) => {
-        const formData = new FormData();
-        formData.append('picture', file);
-        return {
-          url: '/user/profile/picture',
-          method: 'POST',
-          body: formData,
-        };
-      },
+    uploadProfilePicture: builder.mutation<void, string>({
+      query: (base64Image) => ({
+        url: '/user/profile/picture',
+        method: 'POST',
+        body: { profilePicture: base64Image },
+      }),
       invalidatesTags: ['User', 'Profile'],
     }),
 
