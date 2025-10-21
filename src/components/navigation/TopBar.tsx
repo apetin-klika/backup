@@ -13,7 +13,6 @@ import {
 } from '@mui/material';
 import {
   Menu as MenuIcon,
-  AccountCircle as AccountCircleIcon,
   Home as HomeIcon,
   KeyboardDoubleArrowLeft as KeyboardDoubleArrowLeftIcon,
   KeyboardDoubleArrowRight as KeyboardDoubleArrowRightIcon,
@@ -21,6 +20,7 @@ import {
 import { useTranslation } from 'react-i18next';
 import { useLocation, Link as RouterLink } from 'react-router-dom';
 import { ProfileModal } from '../profile/ProfileModal';
+import { UserAvatar } from '../common/UserAvatar';
 import { useAuth } from '../../hooks/useAuth';
 import { useBreakpoints } from '../../hooks/useBreakpoints';
 import type { BreadcrumbItem } from '../../types/navigation';
@@ -279,9 +279,12 @@ const TopBarComponent: React.FC<TopBarProps> = ({ onMenuClick, drawerOpen, drawe
             color="inherit"
             onClick={handleMenuOpen}
             aria-label="account menu"
-            sx={{ '&:hover': { backgroundColor: 'rgba(0,0,0,0.04)' } }}
+            sx={{ 
+              '&:hover': { backgroundColor: 'rgba(0,0,0,0.04)' },
+              p: 0.5,
+            }}
           >
-            <AccountCircleIcon />
+            <UserAvatar size={48} />
           </IconButton>
 
           <Menu
