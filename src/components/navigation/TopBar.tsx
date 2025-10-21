@@ -284,7 +284,7 @@ const TopBarComponent: React.FC<TopBarProps> = ({ onMenuClick, drawerOpen, drawe
               p: 0.5,
             }}
           >
-            <UserAvatar size={48} />
+            <UserAvatar />
           </IconButton>
 
           <Menu
