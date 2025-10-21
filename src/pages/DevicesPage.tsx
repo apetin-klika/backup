@@ -735,12 +735,6 @@ export const DevicesPage: React.FC = () => {
                       {t('common.assignCustomer')}
                     </MenuItem>
                   ),
-                  // Manage Credentials
-                  <MenuItem key="credentials" disabled sx={{ color: 'text.disabled' }}>
-                    <CredentialsIcon fontSize="small" sx={{ mr: 1 }} />
-                    {t('common.manageCredentials')}
-                  </MenuItem>,
-
                   // Delete
                   <MenuItem key="delete" onClick={handleDeleteDevice} sx={{ color: 'error.main' }}>
                     <DeleteIcon fontSize="small" sx={{ mr: 1 }} />
