@@ -4,6 +4,7 @@ import type { Dashboard } from '../../types';
 import type { SaveDashboardRequest } from '../../types/dashboard';
 import { deviceProfilesApi, type DeviceProfileInfo } from './deviceProfilesInfoApi';
 import { baseApi } from './baseApi';
+import { useGetCustomerDashboardsQuery } from './customersApi';
 
 interface DashboardsListResponse {
   data: Dashboard[];
@@ -91,21 +92,31 @@ export const {
   useUpdateDashboardMutation,
 } = dashboardsApi;
 
-export const useDashboardsWithProfiles = (params: GetDashboardsParams) => {
-  const dashboards = useGetDashboardsQuery(params);
+export const useDashboardsWithProfiles = (params: GetDashboardsParams, customerId?: string) => {
+  const dashboards = useGetDashboardsQuery(params, { skip: Boolean(customerId) });
+  const customerDashboards = useGetCustomerDashboardsQuery(
+    {
+      ...params,
+      customerId: customerId || '',
+    },
+    { skip: !customerId },
+  );
+  const { data: customerDashboardData } = customerDashboards;
   const { data: dashboardData } = dashboards;
+  const dashboardDataToUse = customerId ? customerDashboardData : dashboardData;
+
   const apiState = useAppSelector((state) => state.api);
 
   const uniqueDeviceProfileIds = useMemo(() => {
-    if (!dashboardData?.data) return [];
+    if (!dashboardDataToUse?.data) return [];
     return Array.from(
       new Set(
-        dashboardData.data
+        dashboardDataToUse.data
           .map((dashboard) => dashboard.config?.filters.deviceProfileId)
           .filter((id): id is string => id !== null),
       ),
     );
-  }, [dashboardData]);
+  }, [dashboardDataToUse]);
 
   const deviceProfileMap = useMemo(() => {
     const map = new Map<string, DeviceProfileInfo>();
@@ -146,18 +157,18 @@ export const useDashboardsWithProfiles = (params: GetDashboardsParams) => {
   }, [uniqueDeviceProfileIds, apiState]);
 
   const dashboardsWithProfiles = useMemo(() => {
-    if (!dashboardData) return undefined;
+    if (!dashboardDataToUse) return undefined;
 
     return {
-      ...dashboardData,
-      data: dashboardData.data.map((dashboard) => ({
+      ...dashboardDataToUse,
+      data: dashboardDataToUse.data.map((dashboard) => ({
         ...dashboard,
         deviceProfile: dashboard.config?.filters.deviceProfileId
           ? deviceProfileMap.get(dashboard.config.filters.deviceProfileId)
           : undefined,
       })) as DashboardWithDeviceProfile[],
     };
-  }, [dashboardData, deviceProfileMap]);
+  }, [dashboardDataToUse, deviceProfileMap]);
 
   return {
     ...dashboards,

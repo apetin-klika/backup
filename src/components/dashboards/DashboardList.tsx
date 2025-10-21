@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Box, Paper, Table, TableContainer, Menu, MenuItem, ListItemIcon, ListItemText } from '@mui/material';
 import { Edit as EditIcon, Delete as DeleteIcon, Visibility as VisibilityIcon } from '@mui/icons-material';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { ConfirmationDialog } from '../common/ConfirmationDialog';
 import { DataTableToolbar, DataTableHead, DataTableBody, type ColumnDefinition } from '../common/DataTable';
@@ -21,6 +21,8 @@ import { DataTablePagination } from '../common/DataTable/DataTablePagination';
 
 const DashboardList: React.FC = () => {
   const { t } = useTranslation();
+  const location = useLocation();
+  const searchParams = new URLSearchParams(location.search);
   const navigate = useNavigate();
   const { showSuccess } = useNotification();
   const { handleError } = useApiErrorNotification('dashboard');
@@ -65,11 +67,14 @@ const DashboardList: React.FC = () => {
     isLoading: dashboardsLoading,
     isError: dashboardsError,
     refetch: refetchDashboards,
-  } = useDashboardsWithProfiles({
-    page: page + 1,
-    limit: rowsPerPage,
-    textSearch: debouncedSearchTerm || undefined,
-  });
+  } = useDashboardsWithProfiles(
+    {
+      page: page + 1,
+      limit: rowsPerPage,
+      textSearch: debouncedSearchTerm || undefined,
+    },
+    searchParams.get('customerId') || undefined,
+  );
 
   const [deleteDashboardMutation] = useDeleteDashboardMutation();
 

@@ -1,5 +1,7 @@
 import { baseApi } from './baseApi';
 import type { Customer } from '../../types/customer';
+import type { Dashboard } from '../../types';
+import { deviceProfilesApi } from './deviceProfilesInfoApi';
 
 export interface CustomerShortInfo {
   id: string;
@@ -89,6 +91,19 @@ interface CustomerConfigResponse {
 export interface SetCustomerConfigRequest {
   customerId: string;
   dataForwarding: DataForwarding;
+}
+
+interface GetCustomerDashboardsParams {
+  page?: number;
+  limit?: number;
+  textSearch?: string;
+}
+
+interface CustomerDashboardsListResponse {
+  data: Dashboard[];
+  totalPages: number;
+  totalElements: number;
+  hasNext: boolean;
 }
 
 export const customersApi = baseApi.injectEndpoints({
@@ -198,6 +213,36 @@ export const customersApi = baseApi.injectEndpoints({
       },
     }),
 
+    getCustomerDashboards: builder.query<
+      CustomerDashboardsListResponse,
+      { customerId: string } & GetCustomerDashboardsParams
+    >({
+      query: ({ customerId, ...params }) => ({
+        url: `/customer/${customerId}/dashboards`,
+        method: 'GET',
+        params,
+      }),
+      async onQueryStarted(_params, { dispatch, queryFulfilled }) {
+        const { data } = await queryFulfilled;
+
+        const uniqueDeviceProfileIds = new Set(
+          data.data
+            .map((dashboard) => dashboard.config?.filters.deviceProfileId)
+            .filter((id): id is string => id != null),
+        );
+
+        uniqueDeviceProfileIds.forEach((deviceProfileId) => {
+          dispatch(
+            deviceProfilesApi.endpoints.getDeviceProfileInfo.initiate(deviceProfileId, {
+              forceRefetch: false,
+              subscribe: false,
+            }),
+          );
+        });
+      },
+      providesTags: (_result, _error, customerId) => [{ type: 'Customer', id: `${customerId}-dashboard` }],
+    }),
+
     // Set customer configuration (data forwarding settings)
     setCustomerConfig: builder.mutation<CustomerConfig, SetCustomerConfigRequest>({
       query: ({ customerId, ...body }) => ({
@@ -224,4 +269,5 @@ export const {
   useGetCustomerConfigQuery,
   useLazyGetCustomerConfigQuery,
   useSetCustomerConfigMutation,
+  useGetCustomerDashboardsQuery,
 } = customersApi;

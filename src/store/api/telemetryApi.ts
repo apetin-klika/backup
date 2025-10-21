@@ -100,7 +100,7 @@ export const telemetryApi = baseApi.injectEndpoints({
       },
     }),
     getTimeseriesForDevice: builder.query<Record<string, TimeseriesTelemetry[]>, LatestTelemetryForDeviceParams>({
-      query: ({ deviceId, keys, startTs, endTs }) => {
+      query: ({ deviceId, keys, startTs, endTs, limit }) => {
         const searchParams = new URLSearchParams();
 
         if (keys && keys.length > 0) {
@@ -113,6 +113,10 @@ export const telemetryApi = baseApi.injectEndpoints({
 
         if (endTs) {
           searchParams.append('endTs', endTs.toString());
+        }
+
+        if (limit) {
+          searchParams.append('limit', limit.toString());
         }
         return {
           url: `/plugins/telemetry/DEVICE/${deviceId}/values/timeseries?${searchParams.toString()}`,
