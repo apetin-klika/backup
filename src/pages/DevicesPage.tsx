@@ -562,7 +562,7 @@ export const DevicesPage: React.FC = () => {
   const filterCustomerOptions = React.useMemo(() => {
     const baseOptions = [
       {
-        id: 'unassigned',
+        id: 'null',
         title: t('common.unassigned'),
       },
     ];
