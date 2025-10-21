@@ -4,13 +4,15 @@ import {
   Visibility as ViewIcon,
   PersonAdd as AssignIcon,
   PersonRemove as UnassignIcon,
-  VpnKey as CredentialsIcon,
   Delete as DeleteIcon,
   Terminal as TerminalIcon,
   Notifications as NotificationsIcon,
   Analytics as AnalyticsIcon,
   Settings as SettingsIcon,
   Edit as EditIcon,
+  Sensors as SensorsIcon,
+  Link as LinkIcon,
+  Contacts as ContactsIcon,
 } from '@mui/icons-material';
 import { useTranslation } from 'react-i18next';
 import { useSearchParams, useNavigate } from 'react-router-dom';
@@ -19,6 +21,9 @@ import { AddDeviceModal } from '../components/devices/AddDeviceModal';
 import { AssignCustomerModal } from '../components/devices/AssignCustomerModal';
 import { EditDeviceLabelModal } from '../components/devices/EditDeviceLabelModal';
 import { ExportDevicesModal } from '../components/devices/ExportDevicesModal';
+import { BulkCustomerAssignmentModal } from '../components/devices/BulkCustomerAssignmentModal';
+import { BulkAssignCustomerModal } from '../components/devices/BulkAssignCustomerModal';
+import { BulkUnassignCustomerModal } from '../components/devices/BulkUnassignCustomerModal';
 import { ErrorBoundary } from '../components/common/ErrorBoundary';
 import { ConfirmationDialog } from '../components/common/ConfirmationDialog';
 import {
@@ -91,6 +96,9 @@ export const DevicesPage: React.FC = () => {
   const [editLabelModalOpen, setEditLabelModalOpen] = useState(false);
   const [deviceToEditLabel, setDeviceToEditLabel] = useState<Device | null>(null);
   const [exportModalOpen, setExportModalOpen] = useState(false);
+  const [bulkCustomerAssignmentModalOpen, setBulkCustomerAssignmentModalOpen] = useState(false);
+  const [bulkAssignCustomerModalOpen, setBulkAssignCustomerModalOpen] = useState(false);
+  const [bulkUnassignCustomerModalOpen, setBulkUnassignCustomerModalOpen] = useState(false);
 
   // Debounce search term to avoid too many API calls
   useEffect(() => {
@@ -504,6 +512,39 @@ export const DevicesPage: React.FC = () => {
     }
   }, [sortBy, sortOrder]);
 
+  const handleBulkCustomerAssignment = useCallback(() => {
+    setBulkCustomerAssignmentModalOpen(true);
+  }, []);
+
+  const handleBulkCustomerAssignmentClose = useCallback(() => {
+    setBulkCustomerAssignmentModalOpen(false);
+    setSelected([]);
+  }, []);
+
+  const handleOpenBulkAssignCustomer = useCallback(() => {
+    setBulkAssignCustomerModalOpen(true);
+  }, []);
+
+  const handleBulkAssignCustomerClose = useCallback(() => {
+    setBulkAssignCustomerModalOpen(false);
+  }, []);
+
+  const handleOpenBulkUnassignCustomer = useCallback(() => {
+    setBulkUnassignCustomerModalOpen(true);
+  }, []);
+
+  const handleBulkUnassignCustomerClose = useCallback(() => {
+    setBulkUnassignCustomerModalOpen(false);
+  }, []);
+
+  const handleBulkAssignSuccess = useCallback(() => {
+    refetchDevices();
+  }, [refetchDevices]);
+
+  const handleBulkUnassignSuccess = useCallback(() => {
+    refetchDevices();
+  }, [refetchDevices]);
+
   // #endregion Event handlers
 
   const formatTimestamp = useCallback((timestamp: { seconds: number; nanoseconds: number }) => {
@@ -608,6 +649,35 @@ export const DevicesPage: React.FC = () => {
     return deviceColumns;
   }, [canViewDeviceProfiles, canViewCustomers]);
 
+  // Get selected devices for bulk operations
+  const selectedDevices = useMemo(() => {
+    return devices.filter((device) => selected.includes(device.id));
+  }, [devices, selected]);
+
+  // Toolbar actions for TENANT_ADMIN with selected devices
+  const toolbarActions = useMemo(() => {
+    if (!isTenantAdmin() || selected.length === 0) {
+      return [];
+    }
+
+    return [
+      {
+        id: 'bulk-customer-assignment',
+        label: '', // Empty label to show only icons
+        icon: (
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 0 }}>
+            <SensorsIcon fontSize="medium" />
+            <LinkIcon fontSize="small" />
+            <ContactsIcon fontSize="medium" />
+          </Box>
+        ),
+        onClick: handleBulkCustomerAssignment,
+        tooltip: t('pages.devices.customerAssignmentTooltip'),
+        variant: 'text' as const,
+      },
+    ];
+  }, [isTenantAdmin, selected.length, t, handleBulkCustomerAssignment]);
+
   return (
     <ErrorBoundary>
       <Box>
@@ -632,6 +702,7 @@ export const DevicesPage: React.FC = () => {
             onExportSelected={handleExportSelected}
             onAdd={handleAddDevice}
             filters={shouldShowCustomerFilter ? [customerFilterDef] : []}
+            actions={toolbarActions}
             showAddButton={isTenantAdmin()}
             showDeleteButton={isTenantAdmin()}
           />
@@ -816,6 +887,30 @@ export const DevicesPage: React.FC = () => {
           open={exportModalOpen}
           onClose={handleExportModalClose}
           selectedDeviceIds={selected}
+        />
+
+        {/* Bulk Customer Assignment Modals */}
+        <BulkCustomerAssignmentModal
+          open={bulkCustomerAssignmentModalOpen}
+          onClose={handleBulkCustomerAssignmentClose}
+          selectedDevices={selectedDevices}
+          onAssignCustomer={handleOpenBulkAssignCustomer}
+          onUnassignCustomer={handleOpenBulkUnassignCustomer}
+        />
+
+        <BulkAssignCustomerModal
+          open={bulkAssignCustomerModalOpen}
+          onClose={handleBulkAssignCustomerClose}
+          onSuccess={handleBulkAssignSuccess}
+          devices={selectedDevices.filter((device) => !device.customerId)}
+          availableCustomers={availableCustomers}
+        />
+
+        <BulkUnassignCustomerModal
+          open={bulkUnassignCustomerModalOpen}
+          onClose={handleBulkUnassignCustomerClose}
+          onSuccess={handleBulkUnassignSuccess}
+          devices={selectedDevices.filter((device) => device.customerId)}
         />
       </Box>
     </ErrorBoundary>

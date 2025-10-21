@@ -417,7 +417,9 @@
         "water_quality": "Calidad del Agua",
         "tidal": "Mareal",
         "flow": "Flujo"
-      }
+      },
+      "customerAssignment": "Asignación de Cliente",
+      "customerAssignmentTooltip": "Gestionar asignaciones de clientes para dispositivos seleccionados"
     },
     "deviceProfiles": {
       "title": "Perfiles de Dispositivo",
@@ -1210,6 +1212,42 @@
       "success": "El dispositivo \"{{deviceName}}\" ha sido desasignado exitosamente del cliente",
       "error": "Error al desasignar dispositivo del cliente. Por favor inténtalo de nuevo.",
       "accessDenied": "No tienes permisos para desasignar dispositivos de clientes."
+    },
+    "bulkCustomerAssignment": {
+      "title": "Asignación de Cliente",
+      "description": "Has seleccionado {{count}} dispositivo(s). Revisa el estado de asignación a continuación.",
+      "noDevicesSelected": "No hay dispositivos seleccionados. Por favor selecciona uno o más dispositivos para gestionar las asignaciones de clientes.",
+      "assignedDevices": "{{count}} dispositivo(s) con asignación de cliente",
+      "unassignedDevices": "{{count}} dispositivo(s) sin asignación de cliente",
+      "assignedDescription": "Estos dispositivos están actualmente asignados a un cliente.",
+      "unassignedDescription": "Estos dispositivos no están asignados actualmente a ningún cliente.",
+      "assignCustomer": "Asignar Cliente",
+      "unassignCustomer": "Desasignar Cliente",
+      "customerAssignmentTooltip": "Gestionar asignaciones de clientes para dispositivos seleccionados"
+    },
+    "bulkAssignCustomer": {
+      "title": "Asignar Cliente a Dispositivos",
+      "description": "Asignar {{count}} dispositivo(s) a un cliente.",
+      "selectCustomer": "Seleccionar Cliente",
+      "assign": "Asignar a Cliente",
+      "noCustomersAvailable": "No hay clientes disponibles",
+      "noCustomersWarning": "No hay clientes disponibles para asignación. Por favor crea clientes primero o contacta a tu administrador.",
+      "showDeviceList": "Mostrar lista de dispositivos",
+      "hideDeviceList": "Ocultar lista de dispositivos",
+      "success": "{{count}} dispositivo(s) asignado(s) exitosamente a {{customerName}}",
+      "partialError": "Error al asignar {{count}} dispositivo(s). Algunos dispositivos pueden haberse asignado exitosamente.",
+      "error": "Error al asignar dispositivos al cliente. Por favor inténtalo de nuevo."
+    },
+    "bulkUnassignCustomer": {
+      "title": "Desasignar Cliente de Dispositivos",
+      "description": "¿Estás seguro de que quieres desasignar {{count}} dispositivo(s) de sus clientes?",
+      "warning": "Esto eliminará la asignación de cliente de {{count}} dispositivo(s).",
+      "confirm": "Desasignar de Cliente",
+      "showDeviceList": "Mostrar lista de dispositivos",
+      "hideDeviceList": "Ocultar lista de dispositivos",
+      "success": "{{count}} dispositivo(s) desasignado(s) exitosamente de sus clientes",
+      "partialError": "Error al desasignar {{count}} dispositivo(s). Algunos dispositivos pueden haberse desasignado exitosamente.",
+      "error": "Error al desasignar dispositivos de clientes. Por favor inténtalo de nuevo."
     },
     "exportDevices": {
       "title": "Exportar Datos de Dispositivos",

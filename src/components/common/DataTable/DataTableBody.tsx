@@ -66,6 +66,9 @@ export function DataTableBody<T = any>({
   totalColumns,
   rowHover = true,
 }: DataTableBodyProps<T>) {
+  // Disable actions menu when multiple items are selected (bulk operations should be used instead)
+  const areActionsDisabled = selected.length >= 1;
+
   // Calculate total columns for loader span
   const colSpan = totalColumns || columns.length + (showCheckbox ? 1 : 0) + (showActions ? 1 : 0);
 
@@ -146,6 +149,7 @@ export function DataTableBody<T = any>({
                 >
                   <IconButton
                     size="small"
+                    disabled={areActionsDisabled}
                     onClick={(event) => {
                       event.stopPropagation();
                       onRowMenuClick(event, itemId);
