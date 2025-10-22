@@ -1,6 +1,6 @@
 import React from 'react';
 import { Box, Typography, Chip, IconButton, Checkbox, Tooltip } from '@mui/material';
-import { Visibility as VisibilityIcon, Download as DownloadIcon } from '@mui/icons-material';
+import { Download as DownloadIcon } from '@mui/icons-material';
 import type { ColumnDefinition } from './types';
 import type { Device } from '../../../types/device';
 import type { Customer } from '../../../types/customer';
