@@ -152,6 +152,11 @@ export const DataTableToolbar: React.FC<DataTableToolbarProps> = ({
                       startIcon={action.icon}
                       disabled={action.disabled}
                       loading={action.loading}
+                      sx={{
+                        '& .MuiButton-startIcon': {
+                          marginRight: action.label ? undefined : 0,
+                        },
+                      }}
                     >
                       {action.label}
                     </Button>
@@ -200,6 +205,11 @@ export const DataTableToolbar: React.FC<DataTableToolbarProps> = ({
                   startIcon={action.icon}
                   disabled={action.disabled}
                   loading={action.loading}
+                  sx={{
+                    '& .MuiButton-startIcon': {
+                      marginRight: action.label ? undefined : 0,
+                    },
+                  }}
                 >
                   {action.label}
                 </Button>
@@ -232,6 +242,30 @@ export const DataTableToolbar: React.FC<DataTableToolbarProps> = ({
       {/* Delete button for selected items */}
       {numSelected > 0 && (
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+          {/* Custom actions for selected items */}
+          {actions.map((action) => (
+            <Tooltip key={action.id} title={action.tooltip || action.label}>
+              <span>
+                <Button
+                  onClick={action.onClick}
+                  color={action.color || 'primary'}
+                  variant={action.variant || 'outlined'}
+                  size="small"
+                  startIcon={action.icon}
+                  disabled={action.disabled}
+                  loading={action.loading}
+                  sx={{
+                    '& .MuiButton-startIcon': {
+                      marginRight: action.label ? undefined : 0,
+                    },
+                  }}
+                >
+                  {action.label}
+                </Button>
+              </span>
+            </Tooltip>
+          ))}
+
           {/* Export button */}
           {onExportSelected && (
             <Tooltip title={exportSelectedLabel || 'Export'}>

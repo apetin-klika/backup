@@ -32,6 +32,9 @@ export function DataTableHead<T = any>({
 
   const numSelectedSafe = numSelected ?? 0;
 
+  // Disable actions menu when multiple items are selected (bulk operations should be used instead)
+  const areActionsDisabled = numSelectedSafe >= 1;
+
   // Default labels
   const defaultActionsLabel = actionsLabel || t('common.actions');
   const defaultSelectAllAriaLabel = selectAllAriaLabel || t('common.selectAll');
@@ -126,6 +129,7 @@ export function DataTableHead<T = any>({
             sx={{ 
               width: '1%',
               whiteSpace: 'nowrap',
+              color: areActionsDisabled ? 'text.disabled' : 'inherit',
             }}
           >
             {defaultActionsLabel}

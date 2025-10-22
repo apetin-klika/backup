@@ -417,7 +417,9 @@
         "water_quality": "Water Quality",
         "tidal": "Tidal",
         "flow": "Flow"
-      }
+      },
+      "customerAssignment": "Customer Assignment",
+      "customerAssignmentTooltip": "Manage customer assignments for selected devices"
     },
     "deviceProfiles": {
       "title": "Device Profiles",
@@ -1208,6 +1210,42 @@
       "success": "Device \"{{deviceName}}\" has been successfully unassigned from customer",
       "error": "Failed to unassign device from customer. Please try again.",
       "accessDenied": "You don't have permission to unassign devices from customers."
+    },
+    "bulkCustomerAssignment": {
+      "title": "Customer Assignment",
+      "description": "You have selected {{count}} device(s). Review the assignment status below.",
+      "noDevicesSelected": "No devices selected. Please select one or more devices to manage customer assignments.",
+      "assignedDevices": "{{count}} device(s) with customer assignment",
+      "unassignedDevices": "{{count}} device(s) without customer assignment",
+      "assignedDescription": "These devices are currently assigned to a customer.",
+      "unassignedDescription": "These devices are not currently assigned to any customer.",
+      "assignCustomer": "Assign Customer",
+      "unassignCustomer": "Unassign Customer",
+      "customerAssignmentTooltip": "Manage customer assignments for selected devices"
+    },
+    "bulkAssignCustomer": {
+      "title": "Assign Customer to Devices",
+      "description": "Assign {{count}} device(s) to a customer.",
+      "selectCustomer": "Select Customer",
+      "assign": "Assign to Customer",
+      "noCustomersAvailable": "No customers available",
+      "noCustomersWarning": "No customers are available for assignment. Please create customers first or contact your administrator.",
+      "showDeviceList": "Show device list",
+      "hideDeviceList": "Hide device list",
+      "success": "Successfully assigned {{count}} device(s) to {{customerName}}",
+      "partialError": "Failed to assign {{count}} device(s). Some devices may have been assigned successfully.",
+      "error": "Failed to assign devices to customer. Please try again."
+    },
+    "bulkUnassignCustomer": {
+      "title": "Unassign Customer from Devices",
+      "description": "Are you sure you want to unassign {{count}} device(s) from their customers?",
+      "warning": "This will remove the customer assignment from {{count}} device(s).",
+      "confirm": "Unassign from Customer",
+      "showDeviceList": "Show device list",
+      "hideDeviceList": "Hide device list",
+      "success": "Successfully unassigned {{count}} device(s) from their customers",
+      "partialError": "Failed to unassign {{count}} device(s). Some devices may have been unassigned successfully.",
+      "error": "Failed to unassign devices from customers. Please try again."
     },
     "exportDevices": {
       "title": "Export Devices Data",
