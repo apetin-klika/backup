@@ -575,7 +575,7 @@ export const DevicesPage: React.FC = () => {
   // Create dropdown data for customers
   // Use tenant customers API for TENANT_ADMIN, fallback to combined sources for others
   const availableCustomers = React.useMemo(() => {
-    const customersMap = new Map<string, { id: string; title: string }>();
+    const customersMap = new Map<string, { id: string; title: string; label: string }>();
 
     // If user can manage customers and we have tenant customers data, use that
     if (canManageCustomers && tenantCustomers) {
@@ -583,6 +583,7 @@ export const DevicesPage: React.FC = () => {
         customersMap.set(customer.id, {
           id: customer.id,
           title: customer.title,
+          label: customer.title,
         });
       });
     }
@@ -592,6 +593,7 @@ export const DevicesPage: React.FC = () => {
         customersMap.set(device.customer.id, {
           id: device.customer.id,
           title: device.customer.title,
+          label: device.customer.title,
         });
       }
     });
@@ -605,6 +607,7 @@ export const DevicesPage: React.FC = () => {
       {
         id: 'null',
         title: t('common.unassigned'),
+        label: t('common.unassigned'),
       },
     ];
 

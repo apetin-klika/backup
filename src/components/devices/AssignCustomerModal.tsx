@@ -5,10 +5,6 @@ import {
   DialogContent,
   DialogActions,
   Button,
-  FormControl,
-  InputLabel,
-  Select,
-  MenuItem,
   Box,
   Typography,
   IconButton,
@@ -18,19 +14,17 @@ import { Close as CloseIcon } from '@mui/icons-material';
 import { useTranslation } from 'react-i18next';
 import { useAssignDeviceToCustomerMutation } from '../../store/api';
 import { useNotification } from '../../hooks/useNotification';
+import { SearchableSelect } from '../common';
 import type { Device } from '../../types/device';
+import type { SearchableOption } from '../common';
 
-interface CustomerOption {
-  id: string;
-  title: string;
-}
 
 interface AssignCustomerModalProps {
   open: boolean;
   onClose: () => void;
   onSuccess?: () => void;
   device: Device | null;
-  availableCustomers: CustomerOption[];
+  availableCustomers: SearchableOption[];
 }
 
 export const AssignCustomerModal: React.FC<AssignCustomerModalProps> = ({
@@ -44,26 +38,25 @@ export const AssignCustomerModal: React.FC<AssignCustomerModalProps> = ({
   const { showSuccess, showError } = useNotification();
   const [assignDeviceToCustomer, { isLoading }] = useAssignDeviceToCustomerMutation();
 
-  const [selectedCustomerId, setSelectedCustomerId] = useState<string>('');
+  const [selectedCustomer, setSelectedCustomer] = useState<SearchableOption | null>(null);
 
   // Reset form when modal opens/closes
   React.useEffect(() => {
     if (!open) {
-      setSelectedCustomerId('');
+      setSelectedCustomer(null);
     }
   }, [open]);
 
   const handleSubmit = async () => {
-    if (!device || !selectedCustomerId) return;
+    if (!device || !selectedCustomer) return;
 
     try {
       await assignDeviceToCustomer({
-        customerId: selectedCustomerId,
+        customerId: selectedCustomer.id,
         deviceId: device.id,
       }).unwrap();
 
-      const assignedCustomer = availableCustomers.find((c) => c.id === selectedCustomerId);
-      const customerName = assignedCustomer?.title || 'Unknown Customer';
+      const customerName = selectedCustomer.label || t('common.unknownCustomer');
 
       showSuccess(
         t('modals.assignCustomer.success', {
@@ -99,10 +92,7 @@ export const AssignCustomerModal: React.FC<AssignCustomerModalProps> = ({
 
   if (!device) return null;
 
-  const getCustomerDisplayName = (customer: CustomerOption): string => {
-    return customer.title || `Customer ${customer.id}`;
-  };
-
+  
   return (
     <Dialog
       open={open}
@@ -147,26 +137,20 @@ export const AssignCustomerModal: React.FC<AssignCustomerModalProps> = ({
           {t('modals.assignCustomer.description', { deviceName: device.name })}
         </Typography>
 
-        <FormControl fullWidth variant="outlined" sx={{ mb: 3 }}>
-          <InputLabel id="customer-select-label">{t('modals.assignCustomer.selectCustomer')}</InputLabel>
-          <Select
-            labelId="customer-select-label"
-            value={selectedCustomerId}
-            onChange={(e) => setSelectedCustomerId(e.target.value)}
-            label={t('modals.assignCustomer.selectCustomer')}
-            disabled={isLoading}
-          >
-            {availableCustomers.length === 0 ? (
-              <MenuItem disabled>{t('modals.assignCustomer.noCustomersAvailable')}</MenuItem>
-            ) : (
-              availableCustomers.map((customer) => (
-                <MenuItem key={customer.id} value={customer.id}>
-                  {getCustomerDisplayName(customer)}
-                </MenuItem>
-              ))
-            )}
-          </Select>
-        </FormControl>
+        <SearchableSelect
+          options={availableCustomers}
+          value={selectedCustomer}
+          onChange={setSelectedCustomer}
+          label={t('modals.assignCustomer.selectCustomer')}
+          placeholder={t('modals.assignCustomer.searchPlaceholder')}
+          noOptionsText={t('modals.assignCustomer.noCustomersAvailable')}
+          disabled={isLoading || availableCustomers.length === 0}
+          autoFocus
+          getOptionLabel={(option) => ((customer: SearchableOption): string => {
+            return customer.label || t('common.unknownCustomer');
+          })(option)}
+          sx={{ mb: 3 }}
+        />
 
         {availableCustomers.length === 0 && (
           <Box
@@ -190,7 +174,7 @@ export const AssignCustomerModal: React.FC<AssignCustomerModalProps> = ({
         </Button>
         <Button
           onClick={handleSubmit}
-          disabled={isLoading || !selectedCustomerId || availableCustomers.length === 0}
+          disabled={isLoading || !selectedCustomer || availableCustomers.length === 0}
           variant="contained"
           color="primary"
           startIcon={isLoading ? <CircularProgress size={16} /> : null}

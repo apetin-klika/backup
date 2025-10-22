@@ -5,6 +5,8 @@ export { PageLoadingBar, LoadingSpinner } from './Loading';
 export { JsonCell } from './JsonCell';
 export { CollapsibleUserList } from './CollapsibleUserList';
 export { UserAvatar } from './UserAvatar';
+export { SearchableSelect } from './SearchableSelect';
+export type { SearchableOption } from './SearchableSelect';
 
 // Modal Components
 export { BaseModal } from './BaseModal';
