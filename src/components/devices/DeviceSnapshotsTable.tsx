@@ -42,18 +42,15 @@ export const DeviceSnapshotsTable: React.FC<DeviceSnapshotsTableProps> = ({ data
     setPage(0);
   };
 
-  const handleViewAction = useCallback(
-    (deviceId: string) => {
-      if (deviceId) {
-        navigate(`/dashboards/${dashboardId}/devices/${deviceId}`);
+  const renderDeviceSnapshotCell = useMemo(() => createTelemetryCellRenderer(t), [t]);
+
+  const handleRowClick = useCallback(
+    (_event: React.MouseEvent<unknown>, snapshot: DeviceSnapshot) => {
+      if (snapshot.id) {
+        navigate(`/dashboards/${dashboardId}/devices/${snapshot.id}`);
       }
     },
-    [navigate, dashboardId],
-  );
-
-  const renderDeviceSnapshotCell = useMemo(
-    () => createTelemetryCellRenderer(handleViewAction, t),
-    [handleViewAction, t],
+    [dashboardId, navigate],
   );
 
   return (
@@ -65,8 +62,8 @@ export const DeviceSnapshotsTable: React.FC<DeviceSnapshotsTableProps> = ({ data
         showAddButton={false}
         searchBarSx={{ width: '100%' }}
       />
-      <TableContainer>
-        <Table style={{ width: '100%' }} size="small">
+      <TableContainer sx={{ maxHeight: 500 }}>
+        <Table style={{ width: '100%' }}>
           <DataTableHead<DeviceSnapshot>
             columns={deviceTelemetryColumns}
             rowCount={paginatedDevices.length}
@@ -84,6 +81,7 @@ export const DeviceSnapshotsTable: React.FC<DeviceSnapshotsTableProps> = ({ data
             isLoading={false}
             isError={false}
             noDataText={t('pages.devices.noDevicesFound')}
+            onRowClick={handleRowClick}
           />
         </Table>
       </TableContainer>

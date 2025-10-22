@@ -63,7 +63,7 @@ const DashboardDetailsPage: React.FC = () => {
   }, [dashboard?.title, id]);
 
   return (
-    <Box sx={{ height: '100%', p: 2 }}>
+    <Box sx={{ height: 'calc(100vh - 120px)', p: 2, display: 'flex', flexDirection: 'column' }}>
       {dashboardLoading ? (
         <Typography>{t('common.loading')}...</Typography>
       ) : dashboard ? (
@@ -75,7 +75,7 @@ const DashboardDetailsPage: React.FC = () => {
             {dashboard.description}
           </Typography>
 
-          <Box sx={{ height: '100%', mt: 2 }}>
+          <Box sx={{ height: '100%', mt: 2, display: 'flex', flexDirection: 'column' }}>
             {telemetryDataLoading ? (
               <CircularProgress />
             ) : deviceSnapshots && deviceSnapshots.length > 0 ? (
@@ -89,7 +89,7 @@ const DashboardDetailsPage: React.FC = () => {
                 <TabPanel value={value} index={0} sx={{ height: '100%' }}>
                   <Grid container spacing={2} sx={{ height: { xs: 'auto', sm: '100%' } }}>
                     <Grid size={{ xs: 12, lg: 8 }}>
-                      <Box sx={{ height: { xs: '280px', sm: '100%' }, width: '100%' }}>
+                      <Box sx={{ height: { xs: '280px', sm: '400px', lg: '100%' }, width: '100%' }}>
                         <DeviceMap data={deviceSnapshots} />
                       </Box>
                     </Grid>

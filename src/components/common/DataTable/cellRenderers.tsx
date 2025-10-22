@@ -187,10 +187,7 @@ function checkCameraAvailable(item: DeviceSnapshot) {
   return false;
 }
 
-export const createTelemetryCellRenderer = (
-  handleViewAction: (deviceId: string) => void,
-  t: (key: string) => string,
-) => {
+export const createTelemetryCellRenderer = (t: (key: string) => string) => {
   return (item: DeviceSnapshot, column: ColumnDefinition<DeviceSnapshot>): React.ReactNode => {
     switch (column.id) {
       case 'name':
@@ -199,12 +196,6 @@ export const createTelemetryCellRenderer = (
         return checkCameraAvailable(item) ? t('pages.dashboards.camera') : '—';
       case 'timestamp':
         return getUnitTime(item.timestamp) || '-';
-      case 'view-action':
-        return (
-          <IconButton size="small" onClick={() => handleViewAction(item.id)}>
-            <VisibilityIcon />
-          </IconButton>
-        );
       default:
         return String(item[column.id as keyof DeviceSnapshot] || '—');
     }
@@ -579,8 +570,8 @@ export const createExportJobCellRenderer = (
       case 'download':
         return item.status === 'COMPLETED' && item.signedUrl ? (
           <Tooltip title={t('pages.exports.downloadExport')}>
-            <IconButton 
-              size="small" 
+            <IconButton
+              size="small"
               onClick={() => handleDownload(item)}
               sx={{
                 color: 'action.active',

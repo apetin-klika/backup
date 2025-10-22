@@ -88,7 +88,7 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
         <Toolbar />
 
         {/* Page Content */}
-        <Box sx={{ height: '100%', p: 3 }}>{children}</Box>
+        <Box sx={{ p: 3 }}>{children}</Box>
       </Box>
     </Box>
   );
