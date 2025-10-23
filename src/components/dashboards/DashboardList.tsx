@@ -1,29 +1,41 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Box, Paper, Table, TableContainer, Menu, MenuItem, ListItemIcon, ListItemText } from '@mui/material';
-import { Edit as EditIcon, Delete as DeleteIcon, Visibility as VisibilityIcon } from '@mui/icons-material';
-import { useNavigate, useLocation } from 'react-router-dom';
+import { Delete as DeleteIcon, Visibility as VisibilityIcon } from '@mui/icons-material';
+import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { ConfirmationDialog } from '../common/ConfirmationDialog';
-import { DataTableToolbar, DataTableHead, DataTableBody, type ColumnDefinition } from '../common/DataTable';
+import {
+  DataTableToolbar,
+  DataTableHead,
+  DataTableBody,
+  type ColumnDefinition,
+  type FilterDefinition,
+} from '../common/DataTable';
 import {
   useDeleteDashboardMutation,
   useDashboardsWithProfiles,
   type DashboardWithDeviceProfile,
+  useUpdateDashboardMutation,
 } from '../../store/api/dashboardsApi';
-import { AddDashboardModal } from './AddDashboardModal';
 import type { Dashboard } from '../../types/dashboard';
-import type { DashboardFormData } from '../../schemas/validationSchemas';
 import { dashboardColumns, useTableColumnLabels } from '../common/DataTable/columnConfigs';
 import { useNotification } from '../../hooks/useNotification';
 import { useApiErrorNotification } from '../../hooks/useApiErrorNotification';
 import { useRoleUtils } from '../../hooks/useRole';
 import { DataTablePagination } from '../common/DataTable/DataTablePagination';
+import { DashboardDetailsModal } from './DashboardDetailsModal';
+import { AddDashboardModal } from './AddDashboardModal';
+import type { EditDashboardPayload } from './types';
+import { useAvailableCustomers } from '../../hooks/useAvailableCustomers';
+import { useAvailableDeviceProfiles } from '../../hooks/useAvailableDeviceProfiles';
+import { useCustomerFilter } from '../../hooks/useCustomerFilter';
 
 const DashboardList: React.FC = () => {
   const { t } = useTranslation();
-  const location = useLocation();
-  const searchParams = new URLSearchParams(location.search);
   const navigate = useNavigate();
+  const { availableCustomers } = useAvailableCustomers();
+  const { availableDeviceProfiles } = useAvailableDeviceProfiles();
+  const { customerFilter, setCustomerFilter, debouncedCustomerFilter } = useCustomerFilter();
   const { showSuccess } = useNotification();
   const { handleError } = useApiErrorNotification('dashboard');
   const { getDashboardColumnLabel } = useTableColumnLabels();
@@ -42,13 +54,16 @@ const DashboardList: React.FC = () => {
   const [rowMenuAnchor, setRowMenuAnchor] = useState<null | HTMLElement>(null);
   const [selectedRowId, setSelectedRowId] = useState<string | null>(null);
 
-  const [editModalOpen, setEditModalOpen] = useState(false);
-  const [editingDashboard, setEditingDashboard] = useState<DashboardFormData | null>(null);
+  const [detailsModalOpen, setDetailsModalOpen] = useState(false);
+  const [addModalOpen, setAddModalOpen] = useState(false);
+  const [editingDashboard, setEditingDashboard] = useState<DashboardWithDeviceProfile | null>(null);
 
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [dashboardToDelete, setDashboardToDelete] = useState<Dashboard | null>(null);
 
-  const { isTenantAdmin } = useRoleUtils();
+  const [updateDashboard] = useUpdateDashboardMutation();
+
+  const { isTenantAdmin, isCustomerUser, isCustomerManager } = useRoleUtils();
 
   // Debounce search term
   useEffect(() => {
@@ -60,7 +75,7 @@ const DashboardList: React.FC = () => {
 
   useEffect(() => {
     setPage(0);
-  }, [debouncedSearchTerm]);
+  }, [debouncedSearchTerm, debouncedCustomerFilter]);
 
   const {
     data: dashboardsData,
@@ -73,7 +88,7 @@ const DashboardList: React.FC = () => {
       limit: rowsPerPage,
       textSearch: debouncedSearchTerm || undefined,
     },
-    searchParams.get('customerId') || undefined,
+    debouncedCustomerFilter || undefined,
   );
 
   const [deleteDashboardMutation] = useDeleteDashboardMutation();
@@ -93,24 +108,35 @@ const DashboardList: React.FC = () => {
     setSelectedRowId(null);
   }, []);
 
-  const handleEditDashboard = useCallback(() => {
-    if (selectedRowId && isTenantAdmin()) {
-      const dashboard = dashboards.find((d) => d.id === selectedRowId);
-      if (dashboard) {
-        setEditingDashboard({
-          ...dashboard,
-          assignedCustomers: dashboard.assignedCustomers?.map((c) => c.id) || [],
-          deviceProfileId: dashboard.config?.filters?.deviceProfileId || '',
-        });
-        setEditModalOpen(true);
+  const handleEditDashboard = useCallback(
+    async (data: EditDashboardPayload) => {
+      try {
+        const updatedData = {
+          title: data.title,
+          description: data.description,
+          assignedCustomers: data.assignedCustomers,
+          config: {
+            filters: {
+              deviceProfileId: data.deviceProfileId,
+            },
+          },
+        };
+        const result = await updateDashboard({ id: data.id, dashboard: updatedData }).unwrap();
+        showSuccess(t('pages.dashboards.dashboardUpdated', { name: result.title }));
+        if (editingDashboard && editingDashboard.id === data.id) {
+          setEditingDashboard(result);
+        }
+        refetchDashboards();
+      } catch (error) {
+        console.error('Failed to edit dashboard:', error);
+        handleError(error);
       }
-    }
-    handleRowMenuClose();
-  }, [selectedRowId, dashboards, handleRowMenuClose, isTenantAdmin]);
+    },
+    [editingDashboard, handleError, refetchDashboards, showSuccess, t, updateDashboard],
+  );
 
-  const handleEditSuccess = useCallback(() => {
-    setEditModalOpen(false);
-    setEditingDashboard(null);
+  const handleAddSuccess = useCallback(() => {
+    setAddModalOpen(false);
     refetchDashboards();
   }, [refetchDashboards]);
 
@@ -132,11 +158,11 @@ const DashboardList: React.FC = () => {
         setDashboardToDelete(null);
         refetchDashboards();
       } catch (error) {
-        // handle error
+        handleError(error);
       }
     }
     setDeleteDialogOpen(false);
-  }, [dashboardToDelete, deleteDashboardMutation, refetchDashboards]);
+  }, [dashboardToDelete, deleteDashboardMutation, handleError, refetchDashboards]);
 
   const handleDeleteCancel = useCallback(() => {
     setDeleteDialogOpen(false);
@@ -144,7 +170,7 @@ const DashboardList: React.FC = () => {
   }, []);
 
   const handleAddDashboard = useCallback(() => {
-    setEditModalOpen(true);
+    setAddModalOpen(true);
     setEditingDashboard(null);
   }, []);
 
@@ -202,12 +228,17 @@ const DashboardList: React.FC = () => {
     [selected],
   );
 
-  const handleOpenDashboard = useCallback(() => {
+  const handleOpenDetails = useCallback(() => {
     if (selectedRowId) {
-      navigate(`/dashboards/${selectedRowId}`);
+      const dashboard = dashboards.find((d) => d.id === selectedRowId);
+      if (dashboard) {
+        setEditingDashboard(dashboard);
+        setDetailsModalOpen(true);
+      }
     }
+
     handleRowMenuClose();
-  }, [selectedRowId, navigate, handleRowMenuClose]);
+  }, [dashboards, handleRowMenuClose, selectedRowId]);
 
   const handleRowClick = useCallback(
     (_event: React.MouseEvent<unknown>, dashboard: Dashboard) => {
@@ -248,6 +279,36 @@ const DashboardList: React.FC = () => {
     [getDeviceProfileName],
   );
 
+  const handleCustomerFilterChange = useCallback(
+    (value: string) => {
+      setCustomerFilter(value);
+    },
+    [setCustomerFilter],
+  );
+
+  const filterCustomerOptions = React.useMemo(() => {
+    const baseOptions = [
+      {
+        id: 'null',
+        title: t('common.unassigned'),
+        label: t('common.unassigned'),
+      },
+    ];
+
+    return [...baseOptions, ...availableCustomers];
+  }, [availableCustomers, t]);
+
+  const customerFilterDef: FilterDefinition = {
+    id: 'customer',
+    label: t('common.filterByCustomer'),
+    placeholder: t('common.allCustomers'),
+    value: customerFilter,
+    options: filterCustomerOptions,
+    onChange: handleCustomerFilterChange,
+  };
+
+  const shouldShowCustomerFilter = !isCustomerUser() && !isCustomerManager();
+
   return (
     <Box>
       <Paper sx={{ width: '100%', mb: 2 }}>
@@ -262,6 +323,7 @@ const DashboardList: React.FC = () => {
           numSelected={selected.length}
           onDeleteSelected={handleDeleteSelected}
           onAdd={handleAddDashboard}
+          filters={shouldShowCustomerFilter ? [customerFilterDef] : []}
         />
         <TableContainer>
           <Table sx={{ minWidth: 650 }} size="small">
@@ -308,19 +370,13 @@ const DashboardList: React.FC = () => {
       </Paper>
 
       <Menu anchorEl={rowMenuAnchor} open={Boolean(rowMenuAnchor)} onClose={handleRowMenuClose}>
-        <MenuItem key="view-dashboard" onClick={handleOpenDashboard}>
+        <MenuItem key="view-dashboard" onClick={handleOpenDetails}>
           <ListItemIcon>
             <VisibilityIcon fontSize="small" />
           </ListItemIcon>
-          <ListItemText>{t('pages.dashboards.viewDashboard')}</ListItemText>
+          <ListItemText>{t('common.viewDetails')}</ListItemText>
         </MenuItem>
         {isTenantAdmin() && [
-          <MenuItem key="edit-dashboard" onClick={handleEditDashboard}>
-            <ListItemIcon>
-              <EditIcon fontSize="small" />
-            </ListItemIcon>
-            <ListItemText>{t('pages.dashboards.editDashboard')}</ListItemText>
-          </MenuItem>,
           <MenuItem key="delete-dashboard" onClick={handleDeleteDashboard}>
             <ListItemIcon>
               <DeleteIcon fontSize="small" />
@@ -331,15 +387,26 @@ const DashboardList: React.FC = () => {
       </Menu>
       {isTenantAdmin() && (
         <AddDashboardModal
-          open={editModalOpen}
+          open={addModalOpen}
           onClose={() => {
-            setEditModalOpen(false);
+            setAddModalOpen(false);
             setEditingDashboard(null);
           }}
-          onSuccess={handleEditSuccess}
-          initialValues={editingDashboard}
+          onSuccess={handleAddSuccess}
         />
       )}
+      <DashboardDetailsModal
+        open={detailsModalOpen}
+        onClose={() => {
+          setDetailsModalOpen(false);
+          setEditingDashboard(null);
+        }}
+        dashboard={editingDashboard}
+        deviceProfileName={editingDashboard ? getDeviceProfileName(editingDashboard) : undefined}
+        availableCustomers={availableCustomers}
+        availableDeviceProfiles={availableDeviceProfiles}
+        onEdit={handleEditDashboard}
+      />
 
       <ConfirmationDialog
         open={deleteDialogOpen}

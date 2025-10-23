@@ -1,61 +1,62 @@
 import React, { memo, useCallback, useEffect, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useCreateDashboardMutation, useUpdateDashboardMutation } from '../../store/api/dashboardsApi';
 import { useNotification } from '../../hooks/useNotification';
 import { useEntityForm } from '../../hooks/useEntityForm';
 import { BaseModal } from '../common/BaseModal';
 import { FormTextField, FormSelectField, FormSection } from '../common/FormField';
 import type { DashboardFormData } from '../../schemas/validationSchemas';
-import { useGetCustomersForDropdownQuery, useGetDeviceProfilesForDropdownQuery } from '../../store/api';
 import { useValidationSchemas } from '../../hooks/useValidationSchemas';
+import { useCreateDashboardMutation } from '../../store/api/dashboardsApi';
 
 interface AddDashboardModalProps {
   open: boolean;
   onClose: () => void;
   onSuccess?: () => void;
   initialValues?: (DashboardFormData & { id?: string }) | null;
+  availableCustomers?: Array<{ id: string; title: string }>;
+  availableDeviceProfiles?: Array<{ id: string; name: string }>;
 }
 
-const AddDashboardModalComponent: React.FC<AddDashboardModalProps> = ({ open, onClose, onSuccess, initialValues }) => {
+const AddDashboardModalComponent: React.FC<AddDashboardModalProps> = ({
+  open,
+  onClose,
+  onSuccess,
+  initialValues,
+  availableCustomers = [],
+  availableDeviceProfiles = [],
+}) => {
   const { t } = useTranslation();
   const { DashboardFormSchema } = useValidationSchemas();
   const { showSuccess, showError } = useNotification();
   const [createDashboard, { isLoading: isSaving }] = useCreateDashboardMutation();
-  const [updateDashboard, { isLoading: isUpdating }] = useUpdateDashboardMutation();
-
-  const { data: customers = [], isLoading: isLoadingCustomers } = useGetCustomersForDropdownQuery();
-
-  const { data: deviceProfiles = [], isLoading: isLoadingDeviceProfiles } = useGetDeviceProfilesForDropdownQuery();
 
   const defaultValues: DashboardFormData = {
     description: '',
     title: '',
     assignedCustomers: [],
     deviceProfileId: '',
-    ...initialValues,
   };
 
   const customerOptions = useMemo(
     () =>
-      customers.map((customer) => ({
+      availableCustomers.map((customer) => ({
         value: customer.id,
         label: customer.title,
       })),
-    [customers],
+    [availableCustomers],
   );
 
   const deviceProfileOptions = useMemo(
     () =>
-      deviceProfiles.map((profile) => ({
+      availableDeviceProfiles.map((profile) => ({
         value: profile.id,
         label: profile.name,
       })),
-    [deviceProfiles],
+    [availableDeviceProfiles],
   );
 
-  const isEditMode = Boolean(initialValues && initialValues.id);
-  const modalTitle = isEditMode ? t('pages.dashboards.editDashboard') : t('pages.dashboards.addDashboard');
-  const confirmText = isEditMode ? t('common.save') : t('common.add');
+  const modalTitle = t('pages.dashboards.addDashboard');
+  const confirmText = t('common.add');
 
   const {
     control,
@@ -79,13 +80,8 @@ const AddDashboardModalComponent: React.FC<AddDashboardModalProps> = ({ open, on
           },
         };
 
-        if (isEditMode && initialValues?.id) {
-          await updateDashboard({ id: initialValues.id, dashboard: dashboardData }).unwrap();
-          showSuccess(t('pages.dashboards.dashboardUpdated', { name: dashboardData.title }));
-        } else {
-          await createDashboard(dashboardData).unwrap();
-          showSuccess(t('pages.dashboards.dashboardAdded', { name: dashboardData.title }));
-        }
+        await createDashboard(dashboardData).unwrap();
+        showSuccess(t('pages.dashboards.dashboardAdded', { name: dashboardData.title }));
         handleClose();
         onSuccess?.();
         // Optionally, redirect here if needed
@@ -127,7 +123,7 @@ const AddDashboardModalComponent: React.FC<AddDashboardModalProps> = ({ open, on
       onConfirm={onSubmit}
       confirmText={confirmText}
       confirmDisabled={false}
-      isLoading={isSaving || isSubmitting || isUpdating}
+      isLoading={isSubmitting || isSaving}
     >
       <FormSection>
         <FormTextField
@@ -150,7 +146,6 @@ const AddDashboardModalComponent: React.FC<AddDashboardModalProps> = ({ open, on
           control={control}
           helperText={t('pages.dashboards.addDashboardForm.customerHelperText')}
           options={customerOptions}
-          loading={isLoadingCustomers}
           multiple={true}
           required={true}
         />
@@ -161,7 +156,6 @@ const AddDashboardModalComponent: React.FC<AddDashboardModalProps> = ({ open, on
           control={control}
           helperText={t('pages.devices.addDeviceForm.deviceProfileHelperText')}
           options={deviceProfileOptions}
-          loading={isLoadingDeviceProfiles}
           required={true}
         />
       </FormSection>
