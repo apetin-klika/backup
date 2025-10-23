@@ -1,7 +1,7 @@
 import React, { memo, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { BaseModal } from '../common/BaseModal';
-import { FormTextField, FormSelectField, FormSection, FormCheckboxGroupField } from '../common/FormField';
+import { FormTextField, FormSearchableSelectField, FormSection, FormCheckboxGroupField } from '../common/FormField';
 import { useEntityForm } from '../../hooks/useEntityForm';
 import { useNotification } from '../../hooks/useNotification';
 import { useCreateUserMutation } from '../../store/api';
@@ -258,11 +258,12 @@ const AddUserModalComponent: React.FC<AddUserModalProps> = ({
           label={t('pages.users.addUserForm.phone')}
           control={control}
         />
-        <FormSelectField
+        <FormSearchableSelectField
           name="preferredLanguage"
           label={t('pages.users.addUserForm.preferredLanguage')}
           control={control}
           options={languageOptions}
+          placeholder={t('common.search')}
         />
         {(isTenantAdmin() || isCustomerManager()) && (
           <FormCheckboxGroupField
@@ -277,7 +278,7 @@ const AddUserModalComponent: React.FC<AddUserModalProps> = ({
 
       {isSysAdmin() && (
         <FormSection title={t('pages.users.addUserForm.roleAndAssignment')} columns={2}>
-          <FormSelectField
+          <FormSearchableSelectField
             name="role"
             label={t('pages.users.addUserForm.role')}
             control={control}
@@ -285,6 +286,7 @@ const AddUserModalComponent: React.FC<AddUserModalProps> = ({
               { value: 'SYS_ADMIN', label: t('pages.users.roles.sysAdmin') },
               { value: 'TENANT_ADMIN', label: t('pages.users.roles.tenantAdmin') },
             ]}
+            placeholder={t('common.search')}
             required
           />
         </FormSection>
@@ -292,12 +294,13 @@ const AddUserModalComponent: React.FC<AddUserModalProps> = ({
 
       {shouldShowTenantField && (
         <FormSection title={t('pages.users.addUserForm.tenantAssignment')} columns={1}>
-          <FormSelectField
+          <FormSearchableSelectField
             name="tenantId"
             label={t('pages.users.addUserForm.tenantName')}
             control={control}
             options={tenantOptions}
             emptyOptionLabel={t('common.selectTenant')}
+            placeholder={t('common.search')}
             required
           />
         </FormSection>
@@ -305,7 +308,7 @@ const AddUserModalComponent: React.FC<AddUserModalProps> = ({
 
       {shouldShowCustomerField && (
         <FormSection title={t('pages.users.addUserForm.roleAndAssignment')} columns={2}>
-          <FormSelectField
+          <FormSearchableSelectField
             name="role"
             label={t('pages.users.addUserForm.role')}
             control={control}
@@ -313,14 +316,16 @@ const AddUserModalComponent: React.FC<AddUserModalProps> = ({
               { value: 'CUSTOMER_MANAGER', label: t('pages.users.roles.customerManager') },
               { value: 'CUSTOMER_USER', label: t('pages.users.roles.customerUser') },
             ]}
+            placeholder={t('common.search')}
             required
           />
-          <FormSelectField
+          <FormSearchableSelectField
             name="customerId"
             label={t('pages.users.addUserForm.customerName')}
             control={control}
             options={customerOptions}
             emptyOptionLabel={t('common.unassigned')}
+            placeholder={t('common.search')}
             required
           />
         </FormSection>
@@ -328,7 +333,7 @@ const AddUserModalComponent: React.FC<AddUserModalProps> = ({
 
       {shouldShowRoleFieldForCustomerManager && (
         <FormSection title={t('pages.users.addUserForm.roleAndAssignment')} columns={2}>
-          <FormSelectField
+          <FormSearchableSelectField
             name="role"
             label={t('pages.users.addUserForm.role')}
             control={control}
@@ -336,6 +341,7 @@ const AddUserModalComponent: React.FC<AddUserModalProps> = ({
               { value: 'CUSTOMER_MANAGER', label: t('pages.users.roles.customerManager') },
               { value: 'CUSTOMER_USER', label: t('pages.users.roles.customerUser') },
             ]}
+            placeholder={t('common.search')}
             required
           />
         </FormSection>

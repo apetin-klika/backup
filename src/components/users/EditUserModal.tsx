@@ -4,7 +4,7 @@ import { useNotification } from '../../hooks/useNotification';
 import { useEntityForm } from '../../hooks/useEntityForm';
 import { useValidationSchemas } from '../../hooks/useValidationSchemas';
 import { BaseModal } from '../common/BaseModal';
-import { FormTextField, FormSection, FormSelectField, FormCheckboxGroupField } from '../common/FormField';
+import { FormTextField, FormSection, FormSearchableSelectField, FormCheckboxGroupField } from '../common/FormField';
 import { transformForUpdate } from '../../utils/formDataTransformer';
 import type { UserFormData } from '../../hooks/useValidationSchemas';
 import type { User } from '../../types/user';
@@ -233,11 +233,12 @@ const EditUserModalComponent: React.FC<EditUserModalProps> = ({
           required
         />
         <FormTextField name="phone" label={t('pages.users.addUserForm.phone')} control={control} />
-        <FormSelectField
+        <FormSearchableSelectField
           name="preferredLanguage"
           label={t('pages.users.addUserForm.preferredLanguage')}
           control={control}
           options={languageOptions}
+          placeholder={t('common.search')}
         />
         {(user.role === 'CUSTOMER_USER' || user.role === 'CUSTOMER_MANAGER') && (
           <FormCheckboxGroupField
@@ -253,7 +254,7 @@ const EditUserModalComponent: React.FC<EditUserModalProps> = ({
       {(isSysAdmin() || requireTenant) && (
       <FormSection title={t('pages.users.addUserForm.roleAndAssignment')} columns={2}>
         {canAccessAllTenants && (
-          <FormSelectField
+          <FormSearchableSelectField
             name="role"
             label={t('pages.users.addUserForm.role')}
             control={control}
@@ -261,17 +262,19 @@ const EditUserModalComponent: React.FC<EditUserModalProps> = ({
               { value: 'SYS_ADMIN', label: t('pages.users.roles.sysAdmin') },
               { value: 'TENANT_ADMIN', label: t('pages.users.roles.tenantAdmin') },
             ]}
+            placeholder={t('common.search')}
             required
           />
         )}
 
         {requireTenant && (
-          <FormSelectField
+          <FormSearchableSelectField
             name="tenantId"
             label={t('pages.users.addUserForm.tenantName')}
             control={control}
             options={tenantOptions}
             emptyOptionLabel={t('common.selectTenant')}
+            placeholder={t('common.search')}
             required
           />
         )}
@@ -280,7 +283,7 @@ const EditUserModalComponent: React.FC<EditUserModalProps> = ({
 
       {requireCustomer && (
         <FormSection title={t('pages.users.addUserForm.roleAndAssignment')} columns={2}>
-          <FormSelectField
+          <FormSearchableSelectField
             name="role"
             label={t('pages.users.addUserForm.role')}
             control={control}
@@ -288,14 +291,16 @@ const EditUserModalComponent: React.FC<EditUserModalProps> = ({
               { value: 'CUSTOMER_MANAGER', label: t('pages.users.roles.customerManager') },
               { value: 'CUSTOMER_USER', label: t('pages.users.roles.customerUser') },
             ]}
+            placeholder={t('common.search')}
             required
           />
-          <FormSelectField
+          <FormSearchableSelectField
             name="customerId"
             label={t('pages.users.addUserForm.customerName')}
             control={control}
             options={customerOptions}
             emptyOptionLabel={t('common.unassigned')}
+            placeholder={t('common.search')}
             required
           />
         </FormSection>

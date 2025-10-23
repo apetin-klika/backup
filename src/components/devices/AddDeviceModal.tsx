@@ -5,7 +5,7 @@ import { useNotification } from '../../hooks/useNotification';
 import { useEntityForm } from '../../hooks/useEntityForm';
 import { useValidationSchemas } from '../../hooks/useValidationSchemas';
 import { BaseModal } from '../common/BaseModal';
-import { FormTextField, FormSelectField, FormSection } from '../common/FormField';
+import { FormTextField, FormSearchableSelectField, FormSection } from '../common/FormField';
 import { transformForCreate } from '../../utils/formDataTransformer';
 import type { DeviceFormData } from '../../hooks/useValidationSchemas';
 
@@ -133,7 +133,7 @@ const AddDeviceModalComponent: React.FC<AddDeviceModalProps> = ({
           helperText={t('pages.devices.addDeviceForm.typeHelperText')}
         />
         
-        <FormSelectField
+        <FormSearchableSelectField
           name="deviceProfileId"
           label={t('common.deviceProfile')}
           control={control}
@@ -149,7 +149,7 @@ const AddDeviceModalComponent: React.FC<AddDeviceModalProps> = ({
         title={t('pages.devices.addDeviceForm.assignment')} 
         columns={1}
       >
-        <FormSelectField
+        <FormSearchableSelectField
           name="customerId"
           label={t('pages.devices.customer')}
           control={control}

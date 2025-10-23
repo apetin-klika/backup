@@ -7,14 +7,11 @@ import {
   InputAdornment,
   Tooltip,
   IconButton,
-  FormControl,
-  InputLabel,
-  Select,
-  MenuItem,
   Button,
   alpha,
 } from '@mui/material';
 import { Search as SearchIcon, Add as AddIcon, Delete as DeleteIcon, FileDownload as ExportIcon } from '@mui/icons-material';
+import { SearchableSelect } from '../SearchableSelect';
 import type { DataTableToolbarProps } from './types';
 
 export const DataTableToolbar: React.FC<DataTableToolbarProps> = ({
@@ -37,23 +34,26 @@ export const DataTableToolbar: React.FC<DataTableToolbarProps> = ({
   exportSelectedLabel,
   ref,
 }) => {
-  const filterContent = filters.map((filter) => (
-    <FormControl key={filter.id} size="small" sx={{ minWidth: 200, flex: { xs: 1, sm: 0 } }}>
-      <InputLabel>{filter.label}</InputLabel>
-      <Select value={filter.value} label={filter.label} onChange={(e) => filter.onChange(e.target.value)}>
-        {filter.placeholder && (
-          <MenuItem value="">
-            <em>{filter.placeholder}</em>
-          </MenuItem>
-        )}
-        {filter.options.map((option) => (
-          <MenuItem key={option.id} value={option.id}>
-            {option.title}
-          </MenuItem>
-        ))}
-      </Select>
-    </FormControl>
-  ));
+  const filterContent = filters.map((filter) => {
+    const selectedOption = filter.options.find(opt => opt.id === filter.value) || null;
+    
+    return (
+      <SearchableSelect
+        key={filter.id}
+        options={filter.options.map(opt => ({ id: opt.id, label: opt.title }))}
+        value={selectedOption ? { id: selectedOption.id, label: selectedOption.title } : null}
+        onChange={(newValue) => filter.onChange(newValue?.id || '')}
+        label={filter.label}
+        placeholder={filter.placeholder}
+        variant="compact"
+        sx={{ 
+          minWidth: 280, 
+          flex: { xs: 1, sm: 0 },
+        }}
+        fullWidth={false}
+      />
+    );
+  });
 
   // Check if there's any content to show
   const hasContent = numSelected > 0 || showSearch || showAddButton || filters.length > 0 || actions.length > 0;
@@ -97,12 +97,14 @@ export const DataTableToolbar: React.FC<DataTableToolbarProps> = ({
                 placeholder={searchPlaceholder}
                 value={searchTerm}
                 onChange={(e) => onSearchChange(e.target.value)}
-                InputProps={{
-                  startAdornment: (
-                    <InputAdornment position="start">
-                      <SearchIcon />
-                    </InputAdornment>
-                  ),
+                slotProps={{
+                  input: {
+                    startAdornment: (
+                      <InputAdornment position="start">
+                        <SearchIcon />
+                      </InputAdornment>
+                    ),
+                  },
                 }}
                 sx={{ minWidth: 200, ...searchBarSx }}
               />
@@ -129,12 +131,14 @@ export const DataTableToolbar: React.FC<DataTableToolbarProps> = ({
                   placeholder={searchPlaceholder}
                   value={searchTerm}
                   onChange={(e) => onSearchChange(e.target.value)}
-                  InputProps={{
-                    startAdornment: (
-                      <InputAdornment position="start">
-                        <SearchIcon />
-                      </InputAdornment>
-                    ),
+                  slotProps={{
+                    input: {
+                      startAdornment: (
+                        <InputAdornment position="start">
+                          <SearchIcon />
+                        </InputAdornment>
+                      ),
+                    },
                   }}
                   sx={{ flex: 1, minWidth: 0 }}
                 />
@@ -227,7 +231,7 @@ export const DataTableToolbar: React.FC<DataTableToolbarProps> = ({
                   color: 'action.disabled',
                   flexShrink: 0,
                   '&:hover': {
-                    backgroundColor: 'primary.light',
+                    backgroundColor: 'text.secondary',
                     color: 'white',
                   },
                 }}

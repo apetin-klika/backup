@@ -17,6 +17,8 @@ import {
 import { InfoOutlined as InfoIcon } from '@mui/icons-material';
 import { Controller } from 'react-hook-form';
 import type { Control, FieldPath, FieldValues } from 'react-hook-form';
+import { SearchableSelect } from './SearchableSelect';
+import type { SearchableOption } from './SearchableSelect';
 
 interface BaseFieldProps {
   name: string;
@@ -48,6 +50,12 @@ interface SwitchFieldProps extends Omit<BaseFieldProps, 'fullWidth'> {
 
 interface CheckboxGroupFieldProps extends BaseFieldProps {
   options: Array<{ value: string; label: string; disabled?: boolean }>;
+}
+
+interface SearchableSelectFieldProps extends BaseFieldProps {
+  options: Array<{ value: string; label: string; disabled?: boolean }>;
+  emptyOptionLabel?: string;
+  placeholder?: string;
 }
 
 export const FormTextField = <T extends FieldValues>({
@@ -142,6 +150,57 @@ export const FormSelectField = <T extends FieldValues>({
         ))}
       </TextField>
     )}
+  />
+);
+
+export const FormSearchableSelectField = <T extends FieldValues>({
+  name,
+  label,
+  control,
+  error,
+  helperText,
+  required,
+  disabled,
+  fullWidth = true,
+  options,
+  emptyOptionLabel,
+  placeholder,
+}: SearchableSelectFieldProps & {
+  name: FieldPath<T>;
+  control: Control<T>;
+}) => (
+  <Controller
+    name={name}
+    control={control}
+    render={({ field, fieldState }) => {
+      // Convert options to SearchableOption format
+      const searchableOptions: SearchableOption[] = options.map((opt) => ({
+        id: opt.value,
+        label: opt.label,
+      }));
+
+      // Add empty option if emptyOptionLabel is provided
+      const allOptions = emptyOptionLabel
+        ? [{ id: '', label: emptyOptionLabel }, ...searchableOptions]
+        : searchableOptions;
+
+      // Find the current value in options
+      const currentValue = allOptions.find((opt) => opt.id === field.value) || null;
+
+      return (
+        <SearchableSelect
+          options={allOptions}
+          value={currentValue}
+          onChange={(newValue) => field.onChange(newValue?.id || '')}
+          label={label}
+          placeholder={placeholder}
+          disabled={disabled}
+          fullWidth={fullWidth}
+          error={error || fieldState.invalid}
+          helperText={error || fieldState.error ? fieldState.error?.message || helperText : helperText}
+        />
+      );
+    }}
   />
 );
 
