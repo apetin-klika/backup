@@ -99,12 +99,12 @@ export function DataTableBody<T = any>({
               tabIndex={-1}
               key={itemId}
               selected={isItemSelected}
-              sx={{ cursor: 'pointer' }}
+              sx={{ cursor: onRowClick ? 'pointer' : 'default' }}
               onClick={onRowClick ? (event) => onRowClick(event, item) : undefined}
             >
               {/* Selection checkbox */}
               {showCheckbox && (
-                <TableCell padding="checkbox">
+                <TableCell padding="checkbox" onClick={(event) => event.stopPropagation()}>
                   <Checkbox
                     color="primary"
                     checked={isItemSelected}
@@ -142,6 +142,7 @@ export function DataTableBody<T = any>({
               {showActions && onRowMenuClick && (
                 <TableCell
                   align="right"
+                  onClick={(event) => event.stopPropagation()}
                   sx={{
                     width: '1%',
                     whiteSpace: 'nowrap',

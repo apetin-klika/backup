@@ -193,6 +193,8 @@ export const FormSearchableSelectField = <T extends FieldValues>({
           value={currentValue}
           onChange={(newValue) => field.onChange(newValue?.id || '')}
           label={label}
+          required={required}
+          autoFocus={false}
           placeholder={placeholder}
           disabled={disabled}
           fullWidth={fullWidth}

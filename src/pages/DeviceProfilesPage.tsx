@@ -379,6 +379,7 @@ export const DeviceProfilesPage: React.FC = () => {
                 columns={deviceProfileColumns}
                 showCheckbox={showCheckbox}
                 selected={selected}
+                onRowClick={handleRowClick}
                 onCheckboxClick={handleCheckboxChange}
                 onRowMenuClick={handleRowMenuOpen}
                 getItemId={(deviceProfile) => deviceProfile.id}
@@ -390,7 +391,6 @@ export const DeviceProfilesPage: React.FC = () => {
                   searchTerm ? t('pages.deviceProfiles.noSearchResults') : t('pages.deviceProfiles.noDeviceProfiles')
                 }
                 errorText={t('pages.deviceProfiles.loadError')}
-                onRowClick={handleRowClick}
               />
             </Table>
           </TableContainer>

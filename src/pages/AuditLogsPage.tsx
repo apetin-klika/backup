@@ -148,6 +148,13 @@ export const AuditLogsPage: React.FC = () => {
     handleRowMenuClose();
   }, [selectedRowId, auditLogs, handleAuditLogClick, handleRowMenuClose]);
 
+  const handleRowClick = useCallback(
+    (_event: React.MouseEvent<unknown>, auditLog: AuditLog) => {
+      handleAuditLogClick(auditLog);
+    },
+    [handleAuditLogClick],
+  );
+
   const handleDateRangeChange = useCallback((newDateRange: DateRange) => {
     setDateRange(newDateRange);
     setPage(0); // Reset pagination when date range changes
@@ -278,6 +285,7 @@ export const AuditLogsPage: React.FC = () => {
                   columns={auditLogColumns}
                   showCheckbox={showCheckbox}
                   selected={[]}
+                  onRowClick={handleRowClick}
                   onRowMenuClick={handleRowMenuOpen}
                   getItemId={(item) => item.id}
                   renderCell={renderAuditLogCell}

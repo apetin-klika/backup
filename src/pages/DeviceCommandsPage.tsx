@@ -148,6 +148,13 @@ export const DeviceCommandsPage: React.FC = () => {
     setPage(0); // Reset pagination when date range changes
   }, []);
 
+  const handleRowClick = useCallback(
+    (_event: React.MouseEvent<unknown>, deviceCommand: DeviceCommand) => {
+      handleDeviceCommandClick(deviceCommand);
+    },
+    [handleDeviceCommandClick],
+  );
+
   // #endregion Event handlers
 
   const formatTimestamp = useCallback(
@@ -226,6 +233,7 @@ export const DeviceCommandsPage: React.FC = () => {
                   columns={deviceCommandColumns}
                   showCheckbox={showCheckbox}
                   selected={[]}
+                  onRowClick={handleRowClick}
                   onRowMenuClick={handleRowMenuOpen}
                   getItemId={(item) => item.id}
                   renderCell={renderDeviceCommandCell}

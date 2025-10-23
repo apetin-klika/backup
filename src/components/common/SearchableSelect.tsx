@@ -33,6 +33,7 @@ interface SearchableSelectProps<T extends SearchableOption> {
   value: T | null;
   onChange: (value: T | null) => void;
   label: string;
+  required?: boolean;
   placeholder?: string;
   noOptionsText?: string;
   disabled?: boolean;
@@ -50,6 +51,7 @@ export function SearchableSelect<T extends SearchableOption>({
   value,
   onChange,
   label,
+  required,
   placeholder,
   noOptionsText = 'No options available',
   disabled = false,
@@ -93,6 +95,7 @@ export function SearchableSelect<T extends SearchableOption>({
         <TextField
           {...params}
           label={label}
+          required={required}
           variant="outlined"
           placeholder={placeholder}
           autoFocus={autoFocus}
