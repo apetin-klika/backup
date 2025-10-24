@@ -14,7 +14,7 @@ interface AddDeviceModalProps {
   onClose: () => void;
   onSuccess?: () => void;
   availableCustomers: Array<{ id: string; title: string }>;
-  availableDeviceProfiles: Array<{ id: string; name: string }>;
+  availableDeviceProfiles?: Array<{ id: string; name: string; isDefault: boolean }>;
 }
 
 const AddDeviceModalComponent: React.FC<AddDeviceModalProps> = ({
@@ -22,7 +22,7 @@ const AddDeviceModalComponent: React.FC<AddDeviceModalProps> = ({
   onClose,
   onSuccess,
   availableCustomers,
-  availableDeviceProfiles,
+  availableDeviceProfiles = [],
 }) => {
   const { t } = useTranslation();
   const { showSuccess, showError } = useNotification();
@@ -71,13 +71,17 @@ const AddDeviceModalComponent: React.FC<AddDeviceModalProps> = ({
     },
   });
 
-  // Set default device profile when availableDeviceProfiles changes
+  const currentDeviceProfileId = watch('deviceProfileId');
+
+  // Set default device profile when modal opens or profiles are loaded
   useEffect(() => {
-    const defaultProfile = availableDeviceProfiles.find(profile => profile.name === 'Default');
-    if (defaultProfile && !watch('deviceProfileId') && open) {
-      setValue('deviceProfileId', defaultProfile.id);
+    if (open && availableDeviceProfiles.length > 0 && !currentDeviceProfileId) {
+      const defaultProfile = availableDeviceProfiles.find(profile => profile.isDefault);
+      if (defaultProfile) {
+        setValue('deviceProfileId', defaultProfile.id);
+      }
     }
-  }, [availableDeviceProfiles, watch, setValue, open]);
+  }, [open, availableDeviceProfiles, currentDeviceProfileId, setValue]);
 
   const handleClose = () => {
     reset();
@@ -141,7 +145,7 @@ const AddDeviceModalComponent: React.FC<AddDeviceModalProps> = ({
           disabled={availableDeviceProfiles.length === 0}
           helperText={t('pages.devices.addDeviceForm.deviceProfileHelperText')}
           options={deviceProfileOptions}
-          emptyOptionLabel={t('pages.devices.noDeviceProfiles')}
+          emptyOptionLabel={""} // Empty string if no profiles available
         />
       </FormSection>
 

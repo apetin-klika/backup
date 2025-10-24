@@ -23,7 +23,7 @@ interface DeviceDetailsModalProps {
   onEdit?: (device: { id: string; name: string; label?: string | null; type?: string | null; deviceProfileId?: string; customerId?: string | null; additionalInfo?: string | null }) => void;
   onEditLabel?: (deviceId: string, label: string | null) => Promise<void>;
   availableCustomers?: Array<{ id: string; title: string }>;
-  availableDeviceProfiles?: Array<{ id: string; name: string }>;
+  availableDeviceProfiles?: Array<{ id: string; name: string; isDefault: boolean }>;
 }
 
 export const DeviceDetailsModal: React.FC<DeviceDetailsModalProps> = ({

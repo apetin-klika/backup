@@ -561,7 +561,7 @@ export const DevicesPage: React.FC = () => {
 
   // Fetch tenant customers and device profiles for TENANT_ADMIN users
   const [triggerGetCustomers, { data: tenantCustomers }] = useLazyGetCustomersForDropdownQuery();
-  const [triggerGetDeviceProfiles, { data: deviceProfiles }] = useLazyGetDeviceProfilesForDropdownQuery();
+  const [triggerGetDeviceProfiles, { data: availableDeviceProfiles }] = useLazyGetDeviceProfilesForDropdownQuery();
 
   // Manually trigger queries ONLY for TENANT_ADMIN role
   useEffect(() => {
@@ -570,8 +570,6 @@ export const DevicesPage: React.FC = () => {
       triggerGetDeviceProfiles();
     }
   }, [role, isAuthenticated, triggerGetCustomers, triggerGetDeviceProfiles]);
-
-  const availableDeviceProfiles = deviceProfiles || [];
 
   // Create dropdown data for customers
   // Use tenant customers API for TENANT_ADMIN, fallback to combined sources for others

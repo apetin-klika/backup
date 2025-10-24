@@ -32,6 +32,7 @@ interface PagedDeviceProfileInfoResponse {
 interface DeviceProfileDropdownItem {
   id: string;
   name: string;
+  isDefault: boolean;
 }
 
 export const deviceProfilesApi = baseApi.injectEndpoints({
