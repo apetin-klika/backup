@@ -1,4 +1,4 @@
-import React, { memo, useEffect, useState } from 'react';
+import React, { memo, useEffect, useMemo, useState } from 'react';
 import { CircularProgress, Typography } from '@mui/material';
 import { useTranslation } from 'react-i18next';
 import { MapContainer, TileLayer } from 'react-leaflet';
@@ -30,7 +30,7 @@ function MarkerCluster({ data, map }: { data: DeviceSnapshot[]; map: L.Map }) {
       let hash = 0;
       for (let i = 0; i < str.length; i++) {
         const char = str.charCodeAt(i);
-        hash = ((hash << 5) - hash) + char;
+        hash = (hash << 5) - hash + char;
         hash = hash & hash; // Convert to 32-bit integer
       }
       return Math.abs(hash);
@@ -47,7 +47,7 @@ function MarkerCluster({ data, map }: { data: DeviceSnapshot[]; map: L.Map }) {
       const seed = hashString(deviceName);
       const latRandom = seededRandom(seed);
       const lonRandom = seededRandom(seed + 1);
-      
+
       return {
         lat: 35 + latRandom * 10, // 35°N to 45°N
         lon: -105 + lonRandom * 10, // -105°W to -95°W
@@ -62,7 +62,7 @@ function MarkerCluster({ data, map }: { data: DeviceSnapshot[]; map: L.Map }) {
         const randomCoords = getSeededUSACoords(telemetryItem.name);
         const finalLatitude = randomCoords.lat;
         const finalLongitude = randomCoords.lon;
-        
+
         const marker = L.marker([finalLatitude, finalLongitude], { icon: deviceIcon });
         const popupNode = document.createElement('div');
         const popupRoot = createRoot(popupNode);
@@ -124,6 +124,21 @@ const DeviceMap: React.FC<DeviceMapProps> = ({ data }) => {
   const map = useMap();
   const [esriToken, setEsriToken] = useState<string | null>(null);
   const env = envVarsLoader();
+  const mapContainerRef = useMemo(() => map.getContainer(), [map]);
+
+  useEffect(() => {
+    const resizeObserver = new ResizeObserver(() => {
+      if (mapContainerRef) {
+        map.invalidateSize();
+      }
+    });
+
+    resizeObserver.observe(mapContainerRef);
+
+    return () => {
+      resizeObserver.unobserve(mapContainerRef);
+    };
+  }, [map, mapContainerRef]);
 
   useEffect(() => {
     const getEsriToken = async () => {
@@ -163,11 +178,7 @@ const DeviceMap: React.FC<DeviceMapProps> = ({ data }) => {
 
   return (
     <>
-      <TileLayer
-        url={tileUrl}
-        attribution="Powered by <a href='https://www.esri.com/'>Esri</a>"
-        maxZoom={16}
-      />
+      <TileLayer url={tileUrl} attribution="Powered by <a href='https://www.esri.com/'>Esri</a>" maxZoom={16} />
       <MarkerCluster map={map} data={data} />
     </>
   );
