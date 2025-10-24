@@ -300,6 +300,14 @@ export const AlertSettingsPage: React.FC = () => {
     setSelectedDevice(null);
   }, []);
 
+  const handleRowClick = useCallback(
+    (_event: React.MouseEvent<unknown>, device: Device) => {
+      setSelectedDevice(device);
+      setDetailsModalOpen(true);
+    },
+    [],
+  );
+
   const handleEditModalClose = useCallback(() => {
     setEditModalOpen(false);
     setSelectedDevice(null);
@@ -415,6 +423,7 @@ export const AlertSettingsPage: React.FC = () => {
                 columns={alertSettingsColumns}
                 showCheckbox={showCheckbox}
                 selected={[]}
+                onRowClick={handleRowClick}
                 onRowMenuClick={handleRowMenuOpen}
                 getItemId={(item) => item.id}
                 renderCell={renderCell}

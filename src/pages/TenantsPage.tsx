@@ -293,6 +293,13 @@ export const TenantsPage: React.FC = () => {
     setDeleteConfirmOpen(false);
     setTenantToDelete(null);
   }, []);
+
+  const handleRowClick = useCallback(
+    (_event: React.MouseEvent<unknown>, tenant: Tenant) => {
+      handleTenantClick(tenant);
+    },
+    [handleTenantClick],
+  );
   // #endregion Event handlers
 
   const formatTimestamp = useCallback((timestamp: { seconds: number; nanoseconds: number }) => {
@@ -341,6 +348,7 @@ export const TenantsPage: React.FC = () => {
                 columns={tenantColumns}
                 showCheckbox={true}
                 selected={selected}
+                onRowClick={handleRowClick}
                 onCheckboxClick={handleClick}
                 onRowMenuClick={handleRowMenuOpen}
                 getItemId={(tenant) => tenant.id}

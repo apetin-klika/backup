@@ -239,7 +239,7 @@ export const DevicesPage: React.FC = () => {
     localStorage.setItem('devicesPage-rowsPerPage', newRowsPerPage.toString());
   }, []);
 
-  const handleDeviceClick = useCallback((device: Device) => {
+  const handleDeviceClick = useCallback((_event: React.MouseEvent<unknown>, device: Device) => {
     setSelectedDevice(device);
     setModalOpen(true);
   }, []);
@@ -301,11 +301,12 @@ export const DevicesPage: React.FC = () => {
     if (selectedRowId) {
       const device = devices.find((d) => d.id === selectedRowId);
       if (device) {
-        handleDeviceClick(device);
+        setSelectedDevice(device);
+        setModalOpen(true);
       }
     }
     handleRowMenuClose();
-  }, [selectedRowId, devices, handleDeviceClick, handleRowMenuClose]);
+  }, [selectedRowId, devices, handleRowMenuClose]);
 
   const handleDeleteDevice = useCallback(() => {
     if (selectedRowId) {
@@ -730,6 +731,7 @@ export const DevicesPage: React.FC = () => {
                 columns={visibleDeviceColumns}
                 showCheckbox={showCheckbox}
                 selected={selected}
+                onRowClick={handleDeviceClick}
                 onCheckboxClick={handleClick}
                 onRowMenuClick={handleRowMenuOpen}
                 getItemId={(device) => device.id}

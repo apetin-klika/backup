@@ -299,6 +299,13 @@ export const CustomersPage: React.FC = () => {
     [saveCustomerMutation, showSuccess, showError, t, refetchCustomers],
   );
 
+  const handleRowClick = useCallback(
+    (_event: React.MouseEvent<unknown>, customer: Customer) => {
+      handleCustomerClick(customer);
+    },
+    [handleCustomerClick],
+  );
+
   const handleEditCustomerSave = useCallback(
     async (customerData: { id: string } & Omit<Customer, 'id' | 'createdTime' | 'updatedTime' | 'searchText' | 'tenantId'>) => {
       try {
@@ -392,6 +399,7 @@ export const CustomersPage: React.FC = () => {
                 columns={customerColumns}
                 showCheckbox={showCheckbox}
                 selected={selected}
+                onRowClick={handleRowClick}
                 onCheckboxClick={handleCheckboxChange}
                 onRowMenuClick={handleRowMenuOpen}
                 getItemId={(customer) => customer.id}

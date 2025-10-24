@@ -1,4 +1,4 @@
-import React, { memo, useEffect } from 'react';
+import React, { memo, useEffect, useState } from 'react';
 import { CircularProgress, Typography } from '@mui/material';
 import { useTranslation } from 'react-i18next';
 import { MapContainer, TileLayer } from 'react-leaflet';
@@ -14,6 +14,7 @@ import { DevicePopup } from './DevicePopup';
 import { createRoot } from 'react-dom/client';
 import deviceIconUrl from './device_icon.png';
 import { DeviceTooltip } from './DeviceTooltip';
+import { envVarsLoader } from '../../../utils/env-var-loader';
 
 const deviceIcon = new L.Icon({
   iconUrl: deviceIconUrl,
@@ -24,11 +25,45 @@ function MarkerCluster({ data, map }: { data: DeviceSnapshot[]; map: L.Map }) {
   useEffect(() => {
     const markers = L.markerClusterGroup();
 
+    // TEMPORARY: Simple hash function to generate consistent seed from device name
+    const hashString = (str: string): number => {
+      let hash = 0;
+      for (let i = 0; i < str.length; i++) {
+        const char = str.charCodeAt(i);
+        hash = ((hash << 5) - hash) + char;
+        hash = hash & hash; // Convert to 32-bit integer
+      }
+      return Math.abs(hash);
+    };
+
+    // TEMPORARY: Seeded random number generator
+    const seededRandom = (seed: number): number => {
+      const x = Math.sin(seed) * 10000;
+      return x - Math.floor(x);
+    };
+
+    // TEMPORARY: Generate consistent USA coordinates based on device name
+    const getSeededUSACoords = (deviceName: string) => {
+      const seed = hashString(deviceName);
+      const latRandom = seededRandom(seed);
+      const lonRandom = seededRandom(seed + 1);
+      
+      return {
+        lat: 35 + latRandom * 10, // 35°N to 45°N
+        lon: -105 + lonRandom * 10, // -105°W to -95°W
+      };
+    };
+
     data.forEach((telemetryItem) => {
       const latitude = telemetryItem?.lat;
       const longitude = telemetryItem?.lon;
       if (latitude && longitude) {
-        const marker = L.marker([+latitude, +longitude], { icon: deviceIcon });
+        // TEMPORARY: Use seeded USA coordinates based on device name
+        const randomCoords = getSeededUSACoords(telemetryItem.name);
+        const finalLatitude = randomCoords.lat;
+        const finalLongitude = randomCoords.lon;
+        
+        const marker = L.marker([finalLatitude, finalLongitude], { icon: deviceIcon });
         const popupNode = document.createElement('div');
         const popupRoot = createRoot(popupNode);
         popupRoot.render(<DevicePopup telemetryItem={telemetryItem} />);
@@ -87,12 +122,51 @@ const DeviceMapContainer: React.FC<DeviceMapProps> = memo(({ data, isLoading }) 
 
 const DeviceMap: React.FC<DeviceMapProps> = ({ data }) => {
   const map = useMap();
+  const [esriToken, setEsriToken] = useState<string | null>(null);
+  const env = envVarsLoader();
+
+  useEffect(() => {
+    const getEsriToken = async () => {
+      if (!env.esriClientId || !env.esriClientSecret) {
+        console.warn('Esri credentials not configured, map may not load properly');
+        return;
+      }
+
+      try {
+        const response = await fetch('https://www.arcgis.com/sharing/rest/oauth2/token', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/x-www-form-urlencoded',
+          },
+          body: new URLSearchParams({
+            client_id: env.esriClientId,
+            client_secret: env.esriClientSecret,
+            grant_type: 'client_credentials',
+          }),
+        });
+
+        const data = await response.json();
+        if (data.access_token) {
+          setEsriToken(data.access_token);
+        }
+      } catch (error) {
+        console.error('Failed to obtain Esri token:', error);
+      }
+    };
+
+    getEsriToken();
+  }, [env.esriClientId, env.esriClientSecret]);
+
+  const tileUrl = esriToken
+    ? `https://services.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}?token=${esriToken}`
+    : 'https://services.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}';
 
   return (
     <>
       <TileLayer
-        url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-        attribution="&copy; OpenStreetMap contributors"
+        url={tileUrl}
+        attribution="Powered by <a href='https://www.esri.com/'>Esri</a>"
+        maxZoom={16}
       />
       <MarkerCluster map={map} data={data} />
     </>

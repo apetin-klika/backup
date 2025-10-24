@@ -335,6 +335,11 @@ export const UsersPage: React.FC = () => {
     setSelectedRowId(null);
   };
 
+  const handleRowClick = (user: User) => {
+    setSelectedUser(user);
+    setModalOpen(true);
+  };
+
   const handleViewUser = () => {
     const user = users.find((u) => u.id === selectedRowId);
     if (user) {
@@ -451,6 +456,7 @@ export const UsersPage: React.FC = () => {
                 columns={columnsToUse}
                 showCheckbox={canManageUsers}
                 selected={selected}
+                onRowClick={(_event, user) => handleRowClick(user)}
                 onCheckboxClick={handleClick}
                 onRowMenuClick={handleMenuOpen}
                 getItemId={(user) => user.id}

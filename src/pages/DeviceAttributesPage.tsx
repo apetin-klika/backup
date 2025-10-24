@@ -239,8 +239,8 @@ export const DeviceAttributesPage: React.FC = () => {
     }
   };
 
-  const handleAttributeSuccess = useCallback(() => {
-    // Refetch is automatic via RTK Query cache invalidation
+    const handleAttributeSuccess = useCallback(() => {
+    // Refresh will happen automatically via RTK Query cache invalidation
   }, []);
 
   // #endregion Event handlers
@@ -266,6 +266,25 @@ export const DeviceAttributesPage: React.FC = () => {
   const canEditAttributes = (role === 'TENANT_ADMIN' || role === 'CUSTOMER_MANAGER') && 
     (scopeFilter === 'SERVER_SCOPE' || scopeFilter === 'SHARED_SCOPE');
   const showActions = canEditAttributes;
+
+  const handleRowClick = useCallback(
+    (_event: React.MouseEvent<unknown>, row: AttributeTableRow) => {
+      // Only allow row click for editable scopes
+      if (canEditAttributes) {
+        const attribute = attributeTableRows.find((attr: any) => attr.key === row.key);
+        if (attribute) {
+          setSelectedAttribute({
+            key: attribute.key,
+            value: attribute.value,
+            lastUpdateTs: attribute.timestamp,
+            scope: scopeFilter,
+          });
+          setEditModalOpen(true);
+        }
+      }
+    },
+    [canEditAttributes, attributeTableRows, scopeFilter],
+  );
 
   // If deviceId is not available, show error
   if (!deviceId) {
@@ -348,6 +367,7 @@ export const DeviceAttributesPage: React.FC = () => {
                 columns={deviceAttributesColumns}
                 showCheckbox={showCheckbox}
                 selected={[]}
+                onRowClick={canEditAttributes ? handleRowClick : undefined}
                 getItemId={(item) => `${scopeFilter}-${item.key}`}
                 renderCell={renderAttributeCell}
                 showActions={showActions}

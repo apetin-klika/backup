@@ -5,10 +5,6 @@ import {
   DialogContent,
   DialogActions,
   Button,
-  FormControl,
-  InputLabel,
-  Select,
-  MenuItem,
   Box,
   Typography,
   IconButton,
@@ -18,14 +14,14 @@ import {
   ListItem,
   ListItemText,
 } from '@mui/material';
+import { SearchableSelect, type SearchableOption } from '../common/SearchableSelect';
 import { Close as CloseIcon } from '@mui/icons-material';
 import { useTranslation } from 'react-i18next';
 import { useAssignDeviceToCustomerMutation } from '../../store/api';
 import { useNotification } from '../../hooks/useNotification';
 import type { Device } from '../../types/device';
 
-interface CustomerOption {
-  id: string;
+interface CustomerOption extends SearchableOption {
   title: string;
 }
 
@@ -48,20 +44,20 @@ export const BulkAssignCustomerModal: React.FC<BulkAssignCustomerModalProps> = (
   const { showSuccess, showError } = useNotification();
   const [assignDeviceToCustomer] = useAssignDeviceToCustomerMutation();
 
-  const [selectedCustomerId, setSelectedCustomerId] = useState<string>('');
+  const [selectedCustomer, setSelectedCustomer] = useState<CustomerOption | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [showDeviceList, setShowDeviceList] = useState(false);
 
   // Reset form when modal opens/closes
   React.useEffect(() => {
     if (!open) {
-      setSelectedCustomerId('');
+      setSelectedCustomer(null);
       setShowDeviceList(false);
     }
   }, [open]);
 
   const handleSubmit = async () => {
-    if (!selectedCustomerId || devices.length === 0) return;
+    if (!selectedCustomer || devices.length === 0) return;
 
     setIsLoading(true);
 
@@ -70,7 +66,7 @@ export const BulkAssignCustomerModal: React.FC<BulkAssignCustomerModalProps> = (
       const results = await Promise.allSettled(
         devices.map((device) =>
           assignDeviceToCustomer({
-            customerId: selectedCustomerId,
+            customerId: selectedCustomer.id,
             deviceId: device.id,
           }).unwrap()
         )
@@ -81,8 +77,7 @@ export const BulkAssignCustomerModal: React.FC<BulkAssignCustomerModalProps> = (
       const failureCount = results.filter((r) => r.status === 'rejected').length;
 
       if (successCount > 0) {
-        const assignedCustomer = availableCustomers.find((c) => c.id === selectedCustomerId);
-        const customerName = assignedCustomer?.title || t('common.unknownCustomer');
+        const customerName = selectedCustomer.title || t('common.unknownCustomer');
 
         showSuccess(
           t('modals.bulkAssignCustomer.success', {
@@ -215,26 +210,18 @@ export const BulkAssignCustomerModal: React.FC<BulkAssignCustomerModalProps> = (
           )}
         </Box>
 
-        <FormControl fullWidth variant="outlined" sx={{ mb: 2 }}>
-          <InputLabel id="customer-select-label">{t('modals.bulkAssignCustomer.selectCustomer')}</InputLabel>
-          <Select
-            labelId="customer-select-label"
-            value={selectedCustomerId}
-            onChange={(e) => setSelectedCustomerId(e.target.value)}
-            label={t('modals.bulkAssignCustomer.selectCustomer')}
-            disabled={isLoading}
-          >
-            {availableCustomers.length === 0 ? (
-              <MenuItem disabled>{t('modals.bulkAssignCustomer.noCustomersAvailable')}</MenuItem>
-            ) : (
-              availableCustomers.map((customer) => (
-                <MenuItem key={customer.id} value={customer.id}>
-                  {getCustomerDisplayName(customer)}
-                </MenuItem>
-              ))
-            )}
-          </Select>
-        </FormControl>
+        <SearchableSelect<CustomerOption>
+          options={availableCustomers}
+          value={selectedCustomer}
+          onChange={setSelectedCustomer}
+          label={t('modals.bulkAssignCustomer.selectCustomer')}
+          placeholder={t('modals.bulkAssignCustomer.searchPlaceholder', 'Type to search...')}
+          noOptionsText={t('modals.bulkAssignCustomer.noCustomersAvailable')}
+          disabled={isLoading}
+          autoFocus
+          getOptionLabel={(option) => getCustomerDisplayName(option)}
+          sx={{ mb: 2 }}
+        />
 
         {availableCustomers.length === 0 && (
           <Alert severity="warning" sx={{ mb: 2 }}>
@@ -249,7 +236,7 @@ export const BulkAssignCustomerModal: React.FC<BulkAssignCustomerModalProps> = (
         </Button>
         <Button
           onClick={handleSubmit}
-          disabled={isLoading || !selectedCustomerId || availableCustomers.length === 0 || devices.length === 0}
+          disabled={isLoading || !selectedCustomer || availableCustomers.length === 0 || devices.length === 0}
           variant="contained"
           color="primary"
           startIcon={isLoading ? <CircularProgress size={16} /> : null}

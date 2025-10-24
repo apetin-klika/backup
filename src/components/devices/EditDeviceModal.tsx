@@ -4,7 +4,7 @@ import { useEntityForm } from '../../hooks/useEntityForm';
 import { useValidationSchemas } from '../../hooks/useValidationSchemas';
 import type { DeviceFormData } from '../../hooks/useValidationSchemas';
 import { BaseModal } from '../common/BaseModal';
-import { FormSection, FormTextField, FormSelectField } from '../common/FormField';
+import { FormSection, FormTextField, FormSearchableSelectField } from '../common/FormField';
 import { transformForUpdate } from '../../utils/formDataTransformer';
 import type { Device } from '../../types/device';
 
@@ -160,7 +160,7 @@ const EditDeviceModalComponent: React.FC<EditDeviceModalProps> = ({
           required
         />
         
-        <FormSelectField
+        <FormSearchableSelectField
           control={control}
           name="deviceProfileId"
           label={t('common.deviceProfile')}
@@ -176,7 +176,7 @@ const EditDeviceModalComponent: React.FC<EditDeviceModalProps> = ({
         title={t('pages.devices.addDeviceForm.assignment')} 
         columns={1}
       >
-        <FormSelectField
+        <FormSearchableSelectField
           control={control}
           name="customerId"
           label={t('pages.devices.customer')}

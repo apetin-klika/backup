@@ -252,6 +252,13 @@ export const DeviceAlarmsPage: React.FC = () => {
     setDateRange(newDateRange);
   }, []);
 
+  const handleRowClick = useCallback(
+    (_event: React.MouseEvent<unknown>, alarm: Alarm) => {
+      handleAlarmClick(alarm);
+    },
+    [handleAlarmClick],
+  );
+
   // #endregion Event handlers
 
   const formatTimestamp = useCallback(
@@ -397,6 +404,7 @@ export const DeviceAlarmsPage: React.FC = () => {
                 columns={alarmColumns}
                 showCheckbox={showCheckbox}
                 selected={[]}
+                onRowClick={handleRowClick}
                 onRowMenuClick={handleRowMenuOpen}
                 getItemId={(item) => item.id}
                 renderCell={renderAlarmCell}
