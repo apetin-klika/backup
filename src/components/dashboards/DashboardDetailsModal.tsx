@@ -70,28 +70,23 @@ export const DashboardDetailsModal: React.FC<DashboardDetailsModalProps> = ({
 
   return (
     <>
-      <BaseDetailsModal
-        open={open}
-        onClose={onClose}
-        title={t('modals.dashboardDetails.title', 'Dashboard details')}
-        actions={actions}
-      >
-        <FieldSection title={t('modals.dashboardDetails.generalInformation', 'General information')}>
+      <BaseDetailsModal open={open} onClose={onClose} title={t('modals.dashboardDetails.title')} actions={actions}>
+        <FieldSection title={t('modals.dashboardDetails.generalInformation')}>
           <GridLayout spacing={2}>
             <ReadOnlyField
-              label={t('modals.dashboardDetails.title', 'Title')}
+              label={t('modals.dashboardDetails.dashboardTitle')}
               value={dashboard.title}
               variant="minimal"
             />
             <ReadOnlyField
-              label={t('modals.dashboardDetails.deviceProfile', 'Device profile')}
+              label={t('modals.dashboardDetails.deviceProfile')}
               value={currentDeviceProfileName}
               variant="minimal"
             />
           </GridLayout>
 
           <ReadOnlyField
-            label={t('modals.dashboardDetails.description', 'Description')}
+            label={t('modals.dashboardDetails.description')}
             value={dashboard.description || ''}
             multiline
             variant="minimal"
@@ -99,11 +94,11 @@ export const DashboardDetailsModal: React.FC<DashboardDetailsModalProps> = ({
         </FieldSection>
 
         {!(isCustomerUser() || isCustomerManager()) && (
-          <FieldSection title={t('modals.dashboardDetails.assignedCustomers', 'Assigned customers')}>
+          <FieldSection title={t('modals.dashboardDetails.assignedCustomers')}>
             {assignedCustomerTitles.length > 0 ? (
               <Stack direction="row" flexWrap="wrap" gap={1}>
                 {assignedCustomerTitles.map((name) => (
-                  <Chip key={name} label={name} size="small" />
+                  <Chip key={name} label={name} size="small" sx={{ color: 'grey.600' }} />
                 ))}
               </Stack>
             ) : (

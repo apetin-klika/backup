@@ -1444,6 +1444,14 @@
       "noCustomerWarning": "Este dispositivo no está asignado a un cliente. Por favor asígnelo a un cliente antes de configurar los destinatarios de alertas.",
       "assignCustomerFirst": "Asigne este dispositivo a un cliente para seleccionar destinatarios de alertas.",
       "usersCollapsed": "Haga clic para expandir y ver {{count}} usuarios seleccionados"
+    },
+    "dashboardDetails": {
+      "title": "Detalles del Dashboard",
+      "generalInformation": "Información General",
+      "dashboardTitle": "Título",
+      "deviceProfile": "Perfil del Dispositivo",
+      "description": "Descripción",
+      "assignedCustomers": "Clientes Asignados"
     }
   },
   "validation": {

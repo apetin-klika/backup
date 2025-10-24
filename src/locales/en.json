@@ -1442,6 +1442,14 @@
       "noCustomerWarning": "This device is not assigned to a customer. Please assign it to a customer before configuring alert recipients.",
       "assignCustomerFirst": "Assign this device to a customer to select alert recipients.",
       "usersCollapsed": "Click to expand and view {{count}} selected users"
+    },
+    "dashboardDetails": {
+      "title": "Dashboard Details",
+      "generalInformation": "General Information",
+      "dashboardTitle": "Title",
+      "deviceProfile": "Device Profile",
+      "description": "Description",
+      "assignedCustomers": "Assigned Customers"
     }
   },
   "validation": {
