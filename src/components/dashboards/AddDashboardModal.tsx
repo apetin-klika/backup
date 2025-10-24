@@ -12,7 +12,6 @@ interface AddDashboardModalProps {
   open: boolean;
   onClose: () => void;
   onSuccess?: () => void;
-  initialValues?: (DashboardFormData & { id?: string }) | null;
   availableCustomers?: Array<{ id: string; title: string }>;
   availableDeviceProfiles?: Array<{ id: string; name: string }>;
 }
@@ -21,7 +20,6 @@ const AddDashboardModalComponent: React.FC<AddDashboardModalProps> = ({
   open,
   onClose,
   onSuccess,
-  initialValues,
   availableCustomers = [],
   availableDeviceProfiles = [],
 }) => {
@@ -105,9 +103,8 @@ const AddDashboardModalComponent: React.FC<AddDashboardModalProps> = ({
       title: '',
       assignedCustomers: [],
       deviceProfileId: '',
-      ...initialValues,
     });
-  }, [reset, initialValues]);
+  }, [reset]);
 
   const handleClose = useCallback(() => {
     reset();

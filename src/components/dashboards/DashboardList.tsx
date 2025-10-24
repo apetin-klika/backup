@@ -393,6 +393,8 @@ const DashboardList: React.FC = () => {
             setEditingDashboard(null);
           }}
           onSuccess={handleAddSuccess}
+          availableCustomers={availableCustomers}
+          availableDeviceProfiles={availableDeviceProfiles}
         />
       )}
       <DashboardDetailsModal
