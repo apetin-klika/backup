@@ -50,7 +50,6 @@ export const ScheduleInputCell: React.FC<ScheduleInputCellProps> = ({ value, onC
   };
 
   const handlePickerAccept = (newValue: Dayjs | null) => {
-    console.log(newValue);
     if (!editing || !newValue) return;
     const { day, idx } = editing;
     const timeStr = newValue.format('HH:mm');
