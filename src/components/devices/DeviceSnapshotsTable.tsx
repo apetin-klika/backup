@@ -62,7 +62,7 @@ export const DeviceSnapshotsTable: React.FC<DeviceSnapshotsTableProps> = ({ data
         showAddButton={false}
         searchBarSx={{ width: '100%' }}
       />
-      <TableContainer sx={{ maxHeight: 500 }}>
+      <TableContainer>
         <Table style={{ width: '100%' }}>
           <DataTableHead<DeviceSnapshot>
             columns={deviceTelemetryColumns}
