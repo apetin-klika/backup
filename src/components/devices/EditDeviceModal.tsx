@@ -167,7 +167,7 @@ const EditDeviceModalComponent: React.FC<EditDeviceModalProps> = ({
           disabled={availableDeviceProfiles.length === 0}
           helperText={t('pages.devices.addDeviceForm.deviceProfileHelperText')}
           options={deviceProfileOptions}
-          emptyOptionLabel={t('pages.devices.noDeviceProfiles')}
+          emptyOptionLabel={""} // Empty string if no profiles available
           required
         />
       </FormSection>
