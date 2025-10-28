@@ -214,7 +214,7 @@ const DeviceMap: React.FC<DeviceMapProps> = ({ data }) => {
 
   return (
     <>
-      <TileLayer url={tileUrl} attribution="Powered by <a href='https://www.esri.com/'>Esri</a>" maxZoom={16} />
+      <TileLayer url={tileUrl} attribution="Powered by <a href='https://www.esri.com/'>Esri</a>"/>
       <MarkerCluster map={map} data={data} />
     </>
   );
