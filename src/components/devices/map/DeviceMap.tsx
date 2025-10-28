@@ -209,12 +209,12 @@ const DeviceMap: React.FC<DeviceMapProps> = ({ data }) => {
   }, [env.esriClientId, env.esriClientSecret]);
 
   const tileUrl = esriToken
-    ? `https://services.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}?token=${esriToken}`
-    : 'https://services.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}';
+    ? `https://services.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}?token=${esriToken}`
+    : 'https://services.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}';
 
   return (
     <>
-      <TileLayer url={tileUrl} attribution="Powered by <a href='https://www.esri.com/'>Esri</a>" maxZoom={16} />
+      <TileLayer url={tileUrl} attribution="Powered by <a href='https://www.esri.com/'>Esri</a>"/>
       <MarkerCluster map={map} data={data} />
     </>
   );
