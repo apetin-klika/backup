@@ -209,8 +209,8 @@ const DeviceMap: React.FC<DeviceMapProps> = ({ data }) => {
   }, [env.esriClientId, env.esriClientSecret]);
 
   const tileUrl = esriToken
-    ? `https://services.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}?token=${esriToken}`
-    : 'https://services.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}';
+    ? `https://services.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}?token=${esriToken}`
+    : 'https://services.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}';
 
   return (
     <>
