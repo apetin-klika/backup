@@ -13,14 +13,12 @@ import {
   IconButton,
   Link,
 } from '@mui/material';
-import {
-  Visibility as VisibilityIcon,
-  VisibilityOff as VisibilityOffIcon,
-} from '@mui/icons-material';
+import { Visibility as VisibilityIcon, VisibilityOff as VisibilityOffIcon } from '@mui/icons-material';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../hooks/useAuth';
 import { LanguageSwitcher } from '../common/LanguageSwitcher';
 import type { LoginCredentials } from '../../types/auth';
+import { Logo } from '../common';
 
 interface LoginModalProps {
   open: boolean;
@@ -123,17 +121,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({ open, onForgotPasswordCl
           pb: 1,
         }}
       >
-        <Typography
-          component="span"
-          variant="h6"
-          sx={{
-            overflow: 'hidden',
-            textOverflow: 'ellipsis',
-            whiteSpace: 'nowrap',
-          }}
-        >
-          {t('auth.signIn')}
-        </Typography>
+        <Logo background={false} />
 
         <Box sx={{ display: 'flex', alignItems: 'center' }}>
           <LanguageSwitcher />
