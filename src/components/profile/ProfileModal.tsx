@@ -166,7 +166,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({ open, onClose }) => 
       console.error('Error processing profile picture:', error);
       notification.showError(t('profile.picture.uploadError'));
     }
-    
+
     // Reset input value to allow uploading the same file again
     event.target.value = '';
   };
@@ -220,12 +220,12 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({ open, onClose }) => 
                 onClick={handlePhotoMenuOpen}
                 disabled={isUploading || isDeleting}
                 sx={{
-                color: 'grey.500',
-                '&:hover': {
-                  color: 'primary.main',
-                  backgroundColor: 'grey.100',
-                },
-              }}
+                  color: 'grey.500',
+                  '&:hover': {
+                    color: 'primary.main',
+                    backgroundColor: 'grey.100',
+                  },
+                }}
               >
                 {isUploading || isDeleting ? (
                   <CircularProgress size={16} sx={{ color: 'white' }} />
@@ -241,7 +241,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({ open, onClose }) => 
                 width: 80,
                 height: 80,
                 mb: 2,
-                bgcolor: 'primary.main',
+                bgcolor: 'primary.dark',
                 fontSize: '2rem',
                 fontWeight: 500,
               }}
@@ -495,9 +495,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({ open, onClose }) => 
       )}
 
       <ChangePasswordModal open={isChangePasswordModalOpen} onClose={handleChangePasswordClose} />
-      {user && (
-        <EditProfileModal open={isEditProfileModalOpen} onClose={handleEditProfileClose} user={user} />
-      )}
+      {user && <EditProfileModal open={isEditProfileModalOpen} onClose={handleEditProfileClose} user={user} />}
     </Dialog>
   );
 };

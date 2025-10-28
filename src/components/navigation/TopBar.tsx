@@ -88,7 +88,7 @@ const TopBarComponent: React.FC<TopBarProps> = ({ onMenuClick, drawerOpen, drawe
 
   // Function to check if a path matches any valid route pattern
   const isValidRoute = (path: string): boolean => {
-    return VALID_ROUTE_PATTERNS.some(pattern => {
+    return VALID_ROUTE_PATTERNS.some((pattern) => {
       // Convert pattern to regex, replacing :param with [^/]+
       const regexPattern = pattern.replace(/:[^/]+/g, '[^/]+');
       const regex = new RegExp(`^${regexPattern}$`);
@@ -115,7 +115,7 @@ const TopBarComponent: React.FC<TopBarProps> = ({ onMenuClick, drawerOpen, drawe
         if (UUID_V7_REGEX.test(segment)) {
           // Find the entity in context
           const entity = entities.find((e) => e.id === segment);
-          
+
           if (entity) {
             // Use the entity name from context
             breadcrumbs.push({
@@ -166,8 +166,8 @@ const TopBarComponent: React.FC<TopBarProps> = ({ onMenuClick, drawerOpen, drawe
           easing: theme.transitions.easing.sharp,
           duration: theme.transitions.duration.leavingScreen,
         }),
-        backgroundColor: 'white',
-        color: '#333',
+        backgroundColor: theme.palette.custom.main,
+        color: theme.palette.custom.contrastText,
         boxShadow: '0 1px 3px rgba(0,0,0,0.12)',
       }}
     >
@@ -211,7 +211,7 @@ const TopBarComponent: React.FC<TopBarProps> = ({ onMenuClick, drawerOpen, drawe
           <Breadcrumbs
             aria-label="breadcrumb"
             sx={{
-              color: '#666',
+              color: theme.palette.custom.contrastText,
               width: '100%',
               '& .MuiBreadcrumbs-ol': {
                 flexWrap: 'nowrap',
@@ -236,13 +236,13 @@ const TopBarComponent: React.FC<TopBarProps> = ({ onMenuClick, drawerOpen, drawe
                 return (
                   <Typography
                     key={breadcrumb.label}
-                    color="text.primary"
                     sx={{
                       fontWeight: 500,
                       overflow: 'hidden',
                       textOverflow: 'ellipsis',
                       whiteSpace: 'nowrap',
                       width: '100%',
+                      color: theme.palette.custom.contrastText,
                     }}
                   >
                     {breadcrumb.label}
@@ -262,7 +262,7 @@ const TopBarComponent: React.FC<TopBarProps> = ({ onMenuClick, drawerOpen, drawe
                     alignItems: 'center',
                     whiteSpace: 'nowrap',
                     cursor: breadcrumb.path ? 'pointer' : 'default',
-                    '&:hover': breadcrumb.path ? { color: theme.palette.primary.main } : {},
+                    '&:hover': breadcrumb.path ? { color: theme.palette.custom.contrastText } : {},
                   }}
                 >
                   {isFirst && <HomeIcon sx={{ mr: 0.5, fontSize: 18 }} />}
@@ -279,7 +279,7 @@ const TopBarComponent: React.FC<TopBarProps> = ({ onMenuClick, drawerOpen, drawe
             color="inherit"
             onClick={handleMenuOpen}
             aria-label="account menu"
-            sx={{ 
+            sx={{
               '&:hover': { backgroundColor: 'rgba(0,0,0,0.04)' },
               p: 0.5,
             }}

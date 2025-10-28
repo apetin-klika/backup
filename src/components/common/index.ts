@@ -24,3 +24,5 @@ export { GridLayout } from './layout/GridLayout';
 export { MetadataSection } from './sections/MetadataSection';
 
 export { TabPanel } from './TabPanel';
+
+export { Logo } from './Logo';

@@ -10,6 +10,7 @@ import {
   Typography,
   Box,
   IconButton,
+  useTheme,
 } from '@mui/material';
 import {
   Home as HomeIcon,
@@ -30,9 +31,9 @@ import {
 } from '@mui/icons-material';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useLocation } from 'react-router-dom';
-import { 
-  ROLE_NAVIGATION_ITEMS, 
-  DRAWER_WIDTH, 
+import {
+  ROLE_NAVIGATION_ITEMS,
+  DRAWER_WIDTH,
   DRAWER_COLLAPSED_WIDTH,
   getNavigationItemsWithDeviceContext,
   getNavigationItemsWithCustomerContext,
@@ -42,6 +43,7 @@ import {
   isInCustomerContextMode,
 } from '../../constants/navigation';
 import { useRole } from '../../hooks/useRole';
+import { Logo } from '../common';
 
 const iconComponents: Record<string, React.ComponentType> = {
   Home: HomeIcon,
@@ -72,6 +74,7 @@ const SidebarComponent: React.FC<SidebarProps> = ({ open, onClose, variant = 'pe
   const navigate = useNavigate();
   const location = useLocation();
   const { role } = useRole();
+  const theme = useTheme();
 
   // State to track which parent items are expanded (collapsed by default)
   const [expandedItems, setExpandedItems] = useState<Record<string, boolean>>({
@@ -91,7 +94,7 @@ const SidebarComponent: React.FC<SidebarProps> = ({ open, onClose, variant = 'pe
     if (!role) return [];
 
     const allowedItemIds = ROLE_NAVIGATION_ITEMS[role] || [];
-    
+
     // Get navigation items with appropriate context
     let navigationItems = [];
     if (inDeviceContextMode && currentDeviceId) {
@@ -101,13 +104,13 @@ const SidebarComponent: React.FC<SidebarProps> = ({ open, onClose, variant = 'pe
     } else {
       navigationItems = getNavigationItemsWithDeviceContext(undefined);
     }
-    
+
     // Create a deep copy of navigation items to avoid mutating the original array
-    const navigationItemsCopy = navigationItems.map(item => ({
+    const navigationItemsCopy = navigationItems.map((item) => ({
       ...item,
-      children: item.children ? [...item.children] : undefined
+      children: item.children ? [...item.children] : undefined,
     }));
-    
+
     return navigationItemsCopy.filter((item) => {
       // Check if the parent item is allowed
       if (allowedItemIds.includes(item.id)) {
@@ -116,7 +119,7 @@ const SidebarComponent: React.FC<SidebarProps> = ({ open, onClose, variant = 'pe
           if (item.id === 'devices') {
             // Only show device children when in device context mode
             if (inDeviceContextMode) {
-              item.children = item.children.filter(child => allowedItemIds.includes(child.id));
+              item.children = item.children.filter((child) => allowedItemIds.includes(child.id));
             } else {
               // Hide children when not in device context mode
               item.children = [];
@@ -124,16 +127,16 @@ const SidebarComponent: React.FC<SidebarProps> = ({ open, onClose, variant = 'pe
           } else if (item.id === 'customers') {
             // Only show customer children when in customer context mode
             if (inCustomerContextMode) {
-              item.children = item.children.filter(child => allowedItemIds.includes(child.id));
+              item.children = item.children.filter((child) => allowedItemIds.includes(child.id));
             } else {
               // Hide children when not in customer context mode
               item.children = [];
             }
           } else if (item.id === 'activityCenter') {
             // Always show Activity Center children when they are allowed
-            item.children = item.children.filter(child => allowedItemIds.includes(child.id));
+            item.children = item.children.filter((child) => allowedItemIds.includes(child.id));
           } else {
-            item.children = item.children.filter(child => allowedItemIds.includes(child.id));
+            item.children = item.children.filter((child) => allowedItemIds.includes(child.id));
           }
         }
         return true;
@@ -154,7 +157,7 @@ const SidebarComponent: React.FC<SidebarProps> = ({ open, onClose, variant = 'pe
   const handleParentClick = (item: any) => {
     // For Activity Center, just toggle expand/collapse without navigation
     if (item.id === 'activityCenter') {
-      setExpandedItems(prev => ({
+      setExpandedItems((prev) => ({
         ...prev,
         activityCenter: !prev.activityCenter,
       }));
@@ -196,7 +199,7 @@ const SidebarComponent: React.FC<SidebarProps> = ({ open, onClose, variant = 'pe
         <ListItem disablePadding>
           <ListItemButton
             selected={isActive}
-            onClick={() => isChild ? handleNavigation(item.path) : handleParentClick(item)}
+            onClick={() => (isChild ? handleNavigation(item.path) : handleParentClick(item))}
             sx={{
               mx: 1,
               borderRadius: 1,
@@ -206,9 +209,9 @@ const SidebarComponent: React.FC<SidebarProps> = ({ open, onClose, variant = 'pe
               mr: isChild ? 0 : 1,
               '&.Mui-selected': {
                 backgroundColor: 'rgba(255, 255, 255, 0.15)',
-                  
+
                 '&:hover': {
-                  backgroundColor: 'rgba(255, 255, 255, 0.25)'
+                  backgroundColor: 'rgba(255, 255, 255, 0.25)',
                 },
               },
               '&:hover': {
@@ -217,11 +220,13 @@ const SidebarComponent: React.FC<SidebarProps> = ({ open, onClose, variant = 'pe
             }}
             title={collapsed ? t(item.label) : undefined}
           >
-            <ListItemIcon sx={{ 
-              color: isChild ? 'rgba(255, 255, 255, 0.8)' : 'white', 
-              minWidth: collapsed ? 'auto' : 40,
-              justifyContent: 'center'
-            }}>
+            <ListItemIcon
+              sx={{
+                color: isChild ? 'rgba(255, 255, 255, 0.8)' : 'white',
+                minWidth: collapsed ? 'auto' : 40,
+                justifyContent: 'center',
+              }}
+            >
               <IconComponent />
             </ListItemIcon>
             {!collapsed && (
@@ -280,15 +285,19 @@ const SidebarComponent: React.FC<SidebarProps> = ({ open, onClose, variant = 'pe
             )}
           </ListItemButton>
         </ListItem>
-        
+
         {/* Show children only if item should be expanded */}
         {shouldShowChildren && (
-          <List component="div" disablePadding sx={{
-            mr: 1,
-            ml: 1,
-            backgroundColor: 'rgba(255, 255, 255, 0.08)',
-            borderRadius: 1,
-          }}>
+          <List
+            component="div"
+            disablePadding
+            sx={{
+              mr: 1,
+              ml: 1,
+              backgroundColor: 'rgba(255, 255, 255, 0.08)',
+              borderRadius: 1,
+            }}
+          >
             {item.children.map((child: any) => renderNavigationItem(child, true))}
           </List>
         )}
@@ -299,27 +308,16 @@ const SidebarComponent: React.FC<SidebarProps> = ({ open, onClose, variant = 'pe
   const drawerContent = (
     <Box sx={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
       <Toolbar>
-        <Typography 
-          variant="h6" 
-          component="div" 
-          sx={{ 
-            color: 'white', 
-            fontWeight: 'bold',
-            display: collapsed ? 'none' : 'block',
-            transition: 'opacity 0.2s ease-in-out'
-          }}
-        >
-          AWARE
-        </Typography>
+        <Logo background={false} />
         {collapsed && (
           <Box sx={{ display: 'flex', justifyContent: 'center', width: '100%' }}>
-            <Typography 
-              variant="h6" 
-              component="div" 
-              sx={{ 
-                color: 'white', 
+            <Typography
+              variant="h6"
+              component="div"
+              sx={{
+                color: 'white',
                 fontWeight: 'bold',
-                fontSize: '1.2rem'
+                fontSize: '1.2rem',
               }}
             >
               A
@@ -328,9 +326,7 @@ const SidebarComponent: React.FC<SidebarProps> = ({ open, onClose, variant = 'pe
         )}
       </Toolbar>
 
-      <List sx={{ flexGrow: 1, pt: 2 }}>
-        {filteredNavigationItems.map((item) => renderNavigationItem(item))}
-      </List>
+      <List sx={{ flexGrow: 1, pt: 2 }}>{filteredNavigationItems.map((item) => renderNavigationItem(item))}</List>
     </Box>
   );
 
@@ -356,7 +352,7 @@ const SidebarComponent: React.FC<SidebarProps> = ({ open, onClose, variant = 'pe
         '& .MuiDrawer-paper': {
           width: effectiveDrawerWidth,
           boxSizing: 'border-box',
-          backgroundColor: '#1e1e1e',
+          backgroundColor: theme.palette.custom.main,
           borderRight: 'none',
           transition: 'width 0.3s ease-in-out',
         },

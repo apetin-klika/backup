@@ -1,12 +1,22 @@
 import { createTheme, ThemeProvider } from '@mui/material/styles';
 import { CssBaseline } from '@mui/material';
 
+declare module '@mui/material/styles' {
+  interface Palette {
+    custom: Palette['primary'];
+  }
+  // allow configuration using `createTheme()`
+  interface PaletteOptions {
+    custom?: PaletteOptions['primary'];
+  }
+}
+
 // Define custom theme colors for the flood sensor monitoring app
 const theme = createTheme({
   palette: {
     mode: 'light',
     primary: {
-      main: '#1976d2',
+      main: 'rgb(48,86,128)',
       light: '#42a5f5',
       dark: '#1565c0',
     },
@@ -22,6 +32,10 @@ const theme = createTheme({
     text: {
       primary: '#333333',
       secondary: '#666666',
+    },
+    custom: {
+      main: 'rgb(48,86,128)',
+      contrastText: 'rgba(255, 255, 255, 0.87)',
     },
   },
   typography: {

@@ -20,7 +20,7 @@ interface UserAvatarProps {
  * Reusable user avatar component that displays:
  * 1. Profile picture if available
  * 2. User initials as fallback (if no picture)
- * 
+ *
  * If no override props are provided, it fetches the current user's profile automatically.
  */
 export const UserAvatar: React.FC<UserAvatarProps> = ({
@@ -36,16 +36,14 @@ export const UserAvatar: React.FC<UserAvatarProps> = ({
   });
 
   const { getFormattedProfile } = useUserProfile();
-  
+
   // Use provided props or fall back to fetched profile
   const effectiveFirstName = firstName || userProfile?.firstName || '';
   const effectiveLastName = lastName || userProfile?.lastName || '';
   const effectiveProfilePictureUrl = profilePictureUrl || userProfile?.profilePictureUrl;
-  
+
   const { initials } = getFormattedProfile(
-    firstName || lastName
-      ? { firstName: effectiveFirstName, lastName: effectiveLastName } as any
-      : userProfile
+    firstName || lastName ? ({ firstName: effectiveFirstName, lastName: effectiveLastName } as any) : userProfile,
   );
 
   return (
@@ -55,7 +53,7 @@ export const UserAvatar: React.FC<UserAvatarProps> = ({
       sx={{
         width: size,
         height: size,
-        bgcolor: 'primary.main',
+        bgcolor: 'primary.dark',
         fontSize: `${size * 0.4}px`,
         fontWeight: 500,
         ...sx,
