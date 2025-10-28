@@ -1,9 +1,10 @@
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import { Box, Toolbar, useTheme } from '@mui/material';
 import { Sidebar } from '../navigation/Sidebar';
 import { TopBar } from '../navigation/TopBar';
 import { DRAWER_WIDTH, DRAWER_COLLAPSED_WIDTH } from '../../constants/navigation';
 import { useBreakpoints } from '../../hooks/useBreakpoints';
+import { useSidebarState } from '../../hooks/useSidebarState';
 
 interface LayoutProps {
   children: React.ReactNode;
@@ -12,17 +13,7 @@ interface LayoutProps {
 export const Layout: React.FC<LayoutProps> = ({ children }) => {
   const theme = useTheme();
   const { isMobile } = useBreakpoints();
-  const [drawerOpen, setDrawerOpen] = useState(!isMobile);
-  const [drawerCollapsed, setDrawerCollapsed] = useState(false);
-
-  // Keep drawer state in sync when screen size changes
-  useEffect(() => {
-    setDrawerOpen(!isMobile);
-    // Reset collapsed state on mobile
-    if (isMobile) {
-      setDrawerCollapsed(false);
-    }
-  }, [isMobile]);
+  const { drawerOpen, drawerCollapsed, setDrawerOpen, setDrawerCollapsed } = useSidebarState(isMobile);
 
   const handleDrawerToggle = () => {
     if (isMobile) {
