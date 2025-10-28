@@ -63,7 +63,7 @@ const DashboardDetailsPage: React.FC = () => {
   }, [dashboard?.title, id]);
 
   return (
-    <Box sx={{ height: 'calc(100vh - 120px)', p: 2, display: 'flex', flexDirection: 'column' }}>
+    <Box sx={{ height: 'calc(100vh - 120px)', display: 'flex', flexDirection: 'column' }}>
       {dashboardLoading ? (
         <Typography>{t('common.loading')}...</Typography>
       ) : dashboard ? (

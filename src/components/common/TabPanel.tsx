@@ -11,7 +11,7 @@ export function TabPanel(props: TabPanelProps) {
 
   return (
     <Box role="tabpanel" hidden={value !== index} id={`tabpanel-${index}`} {...other}>
-      {value === index && <Box sx={{ p: 1, minHeight: '400px', height: '100%' }}>{children}</Box>}
+      {value === index && <Box sx={{ pt: 1, minHeight: '400px', height: '100%' }}>{children}</Box>}
     </Box>
   );
 }
