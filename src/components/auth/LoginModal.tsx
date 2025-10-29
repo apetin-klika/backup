@@ -121,7 +121,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({ open, onForgotPasswordCl
           pb: 1,
         }}
       >
-        <Logo background={false} />
+        <Logo background={false} imageStyle={{ filter: 'brightness(0.8)' }} />
 
         <Box sx={{ display: 'flex', alignItems: 'center' }}>
           <LanguageSwitcher />

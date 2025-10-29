@@ -66,6 +66,8 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
       <Box
         component="main"
         sx={{
+          display: 'flex',
+          flexDirection: 'column',
           flexGrow: 1,
           width: `calc(100% - ${effectiveDrawerWidth}px)`,
           backgroundColor: '#f5f5f5',
@@ -79,7 +81,7 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
         <Toolbar />
 
         {/* Page Content */}
-        <Box sx={{ p: 3 }}>{children}</Box>
+        <Box sx={{ p: 3, flexGrow: 1 }}>{children}</Box>
       </Box>
     </Box>
   );

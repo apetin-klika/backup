@@ -7,7 +7,6 @@ import {
   ListItemIcon,
   ListItemText,
   Toolbar,
-  Typography,
   Box,
   IconButton,
   useTheme,
@@ -307,26 +306,11 @@ const SidebarComponent: React.FC<SidebarProps> = ({ open, onClose, variant = 'pe
 
   const drawerContent = (
     <Box sx={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
-      <Toolbar>
+      <Toolbar sx={{ px: { xs: 2 } }}>
         <Logo background={false} />
-        {collapsed && (
-          <Box sx={{ display: 'flex', justifyContent: 'center', width: '100%' }}>
-            <Typography
-              variant="h6"
-              component="div"
-              sx={{
-                color: 'white',
-                fontWeight: 'bold',
-                fontSize: '1.2rem',
-              }}
-            >
-              A
-            </Typography>
-          </Box>
-        )}
       </Toolbar>
 
-      <List sx={{ flexGrow: 1, pt: 2 }}>{filteredNavigationItems.map((item) => renderNavigationItem(item))}</List>
+      <List sx={{ flexGrow: 1, pt: 0 }}>{filteredNavigationItems.map((item) => renderNavigationItem(item))}</List>
     </Box>
   );
 
