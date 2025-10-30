@@ -130,7 +130,10 @@ export const useValidationSchemas = () => {
       lastName: requiredString(1, 255),
 
       preferredLanguage: z.enum(['en', 'es']).default('en'),
-      notificationChannels: z.array(z.enum(['email', 'sms'])).optional().default([]),
+      notificationChannels: z
+        .array(z.enum(['email', 'sms']))
+        .optional()
+        .default([]),
     });
 
     // Device Profile validation schema based on backend CreateDeviceProfileSchema
@@ -181,6 +184,10 @@ export const useValidationSchemas = () => {
       scope: z.enum(['SERVER_SCOPE', 'SHARED_SCOPE']),
     });
 
+    const ElevationFormSchema = z.object({
+      elevation: z.string().min(1, t('pages.dashboards.elevationForm.validation.required')).trim(),
+    });
+
     return {
       DeviceFormSchema,
       CustomerFormSchema,
@@ -190,6 +197,7 @@ export const useValidationSchemas = () => {
       DashboardFormSchema,
       AttributeFormSchema,
       attributeValueSchema,
+      ElevationFormSchema,
     };
   }, [t]);
 };

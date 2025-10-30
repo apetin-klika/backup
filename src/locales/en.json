@@ -667,6 +667,14 @@
         "depthReading": "Depth Reading",
         "alertIndicator": "Alert Indicator"
       },
+      "elevationForm": {
+        "title": "Set elevation",
+        "helperText": "Enter Elevation in Feet",
+        "updateSuccess": "Elevation updated successfully",
+        "validation": {
+          "required": "Elevation is required"
+        }
+      },
       "commandForm": {
         "title": "Send Commands",
         "basicCommands": "Basic Commands",

@@ -667,6 +667,14 @@
         "depthReadings": "Lecturas de Profundidad",
         "alertIndicators": "Indicadores de alerta"
       },
+      "elevationForm": {
+        "title": "Establecer elevación",
+        "helperText": "Ingrese la elevación en pies",
+        "updateSuccess": "Elevación actualizada con éxito",
+        "validation": {
+          "required": "La elevación es obligatoria"
+        }
+      },
       "commandForm": {
         "title": "Enviar Comandos",
         "basicCommands": "Comandos Básicos",
