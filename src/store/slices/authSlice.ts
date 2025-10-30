@@ -9,6 +9,7 @@ const initialState: AuthState = {
   isLoading: true,
   error: null,
   challengeName: null,
+  mfaSetupData: null,
 };
 
 // Async thunks
@@ -66,6 +67,29 @@ export const logout = createAsyncThunk('auth/logout', async () => {
   await AuthService.logout();
 });
 
+// MFA thunks
+export const setupMFA = createAsyncThunk('auth/setupMFA', async () => {
+  const setupData = await AuthService.setupMFA();
+  return setupData;
+});
+
+export const verifyMFASetup = createAsyncThunk('auth/verifyMFASetup', async (code: string) => {
+  await AuthService.verifyMFASetup(code);
+});
+
+export const enableMFA = createAsyncThunk('auth/enableMFA', async () => {
+  await AuthService.enableMFA();
+});
+
+export const disableMFA = createAsyncThunk('auth/disableMFA', async (password: string) => {
+  await AuthService.disableMFA(password);
+});
+
+export const verifyMFACode = createAsyncThunk('auth/verifyMFACode', async (code: string) => {
+  const user = await AuthService.verifyMFACode(code);
+  return user;
+});
+
 // Auth slice
 const authSlice = createSlice({
   name: 'auth',
@@ -76,6 +100,9 @@ const authSlice = createSlice({
     },
     clearApiCache: () => {
       // This action will be caught by middleware to clear RTK Query cache
+    },
+    clearMfaSetupData: (state) => {
+      state.mfaSetupData = null;
     },
   },
   extraReducers: (builder) => {
@@ -187,14 +214,96 @@ const authSlice = createSlice({
         state.isAuthenticated = false;
         state.user = null;
         state.challengeName = null;
+        state.mfaSetupData = null;
       })
       .addCase(logout.rejected, (state, action) => {
         state.isLoading = false;
         state.error = action.error.message || 'Logout failed';
       });
+
+    // Setup MFA
+    builder
+      .addCase(setupMFA.pending, (state) => {
+        state.isLoading = true;
+        state.error = null;
+      })
+      .addCase(setupMFA.fulfilled, (state, action) => {
+        state.isLoading = false;
+        state.mfaSetupData = action.payload;
+      })
+      .addCase(setupMFA.rejected, (state, action) => {
+        state.isLoading = false;
+        state.error = action.error.message || 'MFA setup failed';
+      });
+
+    // Verify MFA setup
+    builder
+      .addCase(verifyMFASetup.pending, (state) => {
+        state.isLoading = true;
+        state.error = null;
+      })
+      .addCase(verifyMFASetup.fulfilled, (state) => {
+        state.isLoading = false;
+      })
+      .addCase(verifyMFASetup.rejected, (state, action) => {
+        state.isLoading = false;
+        state.error = action.error.message || 'MFA verification failed';
+      });
+
+    // Enable MFA
+    builder
+      .addCase(enableMFA.pending, (state) => {
+        state.isLoading = true;
+        state.error = null;
+      })
+      .addCase(enableMFA.fulfilled, (state) => {
+        state.isLoading = false;
+        if (state.user) {
+          state.user.mfaEnabled = true;
+        }
+        state.mfaSetupData = null;
+      })
+      .addCase(enableMFA.rejected, (state, action) => {
+        state.isLoading = false;
+        state.error = action.error.message || 'Enable MFA failed';
+      });
+
+    // Disable MFA
+    builder
+      .addCase(disableMFA.pending, (state) => {
+        state.isLoading = true;
+        state.error = null;
+      })
+      .addCase(disableMFA.fulfilled, (state) => {
+        state.isLoading = false;
+        if (state.user) {
+          state.user.mfaEnabled = false;
+        }
+      })
+      .addCase(disableMFA.rejected, (state, action) => {
+        state.isLoading = false;
+        state.error = action.error.message || 'Disable MFA failed';
+      });
+
+    // Verify MFA code during login
+    builder
+      .addCase(verifyMFACode.pending, (state) => {
+        state.isLoading = true;
+        state.error = null;
+      })
+      .addCase(verifyMFACode.fulfilled, (state, action) => {
+        state.isLoading = false;
+        state.isAuthenticated = true;
+        state.user = action.payload;
+        state.challengeName = null;
+      })
+      .addCase(verifyMFACode.rejected, (state, action) => {
+        state.isLoading = false;
+        state.error = action.error.message || 'MFA code verification failed';
+      });
   },
 });
 
-export const { clearError, clearApiCache } = authSlice.actions;
+export const { clearError, clearApiCache, clearMfaSetupData } = authSlice.actions;
 
 export default authSlice.reducer;

@@ -10,6 +10,12 @@ import {
   logout as logoutAction,
   clearError,
   clearApiCache,
+  setupMFA as setupMFAAction,
+  verifyMFASetup as verifyMFASetupAction,
+  enableMFA as enableMFAAction,
+  disableMFA as disableMFAAction,
+  verifyMFACode as verifyMFACodeAction,
+  clearMfaSetupData,
 } from '../store/slices/authSlice';
 import type { LoginCredentials } from '../types/auth';
 
@@ -74,6 +80,39 @@ export const useAuth = () => {
     dispatch(clearApiCache());
   }, [dispatch]);
 
+  const setupMFA = useCallback(async () => {
+    return dispatch(setupMFAAction()).unwrap();
+  }, [dispatch]);
+
+  const verifyMFASetup = useCallback(
+    async (code: string) => {
+      return dispatch(verifyMFASetupAction(code)).unwrap();
+    },
+    [dispatch],
+  );
+
+  const enableMFA = useCallback(async () => {
+    return dispatch(enableMFAAction()).unwrap();
+  }, [dispatch]);
+
+  const disableMFA = useCallback(
+    async (password: string) => {
+      return dispatch(disableMFAAction(password)).unwrap();
+    },
+    [dispatch],
+  );
+
+  const verifyMFACode = useCallback(
+    async (code: string) => {
+      return dispatch(verifyMFACodeAction(code)).unwrap();
+    },
+    [dispatch],
+  );
+
+  const handleClearMfaSetupData = useCallback(() => {
+    dispatch(clearMfaSetupData());
+  }, [dispatch]);
+
   return {
     ...authState,
     initializeAuth,
@@ -85,5 +124,11 @@ export const useAuth = () => {
     logout,
     clearError: handleClearError,
     clearApiCache: handleClearApiCache,
+    setupMFA,
+    verifyMFASetup,
+    enableMFA,
+    disableMFA,
+    verifyMFACode,
+    clearMfaSetupData: handleClearMfaSetupData,
   };
 };

@@ -1149,6 +1149,56 @@
       "resendCode": "Resend Code",
       "codeSent": "Code Sent"
     },
+    "twoFactor": {
+      "title": "Two-Factor Authentication",
+      "subtitle": "Add an extra layer of security to your account",
+      "enabled": "2FA Enabled",
+      "disabled": "2FA Disabled",
+      "enable": "Enable 2FA",
+      "disableButton": "Disable 2FA",
+      "status": "Status",
+      "setup": {
+        "title": "Setup Two-Factor Authentication",
+        "step1": "Scan QR Code",
+        "step2": "Verify Code",
+        "instructions": "Scan the QR code below with your authenticator app to link your account. If you can't scan the code, you can manually enter the secret key.",
+        "qrCodeAlt": "QR code for 2FA setup",
+        "manualEntry": "Can't scan? Enter this code manually:",
+        "appRecommendations": "Recommended apps: Google Authenticator, Microsoft Authenticator, or Authy",
+        "enterCode": "Enter the 6-digit code from your authenticator app to complete setup",
+        "verifyButton": "Verify & Enable"
+      },
+      "verify": {
+        "title": "Enter Authentication Code",
+        "description": "Enter the 6-digit code from your authenticator app",
+        "placeholder": "000000",
+        "verifyButton": "Verify"
+      },
+      "disable": {
+        "title": "Disable Two-Factor Authentication",
+        "description": "Are you sure you want to disable two-factor authentication? This will make your account less secure.",
+        "confirmPassword": "Enter your password to confirm",
+        "passwordRequired": "Password is required to disable 2FA",
+        "confirmButton": "Disable 2FA"
+      },
+      "recovery": {
+        "title": "Lost Access to Authenticator?",
+        "description": "If you've lost access to your authenticator app, please contact support to reset your two-factor authentication.",
+        "contactSupport": "Contact Support"
+      },
+      "success": {
+        "enabled": "Two-factor authentication has been enabled successfully",
+        "disabled": "Two-factor authentication has been disabled",
+        "verified": "Authentication code verified successfully"
+      },
+      "errors": {
+        "invalidCode": "Invalid authentication code. Please try again.",
+        "setupFailed": "Failed to setup two-factor authentication. Please try again.",
+        "disableFailed": "Failed to disable two-factor authentication. Please try again.",
+        "verifyFailed": "Failed to verify authentication code. Please try again.",
+        "incorrectPassword": "Incorrect password. Please try again."
+      }
+    },
     "errors": {
       "login": {
         "missingAuthStep": "Login failed. Missing authentication step.",
