@@ -78,7 +78,7 @@ export const DeviceDashboardPage: React.FC = () => {
         <DeviceSensorCharts deviceId={deviceId} snapshot={memoizedDeviceSnapshot[0]} />
         <Grid container spacing={2} sx={{ mb: 2 }} alignItems={'stretch'}>
           <Grid size={{ xs: 12, md: 6 }}>
-            <ElevationWidget snapshot={memoizedDeviceSnapshot[0]} />
+            <ElevationWidget />
           </Grid>
           <Grid size={{ xs: 12, md: 6 }}>{/* Additional widgets can be added here */}</Grid>
         </Grid>
