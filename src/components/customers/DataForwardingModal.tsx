@@ -28,6 +28,18 @@ import { useNotification } from '../../hooks/useNotification';
 import { useGetCustomerConfigQuery, useSetCustomerConfigMutation } from '../../store/api/customersApi';
 import type { DataForwarding } from '../../store/api/customersApi';
 
+interface MQTTCredentials {
+  type: 'Anonymous' | 'Basic' | 'PEM';
+  username?: string;
+  password?: string;
+  caCert?: string;
+  caCertFileName?: string;
+  cert?: string;
+  certFileName?: string;
+  privateKey?: string;
+  privateKeyFileName?: string;
+}
+
 interface DataForwardingModalProps {
   open: boolean;
   onClose: () => void;
@@ -37,89 +49,86 @@ interface DataForwardingModalProps {
 
 // Validation schema factory function that accepts translation function
 const createDataForwardingSchema = (t: (key: string) => string) => {
-  return z.object({
-    enabled: z.boolean(),
-    forwardingType: z.enum(['TCP', 'MQTT']),
-    // TCP fields
-    hosts: z.array(z.string().min(1, t('pages.customers.dataForwarding.validation.hostNotEmpty'))).max(3, t('pages.customers.dataForwarding.validation.maxHosts')).optional(),
-    ports: z.array(z.number().min(1, t('pages.customers.dataForwarding.validation.portRange')).max(65535, t('pages.customers.dataForwarding.validation.portRange'))).max(3, t('pages.customers.dataForwarding.validation.maxPorts')).optional(),
-    // MQTT fields
-    clientId: z.string().optional(),
-    mqttHost: z.string().optional(),
-    topicPattern: z.string().optional(),
-    mqttPort: z.number().optional(),
-    ssl: z.boolean().optional(),
-    credentialsType: z.enum(['Anonymous', 'Basic', 'PEM']).optional(),
-    // Basic auth
-    username: z.string().optional(),
-    password: z.string().optional(),
-    // PEM auth
-    caCert: z.string().optional(),
-    caCertFileName: z.string().optional(),
-    cert: z.string().optional(),
-    certFileName: z.string().optional(),
-    privateKey: z.string().optional(),
-    privateKeyFileName: z.string().optional(),
-  }).refine(
-    (data) => {
-      if (!data.enabled) return true;
-      if (data.forwardingType === 'TCP') {
-        if (!data.hosts || !data.ports) return false;
-        return data.hosts.length === data.ports.length && data.hosts.length > 0;
-      }
-      return true;
-    },
-    {
-      message: t('pages.customers.dataForwarding.validation.hostsPortsMatch'),
-      path: ['hosts'],
-    }
-  ).refine(
-    (data) => {
-      if (!data.enabled || data.forwardingType !== 'TCP' || !data.hosts || !data.ports) return true;
-      
-      // Check for duplicate host:port pairs
-      const pairs = new Set<string>();
-      for (let i = 0; i < data.hosts.length; i++) {
-        const pair = `${data.hosts[i]}:${data.ports[i]}`;
-        if (pairs.has(pair)) {
-          return false;
+  return z
+    .object({
+      enabled: z.boolean(),
+      forwardingType: z.enum(['TCP', 'MQTT']),
+      // TCP fields
+      hosts: z
+        .array(z.string().min(1, t('pages.customers.dataForwarding.validation.hostNotEmpty')))
+        .max(3, t('pages.customers.dataForwarding.validation.maxHosts'))
+        .optional(),
+      ports: z
+        .array(
+          z
+            .number()
+            .min(1, t('pages.customers.dataForwarding.validation.portRange'))
+            .max(65535, t('pages.customers.dataForwarding.validation.portRange')),
+        )
+        .max(3, t('pages.customers.dataForwarding.validation.maxPorts'))
+        .optional(),
+      // MQTT fields
+      clientId: z.string().optional(),
+      mqttHost: z.string().optional(),
+      topicPattern: z.string().optional(),
+      mqttPort: z.number().optional(),
+      ssl: z.boolean().optional(),
+      credentialsType: z.enum(['Anonymous', 'Basic', 'PEM']).optional(),
+      // Basic auth
+      username: z.string().optional(),
+      password: z.string().optional(),
+      // PEM auth
+      caCert: z.string().optional(),
+      caCertFileName: z.string().optional(),
+      cert: z.string().optional(),
+      certFileName: z.string().optional(),
+      privateKey: z.string().optional(),
+      privateKeyFileName: z.string().optional(),
+    })
+    .refine(
+      (data) => {
+        if (!data.enabled) return true;
+        if (data.forwardingType === 'TCP') {
+          if (!data.hosts || !data.ports) return false;
+          return data.hosts.length === data.ports.length && data.hosts.length > 0;
         }
-        pairs.add(pair);
-      }
-      return true;
-    },
-    {
-      message: t('pages.customers.dataForwarding.validation.duplicateEndpoints'),
-      path: ['hosts'],
-    }
-  ).refine(
-    (data) => {
-      if (!data.enabled || data.forwardingType !== 'MQTT') return true;
-      return !!data.clientId && !!data.mqttHost && !!data.topicPattern && data.mqttPort !== undefined;
-    },
-    {
-      message: t('pages.customers.dataForwarding.validation.mqttRequired'),
-      path: ['clientId'],
-    }
-  ).refine(
-    (data) => {
-      if (!data.enabled || data.forwardingType !== 'MQTT' || data.credentialsType !== 'Basic') return true;
-      return !!data.username && !!data.password;
-    },
-    {
-      message: t('pages.customers.dataForwarding.validation.basicAuthRequired'),
-      path: ['username'],
-    }
-  ).refine(
-    (data) => {
-      if (!data.enabled || data.forwardingType !== 'MQTT' || data.credentialsType !== 'PEM') return true;
-      return !!data.caCert && !!data.cert && !!data.privateKey;
-    },
-    {
-      message: t('pages.customers.dataForwarding.validation.pemRequired'),
-      path: ['caCert'],
-    }
-  );
+        return true;
+      },
+      {
+        message: t('pages.customers.dataForwarding.validation.hostsPortsMatch'),
+        path: ['hosts'],
+      },
+    )
+    .refine(
+      (data) => {
+        if (!data.enabled || data.forwardingType !== 'TCP' || !data.hosts || !data.ports) return true;
+
+        // Check for duplicate host:port pairs
+        const pairs = new Set<string>();
+        for (let i = 0; i < data.hosts.length; i++) {
+          const pair = `${data.hosts[i]}:${data.ports[i]}`;
+          if (pairs.has(pair)) {
+            return false;
+          }
+          pairs.add(pair);
+        }
+        return true;
+      },
+      {
+        message: t('pages.customers.dataForwarding.validation.duplicateEndpoints'),
+        path: ['hosts'],
+      },
+    )
+    .refine(
+      (data) => {
+        if (!data.enabled || data.forwardingType !== 'MQTT') return true;
+        return !!data.clientId && !!data.mqttHost && !!data.topicPattern && data.mqttPort !== undefined;
+      },
+      {
+        message: t('pages.customers.dataForwarding.validation.mqttRequired'),
+        path: ['clientId'],
+      },
+    );
 };
 
 type DataForwardingFormData = z.infer<ReturnType<typeof createDataForwardingSchema>>;
@@ -146,10 +155,9 @@ export const DataForwardingModal: React.FC<DataForwardingModalProps> = ({
 }) => {
   const { t } = useTranslation();
   const { showSuccess, showError } = useNotification();
-  const [hostPortPairs, setHostPortPairs] = useState<Array<{ host: string; port: string }>>([
-    { host: '', port: '' },
-  ]);
+  const [hostPortPairs, setHostPortPairs] = useState<Array<{ host: string; port: string }>>([{ host: '', port: '' }]);
   const [backendErrors, setBackendErrors] = useState<Record<string, string>>({});
+  const [credentialsTouched, setCredentialsTouched] = useState(false);
 
   const {
     data: configData,
@@ -210,7 +218,7 @@ export const DataForwardingModal: React.FC<DataForwardingModalProps> = ({
     if (open && configData?.dataForwarding) {
       const forwarding = configData.dataForwarding;
       const isForwardingEnabled = forwarding.enabled;
-      
+
       setValue('enabled', isForwardingEnabled);
 
       if (isForwardingEnabled && forwarding.config && 'type' in forwarding.config) {
@@ -237,18 +245,22 @@ export const DataForwardingModal: React.FC<DataForwardingModalProps> = ({
 
           // Handle credentials
           const creds = mqttConfig.credentials;
-          setValue('credentialsType', creds.type);
-          if (creds.type === 'Basic') {
-            setValue('username', creds.username);
-            setValue('password', creds.password);
-          } else if (creds.type === 'PEM') {
-            setValue('caCert', creds.caCert || '');
-            setValue('caCertFileName', creds.caCertFileName || '');
-            setValue('cert', creds.cert || '');
-            setValue('certFileName', creds.certFileName || '');
-            setValue('privateKey', creds.privateKey || '');
-            setValue('privateKeyFileName', creds.privateKeyFileName || '');
+          if (creds) {
+            setValue('credentialsType', creds.type);
+            if (creds.type === 'Basic') {
+              setValue('username', creds.username);
+              setValue('password', creds.password);
+            } else if (creds.type === 'PEM') {
+              setValue('caCert', creds.caCert || '');
+              setValue('caCertFileName', creds.caCertFileName || '');
+              setValue('cert', creds.cert || '');
+              setValue('certFileName', creds.certFileName || '');
+              setValue('privateKey', creds.privateKey);
+              setValue('privateKeyFileName', creds.privateKeyFileName);
+            }
           }
+          // Mark credentials as not touched since we're loading existing config
+          setCredentialsTouched(false);
         }
       } else {
         // Reset to default if no valid config
@@ -260,6 +272,7 @@ export const DataForwardingModal: React.FC<DataForwardingModalProps> = ({
       setValue('enabled', false);
       setValue('forwardingType', 'TCP');
       setHostPortPairs([{ host: '', port: '' }]);
+      setCredentialsTouched(false);
     }
   }, [open, configData, setValue, isLoadingConfig]);
 
@@ -267,18 +280,19 @@ export const DataForwardingModal: React.FC<DataForwardingModalProps> = ({
     reset();
     setHostPortPairs([{ host: '', port: '' }]);
     setBackendErrors({});
+    setCredentialsTouched(false);
     onClose();
   };
 
   // Parse backend validation errors
   const parseBackendErrors = (error: BackendError): Record<string, string> => {
     const errorMap: Record<string, string> = {};
-    
+
     if (error.data?.errors) {
       error.data.errors.forEach((err) => {
         const path = err.path;
         const message = err.message;
-        
+
         // Map error paths to form field names
         if (path.includes('caCert')) {
           errorMap.caCert = message;
@@ -305,14 +319,11 @@ export const DataForwardingModal: React.FC<DataForwardingModalProps> = ({
         }
       });
     }
-    
+
     return errorMap;
   };
 
-  const handleFileUpload = (
-    event: React.ChangeEvent<HTMLInputElement>,
-    field: 'caCert' | 'cert' | 'privateKey'
-  ) => {
+  const handleFileUpload = (event: React.ChangeEvent<HTMLInputElement>, field: 'caCert' | 'cert' | 'privateKey') => {
     const file = event.target.files?.[0];
     if (!file) return;
 
@@ -321,6 +332,8 @@ export const DataForwardingModal: React.FC<DataForwardingModalProps> = ({
       const content = e.target?.result as string;
       setValue(field, content);
       setValue(`${field}FileName` as keyof DataForwardingFormData, file.name);
+      // Mark credentials as touched when user uploads a file
+      setCredentialsTouched(true);
       // Clear backend error for this field when user uploads a new file
       setBackendErrors((prev) => {
         const newErrors = { ...prev };
@@ -380,26 +393,38 @@ export const DataForwardingModal: React.FC<DataForwardingModalProps> = ({
         };
       } else {
         // MQTT configuration
-        let credentials;
-        if (data.credentialsType === 'Anonymous') {
-          credentials = { type: 'Anonymous' as const };
-        } else if (data.credentialsType === 'Basic') {
-          credentials = {
-            type: 'Basic' as const,
-            username: data.username || '',
-            password: data.password || '',
-          };
-        } else {
-          credentials = {
-            type: 'PEM' as const,
-            caCert: data.caCert || '',
-            caCertFileName: data.caCertFileName || '',
-            cert: data.cert || '',
-            certFileName: data.certFileName || '',
-            privateKey: data.privateKey || '',
-            privateKeyFileName: data.privateKeyFileName || '',
-          };
+        let credentials: MQTTCredentials | undefined;
+
+        // Only include credentials if user has touched them (uploaded files, changed password, etc.)
+        // or if this is a new configuration (no existing config)
+        const hasExistingConfig =
+          configData?.dataForwarding?.enabled &&
+          configData.dataForwarding.config &&
+          'type' in configData.dataForwarding.config &&
+          configData.dataForwarding.config.type === 'MQTT';
+
+        if (credentialsTouched || !hasExistingConfig) {
+          if (data.credentialsType === 'Anonymous') {
+            credentials = { type: 'Anonymous' as const };
+          } else if (data.credentialsType === 'Basic') {
+            credentials = {
+              type: 'Basic' as const,
+              username: data.username || '',
+              password: data.password || '',
+            };
+          } else {
+            credentials = {
+              type: 'PEM' as const,
+              caCert: data.caCert || '',
+              caCertFileName: data.caCertFileName || '',
+              cert: data.cert || '',
+              certFileName: data.certFileName || '',
+              privateKey: data.privateKey || '',
+              privateKeyFileName: data.privateKeyFileName || '',
+            };
+          }
         }
+        // If credentials is undefined, backend will use existing credentials
 
         dataForwarding = {
           enabled: true,
@@ -410,7 +435,7 @@ export const DataForwardingModal: React.FC<DataForwardingModalProps> = ({
             topicPattern: data.topicPattern || '',
             port: data.mqttPort || 1883,
             ssl: data.ssl || false,
-            credentials,
+            ...(credentials && { credentials }),
           },
         };
       }
@@ -424,19 +449,17 @@ export const DataForwardingModal: React.FC<DataForwardingModalProps> = ({
       handleClose();
     } catch (error) {
       console.error('Failed to save data forwarding config:', error);
-      
+
       // Handle validation errors from backend
       const backendError = error as BackendError;
       if (backendError.status === 400 && backendError.data?.errorCode === 'VALIDATION_FAILED') {
         const parsedErrors = parseBackendErrors(backendError);
         setBackendErrors(parsedErrors);
-        
+
         // Show a general error message
         const errorCount = Object.keys(parsedErrors).length;
         if (errorCount > 0) {
-          showError(
-            t('pages.customers.dataForwarding.validationError', { count: errorCount })
-          );
+          showError(t('pages.customers.dataForwarding.validationError', { count: errorCount }));
         } else {
           showError(t('pages.customers.dataForwarding.saveError'));
         }
@@ -501,19 +524,9 @@ export const DataForwardingModal: React.FC<DataForwardingModalProps> = ({
                   name="forwardingType"
                   control={control}
                   render={({ field }) => (
-                    <ToggleButtonGroup
-                      {...field}
-                      exclusive
-                      fullWidth
-                      size="small"
-                      sx={{ mb: 2 }}
-                    >
-                      <ToggleButton value="TCP">
-                        {t('pages.customers.dataForwarding.tcp')}
-                      </ToggleButton>
-                      <ToggleButton value="MQTT">
-                        {t('pages.customers.dataForwarding.mqtt')}
-                      </ToggleButton>
+                    <ToggleButtonGroup {...field} exclusive fullWidth size="small" sx={{ mb: 2 }}>
+                      <ToggleButton value="TCP">{t('pages.customers.dataForwarding.tcp')}</ToggleButton>
+                      <ToggleButton value="MQTT">{t('pages.customers.dataForwarding.mqtt')}</ToggleButton>
                     </ToggleButtonGroup>
                   )}
                 />
@@ -678,7 +691,11 @@ export const DataForwardingModal: React.FC<DataForwardingModalProps> = ({
                           fullWidth
                           required
                           error={!!errors.topicPattern || !!backendErrors.topicPattern}
-                          helperText={backendErrors.topicPattern || errors.topicPattern?.message || t('pages.customers.dataForwarding.topicPatternHelper')}
+                          helperText={
+                            backendErrors.topicPattern ||
+                            errors.topicPattern?.message ||
+                            t('pages.customers.dataForwarding.topicPatternHelper')
+                          }
                           placeholder="devices/{deviceId}/data"
                         />
                       )}
@@ -696,7 +713,15 @@ export const DataForwardingModal: React.FC<DataForwardingModalProps> = ({
                       render={({ field }) => (
                         <FormControl fullWidth size="small">
                           <InputLabel>{t('pages.customers.dataForwarding.credentialsType')}</InputLabel>
-                          <Select {...field} label={t('pages.customers.dataForwarding.credentialsType')}>
+                          <Select
+                            {...field}
+                            label={t('pages.customers.dataForwarding.credentialsType')}
+                            onChange={(e) => {
+                              field.onChange(e);
+                              // Mark credentials as touched when user changes credential type
+                              setCredentialsTouched(true);
+                            }}
+                          >
                             <MenuItem value="Anonymous">{t('pages.customers.dataForwarding.anonymous')}</MenuItem>
                             <MenuItem value="Basic">{t('pages.customers.dataForwarding.basicAuth')}</MenuItem>
                             <MenuItem value="PEM">{t('pages.customers.dataForwarding.pemCertificates')}</MenuItem>
@@ -719,6 +744,11 @@ export const DataForwardingModal: React.FC<DataForwardingModalProps> = ({
                               required
                               error={!!errors.username || !!backendErrors.username}
                               helperText={backendErrors.username || errors.username?.message}
+                              onChange={(e) => {
+                                field.onChange(e);
+                                // Mark credentials as touched when user types username
+                                setCredentialsTouched(true);
+                              }}
                             />
                           )}
                         />
@@ -735,6 +765,11 @@ export const DataForwardingModal: React.FC<DataForwardingModalProps> = ({
                               required
                               error={!!errors.password || !!backendErrors.password}
                               helperText={backendErrors.password || errors.password?.message}
+                              onChange={(e) => {
+                                field.onChange(e);
+                                // Mark credentials as touched when user types password
+                                setCredentialsTouched(true);
+                              }}
                             />
                           )}
                         />
@@ -765,7 +800,9 @@ export const DataForwardingModal: React.FC<DataForwardingModalProps> = ({
                             control={control}
                             render={({ field }) => (
                               <FormHelperText error={!!backendErrors.caCert}>
-                                {backendErrors.caCert || field.value || t('pages.customers.dataForwarding.noFileSelected')}
+                                {backendErrors.caCert ||
+                                  field.value ||
+                                  t('pages.customers.dataForwarding.noFileSelected')}
                               </FormHelperText>
                             )}
                           />
@@ -793,7 +830,9 @@ export const DataForwardingModal: React.FC<DataForwardingModalProps> = ({
                             control={control}
                             render={({ field }) => (
                               <FormHelperText error={!!backendErrors.cert}>
-                                {backendErrors.cert || field.value || t('pages.customers.dataForwarding.noFileSelected')}
+                                {backendErrors.cert ||
+                                  field.value ||
+                                  t('pages.customers.dataForwarding.noFileSelected')}
                               </FormHelperText>
                             )}
                           />
@@ -821,7 +860,9 @@ export const DataForwardingModal: React.FC<DataForwardingModalProps> = ({
                             control={control}
                             render={({ field }) => (
                               <FormHelperText error={!!backendErrors.privateKey}>
-                                {backendErrors.privateKey || field.value || t('pages.customers.dataForwarding.noFileSelected')}
+                                {backendErrors.privateKey ||
+                                  field.value ||
+                                  t('pages.customers.dataForwarding.noFileSelected')}
                               </FormHelperText>
                             )}
                           />

@@ -69,7 +69,7 @@ interface MQTTForwardingConfig {
   topicPattern: string;
   port: number;
   ssl: boolean;
-  credentials: MQTTCredentials;
+  credentials?: MQTTCredentials;
 }
 
 type ForwardingConfig = TCPForwardingConfig | MQTTForwardingConfig;
@@ -245,10 +245,10 @@ export const customersApi = baseApi.injectEndpoints({
 
     // Set customer configuration (data forwarding settings)
     setCustomerConfig: builder.mutation<CustomerConfig, SetCustomerConfigRequest>({
-      query: ({ customerId, ...body }) => ({
-        url: `/customer/${customerId}/config`,
+      query: ({ customerId, dataForwarding }) => ({
+        url: `/customer/${customerId}/config/forwarding`,
         method: 'POST',
-        body,
+        body: dataForwarding,
       }),
       invalidatesTags: (_result, _error, { customerId }) => [{ type: 'Customer', id: `${customerId}-config` }],
     }),
