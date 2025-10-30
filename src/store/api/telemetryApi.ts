@@ -161,7 +161,7 @@ export const telemetryApi = baseApi.injectEndpoints({
     }),
     saveDeviceAttributes: builder.mutation<
       { attributes: DeviceAttribute[] },
-      { deviceId: string; scope: 'SERVER_SCOPE' | 'SHARED_SCOPE'; attributes: Record<string, any> }
+      { deviceId: string; scope: 'SERVER_SCOPE' | 'SHARED_SCOPE' | 'CLIENT_SCOPE'; attributes: Record<string, any> }
     >({
       query: ({ deviceId, scope, attributes }) => ({
         url: `/plugins/telemetry/${deviceId}/${scope}`,

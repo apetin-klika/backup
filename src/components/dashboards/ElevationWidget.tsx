@@ -18,7 +18,7 @@ export const ElevationWidget = () => {
   const { data: attributesData } = useGetAttributesForDeviceQuery(
     {
       deviceId: deviceId || '',
-      scope: 'SERVER_SCOPE',
+      scope: 'CLIENT_SCOPE',
       keys: ['NAVD88'],
     },
     {
@@ -46,7 +46,7 @@ export const ElevationWidget = () => {
       try {
         await saveDeviceAttributes({
           deviceId: deviceId || '',
-          scope: 'SERVER_SCOPE',
+          scope: 'CLIENT_SCOPE',
           attributes: {
             NAVD88: data.elevation,
           },
