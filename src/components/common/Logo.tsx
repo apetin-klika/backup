@@ -10,7 +10,7 @@ interface LogoProps {
 export const Logo = ({ background = true, imageStyle }: LogoProps) => {
   return (
     <Box sx={{ height: 40 }}>
-      <Link to="https://awaremonitoringsystems.com/">
+      <Link to="/">
         <img
           src={awareLogo}
           alt="AWARE"
