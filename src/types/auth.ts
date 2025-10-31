@@ -16,6 +16,11 @@ export interface ResetPasswordCredentials {
 // User roles matching backend types
 export type UserRole = 'SYS_ADMIN' | 'TENANT_ADMIN' | 'CUSTOMER_MANAGER' | 'CUSTOMER_USER';
 
+export interface MfaSetupData {
+  secret: string;
+  qrCodeUrl: string;
+}
+
 export interface AuthUser {
   id: string;
   email: string;
@@ -24,6 +29,7 @@ export interface AuthUser {
   role?: UserRole;
   tenantId?: string;
   customerId?: string;
+  mfaEnabled?: boolean;
 }
 
 export interface AuthState {
@@ -32,6 +38,7 @@ export interface AuthState {
   isLoading: boolean;
   error: string | null;
   challengeName: string | null;
+  mfaSetupData: MfaSetupData | null;
 }
 
 export interface CognitoConfig {
@@ -53,4 +60,10 @@ export interface AuthContextType extends AuthState {
   closeForgotPasswordModal: () => void;
   setForgotPasswordStep: (step: number) => void;
   setForgotPasswordEmail: (email: string) => void;
+  // MFA methods
+  setupMFA: () => Promise<MfaSetupData>;
+  verifyMFASetup: (code: string) => Promise<void>;
+  enableMFA: () => Promise<void>;
+  disableMFA: (password: string) => Promise<void>;
+  verifyMFACode: (code: string) => Promise<void>;
 }

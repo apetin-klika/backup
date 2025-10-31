@@ -8,9 +8,13 @@ import {
   resetPassword,
   confirmResetPassword,
   updatePassword,
+  setUpTOTP,
+  verifyTOTPSetup,
+  updateMFAPreference,
+  fetchMFAPreference,
 } from '@aws-amplify/auth';
 import { jwtDecode } from 'jwt-decode';
-import type { LoginCredentials, AuthUser } from '../types/auth';
+import type { LoginCredentials, AuthUser, MfaSetupData } from '../types/auth';
 import { ErrorTranslation } from '../utils/errorTranslation';
 
 export class AuthService {
@@ -38,6 +42,10 @@ export class AuthService {
         case 'CONFIRM_SIGN_IN_WITH_NEW_PASSWORD_REQUIRED':
           return {
             challengeName: 'NEW_PASSWORD_REQUIRED',
+          };
+        case 'CONFIRM_SIGN_IN_WITH_TOTP_CODE':
+          return {
+            challengeName: 'SOFTWARE_TOKEN_MFA',
           };
         case `RESET_PASSWORD`:
           return {
@@ -195,10 +203,20 @@ export class AuthService {
         }
       }
 
+      // Get MFA status from Cognito
+      let mfaEnabled = false;
+      try {
+        const mfaPreference = await fetchMFAPreference();
+        mfaEnabled = mfaPreference.enabled?.includes('TOTP') || false;
+      } catch (error) {
+        console.warn('Failed to fetch MFA preference:', error);
+      }
+
       return {
         id: user.userId,
         email: userAttributes.email || '',
         ...roleInfo,
+        mfaEnabled,
       };
     } catch {
       throw ErrorTranslation.createError('auth.errors.auth.noUser');
@@ -225,6 +243,127 @@ export class AuthService {
       return await fetchAuthSession();
     } catch {
       throw ErrorTranslation.createError('auth.errors.auth.noSession');
+    }
+  }
+
+  /**
+   * Setup MFA for current user - returns secret and QR code URL
+   */
+  static async setupMFA(): Promise<MfaSetupData> {
+    try {
+      const user = await getCurrentUser();
+      const email = user.signInDetails?.loginId || '';
+      
+      const totpSetup = await setUpTOTP();
+      const secret = totpSetup.sharedSecret;
+      
+      // Generate QR code URL for authenticator apps
+      // Format: otpauth://totp/Aware:{email}?secret={secret}&issuer=Aware
+      const qrCodeUrl = `otpauth://totp/flashflood.info:${encodeURIComponent(email)}?secret=${secret}&issuer=Aware%20-%20awaremonitoringsystems.com`;
+      
+      return { secret, qrCodeUrl };
+    } catch (error: any) {
+      console.error('MFA setup error:', error);
+      throw ErrorTranslation.createError('auth.twoFactor.errors.setupFailed');
+    }
+  }
+
+  /**
+   * Verify MFA setup with TOTP code
+   */
+  static async verifyMFASetup(code: string): Promise<void> {
+    try {
+      await verifyTOTPSetup({ code });
+    } catch (error: any) {
+      console.error('MFA verification error:', error);
+      throw ErrorTranslation.createError('auth.twoFactor.errors.invalidCode');
+    }
+  }
+
+  /**
+   * Enable MFA for current user
+   */
+  static async enableMFA(): Promise<void> {
+    try {
+      await updateMFAPreference({ totp: 'PREFERRED' });
+    } catch (error: any) {
+      console.error('Enable MFA error:', error);
+      throw ErrorTranslation.createError('auth.twoFactor.errors.setupFailed');
+    }
+  }
+
+  /**
+   * Disable MFA for current user (requires password confirmation)
+   */
+  static async disableMFA(password: string): Promise<void> {
+    try {
+      // Verify password by attempting to change it to itself
+      // This is a workaround since Amplify doesn't provide a direct password verification API
+      const user = await getCurrentUser();
+      const email = user.signInDetails?.loginId || '';
+      
+      if (!email) {
+        throw new Error('No user email found');
+      }
+      
+      // Try to update password with the same password to verify credentials
+      // If password is wrong, this will throw NotAuthorizedException
+      try {
+        await updatePassword({
+          oldPassword: password,
+          newPassword: password,
+        });
+      } catch (verifyError: any) {
+        if (verifyError.name === 'NotAuthorizedException') {
+          throw ErrorTranslation.createError('auth.twoFactor.errors.incorrectPassword');
+        }
+        throw verifyError;
+      }
+      
+      // Disable MFA
+      await updateMFAPreference({ totp: 'DISABLED' });
+    } catch (error: any) {
+      console.error('Disable MFA error:', error);
+      if (error.name === 'NotAuthorizedException') {
+        throw ErrorTranslation.createError('auth.twoFactor.errors.incorrectPassword');
+      }
+      throw ErrorTranslation.createError('auth.twoFactor.errors.disableFailed');
+    }
+  }
+
+  /**
+   * Verify MFA code during login
+   */
+  static async verifyMFACode(code: string): Promise<AuthUser> {
+    try {
+      const result = await confirmSignIn({
+        challengeResponse: code,
+      });
+
+      if (result.isSignedIn) {
+        return await this.getCurrentUser();
+      }
+
+      throw ErrorTranslation.createError('auth.twoFactor.errors.verifyFailed');
+    } catch (error: any) {
+      console.error('MFA code verification error:', error);
+      throw ErrorTranslation.createError('auth.twoFactor.errors.invalidCode');
+    }
+  }
+
+  /**
+   * Get MFA preference for current user
+   */
+  static async getMFAPreference(): Promise<{ enabled: boolean; preferred: string | undefined }> {
+    try {
+      const preference = await fetchMFAPreference();
+      return {
+        enabled: preference.enabled?.includes('TOTP') || false,
+        preferred: preference.preferred,
+      };
+    } catch (error: any) {
+      console.error('Get MFA preference error:', error);
+      return { enabled: false, preferred: undefined };
     }
   }
 }

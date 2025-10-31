@@ -1162,6 +1162,56 @@
       "resendCode": "Reenviar Código",
       "codeSent": "Código Enviado"
     },
+    "twoFactor": {
+      "title": "Autenticación de Dos Factores",
+      "subtitle": "Agrega una capa adicional de seguridad a tu cuenta",
+      "enabled": "2FA Activado",
+      "disabled": "2FA Desactivado",
+      "enable": "Activar 2FA",
+      "disableButton": "Desactivar 2FA",
+      "status": "Estado",
+      "setup": {
+        "title": "Configurar Autenticación de Dos Factores",
+        "step1": "Escanear Código QR",
+        "step2": "Verificar Código",
+        "instructions": "Escanea el código QR a continuación con tu aplicación de autenticación para vincular tu cuenta. Si no puedes escanear el código, puedes ingresar manualmente la clave secreta.",
+        "qrCodeAlt": "Código QR para configuración de 2FA",
+        "manualEntry": "¿No puedes escanear? Ingresa este código manualmente:",
+        "appRecommendations": "Aplicaciones recomendadas: Google Authenticator, Microsoft Authenticator o Authy",
+        "enterCode": "Ingresa el código de 6 dígitos de tu aplicación de autenticación para completar la configuración",
+        "verifyButton": "Verificar y Activar"
+      },
+      "verify": {
+        "title": "Ingresar Código de Autenticación",
+        "description": "Ingresa el código de 6 dígitos de tu aplicación de autenticación",
+        "placeholder": "000000",
+        "verifyButton": "Verificar"
+      },
+      "disable": {
+        "title": "Desactivar Autenticación de Dos Factores",
+        "description": "¿Estás seguro de que deseas desactivar la autenticación de dos factores? Esto hará que tu cuenta sea menos segura.",
+        "confirmPassword": "Ingresa tu contraseña para confirmar",
+        "passwordRequired": "Se requiere contraseña para desactivar 2FA",
+        "confirmButton": "Desactivar 2FA"
+      },
+      "recovery": {
+        "title": "¿Perdiste el Acceso al Autenticador?",
+        "description": "Si has perdido el acceso a tu aplicación de autenticación, contacta al soporte para restablecer tu autenticación de dos factores.",
+        "contactSupport": "Contactar Soporte"
+      },
+      "success": {
+        "enabled": "La autenticación de dos factores se ha activado correctamente",
+        "disabled": "La autenticación de dos factores se ha desactivado",
+        "verified": "Código de autenticación verificado correctamente"
+      },
+      "errors": {
+        "invalidCode": "Código de autenticación inválido. Por favor, inténtelo de nuevo.",
+        "setupFailed": "Error al configurar la autenticación de dos factores. Por favor, inténtelo de nuevo.",
+        "disableFailed": "Error al desactivar la autenticación de dos factores. Por favor, inténtelo de nuevo.",
+        "verifyFailed": "Error al verificar el código de autenticación. Por favor, inténtelo de nuevo.",
+        "incorrectPassword": "Contraseña incorrecta. Por favor, inténtelo de nuevo."
+      }
+    },
     "errors": {
       "login": {
         "missingAuthStep": "Error de inicio de sesión. Falta paso de autenticación.",

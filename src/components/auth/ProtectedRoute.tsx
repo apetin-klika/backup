@@ -4,6 +4,7 @@ import { useAuth } from '../../hooks/useAuth';
 import { LoginModal } from '../auth/LoginModal';
 import { NewPasswordModal } from '../auth/NewPasswordModal';
 import { ForgotPasswordModal } from './ForgotPasswordModal';
+import { TwoFactorVerifyModal } from './TwoFactorVerifyModal';
 
 interface ProtectedRouteProps {
   children: ReactNode;
@@ -19,6 +20,11 @@ export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ children }) => {
       setIsForgotPasswordModalOpen(true);
     }
   }, [challengeName]);
+
+  // Handle MFA challenge
+  if (challengeName === 'SOFTWARE_TOKEN_MFA') {
+    return <TwoFactorVerifyModal open={true} />;
+  }
 
   // Handle new password required challenge
   if (challengeName === 'NEW_PASSWORD_REQUIRED') {

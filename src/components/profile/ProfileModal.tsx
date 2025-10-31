@@ -37,6 +37,7 @@ import { ChangePasswordModal } from '../auth/ChangePasswordModal';
 import { EditProfileModal } from './EditProfileModal';
 import { LanguageSwitcher } from '../common/LanguageSwitcher';
 import { CompanyName } from '../common/CompanyName';
+import { TwoFactorSettingsCard } from './TwoFactorSettingsCard';
 import {
   useGetUserProfileQuery,
   useUploadProfilePictureMutation,
@@ -355,6 +356,13 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({ open, onClose }) => 
               </Box>
             </Box>
           </Box>
+        </Box>
+
+        <Divider sx={{ mb: 3 }} />
+
+        {/* Security Settings */}
+        <Box sx={{ mb: 3 }}>
+          <TwoFactorSettingsCard />
         </Box>
 
         <Divider sx={{ mb: 3 }} />
