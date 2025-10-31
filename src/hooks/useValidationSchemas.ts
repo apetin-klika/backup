@@ -188,6 +188,22 @@ export const useValidationSchemas = () => {
       elevation: z.string().min(1, t('pages.dashboards.elevationForm.validation.required')).trim(),
     });
 
+    const ManualGpsFormSchema = z.object({
+      lat: z.coerce
+        .number()
+        .refine((val) => val >= -90 && val <= 90, {
+          message: t('pages.dashboards.manualGpsForm.validation.latitudeRange'),
+        })
+        .optional(),
+      lon: z.coerce
+        .number()
+        .refine((val) => val >= -180 && val <= 180, {
+          message: t('pages.dashboards.manualGpsForm.validation.longitudeRange'),
+        })
+        .optional(),
+      elev: z.coerce.number().optional(),
+    });
+
     return {
       DeviceFormSchema,
       CustomerFormSchema,
@@ -198,6 +214,7 @@ export const useValidationSchemas = () => {
       AttributeFormSchema,
       attributeValueSchema,
       ElevationFormSchema,
+      ManualGpsFormSchema,
     };
   }, [t]);
 };

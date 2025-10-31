@@ -77,6 +77,7 @@ export const baseApi = createApi({
     'Alarm',
     'DeviceAttributes',
     'ExportJob',
+    'DeviceTelemetry',
   ],
   endpoints: () => ({}),
   keepUnusedDataFor: 300, // Keep data for 5 minutes

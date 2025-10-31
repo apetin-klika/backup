@@ -35,7 +35,7 @@ export const ElevationWidget = () => {
 
   const {
     control,
-    formState: { isSubmitting },
+    formState: { isSubmitting, isDirty },
     reset,
     onSubmit,
     trigger,
@@ -105,13 +105,13 @@ export const ElevationWidget = () => {
           <Typography gutterBottom variant="h5" component="div">
             {t('pages.dashboards.sensorData.elevation')}
           </Typography>
-          <Box sx={{ display: 'flex', alignItems: 'stretch', p: 1 }}>
-            <Button color="primary" variant="contained" sx={{ mr: 2, mb: 1 }} onClick={handleOpen}>
+          <Box sx={{ display: 'flex', alignItems: 'flex-end', minHeight: '80px' }}>
+            <Button color="primary" variant="contained" sx={{ mb: 1, mr: 2 }} onClick={handleOpen}>
               {t('pages.dashboards.elevationForm.title')}
             </Button>
             <Box sx={{ flexGrow: 1 }}>
               <ReadOnlyField
-                sx={{ fontSize: '1.5rem' }}
+                sx={{ fontSize: '1rem' }}
                 value={
                   getDefaultValues(attributesData)?.elevation
                     ? `${getDefaultValues(attributesData).elevation} ft`
@@ -131,6 +131,7 @@ export const ElevationWidget = () => {
           onConfirm={onSubmit}
           onCancel={handleClose}
           isLoading={isSubmitting}
+          confirmDisabled={!isDirty}
           fullWidth={false}
           minHeight="auto"
         >

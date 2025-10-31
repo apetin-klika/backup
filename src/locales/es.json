@@ -675,6 +675,17 @@
           "required": "La elevación es obligatoria"
         }
       },
+      "manualGpsForm": {
+        "title": "Actualizar GPS",
+        "updateSuccess": "GPS manual actualizado con éxito",
+        "validation": {
+          "latitudeRequired": "a latitud es obligatoria",
+          "latitudeRange": "La latitud debe estar entre -90 y 90",
+          "longitudeRequired": "a longitud es obligatoria",
+          "longitudeRange": "a longitud debe estar entre -180 y 180",
+          "elevationRequired": "La elevación es obligatoria"
+        }
+      },
       "commandForm": {
         "title": "Enviar Comandos",
         "basicCommands": "Comandos Básicos",

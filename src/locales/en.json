@@ -665,7 +665,8 @@
         "depths": "Depths",
         "depth": "Depth",
         "depthReading": "Depth Reading",
-        "alertIndicator": "Alert Indicator"
+        "alertIndicator": "Alert Indicator",
+        "manualGPS": "Manual GPS"
       },
       "elevationForm": {
         "title": "Set elevation",
@@ -673,6 +674,17 @@
         "updateSuccess": "Elevation updated successfully",
         "validation": {
           "required": "Elevation is required"
+        }
+      },
+      "manualGpsForm": {
+        "title": "Update GPS",
+        "updateSuccess": "Manual GPS updated successfully",
+        "validation": {
+          "latitudeRequired": "Latitude is required",
+          "latitudeRange": "Latitude must be between -90 and 90",
+          "longitudeRequired": "Longitude is required",
+          "longitudeRange": "Longitude must be between -180 and 180",
+          "elevationRequired": "Elevation is required"
         }
       },
       "commandForm": {

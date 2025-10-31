@@ -98,6 +98,7 @@ export const telemetryApi = baseApi.injectEndpoints({
           );
         }
       },
+      providesTags: (_result, _error, arg) => [{ type: 'DeviceTelemetry', id: arg.deviceId }],
     }),
     getTimeseriesForDevice: builder.query<Record<string, TimeseriesTelemetry[]>, LatestTelemetryForDeviceParams>({
       query: ({ deviceId, keys, startTs, endTs, limit }) => {
@@ -130,6 +131,19 @@ export const telemetryApi = baseApi.injectEndpoints({
         });
         return result;
       },
+    }),
+    saveTelemetryForDevice: builder.mutation<
+      void,
+      { deviceId: string; telemetry: Record<string, string | number | null> }
+    >({
+      query: ({ deviceId, telemetry }) => ({
+        url: `/plugins/telemetry/DEVICE/${deviceId}/values/timeseries`,
+        method: 'POST',
+        body: {
+          timeseries: telemetry,
+        },
+      }),
+      invalidatesTags: (_result, _error, arg) => [{ type: 'DeviceTelemetry', id: arg.deviceId }],
     }),
     getAttributesForDevice: builder.query<DeviceAttribute[], GetAttributesParams>({
       query: ({ deviceId, scope, keys }) => {
@@ -194,6 +208,7 @@ export const {
   useLazyGetLatestTelemetryForDevicesQuery,
   useGetLatestTelemetryForDeviceQuery,
   useGetTimeseriesForDeviceQuery,
+  useSaveTelemetryForDeviceMutation,
   useGetAttributesForDeviceQuery,
   useSaveDeviceAttributesMutation,
   useDeleteDeviceAttributesMutation,
