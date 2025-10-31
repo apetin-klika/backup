@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { type DashboardWithDeviceProfile } from '../../store/api/dashboardsApi';
 import { useEntityForm } from '../../hooks/useEntityForm';
 import { BaseModal } from '../common/BaseModal';
-import { FormTextField, FormSelectField, FormSection } from '../common/FormField';
+import { FormTextField, FormSection, FormSearchableSelectField } from '../common/FormField';
 import type { DashboardFormData } from '../../schemas/validationSchemas';
 import { useValidationSchemas } from '../../hooks/useValidationSchemas';
 import type { EditDashboardModalProps } from './types';
@@ -132,7 +132,7 @@ const EditDashboardModalComponent: React.FC<EditDashboardModalProps> = ({
           helperText={t('pages.dashboards.addDashboardForm.descriptionHelperText')}
         />
 
-        <FormSelectField
+        <FormSearchableSelectField
           name="assignedCustomers"
           label={t('pages.dashboards.addDashboardForm.customerTitle')}
           control={control}
@@ -142,7 +142,7 @@ const EditDashboardModalComponent: React.FC<EditDashboardModalProps> = ({
           required={true}
         />
 
-        <FormSelectField
+        <FormSearchableSelectField
           name="deviceProfileId"
           label={t('common.deviceProfile')}
           control={control}

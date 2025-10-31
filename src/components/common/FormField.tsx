@@ -1,18 +1,18 @@
 import React from 'react';
-import { 
-  TextField, 
-  MenuItem, 
-  Box, 
-  Typography, 
-  FormControlLabel, 
-  Switch, 
+import {
+  TextField,
+  MenuItem,
+  Box,
+  Typography,
+  FormControlLabel,
+  Switch,
   CircularProgress,
   FormGroup,
   Checkbox,
   FormControl,
   FormLabel,
   Tooltip,
-  IconButton
+  IconButton,
 } from '@mui/material';
 import { InfoOutlined as InfoIcon } from '@mui/icons-material';
 import { Controller } from 'react-hook-form';
@@ -56,6 +56,7 @@ interface SearchableSelectFieldProps extends BaseFieldProps {
   options: Array<{ value: string; label: string; disabled?: boolean }>;
   emptyOptionLabel?: string;
   placeholder?: string;
+  multiple?: boolean;
 }
 
 export const FormTextField = <T extends FieldValues>({
@@ -165,6 +166,7 @@ export const FormSearchableSelectField = <T extends FieldValues>({
   options,
   emptyOptionLabel,
   placeholder,
+  multiple,
 }: SearchableSelectFieldProps & {
   name: FieldPath<T>;
   control: Control<T>;
@@ -184,22 +186,42 @@ export const FormSearchableSelectField = <T extends FieldValues>({
         ? [{ id: '', label: emptyOptionLabel }, ...searchableOptions]
         : searchableOptions;
 
+      const commonProps = {
+        options: allOptions,
+        label,
+        required,
+        autoFocus: false,
+        placeholder,
+        disabled,
+        fullWidth,
+        error: error || fieldState.invalid,
+        helperText: error || fieldState.error ? fieldState.error?.message || helperText : helperText,
+      };
+
       // Find the current value in options
+      if (multiple) {
+        const currentValues = Array.isArray(field.value)
+          ? allOptions.filter((opt) => field.value.includes(opt.id))
+          : [];
+
+        return (
+          <SearchableSelect
+            {...commonProps}
+            value={currentValues}
+            onChange={(newValues) => field.onChange((newValues as SearchableOption[] | null)?.map((val) => val.id))}
+            multiple={true}
+          />
+        );
+      }
+
       const currentValue = allOptions.find((opt) => opt.id === field.value) || null;
 
       return (
         <SearchableSelect
-          options={allOptions}
+          {...commonProps}
           value={currentValue}
-          onChange={(newValue) => field.onChange(newValue?.id || '')}
-          label={label}
-          required={required}
-          autoFocus={false}
-          placeholder={placeholder}
-          disabled={disabled}
-          fullWidth={fullWidth}
-          error={error || fieldState.invalid}
-          helperText={error || fieldState.error ? fieldState.error?.message || helperText : helperText}
+          onChange={(newValue) => field.onChange((newValue as SearchableOption | null)?.id || '')}
+          multiple={false}
         />
       );
     }}
@@ -245,7 +267,7 @@ export const FormCheckboxGroupField = <T extends FieldValues>({
     control={control}
     render={({ field, fieldState }) => {
       const selectedValues = (field.value || []) as string[];
-      
+
       const handleChange = (optionValue: string) => {
         const newValue = selectedValues.includes(optionValue)
           ? selectedValues.filter((v: string) => v !== optionValue)
@@ -255,9 +277,9 @@ export const FormCheckboxGroupField = <T extends FieldValues>({
 
       return (
         <Box sx={{ position: 'relative', width: '100%' }}>
-          <FormControl 
-            component="fieldset" 
-            error={fieldState.invalid} 
+          <FormControl
+            component="fieldset"
+            error={fieldState.invalid}
             disabled={disabled}
             fullWidth
             sx={{
@@ -279,8 +301,8 @@ export const FormCheckboxGroupField = <T extends FieldValues>({
               },
             }}
           >
-            <Box 
-              sx={{ 
+            <Box
+              sx={{
                 position: 'absolute',
                 top: -9,
                 left: 8,
@@ -291,8 +313,8 @@ export const FormCheckboxGroupField = <T extends FieldValues>({
                 paddingX: 0.5,
               }}
             >
-              <FormLabel 
-                component="legend" 
+              <FormLabel
+                component="legend"
                 required={required}
                 sx={{
                   fontSize: '0.75rem',
@@ -309,11 +331,11 @@ export const FormCheckboxGroupField = <T extends FieldValues>({
               </FormLabel>
               {helperText && (
                 <Tooltip title={helperText} arrow placement="top">
-                  <IconButton 
-                    size="small" 
-                    sx={{ 
-                      padding: 0, 
-                      width: 16, 
+                  <IconButton
+                    size="small"
+                    sx={{
+                      padding: 0,
+                      width: 16,
                       height: 16,
                       color: 'rgba(0, 0, 0, 0.54)',
                       '&:hover': {
@@ -340,7 +362,7 @@ export const FormCheckboxGroupField = <T extends FieldValues>({
                     />
                   }
                   label={option.label}
-                  sx={{ 
+                  sx={{
                     marginRight: 1,
                     '& .MuiTypography-root': {
                       fontSize: '0.875rem',

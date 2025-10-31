@@ -3,15 +3,15 @@ import type { AutocompleteProps, SxProps, Theme } from '@mui/material';
 
 /**
  * A reusable searchable dropdown component with type-ahead filtering.
- * 
+ *
  * @example
  * ```tsx
  * interface Customer extends SearchableOption {
  *   name: string;
  * }
- * 
+ *
  * const [selected, setSelected] = useState<Customer | null>(null);
- * 
+ *
  * <SearchableSelect
  *   options={customers}
  *   value={selected}
@@ -30,8 +30,8 @@ export interface SearchableOption {
 
 interface SearchableSelectProps<T extends SearchableOption> {
   options: T[];
-  value: T | null;
-  onChange: (value: T | null) => void;
+  value: T | T[] | null;
+  onChange: (value: T | T[] | null) => void;
   label: string;
   required?: boolean;
   placeholder?: string;
@@ -44,6 +44,7 @@ interface SearchableSelectProps<T extends SearchableOption> {
   error?: boolean;
   helperText?: string;
   variant?: 'default' | 'compact';
+  multiple?: boolean;
 }
 
 export function SearchableSelect<T extends SearchableOption>({
@@ -62,26 +63,30 @@ export function SearchableSelect<T extends SearchableOption>({
   error = false,
   helperText,
   variant = 'default',
+  multiple = false,
 }: SearchableSelectProps<T>) {
   const defaultGetOptionLabel = (option: T) => option.label || `Item ${option.id}`;
 
   // Compact variant styles for toolbar usage
-  const compactStyles: SxProps<Theme> = variant === 'compact' ? {
-    '& .MuiInputBase-root': {
-      height: '40px',
-    },
-    '& .MuiAutocomplete-input': {
-      padding: '0 !important',
-      ml: '8px',
-    },
-    '&  .MuiInputLabel-formControl': {
-      top: '-7px',
-      color: 'text.disabled',
-    },
-    '& .MuiInputLabel-shrink': {
-      transform: 'translate(14px, -1px) scale(0.75)',
-    },
-  } : {};
+  const compactStyles: SxProps<Theme> =
+    variant === 'compact'
+      ? {
+          '& .MuiInputBase-root': {
+            height: '40px',
+          },
+          '& .MuiAutocomplete-input': {
+            padding: '0 !important',
+            ml: '8px',
+          },
+          '&  .MuiInputLabel-formControl': {
+            top: '-7px',
+            color: 'text.disabled',
+          },
+          '& .MuiInputLabel-shrink': {
+            transform: 'translate(14px, -1px) scale(0.75)',
+          },
+        }
+      : {};
 
   return (
     <Autocomplete
@@ -91,6 +96,7 @@ export function SearchableSelect<T extends SearchableOption>({
       value={value}
       onChange={(_, newValue) => onChange(newValue)}
       disabled={disabled}
+      multiple={multiple}
       renderInput={(params) => (
         <TextField
           {...params}
