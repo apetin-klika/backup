@@ -1,5 +1,11 @@
 import { Autocomplete, TextField } from '@mui/material';
-import type { AutocompleteProps, SxProps, Theme } from '@mui/material';
+import type {
+  AutocompleteFreeSoloValueMapping,
+  AutocompleteProps,
+  AutocompleteValue,
+  SxProps,
+  Theme,
+} from '@mui/material';
 
 /**
  * A reusable searchable dropdown component with type-ahead filtering.
@@ -28,26 +34,36 @@ export interface SearchableOption {
   label: string;
 }
 
-interface SearchableSelectProps<T extends SearchableOption> {
-  options: T[];
-  value: T | T[] | null;
-  onChange: (value: T | T[] | null) => void;
+interface SearchableSelectProps<
+  T extends SearchableOption,
+  Multiple extends boolean = false,
+  DisableClearable extends boolean = false,
+  FreeSolo extends boolean = false,
+> {
+  options: AutocompleteProps<T, Multiple, DisableClearable, FreeSolo>['options'];
+  value: AutocompleteValue<T, Multiple, DisableClearable, FreeSolo>;
+  onChange: (value: AutocompleteValue<T, Multiple, DisableClearable, FreeSolo>) => void;
   label: string;
   required?: boolean;
   placeholder?: string;
   noOptionsText?: string;
   disabled?: boolean;
   autoFocus?: boolean;
-  getOptionLabel?: (option: T) => string;
-  sx?: AutocompleteProps<T, false, false, false>['sx'];
+  getOptionLabel?: AutocompleteProps<T, Multiple, DisableClearable, FreeSolo>['getOptionLabel'];
+  sx?: AutocompleteProps<T, Multiple, DisableClearable, FreeSolo>['sx'];
   fullWidth?: boolean;
   error?: boolean;
   helperText?: string;
   variant?: 'default' | 'compact';
-  multiple?: boolean;
+  multiple?: AutocompleteProps<T, Multiple, DisableClearable, FreeSolo>['multiple'];
 }
 
-export function SearchableSelect<T extends SearchableOption>({
+export function SearchableSelect<
+  T extends SearchableOption,
+  Multiple extends boolean = false,
+  DisableClearable extends boolean = false,
+  FreeSolo extends boolean = false,
+>({
   options,
   value,
   onChange,
@@ -63,9 +79,17 @@ export function SearchableSelect<T extends SearchableOption>({
   error = false,
   helperText,
   variant = 'default',
-  multiple = false,
-}: SearchableSelectProps<T>) {
-  const defaultGetOptionLabel = (option: T) => option.label || `Item ${option.id}`;
+  multiple = false as AutocompleteProps<T, Multiple, DisableClearable, FreeSolo>['multiple'],
+}: SearchableSelectProps<T, Multiple, DisableClearable, FreeSolo>) {
+  const defaultGetOptionLabel = (option: T | AutocompleteFreeSoloValueMapping<FreeSolo>): string => {
+    if (typeof option === 'string') {
+      return option;
+    }
+    if (option && typeof option === 'object' && 'label' in option && 'id' in option) {
+      return (option as T).label || `Item ${(option as T).id}`;
+    }
+    return '';
+  };
 
   // Compact variant styles for toolbar usage
   const compactStyles: SxProps<Theme> =
@@ -89,7 +113,7 @@ export function SearchableSelect<T extends SearchableOption>({
       : {};
 
   return (
-    <Autocomplete
+    <Autocomplete<T, Multiple, DisableClearable, FreeSolo>
       fullWidth={fullWidth}
       options={options}
       getOptionLabel={getOptionLabel || defaultGetOptionLabel}

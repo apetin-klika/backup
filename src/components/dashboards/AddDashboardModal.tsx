@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { useNotification } from '../../hooks/useNotification';
 import { useEntityForm } from '../../hooks/useEntityForm';
 import { BaseModal } from '../common/BaseModal';
-import { FormTextField, FormSelectField, FormSection, FormSearchableSelectField } from '../common/FormField';
+import { FormTextField, FormSection, FormSearchableSelectField } from '../common/FormField';
 import type { DashboardFormData } from '../../schemas/validationSchemas';
 import { useValidationSchemas } from '../../hooks/useValidationSchemas';
 import { useCreateDashboardMutation } from '../../store/api/dashboardsApi';
