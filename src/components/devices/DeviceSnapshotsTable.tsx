@@ -63,7 +63,7 @@ export const DeviceSnapshotsTable: React.FC<DeviceSnapshotsTableProps> = ({ data
         searchBarSx={{ width: '100%' }}
       />
       <TableContainer>
-        <Table style={{ width: '100%' }} size="small">
+        <Table style={{ width: '100%' }} size="medium">
           <DataTableHead<DeviceSnapshot>
             columns={deviceTelemetryColumns}
             rowCount={paginatedDevices.length}

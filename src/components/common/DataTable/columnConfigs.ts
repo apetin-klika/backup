@@ -431,7 +431,7 @@ export const tenantColumns: ColumnDefinition<Tenant>[] = [
 export const deviceTelemetryColumns: ColumnDefinition<DeviceSnapshot>[] = [
   { id: 'name', numeric: false, disablePadding: false },
   { id: 'camera', numeric: false, disablePadding: false },
-  { id: 'timestamp', numeric: false, disablePadding: false },
+  { id: 'timestamp', numeric: false, disablePadding: false, cellStyle: { minWidth: '170px' } },
 ];
 
 export const deviceProfileColumns: ColumnDefinition<DeviceProfile>[] = [
