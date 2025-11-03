@@ -16,13 +16,24 @@ import { createRoot } from 'react-dom/client';
 import deviceIconUrl from './device_icon.png';
 import { DeviceTooltip } from './DeviceTooltip';
 import { envVarsLoader } from '../../../utils/env-var-loader';
+import { useNavigate, useParams, type NavigateFunction } from 'react-router-dom';
 
 const deviceIcon = new L.Icon({
   iconUrl: deviceIconUrl,
   iconSize: [33, 50],
 });
 
-function MarkerCluster({ data, map }: { data: DeviceSnapshot[]; map: L.Map }) {
+function MarkerCluster({
+  data,
+  map,
+  navigate,
+  dashboardId,
+}: {
+  data: DeviceSnapshot[];
+  map: L.Map;
+  dashboardId: string | undefined;
+  navigate: NavigateFunction;
+}) {
   useEffect(() => {
     const markers = L.markerClusterGroup();
 
@@ -67,7 +78,7 @@ function MarkerCluster({ data, map }: { data: DeviceSnapshot[]; map: L.Map }) {
         const marker = L.marker([finalLatitude, finalLongitude], { icon: deviceIcon });
         const popupNode = document.createElement('div');
         const popupRoot = createRoot(popupNode);
-        popupRoot.render(<DevicePopup telemetryItem={telemetryItem} />);
+        popupRoot.render(<DevicePopup telemetryItem={telemetryItem} dashboardId={dashboardId} navigate={navigate} />);
         marker.bindPopup(popupNode, { maxWidth: 350 });
 
         const tooltipNode = document.createElement('div');
@@ -101,10 +112,14 @@ function MarkerCluster({ data, map }: { data: DeviceSnapshot[]; map: L.Map }) {
 interface DeviceMapProps {
   data: DeviceSnapshot[];
   isLoading?: boolean;
+  dashboardId: string | undefined;
+  navigate: NavigateFunction;
 }
 
 const DeviceMapContainer: React.FC<DeviceMapProps> = memo(({ data, isLoading }) => {
   const { t } = useTranslation();
+  const navigate = useNavigate();
+  const { id: dashboardId } = useParams<{ id: string }>();
   const [isFullscreen, setIsFullscreen] = useState(false);
 
   const toggleFullscreen = () => {
@@ -146,7 +161,7 @@ const DeviceMapContainer: React.FC<DeviceMapProps> = memo(({ data, isLoading }) 
             {isFullscreen ? <FullscreenExit /> : <Fullscreen />}
           </IconButton>
           <MapContainer center={[51.505, -0.09]} zoom={13} style={{ height: '100%', width: '100%' }}>
-            <DeviceMap data={data} />
+            <DeviceMap data={data} navigate={navigate} dashboardId={dashboardId} />
           </MapContainer>
         </>
       ) : (
@@ -156,7 +171,7 @@ const DeviceMapContainer: React.FC<DeviceMapProps> = memo(({ data, isLoading }) 
   );
 });
 
-const DeviceMap: React.FC<DeviceMapProps> = ({ data }) => {
+const DeviceMap: React.FC<DeviceMapProps> = ({ data, navigate, dashboardId }) => {
   const map = useMap();
   const [esriToken, setEsriToken] = useState<string | null>(null);
   const env = envVarsLoader();
@@ -214,8 +229,8 @@ const DeviceMap: React.FC<DeviceMapProps> = ({ data }) => {
 
   return (
     <>
-      <TileLayer url={tileUrl} attribution="Powered by <a href='https://www.esri.com/'>Esri</a>"/>
-      <MarkerCluster map={map} data={data} />
+      <TileLayer url={tileUrl} attribution="Powered by <a href='https://www.esri.com/'>Esri</a>" />
+      <MarkerCluster map={map} data={data} navigate={navigate} dashboardId={dashboardId} />
     </>
   );
 };

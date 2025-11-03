@@ -582,6 +582,7 @@
       "mapOverview": "Resumen del Mapa",
       "imageSchedule": "Horario de Imágenes",
       "camera": "cámara",
+      "goToDeviceDashboard": "Ir al Tablero del Dispositivo",
       "deviceImageSchedules": {
         "name": "Nombre del Dispositivo",
         "imei": "IMEI",

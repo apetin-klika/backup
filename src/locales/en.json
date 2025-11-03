@@ -582,6 +582,7 @@
       "mapOverview": "Map Overview",
       "imageSchedule": "Image Schedule",
       "camera": "camera",
+      "goToDeviceDashboard": "Go to Device Dashboard",
       "deviceImageSchedules": {
         "name": "Device Name",
         "imei": "IMEI",

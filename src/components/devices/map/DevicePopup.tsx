@@ -1,13 +1,16 @@
-import { Box, Grid } from '@mui/material';
+import { Box, Grid, Link } from '@mui/material';
 import { type DeviceSnapshot } from './utils';
 import { useTranslation } from 'react-i18next';
 import { celsiusToFahrenheitString, getUnitTime, useSensorDataLabels } from '../../dashboards/utils';
+import { type NavigateFunction } from 'react-router-dom';
 
 interface DevicePopupProps {
   telemetryItem: DeviceSnapshot;
+  dashboardId?: string;
+  navigate: NavigateFunction;
 }
 
-export const DevicePopup: React.FC<DevicePopupProps> = ({ telemetryItem }) => {
+export const DevicePopup: React.FC<DevicePopupProps> = ({ telemetryItem, dashboardId, navigate }) => {
   const { t } = useTranslation();
   const { getImage, formatFloatMetric, getFfi1, getDrInd, getDepthInd, getDepth1, getSignalStrength, getGatewayType } =
     useSensorDataLabels();
@@ -123,7 +126,17 @@ export const DevicePopup: React.FC<DevicePopupProps> = ({ telemetryItem }) => {
         <Grid size={{ xs: 6 }}>
           <b>{t('pages.dashboards.sensorData.gatewayType')}:</b>
         </Grid>
-        <Grid size={{ xs: 6 }}>{gatewayTypeStr}</Grid>
+        <Grid sx={{ mb: 1 }} size={{ xs: 6 }}>
+          {gatewayTypeStr}
+        </Grid>
+        <Grid size={{ xs: 12 }}>
+          <Link
+            onClick={() => navigate(`/dashboards/${dashboardId}/devices/${telemetryItem.id}`)}
+            style={{ cursor: 'pointer' }}
+          >
+            {t('pages.dashboards.goToDeviceDashboard')}
+          </Link>
+        </Grid>
       </Grid>
     </Box>
   );
