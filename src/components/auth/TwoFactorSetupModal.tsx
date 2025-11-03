@@ -19,6 +19,7 @@ import { ContentCopy as ContentCopyIcon } from '@mui/icons-material';
 import { QRCodeSVG } from 'qrcode.react';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../hooks/useAuth';
+import { useSafeTimeout } from '../../hooks/useSafeTimeout';
 
 interface TwoFactorSetupModalProps {
   open: boolean;
@@ -28,6 +29,7 @@ interface TwoFactorSetupModalProps {
 export const TwoFactorSetupModal: React.FC<TwoFactorSetupModalProps> = ({ open, onClose }) => {
   const { t } = useTranslation();
   const { setupMFA, verifyMFASetup, enableMFA, isLoading, error, clearError, mfaSetupData } = useAuth();
+  const { setSafeTimeout, clearSafeTimeout } = useSafeTimeout();
 
   const [activeStep, setActiveStep] = useState(0);
   const [verificationCode, setVerificationCode] = useState('');
@@ -48,8 +50,9 @@ export const TwoFactorSetupModal: React.FC<TwoFactorSetupModalProps> = ({ open, 
       setVerificationCode('');
       setCopied(false);
       clearError();
+      clearSafeTimeout();
     }
-  }, [open]);
+  }, [open, clearError, clearSafeTimeout]);
 
   const handleSetupMFA = async () => {
     try {
@@ -61,9 +64,46 @@ export const TwoFactorSetupModal: React.FC<TwoFactorSetupModalProps> = ({ open, 
 
   const handleCopySecret = () => {
     if (mfaSetupData?.secret) {
-      navigator.clipboard.writeText(mfaSetupData.secret);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
+      // Try modern Clipboard API first
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard
+          .writeText(mfaSetupData.secret)
+          .then(() => {
+            setCopied(true);
+            setSafeTimeout(() => setCopied(false), 2000);
+          })
+          .catch(() => {
+            // Fallback to textarea method
+            copyToClipboardFallback(mfaSetupData.secret);
+          });
+      } else {
+        // Fallback for browsers without Clipboard API
+        copyToClipboardFallback(mfaSetupData.secret);
+      }
+    }
+  };
+
+  const copyToClipboardFallback = (text: string) => {
+    const textarea = document.createElement('textarea');
+    textarea.value = text;
+    textarea.style.position = 'fixed';
+    textarea.style.opacity = '0';
+    textarea.style.pointerEvents = 'none';
+    document.body.appendChild(textarea);
+
+    try {
+      textarea.select();
+      textarea.setSelectionRange(0, text.length);
+      // @ts-ignore - execCommand is deprecated but needed as fallback for older browsers
+      const successful = document.execCommand('copy');
+      if (successful) {
+        setCopied(true);
+        setSafeTimeout(() => setCopied(false), 2000);
+      }
+    } catch (err) {
+      console.error('Failed to copy text:', err);
+    } finally {
+      document.body.removeChild(textarea);
     }
   };
 
