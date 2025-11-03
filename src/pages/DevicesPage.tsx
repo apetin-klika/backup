@@ -556,8 +556,7 @@ export const DevicesPage: React.FC = () => {
 
   // Determine if user can view column data
   // CUSTOMER_MANAGER and CUSTOMER_USER don't have access to these endpoints (403)
-  const canViewDeviceProfiles = isTenantAdmin();
-  const canViewCustomers = isTenantAdmin();
+  const canViewAdditionalColumns = isTenantAdmin();
 
   // Fetch tenant customers and device profiles for TENANT_ADMIN users
   const [triggerGetCustomers, { data: tenantCustomers }] = useLazyGetCustomersForDropdownQuery();
@@ -625,7 +624,7 @@ export const DevicesPage: React.FC = () => {
 
   // Determine if customer filter should be shown
   // Hide for CUSTOMER_USER and CUSTOMER_MANAGER as they can only see their own customer's devices
-  const shouldShowCustomerFilter = !isCustomerUser() && !isCustomerManager();
+  const shouldShowCustomerFilter = isTenantAdmin();
 
   // Get the currently selected device for menu actions
   const currentSelectedDevice = useMemo(() => {
@@ -640,16 +639,16 @@ export const DevicesPage: React.FC = () => {
   );
 
   // Filter columns based on user role
-  // CUSTOMER_MANAGER and CUSTOMER_USER should not see Device Profile and Customer columns
+  // CUSTOMER_MANAGER and CUSTOMER_USER should not see Device Profile, Customer, Additional Info, and Type columns
   const visibleDeviceColumns = useMemo(() => {
-    if (!canViewDeviceProfiles || !canViewCustomers) {
-      // Filter out 'deviceProfile' and 'customer' columns
+    if (!canViewAdditionalColumns) {
+      // Filter out 'deviceProfile', 'customer', 'additionalInfo', and 'type' columns
       return deviceColumns.filter(
-        (col) => col.id !== 'deviceProfile' && col.id !== 'customer'
+        (col) => col.id !== 'deviceProfile' && col.id !== 'customer' && col.id !== 'additionalInfo' && col.id !== 'type'
       );
     }
     return deviceColumns;
-  }, [canViewDeviceProfiles, canViewCustomers]);
+  }, [canViewAdditionalColumns]);
 
   // Get selected devices for bulk operations
   const selectedDevices = useMemo(() => {
