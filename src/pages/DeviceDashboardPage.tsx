@@ -61,18 +61,18 @@ export const DeviceDashboardPage: React.FC = () => {
     <LocalizationProvider dateAdapter={AdapterDayjs}>
       <Box>
         <Grid container spacing={2} sx={{ mb: 2 }} alignItems={'stretch'}>
-          <Grid size={{ xs: 12, md: 6 }}>
+          <Grid size={{ xs: 12, md: 6, lg: 4 }} sx={{ maxWidth: 400 }}>
             <CurrentTimeWidget />
           </Grid>
-          <Grid size={{ xs: 12, md: 6 }}>
+          <Grid size={{ xs: 12, md: 6, lg: 4 }} sx={{ maxWidth: 400 }}>
             <SignalStrength snapshot={memoizedDeviceSnapshot[0]} />
           </Grid>
         </Grid>
         <Paper variant="outlined" sx={{ p: { xs: 0, sm: 2 }, mb: 2 }}>
-          <Typography sx={{ p: 2, mb: { xs: 0, sm: 'initial' } }} variant="h4" gutterBottom>
+          <Typography sx={{ p: 1.5, mb: { xs: 0, sm: 'initial' } }} variant="h5" gutterBottom>
             {t('pages.dashboards.deviceLocation')}
           </Typography>
-          <Box sx={{ height: { xs: '280px', sm: '500px' }, width: '100%' }}>
+          <Box sx={{ height: { xs: '280px', md: '420px', xl: '500px' }, width: '100%' }}>
             <DeviceMap data={memoizedDeviceSnapshot} isLoading={isLoading} />
           </Box>
         </Paper>

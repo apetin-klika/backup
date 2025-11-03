@@ -49,12 +49,21 @@ export const SignalStrength = ({ snapshot }: SignalStrengthProps) => {
 
   return (
     <Card sx={{ height: '100%' }}>
-      <CardContent>
-        <Typography gutterBottom variant="h5" component="div">
+      <CardContent
+        sx={{
+          '&:last-child': {
+            paddingBottom: '16px',
+          },
+        }}
+      >
+        <Typography gutterBottom variant="h6" sx={{ fontSize: { xs: '1rem', sm: 'inherit' } }} component="div">
           {t('pages.dashboards.sensorData.signalStrength')}
         </Typography>
-        <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-around', height: '70%', p: 1 }}>
-          <Box id="signal" sx={{ display: 'inline-block', width: '80px', height: '50px' }}>
+        <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-around', height: '70%' }}>
+          <Box
+            id="signal"
+            sx={{ display: 'inline-block', width: { xs: '60px', xl: '70px' }, height: { xs: '30px', xl: '40px' } }}
+          >
             {Array.from({ length: 5 }, (_, index) => (
               <Box
                 key={index}
@@ -63,11 +72,13 @@ export const SignalStrength = ({ snapshot }: SignalStrengthProps) => {
             ))}
           </Box>
 
-          <Box id="signalCon" sx={{ fontSize: '2.5rem', fontWeight: '200' }}>
+          <Box id="signalCon" sx={{ fontSize: { xs: '1.4rem', xl: '1.8rem' }, fontWeight: '200' }}>
             {label}
             <br />
           </Box>
-          <Box sx={{ fontSize: '1.2rem', fontWeight: '200', color: '#999' }}>(-{snapshot?.rssi} dB) &nbsp;</Box>
+          <Box sx={{ fontSize: { xs: '1rem', sm: '1.2rem' }, fontWeight: '200', color: '#999' }}>
+            (-{snapshot?.rssi} dB) &nbsp;
+          </Box>
         </Box>
       </CardContent>
     </Card>

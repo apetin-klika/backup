@@ -20,12 +20,18 @@ export const CurrentTimeWidget = () => {
   }, []);
 
   return (
-    <Card sx={{ p: 2, textAlign: 'center', height: '100%' }}>
-      <CardContent>
-        <Typography variant="h5" align="left" gutterBottom>
+    <Card sx={{ textAlign: 'center', height: '100%' }}>
+      <CardContent
+        sx={{
+          '&:last-child': {
+            paddingBottom: '16px',
+          },
+        }}
+      >
+        <Typography variant="h5" sx={{ fontSize: { xs: '1rem', xl: '1.2rem' } }} align="left" gutterBottom>
           {t('pages.dashboards.localTime')}: {currentTime.localTime}
         </Typography>
-        <Typography variant="h5" align="left">
+        <Typography variant="h5" sx={{ fontSize: { xs: '1rem', xl: '1.2rem' } }} align="left">
           UTC {t('pages.dashboards.sensorData.time')}: {currentTime.utcTime}
         </Typography>
       </CardContent>
