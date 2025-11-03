@@ -106,7 +106,7 @@ export const ElevationWidget = () => {
             {t('pages.dashboards.sensorData.elevation')}
           </Typography>
           <Box sx={{ display: 'flex', alignItems: 'flex-end', minHeight: '80px' }}>
-            <Button color="primary" variant="contained" sx={{ mb: 1, mr: 2 }} onClick={handleOpen}>
+            <Button color="primary" variant="contained" sx={{ mb: 1, mr: 2, height: 48 }} onClick={handleOpen}>
               {t('pages.dashboards.elevationForm.title')}
             </Button>
             <Box sx={{ flexGrow: 1 }}>

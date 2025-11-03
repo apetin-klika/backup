@@ -114,13 +114,13 @@ export const ManualGpsWidget = ({ snapshot }: ManualGpsWidgetProps) => {
             sx={{
               display: 'grid',
               gap: '20px',
-              gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))',
+              gridTemplateColumns: '160px repeat(auto-fit, minmax(110px, 1fr))',
               alignItems: 'flex-end',
               minHeight: '80px',
             }}
           >
             {!isCustomerUser() && (
-              <Button color="primary" variant="contained" sx={{ mb: 1 }} onClick={handleOpen}>
+              <Button color="primary" variant="contained" sx={{ mb: 1, height: 48 }} onClick={handleOpen}>
                 {t('pages.dashboards.manualGpsForm.title')}
               </Button>
             )}
