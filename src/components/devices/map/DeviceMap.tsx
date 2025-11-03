@@ -104,7 +104,7 @@ function MarkerCluster({
     return () => {
       map.removeLayer(markers);
     };
-  }, [map, data, dashboardId, navigate]);
+  }, [map, data]);
 
   return null;
 }
@@ -116,10 +116,11 @@ interface DeviceMapProps {
   navigate?: NavigateFunction;
 }
 
-const DeviceMapContainer: React.FC<DeviceMapProps> = memo(({ data, isLoading }) => {
+const DeviceMapContainer: React.FC<DeviceMapProps> = memo((props) => {
+  const { data, isLoading = false } = props;
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const { id: dashboardId } = useParams<{ id: string }>();
+  const { id: dashboardId, deviceId } = useParams<{ id: string; deviceId: string }>();
   const [isFullscreen, setIsFullscreen] = useState(false);
 
   const toggleFullscreen = () => {
@@ -161,7 +162,7 @@ const DeviceMapContainer: React.FC<DeviceMapProps> = memo(({ data, isLoading }) 
             {isFullscreen ? <FullscreenExit /> : <Fullscreen />}
           </IconButton>
           <MapContainer center={[51.505, -0.09]} zoom={13} style={{ height: '100%', width: '100%' }}>
-            <DeviceMap data={data} navigate={navigate} dashboardId={dashboardId} />
+            <DeviceMap data={data} navigate={!deviceId ? navigate : undefined} dashboardId={dashboardId} />
           </MapContainer>
         </>
       ) : (

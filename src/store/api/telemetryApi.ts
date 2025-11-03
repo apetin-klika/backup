@@ -1,4 +1,3 @@
-import { useAppSelector } from '../index';
 import type {
   DeviceTimeseries,
   LatestTelemetryForDeviceParams,
@@ -16,7 +15,7 @@ import {
   getDeviceMetricsFromTimeseries,
   type DeviceSnapshot,
 } from '../../components/devices/map/utils';
-import { devicesApi } from './devicesApi';
+import { devicesApi, useGetDeviceByIdQuery } from './devicesApi';
 import mockTimeseries from './mockTimeseries';
 
 export const telemetryApi = baseApi.injectEndpoints({
@@ -227,22 +226,20 @@ export const useGetDeviceSnapshot = (deviceId: string | undefined, keys?: string
     },
   );
 
-  const apiState = useAppSelector((state) => state.api);
+  const { data: deviceData } = useGetDeviceByIdQuery(deviceId as string, {
+    skip: !deviceId,
+  });
 
   const deviceSnapshot = useMemo(() => {
-    if (!data || !deviceId) return undefined;
-
-    const deviceResult = devicesApi.endpoints.getDeviceById.select(deviceId)({
-      api: apiState,
-    });
+    if (!data || !deviceId || !deviceData) return undefined;
 
     return {
       id: deviceId,
-      name: deviceResult.data?.name,
+      name: deviceData?.name,
       dataTimestamp: getDataTimestamp(data),
       ...getDeviceMetricsFromTimeseries(data),
     } as DeviceSnapshot;
-  }, [data, deviceId, apiState]);
+  }, [data, deviceId, deviceData]);
 
   return {
     data: deviceSnapshot,
