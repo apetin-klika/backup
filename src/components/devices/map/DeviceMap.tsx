@@ -31,8 +31,8 @@ function MarkerCluster({
 }: {
   data: DeviceSnapshot[];
   map: L.Map;
-  dashboardId: string | undefined;
-  navigate: NavigateFunction;
+  dashboardId?: string;
+  navigate?: NavigateFunction;
 }) {
   useEffect(() => {
     const markers = L.markerClusterGroup();
@@ -104,7 +104,7 @@ function MarkerCluster({
     return () => {
       map.removeLayer(markers);
     };
-  }, [map, data]);
+  }, [map, data, dashboardId, navigate]);
 
   return null;
 }
@@ -112,8 +112,8 @@ function MarkerCluster({
 interface DeviceMapProps {
   data: DeviceSnapshot[];
   isLoading?: boolean;
-  dashboardId: string | undefined;
-  navigate: NavigateFunction;
+  dashboardId?: string;
+  navigate?: NavigateFunction;
 }
 
 const DeviceMapContainer: React.FC<DeviceMapProps> = memo(({ data, isLoading }) => {

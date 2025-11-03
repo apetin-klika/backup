@@ -7,7 +7,7 @@ import { type NavigateFunction } from 'react-router-dom';
 interface DevicePopupProps {
   telemetryItem: DeviceSnapshot;
   dashboardId?: string;
-  navigate: NavigateFunction;
+  navigate?: NavigateFunction;
 }
 
 export const DevicePopup: React.FC<DevicePopupProps> = ({ telemetryItem, dashboardId, navigate }) => {
@@ -129,14 +129,16 @@ export const DevicePopup: React.FC<DevicePopupProps> = ({ telemetryItem, dashboa
         <Grid sx={{ mb: 1 }} size={{ xs: 6 }}>
           {gatewayTypeStr}
         </Grid>
-        <Grid size={{ xs: 12 }}>
-          <Link
-            onClick={() => navigate(`/dashboards/${dashboardId}/devices/${telemetryItem.id}`)}
-            style={{ cursor: 'pointer' }}
-          >
-            {t('pages.dashboards.goToDeviceDashboard')}
-          </Link>
-        </Grid>
+        {navigate && (
+          <Grid size={{ xs: 12 }}>
+            <Link
+              onClick={() => navigate(`/dashboards/${dashboardId}/devices/${telemetryItem.id}`)}
+              style={{ cursor: 'pointer' }}
+            >
+              {t('pages.dashboards.goToDeviceDashboard')}
+            </Link>
+          </Grid>
+        )}
       </Grid>
     </Box>
   );
