@@ -567,6 +567,7 @@
       "oneCustomerAssigned": "Se debe asignar al menos un cliente",
       "maxCustomerAssigned": "No se pueden asignar más de 10 clientes",
       "data": "Datos",
+      "commands": "Comandos",
       "settings": "Configuraciones",
       "sensorLocation": "Ubicación del Sensor",
       "deviceLocation": "Ubicación del Dispositivo",
@@ -686,6 +687,15 @@
           "longitudeRange": "a longitud debe estar entre -180 y 180",
           "elevationRequired": "La elevación es obligatoria"
         }
+      },
+      "settingsForm": {
+        "title": "Configuración del Dispositivo",
+        "externalDevice": "Dispositivo Externo",
+        "externalDeviceHelperText": "Habilitar datos de lluvia para este dispositivo",
+        "volConstant": "Constante de Volumen",
+        "volConstantHelperText": "Constante de volumen para el cálculo de lluvia (opcional)",
+        "updateSuccess": "Configuración del dispositivo actualizada con éxito",
+        "updateError": "Error al actualizar la configuración del dispositivo"
       },
       "commandForm": {
         "title": "Enviar Comandos",

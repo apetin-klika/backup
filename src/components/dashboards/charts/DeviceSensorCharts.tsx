@@ -27,6 +27,7 @@ import { DEFAULT_CHART_TIME_RANGE, getDateRangePresets } from './constants';
 import { RainfallIntensityChart } from './RainfallIntensityChart';
 import { DateRangeProvider, useDateRange, type ChartPreset } from './DateRangeProvider';
 import type { DeviceSnapshot } from '../../devices/map/utils';
+import { useDeviceAttribute } from '../../../hooks/useDeviceAttributes';
 
 interface DeviceSensorChartsProps {
   deviceId?: string;
@@ -38,6 +39,13 @@ const DeviceSensorChartsContent = ({ deviceId, snapshot }: DeviceSensorChartsPro
   const { dateRange, setDateRange, selectedPreset, setSelectedPreset } = useDateRange();
   const [showCustomRange, setShowCustomRange] = useState<boolean>(false);
   const [pendingCustomRange, setPendingCustomRange] = useState<{ start: Dayjs; end: Dayjs } | null>(null);
+
+  // Fetch SHARED_SCOPE externalDevice attribute for conditional rendering
+  const { value: externalDevice } = useDeviceAttribute<boolean>(
+    deviceId,
+    'SHARED_SCOPE',
+    'externalDevice',
+  );
 
   const handleDateRangePreset = useCallback(
     (event: SelectChangeEvent<ChartPreset>) => {
@@ -200,7 +208,10 @@ const DeviceSensorChartsContent = ({ deviceId, snapshot }: DeviceSensorChartsPro
         component: <DepthsChart data={timeseries} isLoading={loading} />,
         label: t('pages.dashboards.sensorData.depths'),
       },
-      ...(snapshot?.model === '3'
+      // Conditionally render Rainfall chart based on:
+      // 1. Model 3 devices, OR
+      // 2. Model 0 devices with externalDevice=true (SHARED_SCOPE attribute)
+      ...((snapshot?.model === '3' || (snapshot?.model === '0' && externalDevice === true))
         ? [
             {
               key: 'rainfall',
@@ -210,7 +221,7 @@ const DeviceSensorChartsContent = ({ deviceId, snapshot }: DeviceSensorChartsPro
           ]
         : []),
     ],
-    [timeseries, loading, t, snapshot?.model],
+    [timeseries, loading, t, snapshot?.model, externalDevice],
   );
 
   return (

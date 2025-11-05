@@ -204,6 +204,11 @@ export const useValidationSchemas = () => {
       elev: z.coerce.number().optional(),
     });
 
+    const DeviceSettingsFormSchema = z.object({
+      externalDevice: z.boolean(),
+      volConstant: z.string().trim().optional().or(z.literal('')),
+    });
+
     return {
       DeviceFormSchema,
       CustomerFormSchema,
@@ -215,6 +220,7 @@ export const useValidationSchemas = () => {
       attributeValueSchema,
       ElevationFormSchema,
       ManualGpsFormSchema,
+      DeviceSettingsFormSchema,
     };
   }, [t]);
 };

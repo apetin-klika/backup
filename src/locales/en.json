@@ -567,6 +567,7 @@
       "oneCustomerAssigned": "At least one customer must be assigned",
       "maxCustomerAssigned": "No more than 10 customers can be assigned",
       "data": "Data",
+      "commands": "Commands",
       "settings": "Settings",
       "sensorLocation": "Sensor Location",
       "deviceLocation": "Device Location",
@@ -687,6 +688,15 @@
           "longitudeRange": "Longitude must be between -180 and 180",
           "elevationRequired": "Elevation is required"
         }
+      },
+      "settingsForm": {
+        "title": "Device Settings",
+        "externalDevice": "External Device",
+        "externalDeviceHelperText": "Enable rainfall data for this device",
+        "volConstant": "Volume Constant",
+        "volConstantHelperText": "Volume constant for rainfall calculation (optional)",
+        "updateSuccess": "Device settings updated successfully",
+        "updateError": "Failed to update device settings"
       },
       "commandForm": {
         "title": "Send Commands",
