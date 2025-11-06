@@ -207,6 +207,20 @@ export const useValidationSchemas = () => {
     const DeviceSettingsFormSchema = z.object({
       externalDevice: z.boolean(),
       volConstant: z.string().trim().optional().or(z.literal('')),
+      elevation: z.string().trim().optional().or(z.literal('')),
+      lat: z.coerce
+        .number()
+        .refine((val) => val >= -90 && val <= 90, {
+          message: t('pages.dashboards.manualGpsForm.validation.latitudeRange'),
+        })
+        .optional(),
+      lon: z.coerce
+        .number()
+        .refine((val) => val >= -180 && val <= 180, {
+          message: t('pages.dashboards.manualGpsForm.validation.longitudeRange'),
+        })
+        .optional(),
+      elev: z.coerce.number().optional(),
     });
 
     return {

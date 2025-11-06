@@ -690,10 +690,15 @@
       },
       "settingsForm": {
         "title": "Configuración del Dispositivo",
+        "rainfallSettings": "Configuración de Lluvia",
+        "elevationSettings": "Configuración de Elevación",
+        "manualGpsSettings": "Configuración de GPS Manual",
         "externalDevice": "Dispositivo Externo",
         "externalDeviceHelperText": "Habilitar datos de lluvia para este dispositivo",
         "volConstant": "Constante de Volumen",
         "volConstantHelperText": "Constante de volumen para el cálculo de lluvia (opcional)",
+        "elevation": "Elevación (ft)",
+        "elevationHelperText": "Ingrese la elevación en pies",
         "updateSuccess": "Configuración del dispositivo actualizada con éxito",
         "updateError": "Error al actualizar la configuración del dispositivo"
       },

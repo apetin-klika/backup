@@ -1,11 +1,12 @@
-import { Box, Button, Typography } from '@mui/material';
+import { Box, Button, Typography, Card, CardContent, Divider } from '@mui/material';
 import { useTranslation } from 'react-i18next';
 import { useCallback, useEffect } from 'react';
-import { FormTextField, FormSwitchField } from '../common/FormField';
+import { FormTextField, FormSwitchField, FormSection } from '../common/FormField';
 import { useEntityForm } from '../../hooks/useEntityForm';
 import { useValidationSchemas } from '../../hooks/useValidationSchemas';
 import { useNotification } from '../../hooks/useNotification';
 import { useSaveDeviceAttributesMutation } from '../../store/api';
+import { useSaveTelemetryForDeviceMutation } from '../../store/api/telemetryApi';
 import { useDeviceAttributes } from '../../hooks/useDeviceAttributes';
 import type { DeviceSnapshot } from '../devices/map/utils';
 
@@ -17,28 +18,40 @@ interface DeviceSettingsFormProps {
 interface DeviceSettingsFormData {
   externalDevice: boolean;
   volConstant?: string;
+  elevation?: string;
+  lat?: number;
+  lon?: number;
+  elev?: number;
 }
 
-export const DeviceSettingsForm: React.FC<DeviceSettingsFormProps> = ({ deviceId }) => {
+export const DeviceSettingsForm: React.FC<DeviceSettingsFormProps> = ({ deviceId, snapshot }) => {
   const { t } = useTranslation();
   const { showError, showSuccess } = useNotification();
   const { DeviceSettingsFormSchema } = useValidationSchemas();
-  
-  // Fetch current SHARED_SCOPE attributes
-  const { attributes, isLoading: isLoadingAttributes } = useDeviceAttributes({
+
+  // Fetch current SHARED_SCOPE attributes for externalDevice, volConstant, and elevation (NAVD88)
+  const { attributes: sharedAttributes, isLoading: isLoadingSharedAttributes } = useDeviceAttributes({
     deviceId,
     scope: 'SHARED_SCOPE',
-    keys: ['externalDevice', 'volConstant'],
+    keys: ['externalDevice', 'volConstant', 'NAVD88'],
   });
 
-  const [saveDeviceAttributes, { isLoading: isSaving }] = useSaveDeviceAttributesMutation();
+  const [saveDeviceAttributes, { isLoading: isSavingAttributes }] = useSaveDeviceAttributesMutation();
+  const [saveTelemetry, { isLoading: isSavingTelemetry }] = useSaveTelemetryForDeviceMutation();
+
+  const isLoadingAttributes = isLoadingSharedAttributes;
+  const isSaving = isSavingAttributes || isSavingTelemetry;
 
   const getDefaultValues = useCallback(
     (): DeviceSettingsFormData => ({
-      externalDevice: attributes.externalDevice === true || attributes.externalDevice === 'true',
-      volConstant: attributes.volConstant?.toString() || '',
+      externalDevice: sharedAttributes.externalDevice === true || sharedAttributes.externalDevice === 'true',
+      volConstant: sharedAttributes.volConstant?.toString() || '',
+      elevation: sharedAttributes.NAVD88?.toString() || '',
+      lat: snapshot?.lat ? Number(snapshot.lat) : undefined,
+      lon: snapshot?.lon ? Number(snapshot.lon) : undefined,
+      elev: snapshot?.elev ? Number(snapshot.elev) : undefined,
     }),
-    [attributes],
+    [sharedAttributes, snapshot],
   );
 
   const {
@@ -46,25 +59,48 @@ export const DeviceSettingsForm: React.FC<DeviceSettingsFormProps> = ({ deviceId
     formState: { isSubmitting, isDirty },
     reset,
     onSubmit,
+    watch,
+    setValue,
   } = useEntityForm({
     schema: DeviceSettingsFormSchema,
     defaultValues: getDefaultValues(),
     onSubmit: async (data: DeviceSettingsFormData) => {
       try {
-        const attributesToSave: Record<string, any> = {
+        // Save SHARED_SCOPE attributes (externalDevice, volConstant, elevation)
+        const sharedAttributesToSave: Record<string, any> = {
           externalDevice: data.externalDevice,
         };
 
-        // Only include volConstant if it has a value
-        if (data.volConstant && data.volConstant.trim() !== '') {
-          attributesToSave.volConstant = parseFloat(data.volConstant);
+        // Set volConstant to 0 if externalDevice is false, otherwise use the provided value
+        if (!data.externalDevice) {
+          sharedAttributesToSave.volConstant = 0;
+        } else if (data.volConstant && data.volConstant.trim() !== '') {
+          sharedAttributesToSave.volConstant = parseFloat(data.volConstant);
+        }
+
+        // Add elevation (NAVD88) if provided
+        if (data.elevation && data.elevation.trim() !== '') {
+          sharedAttributesToSave.NAVD88 = data.elevation;
         }
 
         await saveDeviceAttributes({
           deviceId,
           scope: 'SHARED_SCOPE',
-          attributes: attributesToSave,
+          attributes: sharedAttributesToSave,
         }).unwrap();
+
+        // Save telemetry data (manual GPS: lat, lon, elev)
+        const telemetryToSave: Record<string, number> = {};
+        if (data.lat !== undefined) telemetryToSave.lat = data.lat;
+        if (data.lon !== undefined) telemetryToSave.lon = data.lon;
+        if (data.elev !== undefined) telemetryToSave.elev = data.elev;
+
+        if (Object.keys(telemetryToSave).length > 0) {
+          await saveTelemetry({
+            deviceId,
+            telemetry: telemetryToSave,
+          }).unwrap();
+        }
 
         showSuccess(t('pages.dashboards.settingsForm.updateSuccess'));
         reset(data, {
@@ -85,9 +121,9 @@ export const DeviceSettingsForm: React.FC<DeviceSettingsFormProps> = ({ deviceId
     },
   });
 
-  // Reset form when attributes are loaded
+  // Reset form when attributes or snapshot are loaded
   useEffect(() => {
-    if (!isLoadingAttributes && attributes) {
+    if (!isLoadingAttributes && (sharedAttributes || snapshot)) {
       reset(getDefaultValues(), {
         keepDefaultValues: false,
         keepDirty: false,
@@ -95,59 +131,103 @@ export const DeviceSettingsForm: React.FC<DeviceSettingsFormProps> = ({ deviceId
         keepTouched: false,
       });
     }
-  }, [isLoadingAttributes, attributes, reset, getDefaultValues]);
+  }, [isLoadingAttributes, sharedAttributes, snapshot, reset, getDefaultValues]);
+
+  // Watch externalDevice and clear volConstant when it's set to false
+  const externalDevice = watch('externalDevice');
+  useEffect(() => {
+    if (externalDevice === false) {
+      setValue('volConstant', '0', { shouldDirty: true });
+    }
+  }, [externalDevice, setValue]);
 
   return (
-    <Box sx={{ py: 2 }}>
-      <Typography variant="h6" sx={{ mb: 3 }}>
-        {t('pages.dashboards.settingsForm.title')}
-      </Typography>
-
-      <Box
-        component="form"
-        onSubmit={onSubmit}
-        sx={{
-          display: 'flex',
-          flexDirection: 'column',
-          gap: 3,
-          maxWidth: 600,
-        }}
-      >
-        <FormSwitchField
-          name="externalDevice"
-          label={t('pages.dashboards.settingsForm.externalDevice')}
-          control={control}
-        />
-        <Typography variant="body2" color="text.secondary" sx={{ mt: -2, mb: 2, ml: 7 }}>
-          {t('pages.dashboards.settingsForm.externalDeviceHelperText')}
+    <Card
+      component="form"
+      onSubmit={onSubmit}
+      sx={{
+        display: 'flex',
+        flexDirection: 'column',
+        gap: 3,
+        maxWidth: 600,
+      }}
+    >
+      <CardContent>
+        <Typography variant="h6" gutterBottom>
+          {t('pages.dashboards.settingsForm.rainfallSettings')}
         </Typography>
+        <Divider sx={{ mb: 3 }} />
 
-        <FormTextField
-          name="volConstant"
-          label={t('pages.dashboards.settingsForm.volConstant')}
-          control={control}
-          type="number"
-          helperText={t('pages.dashboards.settingsForm.volConstantHelperText')}
-        />
+        <FormSection columns={1}>
+          <FormSwitchField
+            name="externalDevice"
+            label={t('pages.dashboards.settingsForm.externalDevice')}
+            control={control}
+          />
+          <Typography variant="body2" color="text.secondary" sx={{ mt: -2, mb: 2, ml: 7 }}>
+            {t('pages.dashboards.settingsForm.externalDeviceHelperText')}
+          </Typography>
+
+          <FormTextField
+            name="volConstant"
+            label={t('pages.dashboards.settingsForm.volConstant')}
+            control={control}
+            type="number"
+          />
+        </FormSection>
+
+        <Typography variant="h6" gutterBottom>
+          {t('pages.dashboards.settingsForm.elevationSettings')}
+        </Typography>
+        <Divider sx={{ mb: 3 }} />
+
+        <FormSection columns={1}>
+          <FormTextField
+            name="elevation"
+            type="number"
+            label={t('pages.dashboards.settingsForm.elevation')}
+            control={control}
+            fullWidth
+          />
+        </FormSection>
+
+        <Typography variant="h6" gutterBottom>
+          {t('pages.dashboards.settingsForm.manualGpsSettings')}
+        </Typography>
+        <Divider sx={{ mb: 3 }} />
+        <FormSection columns={1}>
+          <FormTextField
+            name="lat"
+            type="number"
+            label={t('pages.dashboards.sensorData.latitude')}
+            control={control}
+            fullWidth
+          />
+          <FormTextField
+            name="lon"
+            type="number"
+            label={t('pages.dashboards.sensorData.longitude')}
+            control={control}
+            fullWidth
+          />
+          <FormTextField
+            name="elev"
+            type="number"
+            label={t('pages.dashboards.settingsForm.elevation')}
+            control={control}
+            fullWidth
+          />
+        </FormSection>
 
         <Box sx={{ display: 'flex', gap: 2, mt: 2 }}>
-          <Button
-            type="submit"
-            variant="contained"
-            color="primary"
-            disabled={!isDirty || isSubmitting || isSaving}
-          >
+          <Button type="submit" variant="contained" color="primary" disabled={!isDirty || isSubmitting || isSaving}>
             {t('common.save')}
           </Button>
-          <Button
-            variant="outlined"
-            onClick={() => reset()}
-            disabled={!isDirty || isSubmitting || isSaving}
-          >
+          <Button variant="outlined" onClick={() => reset()} disabled={!isDirty || isSubmitting || isSaving}>
             {t('common.cancel')}
           </Button>
         </Box>
-      </Box>
-    </Box>
+      </CardContent>
+    </Card>
   );
 };

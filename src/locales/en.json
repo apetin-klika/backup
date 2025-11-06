@@ -691,10 +691,15 @@
       },
       "settingsForm": {
         "title": "Device Settings",
+        "rainfallSettings": "Rainfall Settings",
+        "elevationSettings": "Elevation Settings",
+        "manualGpsSettings": "Manual GPS Settings",
         "externalDevice": "External Device",
         "externalDeviceHelperText": "Enable rainfall data for this device",
         "volConstant": "Volume Constant",
         "volConstantHelperText": "Volume constant for rainfall calculation (optional)",
+        "elevation": "Elevation (ft)",
+        "elevationHelperText": "Enter elevation in feet",
         "updateSuccess": "Device settings updated successfully",
         "updateError": "Failed to update device settings"
       },

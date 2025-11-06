@@ -12,8 +12,6 @@ import { CurrentTimeWidget } from '../components/dashboards/CurrentTimeWidget';
 import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
 import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
 import { DeviceSensorCharts } from '../components/dashboards/charts/DeviceSensorCharts';
-import { ElevationWidget } from '../components/dashboards/ElevationWidget';
-import { ManualGpsWidget } from '../components/dashboards/ManualGpsWidget';
 
 export const DeviceDashboardPage: React.FC = () => {
   const { t } = useTranslation();
@@ -77,14 +75,6 @@ export const DeviceDashboardPage: React.FC = () => {
           </Box>
         </Paper>
         <DeviceSensorCharts deviceId={deviceId} snapshot={memoizedDeviceSnapshot[0]} />
-        <Grid container spacing={2} sx={{ mb: 2 }} alignItems={'start'}>
-          <Grid size={{ xs: 12, lg: 6 }}>
-            <ManualGpsWidget snapshot={memoizedDeviceSnapshot[0]} />
-          </Grid>
-          <Grid size={{ xs: 12, lg: 6 }}>
-            <ElevationWidget />
-          </Grid>
-        </Grid>
         <Paper variant="outlined" sx={{ p: { xs: 0, sm: 2 } }}>
           <SensorDataContainer snapshot={memoizedDeviceSnapshot[0]} loading={isLoading} />
         </Paper>
