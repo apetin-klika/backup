@@ -48,36 +48,92 @@ export const SignalStrength = ({ snapshot }: SignalStrengthProps) => {
   const barStyles = getBarStyles(bars);
 
   return (
-    <Card sx={{ height: '100%' }}>
+    <Card sx={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
       <CardContent
         sx={{
+          display: 'flex',
+          flexDirection: 'column',
+          height: '100%',
+          py: { xs: 1.5, sm: 2 },
           '&:last-child': {
-            paddingBottom: '16px',
+            paddingBottom: { xs: '12px', sm: '16px' },
           },
         }}
       >
-        <Typography gutterBottom variant="h6" sx={{ fontSize: { xs: '1rem', sm: 'inherit' } }} component="div">
+          <Typography
+            variant="body2"
+            sx={{
+              fontSize: { xs: '0.7rem', sm: '0.75rem', xl: '0.8rem' },
+              color: 'text.secondary',
+              fontWeight: 500,
+              mb: 0.5,
+            }}
+          >
+
           {t('pages.dashboards.sensorData.signalStrength')}
         </Typography>
-        <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-around', height: '70%' }}>
+        <Box
+          sx={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            flexGrow: 1,
+            gap: { xs: 2, sm: 3 },
+            px: { xs: 1, sm: 2 },
+          }}
+        >
           <Box
             id="signal"
-            sx={{ display: 'inline-block', width: { xs: '60px', xl: '70px' }, height: { xs: '30px', xl: '40px' } }}
+            sx={{
+              display: 'inline-block',
+              width: { xs: '60px', sm: '65px', xl: '70px' },
+              height: { xs: '35px', sm: '38px', xl: '45px' },
+              flexShrink: 0,
+            }}
           >
             {Array.from({ length: 5 }, (_, index) => (
               <Box
                 key={index}
-                sx={{ ...barSx, height: `${(index + 1) * 20}%`, ...(index + 1 <= bars ? barStyles : {}) }}
-              ></Box>
+                sx={{
+                  ...barSx,
+                  height: `${(index + 1) * 20}%`,
+                  ...(index + 1 <= bars ? barStyles : {}),
+                  transition: 'all 0.3s ease',
+                }}
+              />
             ))}
           </Box>
 
-          <Box id="signalCon" sx={{ fontSize: { xs: '1.4rem', xl: '1.8rem' }, fontWeight: '200' }}>
-            {label}
-            <br />
-          </Box>
-          <Box sx={{ fontSize: { xs: '1rem', sm: '1.2rem' }, fontWeight: '200', color: '#999' }}>
-            (-{snapshot?.rssi} dB) &nbsp;
+          <Box
+            sx={{
+              display: 'flex',
+              flexDirection: 'column',
+              alignItems: 'center',
+              gap: 0.25,
+              flexGrow: 1,
+            }}
+          >
+            <Typography
+              variant="h6"
+              sx={{
+                fontSize: { xs: '1.25rem', sm: '1.4rem', xl: '1.5rem' },
+                fontWeight: 500,
+                color: barStyles.backgroundColor,
+                lineHeight: 1,
+              }}
+            >
+              {label}
+            </Typography>
+            <Typography
+              variant="body2"
+              sx={{
+                fontSize: { xs: '0.75rem', sm: '0.85rem' },
+                fontWeight: 400,
+                color: 'text.secondary',
+              }}
+            >
+              -{snapshot?.rssi} dB
+            </Typography>
           </Box>
         </Box>
       </CardContent>
