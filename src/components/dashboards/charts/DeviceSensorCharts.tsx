@@ -208,9 +208,12 @@ const DeviceSensorChartsContent = ({ deviceId, snapshot }: DeviceSensorChartsPro
         label: t('pages.dashboards.sensorData.depths'),
       },
       // Conditionally render Rainfall chart based on:
-      // 1. Model 3 devices, OR
+      // 1. Model 2 devices, OR
       // 2. Model 0 devices with externalDevice=true (SHARED_SCOPE attribute)
-      ...((snapshot?.model === '3' || (snapshot?.model === '0' && externalDevice === true))
+      // 3. Model 3 devices with externalDevice=true (SHARED_SCOPE attribute)
+      ...((snapshot?.model === '2' 
+        || (snapshot?.model === '3' && externalDevice === true) 
+        || (snapshot?.model === '0' && externalDevice === true))
         ? [
             {
               key: 'rainfall',

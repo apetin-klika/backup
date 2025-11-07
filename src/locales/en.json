@@ -1559,7 +1559,8 @@
     "roleRequired": "Role is required",
     "validJson": "Must be valid JSON format",
     "tenantRequired": "Tenant is required",
-    "customerRequired": "Customer is required"
+    "customerRequired": "Customer is required",
+    "volConstantRange": "Volume constant must be between 0.01 and 100"
   },
   "pagination": {
     "rowsPerPage": "Rows per page:",

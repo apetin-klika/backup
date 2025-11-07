@@ -1558,7 +1558,8 @@
     "firstNameRequired": "El nombre es requerido",
     "lastNameRequired": "El apellido es requerido",
     "roleRequired": "El rol es requerido",
-    "validJson": "Debe ser un formato JSON válido"
+    "validJson": "Debe ser un formato JSON válido",
+    "volConstantRange": "La constante de volumen debe estar entre 0.01 y 100"
   },
   "pagination": {
     "rowsPerPage": "Filas por página:",

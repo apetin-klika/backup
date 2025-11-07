@@ -206,7 +206,21 @@ export const useValidationSchemas = () => {
 
     const DeviceSettingsFormSchema = z.object({
       externalDevice: z.boolean(),
-      volConstant: z.string().trim().optional().or(z.literal('')),
+      volConstant: z
+        .string()
+        .trim()
+        .optional()
+        .or(z.literal(''))
+        .refine(
+          (val) => {
+            if (!val || val === '') return true;
+            const num = parseFloat(val);
+            return !isNaN(num) && num >= 0.01 && num <= 100;
+          },
+          {
+            message: t('validation.volConstantRange'),
+          },
+        ),
       elevation: z.string().trim().optional().or(z.literal('')),
       lat: z.coerce
         .number()

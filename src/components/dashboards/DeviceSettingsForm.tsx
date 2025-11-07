@@ -45,7 +45,7 @@ export const DeviceSettingsForm: React.FC<DeviceSettingsFormProps> = ({ deviceId
   const getDefaultValues = useCallback(
     (): DeviceSettingsFormData => ({
       externalDevice: sharedAttributes.externalDevice === true || sharedAttributes.externalDevice === 'true',
-      volConstant: sharedAttributes.volConstant?.toString() || '',
+      volConstant: sharedAttributes.volConstant?.toString() || '0.01',
       elevation: sharedAttributes.NAVD88?.toString() || '',
       lat: snapshot?.lat ? Number(snapshot.lat) : undefined,
       lon: snapshot?.lon ? Number(snapshot.lon) : undefined,
