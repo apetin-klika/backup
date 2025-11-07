@@ -83,7 +83,8 @@ export const useSensorChart = ({ chartIds }: UseSensorChartProps) => {
           sx={{
             color: entry.inactive ? '#ccc' : color,
             textDecoration: entry.inactive ? 'line-through' : 'none',
-            fontSize: { xs: '12px', md: '14px' },
+            fontSize: { xs: '11px', md: '13px' },
+            fontWeight: 500,
           }}
         >
           {label}

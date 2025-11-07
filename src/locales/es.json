@@ -552,6 +552,7 @@
       "noDashboardsFound": "No se encontraron tableros",
       "noDashboardFound": "Tablero no encontrado",
       "noTelemetryData": "No hay datos de telemetría disponibles",
+      "mapScrollHint": "Haz clic en el mapa para habilitar el zoom",
       "deleteSelectedDashboards": "Eliminar Tableros Seleccionados",
       "deleteSelectedConfirmMessage": "¿Estás seguro de que quieres eliminar {{count}} tableros? Esta acción no se puede deshacer.",
       "dashboardsDeleted": "{{count}} tableros han sido eliminados",

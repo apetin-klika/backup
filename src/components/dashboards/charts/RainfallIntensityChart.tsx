@@ -7,6 +7,7 @@ import { CommonChartComponents } from './components/CommonChartComponents';
 import { ChartContainer } from './components/ChartContainer';
 import { CustomYAxis } from './components/CustomYAxis';
 import { CustomLine } from './components/CustomLine';
+import { CHART_COLOR_MAP } from '../../../constants/chartColors';
 
 export const RainfallIntensityChart: React.FC<SensorChartProps> = ({ data, isLoading }) => {
   const { t } = useTranslation();
@@ -53,7 +54,7 @@ export const RainfallIntensityChart: React.FC<SensorChartProps> = ({ data, isLoa
       isLoading={isLoading}
       title={`${t('pages.dashboards.rainfall')}, ${t('pages.dashboards.intensity')}`}
     >
-      <LineChart data={rainfallIntensityData} margin={{ bottom: 40, top: 5 }}>
+      <LineChart data={rainfallIntensityData} margin={{ bottom: 40, top: 5 }} style={{ padding: '0.5rem' }}>
         <CartesianGrid yAxisId="rainfallAxis" />
         <CustomYAxis
           yAxisId="rainfallAxis"
@@ -64,7 +65,7 @@ export const RainfallIntensityChart: React.FC<SensorChartProps> = ({ data, isLoa
           maxValue={Math.max(...rainfallIntensityData.map((d) => d.rainfall ?? -Infinity))}
           hide={!activeLines.has('rainfall')}
         />
-        <CustomLine yAxisId="rainfallAxis" dataKey="rainfall" stroke="#af4b87" hide={!activeLines.has('rainfall')} />
+        <CustomLine yAxisId="rainfallAxis" dataKey="rainfall" stroke={CHART_COLOR_MAP.rainfall} hide={!activeLines.has('rainfall')} />
 
         <CartesianGrid yAxisId="tipsAxis" />
         <CustomYAxis
@@ -76,7 +77,7 @@ export const RainfallIntensityChart: React.FC<SensorChartProps> = ({ data, isLoa
           maxValue={Math.max(...rainfallIntensityData.map((d) => d.tips ?? -Infinity))}
           hide={!activeLines.has('tips')}
         />
-        <CustomLine yAxisId="tipsAxis" dataKey="tips" stroke="#f221d6" hide={!activeLines.has('tips')} />
+        <CustomLine yAxisId="tipsAxis" dataKey="tips" stroke={CHART_COLOR_MAP.tips} hide={!activeLines.has('tips')} />
 
         <CartesianGrid yAxisId="intensityAxis" />
         <CustomYAxis
@@ -89,7 +90,7 @@ export const RainfallIntensityChart: React.FC<SensorChartProps> = ({ data, isLoa
           orientation="right"
           hide={!activeLines.has('intensity')}
         />
-        <CustomLine yAxisId="intensityAxis" dataKey="intensity" stroke="#36b8f3" hide={!activeLines.has('intensity')} />
+        <CustomLine yAxisId="intensityAxis" dataKey="intensity" stroke={CHART_COLOR_MAP.intensity} hide={!activeLines.has('intensity')} />
 
         <CommonChartComponents />
         <Tooltip

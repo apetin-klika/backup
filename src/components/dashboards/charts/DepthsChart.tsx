@@ -7,6 +7,7 @@ import { CommonChartComponents } from './components/CommonChartComponents';
 import { ChartContainer } from './components/ChartContainer';
 import { CustomYAxis } from './components/CustomYAxis';
 import { CustomLine } from './components/CustomLine';
+import { CHART_COLOR_MAP } from '../../../constants/chartColors';
 
 export const DepthsChart: React.FC<SensorChartProps> = ({ data, isLoading }) => {
   const { t } = useTranslation();
@@ -58,7 +59,7 @@ export const DepthsChart: React.FC<SensorChartProps> = ({ data, isLoading }) => 
       isLoading={isLoading}
       title={`${t('pages.dashboards.sensorData.depths')}, ${t('pages.dashboards.sensorData.alertIndicator')}`}
     >
-      <LineChart data={depthsData} margin={{ bottom: 40 }}>
+      <LineChart data={depthsData} margin={{ bottom: 40 }} style={{ padding: '0.5rem' }}>
         <CartesianGrid yAxisId="depthAxis" />
         {activeLines.has('depth1') && (
           <CustomYAxis
@@ -70,7 +71,7 @@ export const DepthsChart: React.FC<SensorChartProps> = ({ data, isLoading }) => 
             maxValue={Math.max(...depthsData.map((d) => d.depth1 ?? -Infinity))}
           />
         )}
-        <CustomLine yAxisId="depthAxis" dataKey="depth1" stroke="#2196f3" hide={!activeLines.has('depth1')} />
+        <CustomLine yAxisId="depthAxis" dataKey="depth1" stroke={CHART_COLOR_MAP.depth} hide={!activeLines.has('depth1')} />
 
         <CartesianGrid yAxisId="depthMmAxis" />
         {activeLines.has('depthMm') && (
@@ -83,7 +84,7 @@ export const DepthsChart: React.FC<SensorChartProps> = ({ data, isLoading }) => 
             maxValue={Math.max(...depthsData.map((d) => d.depthMm ?? -Infinity))}
           />
         )}
-        <CustomLine yAxisId="depthMmAxis" dataKey="depthMm" stroke="#9c27b0" hide={!activeLines.has('depthMm')} />
+        <CustomLine yAxisId="depthMmAxis" dataKey="depthMm" stroke={CHART_COLOR_MAP.depthMm} hide={!activeLines.has('depthMm')} />
 
         <CartesianGrid yAxisId="mslAxis" />
         <CustomYAxis
@@ -99,7 +100,7 @@ export const DepthsChart: React.FC<SensorChartProps> = ({ data, isLoading }) => 
         <CustomLine
           yAxisId="mslAxis"
           dataKey="msl"
-          stroke="#364ef3"
+          stroke={CHART_COLOR_MAP.msl}
           strokeOpacity={0.78}
           fillOpacity={0.78}
           hide={!activeLines.has('msl')}
@@ -116,7 +117,7 @@ export const DepthsChart: React.FC<SensorChartProps> = ({ data, isLoading }) => 
           orientation="right"
           type="number"
         />
-        <CustomLine yAxisId={'alertAxis'} dataKey="anyAlert" stroke="#ff0000" hide={!activeLines.has('anyAlert')} />
+        <CustomLine yAxisId={'alertAxis'} dataKey="anyAlert" stroke={CHART_COLOR_MAP.alert} hide={!activeLines.has('anyAlert')} />
 
         <CommonChartComponents />
         <Tooltip

@@ -8,6 +8,7 @@ import { CommonChartComponents } from './components/CommonChartComponents';
 import { ChartContainer } from './components/ChartContainer';
 import { CustomYAxis } from './components/CustomYAxis';
 import { CustomLine } from './components/CustomLine';
+import { CHART_COLOR_MAP } from '../../../constants/chartColors';
 
 export const TemperatureChart: React.FC<SensorChartProps> = ({ data, isLoading }) => {
   const { t } = useTranslation();
@@ -27,7 +28,7 @@ export const TemperatureChart: React.FC<SensorChartProps> = ({ data, isLoading }
 
   return (
     <ChartContainer isLoading={isLoading} title={t('pages.dashboards.temperature')}>
-      <LineChart data={temperatureData} margin={{ bottom: 40 }}>
+      <LineChart data={temperatureData} margin={{ bottom: 40 }} style={{ padding: '0.5rem' }}>
         <CartesianGrid yAxisId={activeLines.has('temperatureFahrenheit') ? 'fahrenheitAxis' : 'celciusAxis'} />
         <CustomYAxis
           yAxisId="fahrenheitAxis"
@@ -41,7 +42,7 @@ export const TemperatureChart: React.FC<SensorChartProps> = ({ data, isLoading }
         <CustomLine
           yAxisId="fahrenheitAxis"
           dataKey="temperatureFahrenheit"
-          stroke="#06ffa7"
+          stroke={CHART_COLOR_MAP.temperatureFahrenheit}
           hide={!activeLines.has('temperatureFahrenheit')}
         />
 
@@ -59,7 +60,7 @@ export const TemperatureChart: React.FC<SensorChartProps> = ({ data, isLoading }
         <CustomLine
           yAxisId="celciusAxis"
           dataKey="temperatureCelcius"
-          stroke="#4b5faf"
+          stroke={CHART_COLOR_MAP.temperatureCelsius}
           hide={!activeLines.has('temperatureCelcius')}
         />
 

@@ -1,5 +1,5 @@
 import { getNiceTickValues, YAxis, type YAxisProps } from 'recharts';
-import { chartLabelStyle } from '../constants';
+import { chartLabelStyle, chartTickStyle } from '../constants';
 import { useMemo } from 'react';
 
 const chartYAxisLabelStyle = {
@@ -27,14 +27,14 @@ export const CustomYAxis = (props: CustomYAxisProps) => {
 
   return (
     <YAxis
-      tick={{ fontSize: 12 }}
+      tick={chartTickStyle}
       tickLine={false}
       allowDecimals
       ticks={ticks}
       {...props}
       label={
         typeof props.label === 'object'
-          ? { ...chartYAxisLabelStyle, ...props.label, dx: props.orientation === 'right' ? 20 : -20 }
+          ? { ...chartYAxisLabelStyle, dx: props.orientation === 'right' ? 20 : -20 , ...props.label}
           : props.label
       }
     />

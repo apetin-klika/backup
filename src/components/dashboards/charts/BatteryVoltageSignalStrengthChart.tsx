@@ -7,6 +7,7 @@ import { CommonChartComponents } from './components/CommonChartComponents';
 import { ChartContainer } from './components/ChartContainer';
 import { CustomYAxis } from './components/CustomYAxis';
 import { CustomLine } from './components/CustomLine';
+import { CHART_COLOR_MAP } from '../../../constants/chartColors';
 
 export const BatteryVoltageSignalStrengthChart: React.FC<SensorChartProps> = ({ data, isLoading }) => {
   const { t } = useTranslation();
@@ -46,7 +47,7 @@ export const BatteryVoltageSignalStrengthChart: React.FC<SensorChartProps> = ({ 
 
   return (
     <ChartContainer isLoading={isLoading} title={t('pages.dashboards.sensorData.batteryVoltageSignalStrength')}>
-      <LineChart data={batteryVoltageData} margin={{ bottom: 40, top: 5 }}>
+      <LineChart data={batteryVoltageData} margin={{ bottom: 40, top: 5 }} style={{ padding: '0.5rem' }}>
         <CartesianGrid yAxisId="voltageAxis" />
         <CustomYAxis
           yAxisId="voltageAxis"
@@ -60,7 +61,7 @@ export const BatteryVoltageSignalStrengthChart: React.FC<SensorChartProps> = ({ 
         <CustomLine
           yAxisId="voltageAxis"
           dataKey="batteryVoltage"
-          stroke="#1f496a"
+          stroke={CHART_COLOR_MAP.batteryVoltage}
           hide={!activeLines.has('batteryVoltage')}
         />
 
@@ -79,7 +80,7 @@ export const BatteryVoltageSignalStrengthChart: React.FC<SensorChartProps> = ({ 
         <CustomLine
           yAxisId="signalAxis"
           dataKey="signalStrength"
-          stroke="#b2b3b2"
+          stroke={CHART_COLOR_MAP.signalStrength}
           hide={!activeLines.has('signalStrength')}
         />
 

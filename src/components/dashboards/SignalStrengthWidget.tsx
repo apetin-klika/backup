@@ -2,6 +2,7 @@ import { Box, Card, CardContent, Typography } from '@mui/material';
 import type { DeviceSnapshot } from '../devices/map/utils';
 import { useSensorDataLabels } from './utils';
 import { useTranslation } from 'react-i18next';
+import { CHART_COLORS } from '../../constants/chartColors';
 
 interface SignalStrengthProps {
   snapshot: DeviceSnapshot;
@@ -29,13 +30,13 @@ const getBarStyles = (bars: number) => {
   let backgroundColor = '#fafafa';
   let border = 'thin solid #f3f3f3';
   if (levelStr === 'good') {
-    backgroundColor = '#16a085';
+    backgroundColor = CHART_COLORS.success;
     border = `thin solid ${backgroundColor}`;
   } else if (levelStr === 'ok') {
-    backgroundColor = '#f1c40f';
+    backgroundColor = CHART_COLORS.warning;
     border = `thin solid ${backgroundColor}`;
   } else if (levelStr === 'bad') {
-    backgroundColor = '#e74c3c';
+    backgroundColor = CHART_COLORS.alert;
     border = `thin solid ${backgroundColor}`;
   }
   return { backgroundColor, border };

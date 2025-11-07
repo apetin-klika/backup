@@ -67,26 +67,29 @@ function checkTime(i: number) {
 export function startTime() {
   const now = new Date();
 
-  const localTime = now.toLocaleString(undefined, {
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-    hour: '2-digit',
-    minute: '2-digit',
-    second: '2-digit',
-    hour12: false,
-  });
+  const formatDateTime = (date: Date, timeZone?: string) => {
+    const options: Intl.DateTimeFormatOptions = {
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+      hour12: false,
+      ...(timeZone && { timeZone }),
+    };
+    
+    const formatter = new Intl.DateTimeFormat(undefined, options);
+    const parts = formatter.formatToParts(date);
+    
+    const datePart = `${parts.find(p => p.type === 'month')?.value}/${parts.find(p => p.type === 'day')?.value}/${parts.find(p => p.type === 'year')?.value}`;
+    const timePart = `${parts.find(p => p.type === 'hour')?.value}:${parts.find(p => p.type === 'minute')?.value}:${parts.find(p => p.type === 'second')?.value}`;
+    
+    return `${datePart} ${timePart}`;
+  };
 
-  const utcTime = now.toLocaleString(undefined, {
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-    hour: '2-digit',
-    minute: '2-digit',
-    second: '2-digit',
-    hour12: false,
-    timeZone: 'UTC',
-  });
+  const localTime = formatDateTime(now);
+  const utcTime = formatDateTime(now, 'UTC');
 
   return {
     localTime,

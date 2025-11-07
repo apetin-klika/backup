@@ -1,7 +1,6 @@
 import React, { useEffect, useMemo } from 'react';
 import { useParams } from 'react-router-dom';
-import { useTranslation } from 'react-i18next';
-import { Typography, Box, Paper, Grid } from '@mui/material';
+import { Box, Paper, Grid } from '@mui/material';
 import DeviceMap from '../components/devices/map/DeviceMap';
 import { useGetDeviceSnapshot } from '../store/api/telemetryApi';
 import { SensorDataContainer } from '../components/dashboards/SensorDataContainer';
@@ -14,8 +13,6 @@ import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
 import { DeviceSensorCharts } from '../components/dashboards/charts/DeviceSensorCharts';
 
 export const DeviceDashboardPage: React.FC = () => {
-  const { t } = useTranslation();
-
   const { id: dashboardId, deviceId } = useParams<{ id: string; deviceId: string }>();
   const { data: dashboard } = useGetDashboardByIdQuery(dashboardId!);
   const { data: deviceSnapshot, isLoading } = useGetDeviceSnapshot(deviceId);
@@ -58,7 +55,7 @@ export const DeviceDashboardPage: React.FC = () => {
   return (
     <LocalizationProvider dateAdapter={AdapterDayjs}>
       <Box>
-        <Grid container spacing={2} sx={{ mb: 2 }} alignItems={'stretch'}>
+        <Grid container spacing={1} sx={{ mb: 1 }} alignItems={'stretch'}>
           <Grid size={{ xs: 12, md: 6, lg: 4 }} sx={{ maxWidth: 400 }}>
             <CurrentTimeWidget />
           </Grid>
@@ -66,10 +63,7 @@ export const DeviceDashboardPage: React.FC = () => {
             <SignalStrength snapshot={memoizedDeviceSnapshot[0]} />
           </Grid>
         </Grid>
-        <Paper variant="outlined" sx={{ p: { xs: 0, sm: 2 }, mb: 2 }}>
-          <Typography sx={{ p: 1.5, mb: { xs: 0, sm: 'initial' } }} variant="h5" gutterBottom>
-            {t('pages.dashboards.deviceLocation')}
-          </Typography>
+        <Paper variant="outlined" sx={{ p: { xs: 0, sm: 2 }, mb: 1 }}>
           <Box sx={{ height: { xs: '280px', md: '420px', xl: '500px' }, width: '100%' }}>
             <DeviceMap data={memoizedDeviceSnapshot} isLoading={isLoading} />
           </Box>

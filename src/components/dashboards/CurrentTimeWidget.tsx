@@ -1,10 +1,12 @@
-import { Box, Card, CardContent, Typography } from '@mui/material';
+import { Box, Card, CardContent, Typography, useTheme } from '@mui/material';
 import { startTime } from './utils';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { CHART_COLORS } from '../../constants/chartColors';
 
 export const CurrentTimeWidget = () => {
   const { t } = useTranslation();
+  const theme = useTheme();
   const [currentTime, setCurrentTime] = useState(() => startTime());
 
   useEffect(() => {
@@ -71,7 +73,7 @@ export const CurrentTimeWidget = () => {
             sx={{
               fontSize: { xs: '1.25rem', sm: '1.4rem', xl: '1.5rem' },
               fontWeight: 600,
-              color: 'primary.main',
+              color: theme.palette.custom.main,
               letterSpacing: '0.02em',
             }}
           >
@@ -95,7 +97,7 @@ export const CurrentTimeWidget = () => {
             sx={{
               fontSize: { xs: '1.25rem', sm: '1.4rem', xl: '1.5rem' },
               fontWeight: 600,
-              color: 'secondary.main',
+              color: CHART_COLORS.success,
               letterSpacing: '0.02em',
             }}
           >

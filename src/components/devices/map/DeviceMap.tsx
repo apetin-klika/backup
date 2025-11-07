@@ -114,6 +114,7 @@ interface DeviceMapProps {
   isLoading?: boolean;
   dashboardId?: string;
   navigate?: NavigateFunction;
+  isFullscreen?: boolean;
 }
 
 const DeviceMapContainer: React.FC<DeviceMapProps> = memo((props) => {
@@ -161,8 +162,14 @@ const DeviceMapContainer: React.FC<DeviceMapProps> = memo((props) => {
           >
             {isFullscreen ? <FullscreenExit /> : <Fullscreen />}
           </IconButton>
-          <MapContainer center={[51.505, -0.09]} zoom={13} style={{ height: '100%', width: '100%' }}>
-            <DeviceMap data={data} navigate={!deviceId ? navigate : undefined} dashboardId={dashboardId} />
+          <MapContainer 
+            center={[51.505, -0.09]} 
+            zoom={13} 
+            style={{ height: '100%', width: '100%' }}
+            scrollWheelZoom={false}
+            doubleClickZoom={true}
+          >
+            <DeviceMap data={data} navigate={!deviceId ? navigate : undefined} dashboardId={dashboardId} isFullscreen={isFullscreen} />
           </MapContainer>
         </>
       ) : (
@@ -172,12 +179,15 @@ const DeviceMapContainer: React.FC<DeviceMapProps> = memo((props) => {
   );
 });
 
-const DeviceMap: React.FC<DeviceMapProps> = ({ data, navigate, dashboardId }) => {
+const DeviceMap: React.FC<DeviceMapProps> = ({ data, navigate, dashboardId, isFullscreen = false }) => {
   const map = useMap();
+  const { t } = useTranslation();
   const [esriToken, setEsriToken] = useState<string | null>(null);
+  const [showScrollHint, setShowScrollHint] = useState(false);
   const env = envVarsLoader();
   const mapContainerRef = useMemo(() => map.getContainer(), [map]);
 
+  // Handle resize observer
   useEffect(() => {
     const resizeObserver = new ResizeObserver(() => {
       if (mapContainerRef) {
@@ -191,6 +201,48 @@ const DeviceMap: React.FC<DeviceMapProps> = ({ data, navigate, dashboardId }) =>
       resizeObserver.unobserve(mapContainerRef);
     };
   }, [map, mapContainerRef]);
+
+  // Enable scroll zoom based on fullscreen mode or click-to-activate
+  useEffect(() => {
+    if (isFullscreen) {
+      // In fullscreen mode, always enable scroll zoom
+      map.scrollWheelZoom.enable();
+      setShowScrollHint(false);
+      return;
+    }
+
+    // In normal mode, require click to activate
+    map.scrollWheelZoom.disable();
+
+    const handleClick = () => {
+      map.scrollWheelZoom.enable();
+      setShowScrollHint(false);
+    };
+
+    const handleMouseLeave = () => {
+      map.scrollWheelZoom.disable();
+    };
+
+    const handleMouseEnter = () => {
+      // Show hint on first hover
+      if (map.scrollWheelZoom.enabled()) {
+        setShowScrollHint(false);
+      } else {
+        setShowScrollHint(true);
+        setTimeout(() => setShowScrollHint(false), 2500);
+      }
+    };
+
+    mapContainerRef.addEventListener('click', handleClick);
+    mapContainerRef.addEventListener('mouseleave', handleMouseLeave);
+    mapContainerRef.addEventListener('mouseenter', handleMouseEnter);
+
+    return () => {
+      mapContainerRef.removeEventListener('click', handleClick);
+      mapContainerRef.removeEventListener('mouseleave', handleMouseLeave);
+      mapContainerRef.removeEventListener('mouseenter', handleMouseEnter);
+    };
+  }, [map, mapContainerRef, isFullscreen]);
 
   useEffect(() => {
     const getEsriToken = async () => {
@@ -232,6 +284,28 @@ const DeviceMap: React.FC<DeviceMapProps> = ({ data, navigate, dashboardId }) =>
     <>
       <TileLayer url={tileUrl} attribution="Powered by <a href='https://www.esri.com/'>Esri</a>" />
       <MarkerCluster map={map} data={data} navigate={navigate} dashboardId={dashboardId} />
+      {showScrollHint && (
+        <Box
+          sx={{
+            position: 'absolute',
+            bottom: 10,
+            left: 10,
+            backgroundColor: 'rgba(255, 255, 255, 0.9)',
+            color: 'text.secondary',
+            padding: '6px 12px',
+            borderRadius: '4px',
+            zIndex: 1000,
+            pointerEvents: 'none',
+            fontSize: '12px',
+            fontWeight: 400,
+            boxShadow: '0 1px 3px rgba(0, 0, 0, 0.2)',
+            border: '1px solid',
+            borderColor: 'divider',
+          }}
+        >
+          {t('pages.dashboards.mapScrollHint')}
+        </Box>
+      )}
     </>
   );
 };

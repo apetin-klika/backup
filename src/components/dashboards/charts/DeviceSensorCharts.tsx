@@ -4,7 +4,6 @@ import {
   Button,
   Chip,
   Collapse,
-  Typography,
   FormControl,
   InputLabel,
   MenuItem,
@@ -227,49 +226,50 @@ const DeviceSensorChartsContent = ({ deviceId, snapshot }: DeviceSensorChartsPro
   return (
     <>
       <Paper
-        sx={{ p: 3, mb: 2, display: 'flex', alignItems: 'center', flexDirection: { xs: 'column', md: 'row' }, gap: 2 }}
+        sx={{ p: 3, mb: 1, display: 'flex', alignItems: 'center', flexDirection: { xs: 'column', md: 'row' }, gap: 2 }}
       >
-        <Typography variant="h6" sx={{ mb: 2 }}>
-          {t('pages.auditLogs.dateRange')}
-        </Typography>
 
         {/* Date Range Presets */}
-        <Box sx={{ mb: 1, display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 1 }}>
-          <FormControl size="small" sx={{ minWidth: 120 }}>
-            <InputLabel id="last-time-label">{t('common.last')}</InputLabel>
-            <Select
-              labelId="last-time-label"
-              value={selectedPreset}
-              onChange={handleDateRangePreset}
-              label={t('common.last')}
-              MenuProps={{ PaperProps: { style: { maxHeight: 200 } } }}
-            >
-              {presetOptions.map((option) => (
-                <MenuItem key={option.value} value={option.value}>
-                  {option.label}
-                </MenuItem>
-              ))}
-            </Select>
-          </FormControl>
+        <Box sx={{ mb: 0, display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 1 }}>
+          <Collapse in={!showCustomRange} orientation="horizontal" timeout={300}>
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+              <FormControl size="small" sx={{ minWidth: 120 }}>
+                <InputLabel id="last-time-label">{t('common.last')}</InputLabel>
+                <Select
+                  labelId="last-time-label"
+                  value={selectedPreset}
+                  onChange={handleDateRangePreset}
+                  label={t('common.last')}
+                  MenuProps={{ PaperProps: { style: { maxHeight: 400 } } }}
+                >
+                  {presetOptions.map((option) => (
+                    <MenuItem key={option.value} value={option.value}>
+                      {option.label}
+                    </MenuItem>
+                  ))}
+                </Select>
+              </FormControl>
 
-          {selectedPreset && !showCustomRange && (
-            <Button
-              variant="outlined"
-              size="small"
-              onClick={handleCustomRangeToggle}
-              startIcon={<DateRangeIcon />}
-              sx={{
-                borderStyle: 'dashed',
-                '&:hover': {
-                  borderStyle: 'solid',
-                },
-              }}
-            >
-              {t('pages.auditLogs.customRange')}
-            </Button>
-          )}
+              {selectedPreset && (
+                <Button
+                  variant="outlined"
+                  size="small"
+                  onClick={handleCustomRangeToggle}
+                  startIcon={<DateRangeIcon />}
+                  sx={{
+                    borderStyle: 'dashed',
+                    '&:hover': {
+                      borderStyle: 'solid',
+                    },
+                  }}
+                >
+                  {t('pages.auditLogs.customRange')}
+                </Button>
+              )}
+            </Box>
+          </Collapse>
 
-          {showCustomRange && (
+          <Collapse in={showCustomRange} orientation="horizontal" timeout={300}>
             <Chip
               label={t('pages.auditLogs.customRangeActive')}
               size="small"
@@ -280,7 +280,7 @@ const DeviceSensorChartsContent = ({ deviceId, snapshot }: DeviceSensorChartsPro
               deleteIcon={<ClearIcon />}
               sx={{ p: 2 }}
             />
-          )}
+          </Collapse>
         </Box>
 
         <Collapse in={showCustomRange} timeout={300}>
@@ -337,10 +337,10 @@ const DeviceSensorChartsContent = ({ deviceId, snapshot }: DeviceSensorChartsPro
           </Box>
         </Collapse>
       </Paper>
-      <Grid container spacing={2} sx={{ mb: 2 }}>
+      <Grid container spacing={1} sx={{ mb: 1 }}>
         {chartConfigs.map((chart) => (
           <Grid key={chart.key} size={{ xs: 12, lg: 6 }}>
-            <Paper variant="outlined" sx={{ p: 2, height: '100%' }}>
+            <Paper variant="outlined" sx={{ p: 0, height: '100%' }}>
               {chart.component}
             </Paper>
           </Grid>

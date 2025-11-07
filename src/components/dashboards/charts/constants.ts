@@ -1,7 +1,14 @@
+import { CHART_COLORS } from '../../../constants/chartColors';
+
 export const chartLabelStyle = {
-  fontWeight: 'bold',
-  fill: '#000',
-  fillOpacity: 0.87,
+  fontWeight: 500,
+  fontSize: 16,
+  fill: CHART_COLORS.mediumGray,
+};
+
+export const chartTickStyle = {
+  fontSize: 12,
+  fill: CHART_COLORS.darkGray,
 };
 
 export const DEFAULT_CHART_TIME_RANGE = '5_hours';

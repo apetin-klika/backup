@@ -7,6 +7,7 @@ import { CommonChartComponents } from './components/CommonChartComponents';
 import { ChartContainer } from './components/ChartContainer';
 import { CustomYAxis } from './components/CustomYAxis';
 import { CustomLine } from './components/CustomLine';
+import { CHART_COLOR_MAP } from '../../../constants/chartColors';
 
 export const BarometricPressureChart: React.FC<SensorChartProps> = ({ data, isLoading }) => {
   const { t } = useTranslation();
@@ -22,7 +23,7 @@ export const BarometricPressureChart: React.FC<SensorChartProps> = ({ data, isLo
 
   return (
     <ChartContainer isLoading={isLoading} title={t('pages.dashboards.sensorData.barometricPressure')}>
-      <LineChart data={pressureData} margin={{ bottom: 40, right: 40 }}>
+      <LineChart data={pressureData} margin={{ bottom: 40, right: 40 }} style={{ padding: '0.5rem' }}>
         <CartesianGrid />
         <CustomYAxis
           label={{
@@ -32,7 +33,7 @@ export const BarometricPressureChart: React.FC<SensorChartProps> = ({ data, isLo
           minValue={Math.min(...pressureData.map((d) => d.pressure ?? Infinity))}
           maxValue={Math.max(...pressureData.map((d) => d.pressure ?? -Infinity))}
         />
-        <CustomLine dataKey="pressure" stroke="#fbcc14" />
+        <CustomLine dataKey="pressure" stroke={CHART_COLOR_MAP.barometricPressure} />
         <CommonChartComponents />
         <Tooltip
           labelFormatter={(_, payload) => {

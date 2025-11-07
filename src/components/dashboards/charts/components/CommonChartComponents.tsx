@@ -1,7 +1,7 @@
 import dayjs from 'dayjs';
 import { useTranslation } from 'react-i18next';
 import { XAxis } from 'recharts';
-import { chartLabelStyle } from '../constants';
+import { chartLabelStyle, chartTickStyle } from '../constants';
 import { useCallback, useMemo } from 'react';
 import { useDateRange, type ChartPreset } from '../DateRangeProvider';
 import { scaleTime } from 'd3-scale';
@@ -115,7 +115,7 @@ export const CommonChartComponents = () => {
       }}
       tickLine={false}
       {...config}
-      tick={{ fontSize: 12 }}
+      tick={chartTickStyle}
       padding={{ left: 20, right: 10 }}
     />
   );

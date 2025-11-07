@@ -25,7 +25,7 @@ const ChartContent = ({ isLoading, title, children, isExpanded, setFullscreenCha
         flexDirection: 'column',
       }}
     >
-      <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', p: 2 }}>
+      <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', p: 2}}>
         <Typography variant="h6">{title}</Typography>
         {isExpanded ? (
           <IconButton onClick={() => setFullscreenChart(false)} aria-label={t('common.exitFullscreen')}>
@@ -65,7 +65,7 @@ export const ChartContainer = (props: ChartContainerProps) => {
       fullScreen
       PaperProps={{ sx: { bgcolor: 'background.default' } }}
     >
-      <DialogContent sx={{ p: 0, height: '100%', display: 'flex', flexDirection: 'column' }}>
+      <DialogContent sx={{ p: 1, height: '100%', display: 'flex', flexDirection: 'column' }}>
         <Box sx={{ flex: 1, p: 2 }}>
           <ChartContent isExpanded={isExpanded} setFullscreenChart={setIsExpanded} {...props} />
         </Box>

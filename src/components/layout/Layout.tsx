@@ -1,5 +1,6 @@
 import React from 'react';
 import { Box, Toolbar, useTheme } from '@mui/material';
+import { useLocation } from 'react-router-dom';
 import { Sidebar } from '../navigation/Sidebar';
 import { TopBar } from '../navigation/TopBar';
 import { DRAWER_WIDTH, DRAWER_COLLAPSED_WIDTH } from '../../constants/navigation';
@@ -12,8 +13,12 @@ interface LayoutProps {
 
 export const Layout: React.FC<LayoutProps> = ({ children }) => {
   const theme = useTheme();
+  const location = useLocation();
   const { isMobile } = useBreakpoints();
   const { drawerOpen, drawerCollapsed, setDrawerOpen, setDrawerCollapsed } = useSidebarState(isMobile);
+
+  // Check if current route is a device dashboard
+  const isDeviceDashboard = /^\/dashboards\/[^/]+\/devices\/[^/]+$/.test(location.pathname);
 
   const handleDrawerToggle = () => {
     if (isMobile) {
@@ -81,7 +86,7 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
         <Toolbar />
 
         {/* Page Content */}
-        <Box sx={{ p: 3, flexGrow: 1 }}>{children}</Box>
+        <Box sx={{ p: isDeviceDashboard ? 1 : 3, flexGrow: 1 }}>{children}</Box>
       </Box>
     </Box>
   );
