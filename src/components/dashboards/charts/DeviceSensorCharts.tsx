@@ -40,11 +40,7 @@ const DeviceSensorChartsContent = ({ deviceId, snapshot }: DeviceSensorChartsPro
   const [pendingCustomRange, setPendingCustomRange] = useState<{ start: Dayjs; end: Dayjs } | null>(null);
 
   // Fetch SHARED_SCOPE externalDevice attribute for conditional rendering
-  const { value: externalDevice } = useDeviceAttribute<boolean>(
-    deviceId,
-    'SHARED_SCOPE',
-    'externalDevice',
-  );
+  const { value: externalDevice } = useDeviceAttribute<boolean>(deviceId, 'SHARED_SCOPE', 'externalDevice');
 
   const handleDateRangePreset = useCallback(
     (event: SelectChangeEvent<ChartPreset>) => {
@@ -188,14 +184,14 @@ const DeviceSensorChartsContent = ({ deviceId, snapshot }: DeviceSensorChartsPro
   const chartConfigs = useMemo(
     () => [
       {
+        key: 'depths',
+        component: <DepthsChart data={timeseries} isLoading={loading} />,
+        label: t('pages.dashboards.sensorData.depths'),
+      },
+      {
         key: 'temperature',
         component: <TemperatureChart data={timeseries} isLoading={loading} />,
         label: t('pages.dashboards.temperature'),
-      },
-      {
-        key: 'barometric',
-        component: <BarometricPressureChart data={timeseries} isLoading={loading} />,
-        label: t('pages.dashboards.sensorData.barometricPressure'),
       },
       {
         key: 'battery',
@@ -203,17 +199,17 @@ const DeviceSensorChartsContent = ({ deviceId, snapshot }: DeviceSensorChartsPro
         label: t('pages.dashboards.sensorData.batteryVoltageSignalStrength'),
       },
       {
-        key: 'depths',
-        component: <DepthsChart data={timeseries} isLoading={loading} />,
-        label: t('pages.dashboards.sensorData.depths'),
+        key: 'barometric',
+        component: <BarometricPressureChart data={timeseries} isLoading={loading} />,
+        label: t('pages.dashboards.sensorData.barometricPressure'),
       },
       // Conditionally render Rainfall chart based on:
       // 1. Model 2 devices, OR
       // 2. Model 0 devices with externalDevice=true (SHARED_SCOPE attribute)
       // 3. Model 3 devices with externalDevice=true (SHARED_SCOPE attribute)
-      ...((snapshot?.model === '2' 
-        || (snapshot?.model === '3' && externalDevice === true) 
-        || (snapshot?.model === '0' && externalDevice === true))
+      ...(snapshot?.model === '2' ||
+      (snapshot?.model === '3' && externalDevice === true) ||
+      (snapshot?.model === '0' && externalDevice === true)
         ? [
             {
               key: 'rainfall',
@@ -231,7 +227,6 @@ const DeviceSensorChartsContent = ({ deviceId, snapshot }: DeviceSensorChartsPro
       <Paper
         sx={{ p: 3, mb: 1, display: 'flex', alignItems: 'center', flexDirection: { xs: 'column', md: 'row' }, gap: 2 }}
       >
-
         {/* Date Range Presets */}
         <Box sx={{ mb: 0, display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 1 }}>
           <Collapse in={!showCustomRange} orientation="horizontal" timeout={300}>
