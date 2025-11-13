@@ -204,38 +204,38 @@ export const useValidationSchemas = () => {
       elev: z.coerce.number().optional(),
     });
 
-    const DeviceSettingsFormSchema = z.object({
-      externalDevice: z.boolean(),
-      volConstant: z
-        .string()
-        .trim()
-        .optional()
-        .or(z.literal(''))
-        .refine(
-          (val) => {
-            if (!val || val === '') return true;
-            const num = parseFloat(val);
-            return !isNaN(num) && num >= 0.01 && num <= 100;
-          },
-          {
-            message: t('validation.volConstantRange'),
-          },
-        ),
-      elevation: z.string().trim().optional().or(z.literal('')),
-      lat: z.coerce
-        .number()
-        .refine((val) => val >= -90 && val <= 90, {
-          message: t('pages.dashboards.manualGpsForm.validation.latitudeRange'),
-        })
-        .optional(),
-      lon: z.coerce
-        .number()
-        .refine((val) => val >= -180 && val <= 180, {
-          message: t('pages.dashboards.manualGpsForm.validation.longitudeRange'),
-        })
-        .optional(),
-      elev: z.coerce.number().optional(),
-    });
+    const DeviceSettingsFormSchema = z
+      .object({
+        externalDevice: z.boolean(),
+        volConstant: z.string().trim().optional().or(z.literal('')),
+        elevation: z.string().trim().optional().or(z.literal('')),
+        lat: z.coerce
+          .number()
+          .refine((val) => val >= -90 && val <= 90, {
+            message: t('pages.dashboards.manualGpsForm.validation.latitudeRange'),
+          })
+          .optional(),
+        lon: z.coerce
+          .number()
+          .refine((val) => val >= -180 && val <= 180, {
+            message: t('pages.dashboards.manualGpsForm.validation.longitudeRange'),
+          })
+          .optional(),
+        elev: z.coerce.number().optional(),
+      })
+      .refine(
+        (data) => {
+          // Only validate volConstant range when externalDevice is true
+          if (!data.externalDevice) return true;
+          if (!data.volConstant || data.volConstant === '') return true;
+          const num = parseFloat(data.volConstant);
+          return !isNaN(num) && num >= 0.01 && num <= 100;
+        },
+        {
+          message: t('validation.volConstantRange'),
+          path: ['volConstant'],
+        },
+      );
 
     return {
       DeviceFormSchema,
