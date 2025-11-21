@@ -242,7 +242,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({ open, onClose }) => 
                 width: 80,
                 height: 80,
                 mb: 2,
-                bgcolor: 'primary.dark',
+                bgcolor: 'primary.main',
                 fontSize: '2rem',
                 fontWeight: 500,
               }}

@@ -56,7 +56,7 @@ export const getRoleStyle = (role: string | undefined) => {
     case 'SYS_ADMIN':
       return {
         color: 'error' as const,
-        backgroundColor: 'error.light',
+        backgroundColor: 'error.light', // Move to theme
         variant: 'filled' as const,
       };
     case 'TENANT_ADMIN':
@@ -74,7 +74,7 @@ export const getRoleStyle = (role: string | undefined) => {
     case 'CUSTOMER_USER':
       return {
         color: 'primary' as const,
-        backgroundColor: 'primary.light',
+        backgroundColor: '#42a5f5',
         variant: 'filled' as const,
       };
     default:

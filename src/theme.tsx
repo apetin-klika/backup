@@ -16,15 +16,13 @@ const theme = createTheme({
   palette: {
     mode: 'light',
     primary: {
-      main: 'rgb(48,86,128)',
-      light: '#42a5f5',
-      dark: '#1565c0',
+      main: '#4c86bb',
     },
-    secondary: {
-      main: '#26a69a',
-      light: '#4db6ac',
-      dark: '#00695c',
-    },
+    // secondary: {
+    //   main: '#26a69a',
+    //   light: '#4db6ac',
+    //   dark: '#00695c',
+    // },
     background: {
       default: '#f5f5f5',
       paper: '#ffffff',
@@ -34,12 +32,12 @@ const theme = createTheme({
       secondary: '#666666',
     },
     custom: {
-      main: 'rgb(48,86,128)',
+      main: '#03315a',
       contrastText: 'rgba(255, 255, 255, 0.87)',
     },
   },
   typography: {
-    fontFamily: '"Roboto", "Helvetica", "Arial", sans-serif',
+    fontFamily: '"Montserrat", "Roboto", "Helvetica", "Arial", sans-serif',
     h1: {
       fontSize: '2.5rem',
       fontWeight: 500,

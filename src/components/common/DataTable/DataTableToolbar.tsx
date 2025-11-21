@@ -177,7 +177,7 @@ export const DataTableToolbar: React.FC<DataTableToolbarProps> = ({
                       color: 'action.disabled',
                       flexShrink: 0,
                       '&:hover': {
-                        backgroundColor: 'primary.light',
+                        backgroundColor: 'text.secondary',
                         color: 'white',
                       },
                     }}

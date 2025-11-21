@@ -53,7 +53,7 @@ export const UserAvatar: React.FC<UserAvatarProps> = ({
       sx={{
         width: size,
         height: size,
-        bgcolor: 'primary.dark',
+        bgcolor: 'primary.main',
         fontSize: `${size * 0.4}px`,
         fontWeight: 500,
         ...sx,
