@@ -133,12 +133,21 @@ export const DeviceDetailsModal: React.FC<DeviceDetailsModalProps> = ({
           />
         </GridLayout>
 
-        {/* Device Type as Chip */}
-        <ReadOnlyField
-          label={t('modals.deviceDetails.type')}
-          value={device.type || 'Unknown Type'}
-          type="chip"
-        />
+        <GridLayout spacing={2}>
+          {/* Device Type as Chip */}
+          <ReadOnlyField
+            label={t('modals.deviceDetails.type')}
+            value={device.type || 'Unknown Type'}
+            type="chip"
+          />
+
+          {/* Device Visibility as Chip */}
+          <ReadOnlyField
+            label={t('common.visibility')}
+            value={device.public ? t('common.public') : t('common.private')}
+            type="chip"
+          />
+        </GridLayout>
 
         {/* Hide Device Profile for CUSTOMER_USER and CUSTOMER_MANAGER */}
         {!isCustomerRole && (

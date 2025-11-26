@@ -292,6 +292,16 @@ export const devicesApi = baseApi.injectEndpoints({
       invalidatesTags: ['Device', 'Customer'],
       transformResponse: (response: MappedDevice) => transformDevice(response),
     }),
+
+    // Batch update devices
+    batchUpdateDevices: builder.mutation<{ updatedCount: string }, { ids: string[]; public: boolean }>({
+      query: ({ ids, public: isPublic }) => ({
+        url: '/devices/batch',
+        method: 'POST',
+        body: { ids, public: isPublic },
+      }),
+      invalidatesTags: ['Device'],
+    }),
   }),
   overrideExisting: false,
 });
@@ -311,6 +321,7 @@ export const {
   useDeleteDeviceMutation,
   useAssignDeviceToCustomerMutation,
   useUnassignDeviceFromCustomerMutation,
+  useBatchUpdateDevicesMutation,
 } = devicesApi;
 
 // Custom hook to get devices with customer and device profile information

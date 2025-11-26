@@ -78,6 +78,8 @@ export function useTableColumnLabels() {
         return t('pages.devices.name');
       case 'label':
         return t('pages.devices.label');
+      case 'visibility':
+        return t('common.visibility');
       case 'additionalInfo':
         return t('pages.devices.additionalInfo');
       case 'type':
@@ -403,6 +405,7 @@ export const userForSysAdminColumns: ColumnDefinition<User>[] = [
 export const deviceColumns: ColumnDefinition<Device>[] = [
   { id: 'name', numeric: false, disablePadding: false, sortable: true },
   { id: 'label', numeric: false, disablePadding: false },
+  { id: 'visibility', numeric: false, disablePadding: false },
   { id: 'additionalInfo', numeric: false, disablePadding: false },
   { id: 'type', numeric: false, disablePadding: false },
   { id: 'deviceProfile', numeric: false, disablePadding: false },

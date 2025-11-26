@@ -196,7 +196,7 @@ export const DataTableToolbar: React.FC<DataTableToolbarProps> = ({
 
       {/* Action buttons for desktop (right-aligned) */}
       {numSelected === 0 && (
-        <Box sx={{ display: { xs: 'none', sm: 'flex' }, alignItems: 'center', gap: 1, flexShrink: 0, ml: 2 }}>
+        <Box sx={{ display: { xs: 'none', sm: 'flex' }, alignItems: 'center', gap: 0, flexShrink: 0, ml: 2 }}>
           {/* Custom actions */}
           {actions.map((action) => (
             <Tooltip key={action.id} title={action.tooltip || action.label}>
@@ -245,27 +245,32 @@ export const DataTableToolbar: React.FC<DataTableToolbarProps> = ({
 
       {/* Delete button for selected items */}
       {numSelected > 0 && (
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 0 }}>
           {/* Custom actions for selected items */}
           {actions.map((action) => (
             <Tooltip key={action.id} title={action.tooltip || action.label}>
               <span>
-                <Button
-                  onClick={action.onClick}
-                  color={action.color || 'primary'}
-                  variant={action.variant || 'outlined'}
-                  size="small"
-                  startIcon={action.icon}
-                  disabled={action.disabled}
-                  loading={action.loading}
-                  sx={{
-                    '& .MuiButton-startIcon': {
-                      marginRight: action.label ? undefined : 0,
-                    },
-                  }}
-                >
-                  {action.label}
-                </Button>
+                {action.label ? (
+                  <Button
+                    onClick={action.onClick}
+                    color={action.color || 'primary'}
+                    variant={action.variant || 'outlined'}
+                    size="small"
+                    startIcon={action.icon}
+                    disabled={action.disabled}
+                    loading={action.loading}
+                  >
+                    {action.label}
+                  </Button>
+                ) : (
+                  <IconButton
+                    onClick={action.onClick}
+                    color={action.color || 'primary'}
+                    disabled={action.disabled}
+                  >
+                    {action.icon}
+                  </IconButton>
+                )}
               </span>
             </Tooltip>
           ))}

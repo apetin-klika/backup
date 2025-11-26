@@ -11,7 +11,17 @@ import {
   ListItemIcon,
   ListItemText,
 } from '@mui/material';
-import { Visibility as VisibilityIcon, Delete as DeleteIcon, People as PeopleIcon, Sensors as SensorsIcon, Dashboard as DashboardIcon, Alarm as AlarmIcon, SendToMobile as DataForwardingIcon } from '@mui/icons-material';
+import {
+  Visibility as VisibilityIcon,
+  Delete as DeleteIcon,
+  People as PeopleIcon,
+  Sensors as SensorsIcon,
+  Dashboard as DashboardIcon,
+  Alarm as AlarmIcon,
+  SendToMobile as DataForwardingIcon,
+  Public as PublicIcon,
+  Lock as PrivateIcon,
+} from '@mui/icons-material';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { CustomerDetailsModal } from '../components/customers/CustomerDetailsModal';
@@ -30,7 +40,13 @@ import {
 import { useNotification } from '../hooks/useNotification';
 import { useRoleUtils } from '../hooks/useRole';
 import { useApiErrorNotification } from '../hooks/useApiErrorNotification';
-import { useGetCustomersQuery, useDeleteCustomerMutation, useSaveCustomerMutation, useUpdateCustomerMutation } from '../store/api';
+import {
+  useGetCustomersQuery,
+  useDeleteCustomerMutation,
+  useSaveCustomerMutation,
+  useUpdateCustomerMutation,
+  useMakeCustomerDevicesPublicMutation,
+} from '../store/api';
 import type { Customer, CustomerCreateRequest } from '../types/customer';
 
 export const CustomersPage: React.FC = () => {
@@ -56,6 +72,11 @@ export const CustomersPage: React.FC = () => {
   const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
   const [customerToDelete, setCustomerToDelete] = useState<Customer | null>(null);
   const [bulkDeleteConfirmOpen, setBulkDeleteConfirmOpen] = useState(false);
+  const [makePublicConfirmOpen, setMakePublicConfirmOpen] = useState(false);
+  const [makePrivateConfirmOpen, setMakePrivateConfirmOpen] = useState(false);
+  const [bulkMakePublicConfirmOpen, setBulkMakePublicConfirmOpen] = useState(false);
+  const [bulkMakePrivateConfirmOpen, setBulkMakePrivateConfirmOpen] = useState(false);
+  const [customerForPublicAction, setCustomerForPublicAction] = useState<Customer | null>(null);
 
   // Debounce search term to avoid too many API calls
   useEffect(() => {
@@ -85,6 +106,7 @@ export const CustomersPage: React.FC = () => {
   const [deleteCustomerMutation] = useDeleteCustomerMutation();
   const [saveCustomerMutation] = useSaveCustomerMutation();
   const [updateCustomerMutation] = useUpdateCustomerMutation();
+  const [makeCustomerDevicesPublicMutation] = useMakeCustomerDevicesPublicMutation();
 
   // Extract customers and pagination info from API response
   const customers = useMemo(() => customersData?.customers || [], [customersData?.customers]);
@@ -173,6 +195,80 @@ export const CustomersPage: React.FC = () => {
     setBulkDeleteConfirmOpen(false);
   }, []);
 
+  const handleBulkMakePublic = useCallback(() => {
+    setBulkMakePublicConfirmOpen(true);
+  }, []);
+
+  const handleBulkMakePrivate = useCallback(() => {
+    setBulkMakePrivateConfirmOpen(true);
+  }, []);
+
+  const handleBulkMakePublicConfirm = useCallback(async () => {
+    try {
+      const results = await Promise.all(
+        selected.map((customerId) =>
+          makeCustomerDevicesPublicMutation({
+            customerId,
+            public: true,
+          }).unwrap(),
+        ),
+      );
+      const totalUpdated = results.reduce(
+        (sum: number, result: { updatedCount: string }) => sum + parseInt(result.updatedCount, 10),
+        0,
+      );
+      showSuccess(
+        t('pages.customers.bulkDevicesPublicSuccess', {
+          deviceCount: totalUpdated,
+          customerCount: selected.length,
+        }),
+      );
+      setSelected([]);
+      refetchCustomers();
+    } catch (error) {
+      console.error('Failed to make devices public:', error);
+      handleError(error);
+    }
+    setBulkMakePublicConfirmOpen(false);
+  }, [selected, makeCustomerDevicesPublicMutation, showSuccess, handleError, t, refetchCustomers]);
+
+  const handleBulkMakePrivateConfirm = useCallback(async () => {
+    try {
+      const results = await Promise.all(
+        selected.map((customerId) =>
+          makeCustomerDevicesPublicMutation({
+            customerId,
+            public: false,
+          }).unwrap(),
+        ),
+      );
+      const totalUpdated = results.reduce(
+        (sum: number, result: { updatedCount: string }) => sum + parseInt(result.updatedCount, 10),
+        0,
+      );
+      showSuccess(
+        t('pages.customers.bulkDevicesPrivateSuccess', {
+          deviceCount: totalUpdated,
+          customerCount: selected.length,
+        }),
+      );
+      setSelected([]);
+      refetchCustomers();
+    } catch (error) {
+      console.error('Failed to make devices private:', error);
+      handleError(error);
+    }
+    setBulkMakePrivateConfirmOpen(false);
+  }, [selected, makeCustomerDevicesPublicMutation, showSuccess, handleError, t, refetchCustomers]);
+
+  const handleBulkMakePublicCancel = useCallback(() => {
+    setBulkMakePublicConfirmOpen(false);
+  }, []);
+
+  const handleBulkMakePrivateCancel = useCallback(() => {
+    setBulkMakePrivateConfirmOpen(false);
+  }, []);
+
   const handleAddCustomer = useCallback(() => {
     setAddModalOpen(true);
   }, []);
@@ -258,6 +354,84 @@ export const CustomersPage: React.FC = () => {
   const handleDataForwardingModalClose = useCallback(() => {
     setDataForwardingModalOpen(false);
     setSelectedCustomer(null);
+  }, []);
+
+  const handleMakeDevicesPublic = useCallback(() => {
+    if (selectedRowId) {
+      const customer = customers.find((c) => c.id === selectedRowId);
+      if (customer) {
+        setCustomerForPublicAction(customer);
+        setMakePublicConfirmOpen(true);
+      }
+    }
+    handleRowMenuClose();
+  }, [selectedRowId, customers, handleRowMenuClose]);
+
+  const handleMakeDevicesPrivate = useCallback(() => {
+    if (selectedRowId) {
+      const customer = customers.find((c) => c.id === selectedRowId);
+      if (customer) {
+        setCustomerForPublicAction(customer);
+        setMakePrivateConfirmOpen(true);
+      }
+    }
+    handleRowMenuClose();
+  }, [selectedRowId, customers, handleRowMenuClose]);
+
+  const handleMakePublicConfirm = useCallback(async () => {
+    if (customerForPublicAction) {
+      try {
+        const result = await makeCustomerDevicesPublicMutation({
+          customerId: customerForPublicAction.id,
+          public: true,
+        }).unwrap();
+        showSuccess(
+          t('pages.customers.devicesPublicSuccess', {
+            count: parseInt(result.updatedCount, 10),
+            customer: customerForPublicAction.title,
+          }),
+        );
+        refetchCustomers();
+      } catch (error) {
+        console.error('Failed to make devices public:', error);
+        handleError(error);
+      }
+    }
+    setMakePublicConfirmOpen(false);
+    setCustomerForPublicAction(null);
+  }, [customerForPublicAction, makeCustomerDevicesPublicMutation, showSuccess, handleError, t, refetchCustomers]);
+
+  const handleMakePrivateConfirm = useCallback(async () => {
+    if (customerForPublicAction) {
+      try {
+        const result = await makeCustomerDevicesPublicMutation({
+          customerId: customerForPublicAction.id,
+          public: false,
+        }).unwrap();
+        showSuccess(
+          t('pages.customers.devicesPrivateSuccess', {
+            count: parseInt(result.updatedCount, 10),
+            customer: customerForPublicAction.title,
+          }),
+        );
+        refetchCustomers();
+      } catch (error) {
+        console.error('Failed to make devices private:', error);
+        handleError(error);
+      }
+    }
+    setMakePrivateConfirmOpen(false);
+    setCustomerForPublicAction(null);
+  }, [customerForPublicAction, makeCustomerDevicesPublicMutation, showSuccess, handleError, t, refetchCustomers]);
+
+  const handleMakePublicCancel = useCallback(() => {
+    setMakePublicConfirmOpen(false);
+    setCustomerForPublicAction(null);
+  }, []);
+
+  const handleMakePrivateCancel = useCallback(() => {
+    setMakePrivateConfirmOpen(false);
+    setCustomerForPublicAction(null);
   }, []);
 
   const handleDeleteConfirm = useCallback(async () => {
@@ -381,6 +555,26 @@ export const CustomersPage: React.FC = () => {
             numSelected={selected.length}
             onDeleteSelected={handleDeleteSelected}
             onAdd={handleAddCustomer}
+            actions={
+              selected.length > 0
+                ? [
+                    {
+                      id: 'make-public',
+                      label: '',
+                      tooltip: t('pages.customers.makePublic'),
+                      onClick: handleBulkMakePublic,
+                      icon: <PublicIcon />,
+                    },
+                    {
+                      id: 'make-private',
+                      label: '',
+                      tooltip: t('pages.customers.makePrivate'),
+                      onClick: handleBulkMakePrivate,
+                      icon: <PrivateIcon />,
+                    },
+                  ]
+                : []
+            }
           />
           <TableContainer>
             <Table sx={{ minWidth: 750 }} aria-labelledby="tableTitle" size="small">
@@ -465,6 +659,18 @@ export const CustomersPage: React.FC = () => {
               <ListItemText>{t('pages.customers.dataForwarding.menuLabel')}</ListItemText>
             </MenuItem>
           )}
+          <MenuItem onClick={handleMakeDevicesPublic}>
+            <ListItemIcon>
+              <PublicIcon fontSize="small" />
+            </ListItemIcon>
+            <ListItemText>{t('pages.customers.makeDevicesPublic')}</ListItemText>
+          </MenuItem>
+          <MenuItem onClick={handleMakeDevicesPrivate}>
+            <ListItemIcon>
+              <PrivateIcon fontSize="small" />
+            </ListItemIcon>
+            <ListItemText>{t('pages.customers.makeDevicesPrivate')}</ListItemText>
+          </MenuItem>
           <MenuItem onClick={handleDeleteCustomer}>
             <ListItemIcon>
               <DeleteIcon fontSize="small" />
@@ -513,6 +719,70 @@ export const CustomersPage: React.FC = () => {
             selected.length > 0 ? t('pages.customers.deleteSelectedConfirmMessage', { count: selected.length }) : ''
           }
           severity="error"
+        />
+
+        {/* Single customer make devices public dialog */}
+        <ConfirmationDialog
+          open={makePublicConfirmOpen}
+          onClose={handleMakePublicCancel}
+          onConfirm={handleMakePublicConfirm}
+          title={t('pages.customers.makeDevicesPublicTitle')}
+          message={
+            customerForPublicAction
+              ? t('pages.customers.makeDevicesPublicConfirm', {
+                  customer: customerForPublicAction.title || customerForPublicAction.name || 'Untitled Customer',
+                })
+              : ''
+          }
+          severity="warning"
+          confirmText={t('common.confirm')}
+        />
+
+        {/* Single customer make devices private dialog */}
+        <ConfirmationDialog
+          open={makePrivateConfirmOpen}
+          onClose={handleMakePrivateCancel}
+          onConfirm={handleMakePrivateConfirm}
+          title={t('pages.customers.makeDevicesPrivateTitle')}
+          message={
+            customerForPublicAction
+              ? t('pages.customers.makeDevicesPrivateConfirm', {
+                  customer: customerForPublicAction.title || customerForPublicAction.name || 'Untitled Customer',
+                })
+              : ''
+          }
+          severity="warning"
+          confirmText={t('common.confirm')}
+        />
+
+        {/* Bulk make devices public dialog */}
+        <ConfirmationDialog
+          open={bulkMakePublicConfirmOpen}
+          onClose={handleBulkMakePublicCancel}
+          onConfirm={handleBulkMakePublicConfirm}
+          title={t('pages.customers.bulkMakeDevicesPublicTitle')}
+          message={
+            selected.length > 0
+              ? t('pages.customers.bulkMakeDevicesPublicConfirm', { count: selected.length })
+              : ''
+          }
+          severity="warning"
+          confirmText={t('common.confirm')}
+        />
+
+        {/* Bulk make devices private dialog */}
+        <ConfirmationDialog
+          open={bulkMakePrivateConfirmOpen}
+          onClose={handleBulkMakePrivateCancel}
+          onConfirm={handleBulkMakePrivateConfirm}
+          title={t('pages.customers.bulkMakeDevicesPrivateTitle')}
+          message={
+            selected.length > 0
+              ? t('pages.customers.bulkMakeDevicesPrivateConfirm', { count: selected.length })
+              : ''
+          }
+          severity="warning"
+          confirmText={t('common.confirm')}
         />
       </Box>
     </ErrorBoundary>

@@ -10,9 +10,9 @@ import {
   Analytics as AnalyticsIcon,
   Settings as SettingsIcon,
   Edit as EditIcon,
-  Sensors as SensorsIcon,
-  Link as LinkIcon,
   Contacts as ContactsIcon,
+  Public as PublicIcon,
+  Lock as PrivateIcon,
 } from '@mui/icons-material';
 import { useTranslation } from 'react-i18next';
 import { useSearchParams, useNavigate } from 'react-router-dom';
@@ -42,6 +42,7 @@ import {
   useDeleteDeviceMutation,
   useUpdateDeviceMutation,
   useUnassignDeviceFromCustomerMutation,
+  useBatchUpdateDevicesMutation,
   useLazyGetCustomersForDropdownQuery,
   useLazyGetDeviceProfilesForDropdownQuery,
 } from '../store/api';
@@ -99,6 +100,11 @@ export const DevicesPage: React.FC = () => {
   const [bulkCustomerAssignmentModalOpen, setBulkCustomerAssignmentModalOpen] = useState(false);
   const [bulkAssignCustomerModalOpen, setBulkAssignCustomerModalOpen] = useState(false);
   const [bulkUnassignCustomerModalOpen, setBulkUnassignCustomerModalOpen] = useState(false);
+  const [makePublicConfirmOpen, setMakePublicConfirmOpen] = useState(false);
+  const [makePrivateConfirmOpen, setMakePrivateConfirmOpen] = useState(false);
+  const [bulkMakePublicConfirmOpen, setBulkMakePublicConfirmOpen] = useState(false);
+  const [bulkMakePrivateConfirmOpen, setBulkMakePrivateConfirmOpen] = useState(false);
+  const [deviceForPublicAction, setDeviceForPublicAction] = useState<Device | null>(null);
 
   // Debounce search term to avoid too many API calls
   useEffect(() => {
@@ -159,6 +165,7 @@ export const DevicesPage: React.FC = () => {
   const [deleteDeviceMutation] = useDeleteDeviceMutation();
   const [updateDeviceMutation] = useUpdateDeviceMutation();
   const [unassignDeviceFromCustomer] = useUnassignDeviceFromCustomerMutation();
+  const [batchUpdateDevices] = useBatchUpdateDevicesMutation();
 
   // Helper functions to get related data
   const getDeviceProfileName = useCallback(
@@ -546,6 +553,110 @@ export const DevicesPage: React.FC = () => {
     refetchDevices();
   }, [refetchDevices]);
 
+  const handleBulkMakePublic = useCallback(() => {
+    setBulkMakePublicConfirmOpen(true);
+  }, []);
+
+  const handleBulkMakePublicConfirm = useCallback(async () => {
+    try {
+      const result = await batchUpdateDevices({ ids: Array.from(selected), public: true }).unwrap();
+      showSuccess(t('pages.devices.bulkDevicesPublicSuccess', { count: parseInt(result.updatedCount, 10) }));
+      setBulkMakePublicConfirmOpen(false);
+      setSelected([]);
+      refetchDevices();
+    } catch (error) {
+      console.error('Failed to make devices public:', error);
+      showError(t('pages.devices.publicPrivateError'));
+    }
+  }, [selected, batchUpdateDevices, showSuccess, showError, t, refetchDevices]);
+
+  const handleBulkMakePublicCancel = useCallback(() => {
+    setBulkMakePublicConfirmOpen(false);
+  }, []);
+
+  const handleBulkMakePrivate = useCallback(() => {
+    setBulkMakePrivateConfirmOpen(true);
+  }, []);
+
+  const handleBulkMakePrivateConfirm = useCallback(async () => {
+    try {
+      const result = await batchUpdateDevices({ ids: Array.from(selected), public: false }).unwrap();
+      showSuccess(t('pages.devices.bulkDevicesPrivateSuccess', { count: parseInt(result.updatedCount, 10) }));
+      setBulkMakePrivateConfirmOpen(false);
+      setSelected([]);
+      refetchDevices();
+    } catch (error) {
+      console.error('Failed to make devices private:', error);
+      showError(t('pages.devices.publicPrivateError'));
+    }
+  }, [selected, batchUpdateDevices, showSuccess, showError, t, refetchDevices]);
+
+  const handleBulkMakePrivateCancel = useCallback(() => {
+    setBulkMakePrivateConfirmOpen(false);
+  }, []);
+
+  const handleMakeDevicePublic = useCallback(() => {
+    if (selectedRowId) {
+      const device = devices.find((d) => d.id === selectedRowId);
+      if (device) {
+        setDeviceForPublicAction(device);
+        setMakePublicConfirmOpen(true);
+      }
+    }
+    handleRowMenuClose();
+  }, [selectedRowId, devices, handleRowMenuClose]);
+
+  const handleMakeDevicePrivate = useCallback(() => {
+    if (selectedRowId) {
+      const device = devices.find((d) => d.id === selectedRowId);
+      if (device) {
+        setDeviceForPublicAction(device);
+        setMakePrivateConfirmOpen(true);
+      }
+    }
+    handleRowMenuClose();
+  }, [selectedRowId, devices, handleRowMenuClose]);
+
+  const handleMakePublicConfirm = useCallback(async () => {
+    if (deviceForPublicAction) {
+      try {
+        await batchUpdateDevices({ ids: [deviceForPublicAction.id], public: true }).unwrap();
+        showSuccess(t('pages.devices.devicePublicSuccess', { device: deviceForPublicAction.name }));
+        setDeviceForPublicAction(null);
+        refetchDevices();
+      } catch (error) {
+        console.error('Failed to make device public:', error);
+        showError(t('pages.devices.publicPrivateError'));
+      }
+    }
+    setMakePublicConfirmOpen(false);
+  }, [deviceForPublicAction, batchUpdateDevices, showSuccess, showError, t, refetchDevices]);
+
+  const handleMakePublicCancel = useCallback(() => {
+    setMakePublicConfirmOpen(false);
+    setDeviceForPublicAction(null);
+  }, []);
+
+  const handleMakePrivateConfirm = useCallback(async () => {
+    if (deviceForPublicAction) {
+      try {
+        await batchUpdateDevices({ ids: [deviceForPublicAction.id], public: false }).unwrap();
+        showSuccess(t('pages.devices.devicePrivateSuccess', { device: deviceForPublicAction.name }));
+        setDeviceForPublicAction(null);
+        refetchDevices();
+      } catch (error) {
+        console.error('Failed to make device private:', error);
+        showError(t('pages.devices.publicPrivateError'));
+      }
+    }
+    setMakePrivateConfirmOpen(false);
+  }, [deviceForPublicAction, batchUpdateDevices, showSuccess, showError, t, refetchDevices]);
+
+  const handleMakePrivateCancel = useCallback(() => {
+    setMakePrivateConfirmOpen(false);
+    setDeviceForPublicAction(null);
+  }, []);
+
   // #endregion Event handlers
 
   const formatTimestamp = useCallback((timestamp: { seconds: number; nanoseconds: number }) => {
@@ -634,50 +745,76 @@ export const DevicesPage: React.FC = () => {
 
   // Create cell renderer for device table
   const renderDeviceCell = useMemo(
-    () => createDeviceCellRenderer(getDeviceProfileName, getCustomerTitle, formatTimestamp),
-    [getDeviceProfileName, getCustomerTitle, formatTimestamp],
+    () => createDeviceCellRenderer(getDeviceProfileName, getCustomerTitle, formatTimestamp, t),
+    [getDeviceProfileName, getCustomerTitle, formatTimestamp, t],
   );
 
   // Filter columns based on user role
-  // CUSTOMER_MANAGER and CUSTOMER_USER should not see Device Profile, Customer, Additional Info, and Type columns
+  // CUSTOMER_MANAGER and CUSTOMER_USER should not see Device Profile, Customer, Additional Info, Visibility, and Type columns
   const visibleDeviceColumns = useMemo(() => {
     if (!canViewAdditionalColumns) {
       // Filter out 'deviceProfile', 'customer', 'additionalInfo', and 'type' columns
-      return deviceColumns.filter(
-        (col) => col.id !== 'deviceProfile' && col.id !== 'customer' && col.id !== 'additionalInfo' && col.id !== 'type'
-      );
+      // Note: 'visibility' is allowed for both TENANT_ADMIN and CUSTOMER_MANAGER
+      const columnsToHide = ['deviceProfile', 'customer', 'additionalInfo', 'type'];
+      
+      // For CUSTOMER_MANAGER, also hide 'visibility' column
+      if (!isCustomerManager()) {
+        columnsToHide.push('visibility');
+      }
+      
+      return deviceColumns.filter((col) => !columnsToHide.includes(col.id));
     }
     return deviceColumns;
-  }, [canViewAdditionalColumns]);
+  }, [canViewAdditionalColumns, isCustomerManager]);
 
   // Get selected devices for bulk operations
   const selectedDevices = useMemo(() => {
     return devices.filter((device) => selected.includes(device.id));
   }, [devices, selected]);
 
-  // Toolbar actions for TENANT_ADMIN with selected devices
+  // Toolbar actions for TENANT_ADMIN and CUSTOMER_MANAGER with selected devices
   const toolbarActions = useMemo(() => {
-    if (!isTenantAdmin() || selected.length === 0) {
+    if ((!isTenantAdmin() && !isCustomerManager()) || selected.length === 0) {
       return [];
     }
 
-    return [
+    const actions = [
       {
+        id: 'make-public',
+        label: '',
+        icon: <PublicIcon />,
+        onClick: handleBulkMakePublic,
+        tooltip: t('pages.devices.makePublic'),
+        variant: 'text' as const,
+      },
+      {
+        id: 'make-private',
+        label: '',
+        icon: <PrivateIcon />,
+        onClick: handleBulkMakePrivate,
+        tooltip: t('pages.devices.makePrivate'),
+        variant: 'text' as const,
+      },
+    ];
+
+    // Add customer assignment action only for TENANT_ADMIN
+    if (isTenantAdmin()) {
+      actions.push({
         id: 'bulk-customer-assignment',
         label: '', // Empty label to show only icons
         icon: (
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 0 }}>
-            <SensorsIcon fontSize="medium" />
-            <LinkIcon fontSize="small" />
             <ContactsIcon fontSize="medium" />
           </Box>
         ),
         onClick: handleBulkCustomerAssignment,
         tooltip: t('pages.devices.customerAssignmentTooltip'),
         variant: 'text' as const,
-      },
-    ];
-  }, [isTenantAdmin, selected.length, t, handleBulkCustomerAssignment]);
+      });
+    }
+
+    return actions;
+  }, [isTenantAdmin, isCustomerManager, selected.length, t, handleBulkCustomerAssignment, handleBulkMakePublic, handleBulkMakePrivate]);
 
   return (
     <ErrorBoundary>
@@ -790,6 +927,29 @@ export const DevicesPage: React.FC = () => {
                     <EditIcon fontSize="small" sx={{ mr: 1 }} />
                     {t('pages.devices.editLabel')}
                   </MenuItem>,
+                ]
+              : []),
+
+            // Make Public/Private - Available to TENANT_ADMIN and CUSTOMER_MANAGER
+            ...((isTenantAdmin() || isCustomerManager())
+              ? [
+                  // Show only applicable action based on current device public state
+                  ...(currentSelectedDevice && !currentSelectedDevice.public
+                    ? [
+                        <MenuItem key="makePublic" onClick={handleMakeDevicePublic}>
+                          <PublicIcon fontSize="small" sx={{ mr: 1 }} />
+                          {t('pages.devices.makePublic')}
+                        </MenuItem>,
+                      ]
+                    : []),
+                  ...(currentSelectedDevice && currentSelectedDevice.public
+                    ? [
+                        <MenuItem key="makePrivate" onClick={handleMakeDevicePrivate}>
+                          <PrivateIcon fontSize="small" sx={{ mr: 1 }} />
+                          {t('pages.devices.makePrivate')}
+                        </MenuItem>,
+                      ]
+                    : []),
                 ]
               : []),
 
@@ -913,6 +1073,55 @@ export const DevicesPage: React.FC = () => {
           onClose={handleBulkUnassignCustomerClose}
           onSuccess={handleBulkUnassignSuccess}
           devices={selectedDevices.filter((device) => device.customerId)}
+        />
+
+        {/* Public/Private Confirmation Dialogs */}
+        <ConfirmationDialog
+          open={makePublicConfirmOpen}
+          onClose={handleMakePublicCancel}
+          onConfirm={handleMakePublicConfirm}
+          title={t('pages.devices.makePublicTitle')}
+          message={
+            deviceForPublicAction
+              ? t('pages.devices.makePublicConfirm', { device: deviceForPublicAction.name })
+              : ''
+          }
+          severity="warning"
+          confirmText={t('common.confirm')}
+        />
+
+        <ConfirmationDialog
+          open={makePrivateConfirmOpen}
+          onClose={handleMakePrivateCancel}
+          onConfirm={handleMakePrivateConfirm}
+          title={t('pages.devices.makePrivateTitle')}
+          message={
+            deviceForPublicAction
+              ? t('pages.devices.makePrivateConfirm', { device: deviceForPublicAction.name })
+              : ''
+          }
+          severity="warning"
+          confirmText={t('common.confirm')}
+        />
+
+        <ConfirmationDialog
+          open={bulkMakePublicConfirmOpen}
+          onClose={handleBulkMakePublicCancel}
+          onConfirm={handleBulkMakePublicConfirm}
+          title={t('pages.devices.bulkMakePublicTitle')}
+          message={t('pages.devices.bulkMakePublicConfirm', { count: selected.length })}
+          severity="warning"
+          confirmText={t('common.confirm')}
+        />
+
+        <ConfirmationDialog
+          open={bulkMakePrivateConfirmOpen}
+          onClose={handleBulkMakePrivateCancel}
+          onConfirm={handleBulkMakePrivateConfirm}
+          title={t('pages.devices.bulkMakePrivateTitle')}
+          message={t('pages.devices.bulkMakePrivateConfirm', { count: selected.length })}
+          severity="warning"
+          confirmText={t('common.confirm')}
         />
       </Box>
     </ErrorBoundary>

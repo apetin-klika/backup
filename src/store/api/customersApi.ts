@@ -252,6 +252,16 @@ export const customersApi = baseApi.injectEndpoints({
       }),
       invalidatesTags: (_result, _error, { customerId }) => [{ type: 'Customer', id: `${customerId}-config` }],
     }),
+
+    // Make customer devices public or private
+    makeCustomerDevicesPublic: builder.mutation<{ updatedCount: string }, { customerId: string; public: boolean }>({
+      query: ({ customerId, public: isPublic }) => ({
+        url: `/customer/${customerId}/devices/public`,
+        method: 'POST',
+        body: { public: isPublic },
+      }),
+      invalidatesTags: ['Device', 'Customer'],
+    }),
   }),
   overrideExisting: false,
 });
@@ -270,4 +280,5 @@ export const {
   useLazyGetCustomerConfigQuery,
   useSetCustomerConfigMutation,
   useGetCustomerDashboardsQuery,
+  useMakeCustomerDevicesPublicMutation,
 } = customersApi;

@@ -26,6 +26,7 @@ export const createDeviceCellRenderer = (
   getDeviceProfileName: (device: Device) => string,
   getCustomerTitle: (device: Device & { customer?: { id: string; title: string; tenantId: string } }) => string | null,
   formatTimestamp: (timestamp: { seconds: number; nanoseconds: number }) => string,
+  t: (key: string) => string,
 ) => {
   return (item: Device, column: ColumnDefinition<Device>): React.ReactNode => {
     switch (column.id) {
@@ -41,6 +42,16 @@ export const createDeviceCellRenderer = (
         );
       case 'label':
         return item.label || '—';
+      case 'visibility':
+        return (
+          <Chip
+            label={item.public ? t('common.public') : t('common.private')}
+            size="small"
+            variant="outlined"
+            color={item.public ? 'success' : 'default'}
+            sx={{ textTransform: 'capitalize' }}
+          />
+        );
       case 'additionalInfo':
         return item.additionalInfo || '—';
       case 'type':
