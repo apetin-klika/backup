@@ -229,7 +229,7 @@ const DeviceSensorChartsContent = ({ deviceId, snapshot }: DeviceSensorChartsPro
       >
         {/* Date Range Presets */}
         <Box sx={{ mb: 0, display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 1 }}>
-          <Collapse in={!showCustomRange} orientation="horizontal" timeout={300}>
+          <Collapse in={!showCustomRange} timeout={300} unmountOnExit>
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
               <FormControl size="small" sx={{ minWidth: 120 }}>
                 <InputLabel id="last-time-label">{t('common.last')}</InputLabel>
@@ -267,7 +267,7 @@ const DeviceSensorChartsContent = ({ deviceId, snapshot }: DeviceSensorChartsPro
             </Box>
           </Collapse>
 
-          <Collapse in={showCustomRange} orientation="horizontal" timeout={300}>
+          <Collapse in={showCustomRange} timeout={300} unmountOnExit>
             <Chip
               label={t('pages.auditLogs.customRangeActive')}
               size="small"
@@ -281,7 +281,7 @@ const DeviceSensorChartsContent = ({ deviceId, snapshot }: DeviceSensorChartsPro
           </Collapse>
         </Box>
 
-        <Collapse in={showCustomRange} timeout={300}>
+        <Collapse in={showCustomRange} timeout={300} unmountOnExit>
           <Box>
             <Box
               sx={{
