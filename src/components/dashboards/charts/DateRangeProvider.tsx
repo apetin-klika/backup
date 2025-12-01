@@ -30,15 +30,39 @@ export const useDateRange = () => {
 };
 
 export const DateRangeProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [dateRange, setDateRange] = useState(() => getDateRangePresets(DEFAULT_CHART_TIME_RANGE));
+  const [dateRange, setDateRange] = useState(() => {
+    try {
+      const range = getDateRangePresets(DEFAULT_CHART_TIME_RANGE);
+      // Validate that dates are valid
+      if (!range.start || !range.end || !(range.start instanceof Date) || !(range.end instanceof Date) || 
+          isNaN(range.start.getTime()) || isNaN(range.end.getTime())) {
+        console.warn('Invalid date range preset, using fallback');
+        return { start: new Date(Date.now() - 5 * 60 * 60 * 1000), end: new Date() };
+      }
+      return range;
+    } catch (error) {
+      console.error('Error initializing date range:', error);
+      return { start: new Date(Date.now() - 5 * 60 * 60 * 1000), end: new Date() };
+    }
+  });
   const [selectedPreset, setSelectedPreset] = useState<ChartPreset | ''>(DEFAULT_CHART_TIME_RANGE);
+
+  const safeSetDateRange = (range: { start: Date; end: Date }) => {
+    // Validate dates before setting
+    if (!range.start || !range.end || !(range.start instanceof Date) || !(range.end instanceof Date) ||
+        isNaN(range.start.getTime()) || isNaN(range.end.getTime())) {
+      console.warn('[DateRangeProvider] Attempted to set invalid date range, ignoring');
+      return;
+    }
+    setDateRange(range);
+  };
 
   return (
     <DateRangeContext.Provider
       value={{
         dateRange,
         selectedPreset,
-        setDateRange,
+        setDateRange: safeSetDateRange,
         setSelectedPreset,
       }}
     >

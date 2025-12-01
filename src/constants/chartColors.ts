@@ -64,6 +64,26 @@ export const CHART_COLOR_MAP = {
 } as const;
 
 /**
+ * Device comparison color palette
+ * Colors chosen for high contrast and differentiation on charts
+ */
+export const DEVICE_COMPARISON_COLORS = [
+  '#2196F3', // Primary device (bright blue)
+  '#FF9800', // Comparison 1 (orange)
+  '#4CAF50', // Comparison 2 (green)
+  '#9C27B0', // Comparison 3 (purple)
+  '#F44336', // Comparison 4 (red) - if needed
+  '#00BCD4', // Comparison 5 (cyan) - if needed
+] as const;
+
+/**
+ * Get comparison color for a device by index
+ */
+export const getDeviceComparisonColor = (index: number): string => {
+  return DEVICE_COMPARISON_COLORS[index % DEVICE_COMPARISON_COLORS.length];
+};
+
+/**
  * Get color by key with fallback
  */
 export const getChartColor = (key: keyof typeof CHART_COLOR_MAP): string => {

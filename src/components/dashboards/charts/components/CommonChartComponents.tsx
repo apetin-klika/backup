@@ -21,6 +21,19 @@ function getTicksForPreset(preset: ChartPreset) {
   const now = dayjs();
   const start = now.subtract(amount, unit as dayjs.ManipulateType);
 
+  // Validate that start and now are valid
+  if (!start.isValid() || !now.isValid()) {
+    console.warn('Invalid preset date range:', { preset, start, now });
+    const fallbackNow = dayjs();
+    const fallbackStart = fallbackNow.subtract(1, 'hour');
+    const timeScale = scaleTime().domain([fallbackStart.valueOf(), fallbackNow.valueOf()]);
+    return {
+      domain: timeScale.domain().map((d) => d.valueOf()),
+      scale: timeScale as RechartsScale,
+      ticks: timeScale.ticks(5).map((d) => d.valueOf()),
+    };
+  }
+
   const timeScale = scaleTime().domain([start.valueOf(), now.valueOf()]);
 
   const ticks = timeScale.ticks(5).map((d) => d.valueOf());
@@ -43,18 +56,25 @@ const INTERVALS: IntervalOption[] = [
   { ms: 30 * 60 * 1000, label: '30min', format: 'HH:mm' },
   { ms: 2 * 60 * 60 * 1000, label: '2h', format: 'HH:mm' },
   { ms: 4 * 60 * 60 * 1000, label: '4h', format: 'HH:mm' },
+  { ms: 12 * 60 * 60 * 1000, label: '12h', format: 'MMM DD HH:mm' },
   { ms: 24 * 60 * 60 * 1000, label: '1d', format: 'MMM DD' },
+  { ms: 7 * 24 * 60 * 60 * 1000, label: '7d', format: 'MMM DD' },
 ];
 
 function getInterval(start: Date | number, end: Date | number) {
   const startTs = typeof start === 'number' ? start : dayjs(start).valueOf();
   const endTs = typeof end === 'number' ? end : dayjs(end).valueOf();
+  const rangeDuration = endTs - startTs;
 
-  let chosenInterval = INTERVALS[0];
-  for (const interval of INTERVALS) {
-    const tickCount = Math.floor((endTs - startTs) / interval.ms) + 1;
+  // Iterate from largest to smallest interval to find appropriate format
+  let chosenInterval = INTERVALS[INTERVALS.length - 1]; // Default to largest (7d)
+  
+  for (let i = INTERVALS.length - 1; i >= 0; i--) {
+    const interval = INTERVALS[i];
+    const tickCount = Math.floor(rangeDuration / interval.ms) + 1;
 
-    if (tickCount <= 13) {
+    // Choose interval that gives reasonable number of ticks (between 4 and 13)
+    if (tickCount >= 4 && tickCount <= 13) {
       chosenInterval = interval;
       break;
     }
@@ -66,6 +86,16 @@ function getInterval(start: Date | number, end: Date | number) {
 function getTicksForDateRange(start: Date | number, end: Date | number) {
   const startTs = typeof start === 'number' ? start : dayjs(start).valueOf();
   const endTs = typeof end === 'number' ? end : dayjs(end).valueOf();
+
+  // Validate timestamps
+  if (!Number.isFinite(startTs) || !Number.isFinite(endTs) || startTs === 0 || endTs === 0) {
+    console.warn('Invalid date range for chart X-axis:', { start, end, startTs, endTs });
+    return {
+      domain: [Date.now() - 3600000, Date.now()], // Fallback to last hour
+      scale: scaleTime().domain([Date.now() - 3600000, Date.now()]) as RechartsScale,
+      ticks: [],
+    };
+  }
 
   const timeScale = scaleTime().domain([startTs, endTs]);
 
@@ -87,6 +117,11 @@ export const CommonChartComponents = () => {
 
   const handleTickFormat = useCallback(
     (ts: number) => {
+      // Validate timestamp - if invalid or 0, return empty string
+      if (!ts || ts === 0 || !Number.isFinite(ts)) {
+        return '';
+      }
+
       if (!selectedPreset) {
         return dayjs(ts).format(interval?.format || 'MMM DD HH:mm');
       }

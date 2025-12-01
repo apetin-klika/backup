@@ -2,7 +2,7 @@ import React, { useEffect, useMemo } from 'react';
 import { useParams } from 'react-router-dom';
 import { Box, Paper, Grid } from '@mui/material';
 import DeviceMap from '../components/devices/map/DeviceMap';
-import { useGetDeviceSnapshot } from '../store/api/telemetryApi';
+import { useGetDeviceSnapshot, useLazyGetLatestTelemetryForDevicesQuery } from '../store/api/telemetryApi';
 import { SensorDataContainer } from '../components/dashboards/SensorDataContainer';
 import { useBreadcrumb } from '../contexts/BreadcrumbContext';
 import { useGetDashboardByIdQuery } from '../store/api/dashboardsApi';
@@ -11,6 +11,7 @@ import { CurrentTimeWidget } from '../components/dashboards/CurrentTimeWidget';
 import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
 import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
 import { DeviceSensorCharts } from '../components/dashboards/charts/DeviceSensorCharts';
+import { getDeviceSnapshot } from '../components/devices/map/utils';
 
 export const DeviceDashboardPage: React.FC = () => {
   const { id: dashboardId, deviceId } = useParams<{ id: string; deviceId: string }>();
@@ -19,6 +20,26 @@ export const DeviceDashboardPage: React.FC = () => {
 
   const memoizedDeviceSnapshot = useMemo(() => (deviceSnapshot ? [deviceSnapshot] : []), [deviceSnapshot]);
   const breadcrumbContext = useBreadcrumb();
+
+  // Fetch all devices from the dashboard for comparison
+  const [
+    fetchTelemetryForDevices,
+    { data: telemetryData },
+  ] = useLazyGetLatestTelemetryForDevicesQuery({});
+
+  const availableDevices = useMemo(() => telemetryData?.map(getDeviceSnapshot) || [], [telemetryData]);
+
+  useEffect(() => {
+    if (dashboard) {
+      fetchTelemetryForDevices(
+        {
+          deviceProfileId: dashboard?.config?.filters.deviceProfileId,
+          customerIds: dashboard?.assignedCustomers?.map((c) => c.id),
+        },
+        false,
+      );
+    }
+  }, [dashboard, fetchTelemetryForDevices]);
 
   useEffect(() => {
     if (dashboard && dashboardId && breadcrumbContext) {
@@ -68,7 +89,11 @@ export const DeviceDashboardPage: React.FC = () => {
             <DeviceMap data={memoizedDeviceSnapshot} isLoading={isLoading} />
           </Box>
         </Paper>
-        <DeviceSensorCharts deviceId={deviceId} snapshot={memoizedDeviceSnapshot[0]} />
+        <DeviceSensorCharts 
+          deviceId={deviceId} 
+          snapshot={memoizedDeviceSnapshot[0]} 
+          availableDevices={availableDevices}
+        />
         <Paper variant="outlined" sx={{ p: { xs: 0, sm: 2 } }}>
           <SensorDataContainer snapshot={memoizedDeviceSnapshot[0]} loading={isLoading} />
         </Paper>

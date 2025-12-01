@@ -1,6 +1,6 @@
 import { Box, Card, CardContent, Typography, useTheme } from '@mui/material';
 import { startTime } from './utils';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { CHART_COLORS } from '../../constants/chartColors';
 
@@ -8,34 +8,29 @@ export const CurrentTimeWidget = () => {
   const { t } = useTranslation();
   const theme = useTheme();
   const [currentTime, setCurrentTime] = useState(() => startTime());
+  const timeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const intervalRef = useRef<NodeJS.Timeout | null>(null);
 
   useEffect(() => {
     // Sync to the next second boundary for precise updates
-    const syncToNextSecond = () => {
-      const now = new Date();
-      const msUntilNextSecond = 1000 - now.getMilliseconds();
+    const now = new Date();
+    const msUntilNextSecond = 1000 - now.getMilliseconds();
+    
+    timeoutRef.current = setTimeout(() => {
+      setCurrentTime(startTime());
       
-      const timeoutId = setTimeout(() => {
+      // After syncing, use interval that re-syncs periodically
+      intervalRef.current = setInterval(() => {
         setCurrentTime(startTime());
-        
-        // After syncing, use interval that re-syncs periodically
-        const intervalId = setInterval(() => {
-          setCurrentTime(startTime());
-        }, 1000);
-        
-        // Store interval ID for cleanup
-        (timeoutId as any).intervalId = intervalId;
-      }, msUntilNextSecond);
-      
-      return timeoutId;
-    };
-
-    const timeoutId = syncToNextSecond();
+      }, 1000);
+    }, msUntilNextSecond);
 
     return () => {
-      clearTimeout(timeoutId);
-      if ((timeoutId as any).intervalId) {
-        clearInterval((timeoutId as any).intervalId);
+      if (timeoutRef.current) {
+        clearTimeout(timeoutRef.current);
+      }
+      if (intervalRef.current) {
+        clearInterval(intervalRef.current);
       }
     };
   }, []);

@@ -85,12 +85,26 @@ function MarkerCluster({
         const tooltipRoot = createRoot(tooltipNode);
         tooltipRoot.render(<DeviceTooltip name={telemetryItem.name} />);
 
-        marker.bindTooltip(tooltipNode, {
+        const tooltip = marker.bindTooltip(tooltipNode, {
           permanent: true,
           direction: 'top',
           offset: [0, -10],
           className: 'device-label',
+          interactive: true,
         });
+
+        tooltip.on('add', () => {
+          const tooltipElement = tooltip.getElement();
+          if (tooltipElement) {
+            tooltipElement.style.cursor = 'pointer';
+            tooltipElement.style.pointerEvents = 'auto';
+            tooltipElement.addEventListener('click', (e) => {
+              e.stopPropagation();
+              marker.openPopup();
+            });
+          }
+        });
+
         markers.addLayer(marker);
       }
     });

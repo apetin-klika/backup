@@ -4,6 +4,12 @@
     }
 }
 
+/* Remove focus outline from Recharts SVG */
+.recharts-surface:focus,
+.recharts-surface:focus-visible {
+    outline: none;
+}
+
 /* .recharts-xAxis .recharts-cartesian-axis-ticks .recharts-cartesian-axis-tick:last-child {
     display: none;
 } */

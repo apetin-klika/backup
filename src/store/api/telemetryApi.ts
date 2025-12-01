@@ -91,13 +91,13 @@ export const telemetryApi = baseApi.injectEndpoints({
         if (_params.deviceId) {
           dispatch(
             devicesApi.endpoints.getDeviceById.initiate(_params.deviceId, {
-              forceRefetch: true,
+              forceRefetch: false,
               subscribe: false,
             }),
           );
         }
       },
-      providesTags: (_result, _error, arg) => [{ type: 'DeviceTelemetry', id: arg.deviceId }],
+      providesTags: (_result, _error, arg) => [{ type: 'LatestDeviceTelemetry', id: arg.deviceId }],
     }),
     getTimeseriesForDevice: builder.query<Record<string, TimeseriesTelemetry[]>, LatestTelemetryForDeviceParams>({
       query: ({ deviceId, keys, startTs, endTs, limit }) => {
@@ -130,6 +130,9 @@ export const telemetryApi = baseApi.injectEndpoints({
         });
         return result;
       },
+      providesTags: (_result, _error, arg) => [{ type: 'DeviceTimeseries', id: `${arg.deviceId}-${arg.startTs}-${arg.endTs}` }],
+      // Aggressive caching for immutable telemetry data
+      keepUnusedDataFor: 3600, // Keep data for 1 hour (default is 60 seconds)
     }),
     saveTelemetryForDevice: builder.mutation<
       void,
@@ -142,7 +145,7 @@ export const telemetryApi = baseApi.injectEndpoints({
           timeseries: telemetry,
         },
       }),
-      invalidatesTags: (_result, _error, arg) => [{ type: 'DeviceTelemetry', id: arg.deviceId }],
+      invalidatesTags: (_result, _error, arg) => [{ type: 'LatestDeviceTelemetry', id: arg.deviceId }],
     }),
     getAttributesForDevice: builder.query<DeviceAttribute[], GetAttributesParams>({
       query: ({ deviceId, scope, keys }) => {

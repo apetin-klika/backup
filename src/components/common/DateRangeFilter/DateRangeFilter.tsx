@@ -7,6 +7,7 @@ import {
   ButtonGroup,
   Chip,
   Collapse,
+  Alert,
 } from '@mui/material';
 import { DateTimePicker } from '@mui/x-date-pickers/DateTimePicker';
 import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
@@ -18,6 +19,12 @@ import {
 } from '@mui/icons-material';
 import { useTranslation } from 'react-i18next';
 import dayjs, { Dayjs } from 'dayjs';
+import { 
+  isDateRangeValid, 
+  adjustEndDateToMaxRange, 
+  adjustStartDateToMaxRange,
+  MAX_DATE_RANGE_DAYS 
+} from '../../../utils/dateRangeValidation';
 
 // Date range presets
 const DATE_RANGE_PRESETS = {
@@ -73,11 +80,15 @@ export const DateRangeFilter: React.FC<DateRangeFilterProps> = ({
   // Add state for pending custom range changes using dayjs
   // Only used when requireApply is true
   const [pendingCustomRange, setPendingCustomRange] = useState<{ start: Dayjs; end: Dayjs } | null>(null);
+  
+  // Track if current range exceeds max allowed
+  const [rangeError, setRangeError] = useState<string | null>(null);
 
   const handleDateRangePreset = useCallback((preset: string) => {
     setSelectedPreset(preset);
     setShowCustomRange(false);
     setPendingCustomRange(null); // Clear any pending changes
+    setRangeError(null); // Clear any errors
     if (preset in DATE_RANGE_PRESETS) {
       const newRange = DATE_RANGE_PRESETS[preset as keyof typeof DATE_RANGE_PRESETS]();
       onDateRangeChange(newRange);
@@ -100,6 +111,7 @@ export const DateRangeFilter: React.FC<DateRangeFilterProps> = ({
   const handleClearCustomRange = useCallback(() => {
     setShowCustomRange(false);
     setPendingCustomRange(null); // Clear any pending changes
+    setRangeError(null); // Clear any errors
     // Reset to last 24 hours default
     setSelectedPreset('last24Hours');
     const defaultRange = DATE_RANGE_PRESETS.last24Hours();
@@ -113,13 +125,31 @@ export const DateRangeFilter: React.FC<DateRangeFilterProps> = ({
         setPendingCustomRange(prev => {
           const currentEnd = prev ? prev.end : dayjs(dateRange.end);
           // If new start date is after end date, adjust end date to be same as start date
-          const adjustedEnd = newDate.isAfter(currentEnd) ? newDate : currentEnd;
+          let adjustedEnd = newDate.isAfter(currentEnd) ? newDate : currentEnd;
+          
+          // Validate and adjust if range exceeds max
+          if (!isDateRangeValid(newDate.toDate(), adjustedEnd.toDate())) {
+            adjustedEnd = dayjs(adjustEndDateToMaxRange(newDate.toDate(), adjustedEnd.toDate()));
+            setRangeError(t(`${translationPrefix}.dateRangeExceedsMax`, { days: MAX_DATE_RANGE_DAYS }));
+          } else {
+            setRangeError(null);
+          }
+          
           return { start: newDate, end: adjustedEnd };
         });
       } else {
         // Auto-apply mode: Apply immediately
         const currentEnd = dayjs(dateRange.end);
-        const adjustedEnd = newDate.isAfter(currentEnd) ? newDate : currentEnd;
+        let adjustedEnd = newDate.isAfter(currentEnd) ? newDate : currentEnd;
+        
+        // Validate and adjust if range exceeds max
+        if (!isDateRangeValid(newDate.toDate(), adjustedEnd.toDate())) {
+          adjustedEnd = dayjs(adjustEndDateToMaxRange(newDate.toDate(), adjustedEnd.toDate()));
+          setRangeError(t(`${translationPrefix}.dateRangeExceedsMax`, { days: MAX_DATE_RANGE_DAYS }));
+        } else {
+          setRangeError(null);
+        }
+        
         onDateRangeChange({
           start: newDate.toDate(),
           end: adjustedEnd.toDate()
@@ -128,7 +158,7 @@ export const DateRangeFilter: React.FC<DateRangeFilterProps> = ({
       setSelectedPreset('');
       setShowCustomRange(true);
     }
-  }, [dateRange.end, onDateRangeChange, requireApply]);
+  }, [dateRange.end, onDateRangeChange, requireApply, t, translationPrefix]);
 
   const handleEndDateChange = useCallback((newDate: Dayjs | null) => {
     if (newDate && newDate.isValid()) {
@@ -137,13 +167,31 @@ export const DateRangeFilter: React.FC<DateRangeFilterProps> = ({
         setPendingCustomRange(prev => {
           const currentStart = prev ? prev.start : dayjs(dateRange.start);
           // If new end date is before start date, adjust start date to be same as end date
-          const adjustedStart = newDate.isBefore(currentStart) ? newDate : currentStart;
+          let adjustedStart = newDate.isBefore(currentStart) ? newDate : currentStart;
+          
+          // Validate and adjust if range exceeds max
+          if (!isDateRangeValid(adjustedStart.toDate(), newDate.toDate())) {
+            adjustedStart = dayjs(adjustStartDateToMaxRange(adjustedStart.toDate(), newDate.toDate()));
+            setRangeError(t(`${translationPrefix}.dateRangeExceedsMax`, { days: MAX_DATE_RANGE_DAYS }));
+          } else {
+            setRangeError(null);
+          }
+          
           return { start: adjustedStart, end: newDate };
         });
       } else {
         // Auto-apply mode: Apply immediately
         const currentStart = dayjs(dateRange.start);
-        const adjustedStart = newDate.isBefore(currentStart) ? newDate : currentStart;
+        let adjustedStart = newDate.isBefore(currentStart) ? newDate : currentStart;
+        
+        // Validate and adjust if range exceeds max
+        if (!isDateRangeValid(adjustedStart.toDate(), newDate.toDate())) {
+          adjustedStart = dayjs(adjustStartDateToMaxRange(adjustedStart.toDate(), newDate.toDate()));
+          setRangeError(t(`${translationPrefix}.dateRangeExceedsMax`, { days: MAX_DATE_RANGE_DAYS }));
+        } else {
+          setRangeError(null);
+        }
+        
         onDateRangeChange({
           start: adjustedStart.toDate(),
           end: newDate.toDate()
@@ -152,7 +200,7 @@ export const DateRangeFilter: React.FC<DateRangeFilterProps> = ({
       setSelectedPreset('');
       setShowCustomRange(true);
     }
-  }, [dateRange.start, onDateRangeChange, requireApply]);
+  }, [dateRange.start, onDateRangeChange, requireApply, t, translationPrefix]);
 
   const handleApplyCustomRange = useCallback(() => {
     if (pendingCustomRange) {
@@ -258,6 +306,13 @@ export const DateRangeFilter: React.FC<DateRangeFilterProps> = ({
             borderColor: 'primary.main'
           }}
         >
+          {/* Error Alert */}
+          {rangeError && (
+            <Alert severity="warning" sx={{ mb: 2 }}>
+              {rangeError}
+            </Alert>
+          )}
+          
           <Box
             sx={{ 
               display: 'grid', 

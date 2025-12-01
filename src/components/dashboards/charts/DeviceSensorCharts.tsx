@@ -10,7 +10,14 @@ import {
   Select,
   type SelectChangeEvent,
   Grid,
+  Alert,
 } from '@mui/material';
+import { 
+  isDateRangeValid, 
+  adjustEndDateToMaxRange, 
+  adjustStartDateToMaxRange,
+  MAX_DATE_RANGE_DAYS 
+} from '../../../utils/dateRangeValidation';
 import { DateRange as DateRangeIcon, Clear as ClearIcon, Check as CheckIcon } from '@mui/icons-material';
 import { DateTimePicker } from '@mui/x-date-pickers/DateTimePicker';
 import dayjs, { Dayjs } from 'dayjs';
@@ -25,19 +32,47 @@ import './chart.css';
 import { DEFAULT_CHART_TIME_RANGE, getDateRangePresets } from './constants';
 import { RainfallIntensityChart } from './RainfallIntensityChart';
 import { DateRangeProvider, useDateRange, type ChartPreset } from './DateRangeProvider';
+import { DeviceComparisonProvider, useDeviceComparison } from './DeviceComparisonProvider';
+import { DeviceComparisonSelector } from './DeviceComparisonSelector';
 import type { DeviceSnapshot } from '../../devices/map/utils';
 import { useDeviceAttribute } from '../../../hooks/useDeviceAttributes';
+import { useMultiDeviceTimeseries } from '../../../hooks/useMultiDeviceTimeseries';
+import { useChartUrlParams } from './useChartUrlParams';
 
 interface DeviceSensorChartsProps {
   deviceId?: string;
   snapshot?: DeviceSnapshot;
+  availableDevices?: DeviceSnapshot[];
 }
 
-const DeviceSensorChartsContent = ({ deviceId, snapshot }: DeviceSensorChartsProps) => {
+const DeviceSensorChartsContent = ({ deviceId, snapshot, availableDevices = [] }: DeviceSensorChartsProps) => {
   const { t } = useTranslation();
   const { dateRange, setDateRange, selectedPreset, setSelectedPreset } = useDateRange();
+  const { comparisonDeviceIds, setComparisonDevices } = useDeviceComparison();
   const [showCustomRange, setShowCustomRange] = useState<boolean>(false);
   const [pendingCustomRange, setPendingCustomRange] = useState<{ start: Dayjs; end: Dayjs } | null>(null);
+  const [rangeError, setRangeError] = useState<string | null>(null);
+
+  // URL state management for shareable chart configurations
+  const { getActiveLinesFromUrl, updateActiveLinesInUrl } = useChartUrlParams({
+    dateRange,
+    comparisonDeviceIds,
+    onDateRangeChange: (start, end) => {
+      setDateRange({ start, end });
+      setSelectedPreset('');
+      // Show custom range UI when restoring from URL
+      setShowCustomRange(true);
+      setPendingCustomRange({
+        start: dayjs(start),
+        end: dayjs(end),
+      });
+    },
+    onComparisonDevicesChange: setComparisonDevices,
+  });
+
+  // Extract only the specific snapshot values we need to prevent unnecessary re-renders
+  const snapshotModel = useMemo(() => snapshot?.model, [snapshot?.model]);
+  const snapshotName = useMemo(() => snapshot?.name, [snapshot?.name]);
 
   // Fetch SHARED_SCOPE externalDevice attribute for conditional rendering
   const { value: externalDevice } = useDeviceAttribute<boolean>(deviceId, 'SHARED_SCOPE', 'externalDevice');
@@ -48,6 +83,7 @@ const DeviceSensorChartsContent = ({ deviceId, snapshot }: DeviceSensorChartsPro
       setSelectedPreset(value);
       setShowCustomRange(false);
       setPendingCustomRange(null);
+      setRangeError(null);
       if (value) {
         setDateRange(getDateRangePresets(value));
       }
@@ -67,6 +103,7 @@ const DeviceSensorChartsContent = ({ deviceId, snapshot }: DeviceSensorChartsPro
   const handleClearCustomRange = useCallback(() => {
     setShowCustomRange(false);
     setPendingCustomRange(null);
+    setRangeError(null);
     setSelectedPreset(DEFAULT_CHART_TIME_RANGE);
     setDateRange(getDateRangePresets(DEFAULT_CHART_TIME_RANGE));
   }, [setDateRange, setSelectedPreset]);
@@ -76,14 +113,23 @@ const DeviceSensorChartsContent = ({ deviceId, snapshot }: DeviceSensorChartsPro
       if (newDate && newDate.isValid()) {
         setPendingCustomRange((prev) => {
           const currentEnd = prev ? prev.end : dayjs(dateRange.end);
-          const adjustedEnd = newDate.isAfter(currentEnd) ? newDate : currentEnd;
+          let adjustedEnd = newDate.isAfter(currentEnd) ? newDate : currentEnd;
+          
+          // Validate and adjust if range exceeds max
+          if (!isDateRangeValid(newDate.toDate(), adjustedEnd.toDate())) {
+            adjustedEnd = dayjs(adjustEndDateToMaxRange(newDate.toDate(), adjustedEnd.toDate()));
+            setRangeError(t('common.dateRangeExceedsMax', { days: MAX_DATE_RANGE_DAYS }));
+          } else {
+            setRangeError(null);
+          }
+          
           return { start: newDate, end: adjustedEnd };
         });
         setSelectedPreset('');
         setShowCustomRange(true);
       }
     },
-    [dateRange.end, setSelectedPreset],
+    [dateRange.end, setSelectedPreset, t],
   );
 
   const handleEndDateChange = useCallback(
@@ -91,14 +137,23 @@ const DeviceSensorChartsContent = ({ deviceId, snapshot }: DeviceSensorChartsPro
       if (newDate && newDate.isValid()) {
         setPendingCustomRange((prev) => {
           const currentStart = prev ? prev.start : dayjs(dateRange.start);
-          const adjustedStart = newDate.isBefore(currentStart) ? newDate : currentStart;
+          let adjustedStart = newDate.isBefore(currentStart) ? newDate : currentStart;
+          
+          // Validate and adjust if range exceeds max
+          if (!isDateRangeValid(adjustedStart.toDate(), newDate.toDate())) {
+            adjustedStart = dayjs(adjustStartDateToMaxRange(adjustedStart.toDate(), newDate.toDate()));
+            setRangeError(t('common.dateRangeExceedsMax', { days: MAX_DATE_RANGE_DAYS }));
+          } else {
+            setRangeError(null);
+          }
+          
           return { start: adjustedStart, end: newDate };
         });
         setSelectedPreset('');
         setShowCustomRange(true);
       }
     },
-    [dateRange.start, setSelectedPreset],
+    [dateRange.start, setSelectedPreset, t],
   );
 
   const handleApplyCustomRange = useCallback(() => {
@@ -134,6 +189,22 @@ const DeviceSensorChartsContent = ({ deviceId, snapshot }: DeviceSensorChartsPro
     );
   }, [pendingCustomRange, dateRange]);
 
+  // Fetch timeseries for all devices (primary + comparison)
+  const allDeviceIds = useMemo(
+    () => (deviceId ? [deviceId, ...comparisonDeviceIds] : []),
+    [deviceId, comparisonDeviceIds],
+  );
+
+  const {
+    data: multiDeviceTimeseries,
+    isLoading: multiDeviceLoading,
+  } = useMultiDeviceTimeseries({
+    deviceIds: allDeviceIds,
+    dateRange,
+    keys: ['h2oTemp', 'depth1', 'baro', 'battery', 'rssi', 'depthInd', 'NAVD88D1', 'rainfall', 'intensity', 'tips'],
+  });
+
+  // Also fetch primary device data for backward compatibility
   const {
     data: timeseries,
     isLoading,
@@ -148,7 +219,22 @@ const DeviceSensorChartsContent = ({ deviceId, snapshot }: DeviceSensorChartsPro
     { skip: !deviceId },
   );
 
-  const loading = isLoading || isFetching;
+  const loading = isLoading || isFetching || multiDeviceLoading;
+
+  // Get device names for comparison - memoize based on stable deps
+  const deviceNames = useMemo(() => {
+    const names: Record<string, string> = {};
+    if (deviceId && snapshotName) {
+      names[deviceId] = snapshotName;
+    }
+    comparisonDeviceIds.forEach((id) => {
+      const device = availableDevices.find((d) => d.id === id);
+      if (device) {
+        names[id] = device.name;
+      }
+    });
+    return names;
+  }, [deviceId, snapshotName, comparisonDeviceIds, availableDevices]);
 
   // const timeseries = mockGetTimeseriesForDevice({
   //   keys: [
@@ -185,41 +271,86 @@ const DeviceSensorChartsContent = ({ deviceId, snapshot }: DeviceSensorChartsPro
     () => [
       {
         key: 'depths',
-        component: <DepthsChart data={timeseries} isLoading={loading} />,
+        component: (
+          <DepthsChart
+            data={timeseries}
+            isLoading={loading}
+            multiDeviceData={multiDeviceTimeseries}
+            deviceNames={deviceNames}
+            initialActiveLines={getActiveLinesFromUrl('depths')}
+            onActiveLinesChange={(lines) => updateActiveLinesInUrl('depths', lines)}
+          />
+        ),
         label: t('pages.dashboards.sensorData.depths'),
       },
       {
         key: 'temperature',
-        component: <TemperatureChart data={timeseries} isLoading={loading} />,
+        component: (
+          <TemperatureChart
+            data={timeseries}
+            isLoading={loading}
+            multiDeviceData={multiDeviceTimeseries}
+            deviceNames={deviceNames}
+            initialActiveLines={getActiveLinesFromUrl('temperature')}
+            onActiveLinesChange={(lines) => updateActiveLinesInUrl('temperature', lines)}
+          />
+        ),
         label: t('pages.dashboards.temperature'),
       },
       {
         key: 'battery',
-        component: <BatteryVoltageSignalStrengthChart data={timeseries} isLoading={loading} />,
+        component: (
+          <BatteryVoltageSignalStrengthChart
+            data={timeseries}
+            isLoading={loading}
+            multiDeviceData={multiDeviceTimeseries}
+            deviceNames={deviceNames}
+            initialActiveLines={getActiveLinesFromUrl('battery')}
+            onActiveLinesChange={(lines) => updateActiveLinesInUrl('battery', lines)}
+          />
+        ),
         label: t('pages.dashboards.sensorData.batteryVoltageSignalStrength'),
       },
       {
         key: 'barometric',
-        component: <BarometricPressureChart data={timeseries} isLoading={loading} />,
+        component: (
+          <BarometricPressureChart
+            data={timeseries}
+            isLoading={loading}
+            multiDeviceData={multiDeviceTimeseries}
+            deviceNames={deviceNames}
+            initialActiveLines={getActiveLinesFromUrl('barometric')}
+            onActiveLinesChange={(lines) => updateActiveLinesInUrl('barometric', lines)}
+          />
+        ),
         label: t('pages.dashboards.sensorData.barometricPressure'),
       },
       // Conditionally render Rainfall chart based on:
       // 1. Model 2 devices, OR
       // 2. Model 0 devices with externalDevice=true (SHARED_SCOPE attribute)
       // 3. Model 3 devices with externalDevice=true (SHARED_SCOPE attribute)
-      ...(snapshot?.model === '2' ||
-      (snapshot?.model === '3' && externalDevice === true) ||
-      (snapshot?.model === '0' && externalDevice === true)
+      ...(snapshotModel === '2' ||
+      (snapshotModel === '3' && externalDevice === true) ||
+      (snapshotModel === '0' && externalDevice === true)
         ? [
             {
               key: 'rainfall',
-              component: <RainfallIntensityChart data={timeseries} isLoading={loading} />,
+              component: (
+                <RainfallIntensityChart
+                  data={timeseries}
+                  isLoading={loading}
+                  multiDeviceData={multiDeviceTimeseries}
+                  deviceNames={deviceNames}
+                  initialActiveLines={getActiveLinesFromUrl('rainfall')}
+                  onActiveLinesChange={(lines) => updateActiveLinesInUrl('rainfall', lines)}
+                />
+              ),
               label: t('pages.dashboards.rainfall'),
             },
           ]
         : []),
     ],
-    [timeseries, loading, t, snapshot?.model, externalDevice],
+    [timeseries, loading, t, snapshotModel, externalDevice, multiDeviceTimeseries, deviceNames, getActiveLinesFromUrl, updateActiveLinesInUrl],
   );
 
   return (
@@ -283,9 +414,17 @@ const DeviceSensorChartsContent = ({ deviceId, snapshot }: DeviceSensorChartsPro
 
         <Collapse in={showCustomRange} timeout={300} unmountOnExit>
           <Box>
+            {/* Error Alert */}
+            {rangeError && (
+              <Alert severity="warning" sx={{ mb: 2 }}>
+                {rangeError}
+              </Alert>
+            )}
+            
             <Box
               sx={{
                 display: 'grid',
+                
                 gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, 1fr) auto' },
                 gap: 2,
                 alignItems: 'end',
@@ -335,6 +474,14 @@ const DeviceSensorChartsContent = ({ deviceId, snapshot }: DeviceSensorChartsPro
           </Box>
         </Collapse>
       </Paper>
+
+      {/* Device Comparison Selector */}
+      {availableDevices.length > 1 && (
+        
+          <DeviceComparisonSelector availableDevices={availableDevices} />
+    
+      )}
+
       <Grid container spacing={1} sx={{ mb: 1 }}>
         {chartConfigs.map((chart) => (
           <Grid key={chart.key} size={{ xs: 12, lg: 6 }}>
@@ -349,9 +496,15 @@ const DeviceSensorChartsContent = ({ deviceId, snapshot }: DeviceSensorChartsPro
 };
 
 export const DeviceSensorCharts = (props: DeviceSensorChartsProps) => {
+  const { deviceId } = props;
+  
+  if (!deviceId) return null;
+
   return (
     <DateRangeProvider>
-      <DeviceSensorChartsContent {...props} />
+      <DeviceComparisonProvider primaryDeviceId={deviceId} maxComparisonDevices={5}>
+        <DeviceSensorChartsContent {...props} />
+      </DeviceComparisonProvider>
     </DateRangeProvider>
   );
 };
