@@ -23,16 +23,24 @@ const deviceIcon = new L.Icon({
   iconSize: [33, 50],
 });
 
+const selectedDeviceIcon = new L.Icon({
+  iconUrl: deviceIconUrl,
+  iconSize: [45, 68],
+  className: 'selected-device-icon',
+});
+
 function MarkerCluster({
   data,
   map,
   navigate,
   dashboardId,
+  selectedDeviceId,
 }: {
   data: DeviceSnapshot[];
   map: L.Map;
   dashboardId?: string;
   navigate?: NavigateFunction;
+  selectedDeviceId?: string;
 }) {
   useEffect(() => {
     const markers = L.markerClusterGroup();
@@ -75,7 +83,11 @@ function MarkerCluster({
         const finalLatitude = randomCoords.lat;
         const finalLongitude = randomCoords.lon;
 
-        const marker = L.marker([finalLatitude, finalLongitude], { icon: deviceIcon });
+        const isSelected = selectedDeviceId === telemetryItem.id;
+        const marker = L.marker([finalLatitude, finalLongitude], { 
+          icon: isSelected ? selectedDeviceIcon : deviceIcon,
+          zIndexOffset: isSelected ? 1000 : 0,
+        });
         const popupNode = document.createElement('div');
         const popupRoot = createRoot(popupNode);
         popupRoot.render(<DevicePopup telemetryItem={telemetryItem} dashboardId={dashboardId} navigate={navigate} />);
@@ -129,10 +141,11 @@ interface DeviceMapProps {
   dashboardId?: string;
   navigate?: NavigateFunction;
   isFullscreen?: boolean;
+  selectedDeviceId?: string;
 }
 
 const DeviceMapContainer: React.FC<DeviceMapProps> = memo((props) => {
-  const { data, isLoading = false } = props;
+  const { data, isLoading = false, selectedDeviceId } = props;
   const { t } = useTranslation();
   const navigate = useNavigate();
   const { id: dashboardId, deviceId } = useParams<{ id: string; deviceId: string }>();
@@ -183,7 +196,7 @@ const DeviceMapContainer: React.FC<DeviceMapProps> = memo((props) => {
             scrollWheelZoom={false}
             doubleClickZoom={true}
           >
-            <DeviceMap data={data} navigate={!deviceId ? navigate : undefined} dashboardId={dashboardId} isFullscreen={isFullscreen} />
+            <DeviceMap data={data} navigate={!deviceId ? navigate : undefined} dashboardId={dashboardId} isFullscreen={isFullscreen} selectedDeviceId={selectedDeviceId} />
           </MapContainer>
         </>
       ) : (
@@ -193,7 +206,7 @@ const DeviceMapContainer: React.FC<DeviceMapProps> = memo((props) => {
   );
 });
 
-const DeviceMap: React.FC<DeviceMapProps> = ({ data, navigate, dashboardId, isFullscreen = false }) => {
+const DeviceMap: React.FC<DeviceMapProps> = ({ data, navigate, dashboardId, isFullscreen = false, selectedDeviceId }) => {
   const map = useMap();
   const { t } = useTranslation();
   const [esriToken, setEsriToken] = useState<string | null>(null);
@@ -297,7 +310,7 @@ const DeviceMap: React.FC<DeviceMapProps> = ({ data, navigate, dashboardId, isFu
   return (
     <>
       <TileLayer url={tileUrl} attribution="Powered by <a href='https://www.esri.com/'>Esri</a>" />
-      <MarkerCluster map={map} data={data} navigate={navigate} dashboardId={dashboardId} />
+      <MarkerCluster map={map} data={data} navigate={navigate} dashboardId={dashboardId} selectedDeviceId={selectedDeviceId} />
       {showScrollHint && (
         <Box
           sx={{

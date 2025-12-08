@@ -16,18 +16,20 @@ import { getDeviceSnapshot } from '../components/devices/map/utils';
 export const DeviceDashboardPage: React.FC = () => {
   const { id: dashboardId, deviceId } = useParams<{ id: string; deviceId: string }>();
   const { data: dashboard } = useGetDashboardByIdQuery(dashboardId!);
-  const { data: deviceSnapshot, isLoading } = useGetDeviceSnapshot(deviceId);
+  const { data: deviceSnapshot } = useGetDeviceSnapshot(deviceId);
 
-  const memoizedDeviceSnapshot = useMemo(() => (deviceSnapshot ? [deviceSnapshot] : []), [deviceSnapshot]);
   const breadcrumbContext = useBreadcrumb();
 
-  // Fetch all devices from the dashboard for comparison
+  // Fetch all devices from the dashboard
   const [
     fetchTelemetryForDevices,
-    { data: telemetryData },
+    { data: telemetryData, isLoading },
   ] = useLazyGetLatestTelemetryForDevicesQuery({});
 
   const availableDevices = useMemo(() => telemetryData?.map(getDeviceSnapshot) || [], [telemetryData]);
+  
+  // Use all available devices for the map display
+  const memoizedDeviceSnapshot = useMemo(() => availableDevices, [availableDevices]);
 
   useEffect(() => {
     if (dashboard) {
@@ -86,7 +88,7 @@ export const DeviceDashboardPage: React.FC = () => {
         </Grid>
         <Paper variant="outlined" sx={{ p: { xs: 0, sm: 2 }, mb: 1 }}>
           <Box sx={{ height: { xs: '280px', md: '420px', xl: '500px' }, width: '100%' }}>
-            <DeviceMap data={memoizedDeviceSnapshot} isLoading={isLoading} />
+            <DeviceMap data={memoizedDeviceSnapshot} isLoading={isLoading} selectedDeviceId={deviceId} />
           </Box>
         </Paper>
         <DeviceSensorCharts 
