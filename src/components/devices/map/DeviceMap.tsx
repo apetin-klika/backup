@@ -17,6 +17,7 @@ import deviceIconUrl from './device_icon.png';
 import { DeviceTooltip } from './DeviceTooltip';
 import { envVarsLoader } from '../../../utils/env-var-loader';
 import { useNavigate, useParams, type NavigateFunction } from 'react-router-dom';
+import { createComparisonClusterMarker } from './createComparisonClusterMarker';
 
 const deviceIcon = new L.Icon({
   iconUrl: deviceIconUrl,
@@ -29,21 +30,41 @@ const selectedDeviceIcon = new L.Icon({
   className: 'selected-device-icon',
 });
 
-function MarkerCluster({
+// Create comparison icons for each index
+const createComparisonIcon = (index: number) => new L.Icon({
+  iconUrl: deviceIconUrl,
+  iconSize: [38, 57],
+  className: `comparison-device-icon-${index}`,
+});
+
+function DeviceMarkers({
   data,
   map,
   navigate,
   dashboardId,
   selectedDeviceId,
+  comparisonDeviceIds = [],
+  onComparisonDeviceToggle,
+  canAddMoreDevices = true,
 }: {
   data: DeviceSnapshot[];
   map: L.Map;
   dashboardId?: string;
   navigate?: NavigateFunction;
   selectedDeviceId?: string;
+  comparisonDeviceIds?: string[];
+  onComparisonDeviceToggle?: (deviceIds: string[]) => void;
+  canAddMoreDevices?: boolean;
 }) {
   useEffect(() => {
-    const markers = L.markerClusterGroup();
+    const markers = L.markerClusterGroup({
+      iconCreateFunction: (cluster) => 
+        createComparisonClusterMarker(cluster, selectedDeviceId, comparisonDeviceIds),
+      maxClusterRadius: 80,
+      spiderfyOnMaxZoom: true,
+      showCoverageOnHover: false,
+      zoomToBoundsOnClick: true,
+    });
 
     // TEMPORARY: Simple hash function to generate consistent seed from device name
     const hashString = (str: string): number => {
@@ -84,13 +105,51 @@ function MarkerCluster({
         const finalLongitude = randomCoords.lon;
 
         const isSelected = selectedDeviceId === telemetryItem.id;
+        const comparisonIndex = comparisonDeviceIds.indexOf(telemetryItem.id);
+        const isComparison = comparisonIndex !== -1;
+        
+        // Determine icon based on selection state
+        let markerIcon = deviceIcon;
+        let zOffset = 0;
+        if (isSelected) {
+          markerIcon = selectedDeviceIcon;
+          zOffset = 1000;
+        } else if (isComparison) {
+          markerIcon = createComparisonIcon(comparisonIndex);
+          zOffset = 500;
+        }
+        
         const marker = L.marker([finalLatitude, finalLongitude], { 
-          icon: isSelected ? selectedDeviceIcon : deviceIcon,
-          zIndexOffset: isSelected ? 1000 : 0,
-        });
+          icon: markerIcon,
+          zIndexOffset: zOffset,
+          // Store device ID for cluster categorization
+          deviceId: telemetryItem.id,
+        } as any);
+        
+        // Handler for comparison toggle
+        const handleComparisonToggle = () => {
+          if (telemetryItem.id !== selectedDeviceId && onComparisonDeviceToggle) {
+            if (isComparison) {
+              onComparisonDeviceToggle(comparisonDeviceIds.filter(id => id !== telemetryItem.id));
+            } else if (canAddMoreDevices) {
+              onComparisonDeviceToggle([...comparisonDeviceIds, telemetryItem.id]);
+            }
+          }
+        };
+        
         const popupNode = document.createElement('div');
         const popupRoot = createRoot(popupNode);
-        popupRoot.render(<DevicePopup telemetryItem={telemetryItem} dashboardId={dashboardId} navigate={navigate} />);
+        popupRoot.render(
+          <DevicePopup 
+            telemetryItem={telemetryItem} 
+            dashboardId={dashboardId} 
+            navigate={navigate}
+            isSelected={isSelected}
+            isComparison={isComparison}
+            canAddToComparison={canAddMoreDevices}
+            onComparisonToggle={onComparisonDeviceToggle ? handleComparisonToggle : undefined}
+          />
+        );
         marker.bindPopup(popupNode, { maxWidth: 350 });
 
         const tooltipNode = document.createElement('div');
@@ -105,6 +164,11 @@ function MarkerCluster({
           interactive: true,
         });
 
+        // Open popup on marker click
+        marker.on('click', (e) => {
+          L.DomEvent.stopPropagation(e);
+        });
+
         tooltip.on('add', () => {
           const tooltipElement = tooltip.getElement();
           if (tooltipElement) {
@@ -112,6 +176,7 @@ function MarkerCluster({
             tooltipElement.style.pointerEvents = 'auto';
             tooltipElement.addEventListener('click', (e) => {
               e.stopPropagation();
+              e.preventDefault();
               marker.openPopup();
             });
           }
@@ -130,7 +195,7 @@ function MarkerCluster({
     return () => {
       map.removeLayer(markers);
     };
-  }, [map, data]);
+  }, [map, data, selectedDeviceId, comparisonDeviceIds, onComparisonDeviceToggle, canAddMoreDevices]);
 
   return null;
 }
@@ -142,10 +207,13 @@ interface DeviceMapProps {
   navigate?: NavigateFunction;
   isFullscreen?: boolean;
   selectedDeviceId?: string;
+  comparisonDeviceIds?: string[];
+  onComparisonDeviceToggle?: (deviceIds: string[]) => void;
+  canAddMoreDevices?: boolean;
 }
 
 const DeviceMapContainer: React.FC<DeviceMapProps> = memo((props) => {
-  const { data, isLoading = false, selectedDeviceId } = props;
+  const { data, isLoading = false, selectedDeviceId, comparisonDeviceIds, onComparisonDeviceToggle, canAddMoreDevices } = props;
   const { t } = useTranslation();
   const navigate = useNavigate();
   const { id: dashboardId, deviceId } = useParams<{ id: string; deviceId: string }>();
@@ -196,7 +264,16 @@ const DeviceMapContainer: React.FC<DeviceMapProps> = memo((props) => {
             scrollWheelZoom={false}
             doubleClickZoom={true}
           >
-            <DeviceMap data={data} navigate={!deviceId ? navigate : undefined} dashboardId={dashboardId} isFullscreen={isFullscreen} selectedDeviceId={selectedDeviceId} />
+            <DeviceMap 
+              data={data} 
+              navigate={!deviceId ? navigate : undefined} 
+              dashboardId={dashboardId} 
+              isFullscreen={isFullscreen} 
+              selectedDeviceId={selectedDeviceId}
+              comparisonDeviceIds={comparisonDeviceIds}
+              onComparisonDeviceToggle={onComparisonDeviceToggle}
+              canAddMoreDevices={canAddMoreDevices}
+            />
           </MapContainer>
         </>
       ) : (
@@ -206,7 +283,7 @@ const DeviceMapContainer: React.FC<DeviceMapProps> = memo((props) => {
   );
 });
 
-const DeviceMap: React.FC<DeviceMapProps> = ({ data, navigate, dashboardId, isFullscreen = false, selectedDeviceId }) => {
+const DeviceMap: React.FC<DeviceMapProps> = ({ data, navigate, dashboardId, isFullscreen = false, selectedDeviceId, comparisonDeviceIds, onComparisonDeviceToggle, canAddMoreDevices }) => {
   const map = useMap();
   const { t } = useTranslation();
   const [esriToken, setEsriToken] = useState<string | null>(null);
@@ -310,7 +387,16 @@ const DeviceMap: React.FC<DeviceMapProps> = ({ data, navigate, dashboardId, isFu
   return (
     <>
       <TileLayer url={tileUrl} attribution="Powered by <a href='https://www.esri.com/'>Esri</a>" />
-      <MarkerCluster map={map} data={data} navigate={navigate} dashboardId={dashboardId} selectedDeviceId={selectedDeviceId} />
+      <DeviceMarkers 
+        map={map} 
+        data={data} 
+        navigate={navigate} 
+        dashboardId={dashboardId} 
+        selectedDeviceId={selectedDeviceId}
+        comparisonDeviceIds={comparisonDeviceIds}
+        onComparisonDeviceToggle={onComparisonDeviceToggle}
+        canAddMoreDevices={canAddMoreDevices}
+      />
       {showScrollHint && (
         <Box
           sx={{

@@ -12,11 +12,13 @@ import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
 import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
 import { DeviceSensorCharts } from '../components/dashboards/charts/DeviceSensorCharts';
 import { getDeviceSnapshot } from '../components/devices/map/utils';
+import { DeviceComparisonProvider, useDeviceComparison } from '../components/dashboards/charts/DeviceComparisonProvider';
 
-export const DeviceDashboardPage: React.FC = () => {
+const DeviceDashboardPageContent: React.FC = () => {
   const { id: dashboardId, deviceId } = useParams<{ id: string; deviceId: string }>();
   const { data: dashboard } = useGetDashboardByIdQuery(dashboardId!);
   const { data: deviceSnapshot } = useGetDeviceSnapshot(deviceId);
+  const { comparisonDeviceIds, setComparisonDevices, canAddMoreDevices } = useDeviceComparison();
 
   const breadcrumbContext = useBreadcrumb();
 
@@ -88,7 +90,14 @@ export const DeviceDashboardPage: React.FC = () => {
         </Grid>
         <Paper variant="outlined" sx={{ p: { xs: 0, sm: 2 }, mb: 1 }}>
           <Box sx={{ height: { xs: '280px', md: '420px', xl: '500px' }, width: '100%' }}>
-            <DeviceMap data={memoizedDeviceSnapshot} isLoading={isLoading} selectedDeviceId={deviceId} />
+            <DeviceMap 
+              data={memoizedDeviceSnapshot} 
+              isLoading={isLoading} 
+              selectedDeviceId={deviceId}
+              comparisonDeviceIds={comparisonDeviceIds}
+              onComparisonDeviceToggle={setComparisonDevices}
+              canAddMoreDevices={canAddMoreDevices}
+            />
           </Box>
         </Paper>
         <DeviceSensorCharts 
@@ -101,5 +110,17 @@ export const DeviceDashboardPage: React.FC = () => {
         </Paper>
       </Box>
     </LocalizationProvider>
+  );
+};
+
+export const DeviceDashboardPage: React.FC = () => {
+  const { deviceId } = useParams<{ id: string; deviceId: string }>();
+  
+  if (!deviceId) return null;
+
+  return (
+    <DeviceComparisonProvider primaryDeviceId={deviceId} maxComparisonDevices={5}>
+      <DeviceDashboardPageContent />
+    </DeviceComparisonProvider>
   );
 };

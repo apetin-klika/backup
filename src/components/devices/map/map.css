@@ -13,17 +13,98 @@
    background: none;
 }
 
-.selected-device-icon {
-   filter: drop-shadow(0 0 8px rgba(148, 215, 108, 0.8)) drop-shadow(0 0 16px rgba(148, 215, 108, 0.5));
-   animation: pulse-glow 2s ease-in-out infinite;
+.device-comparison-cluster-icon {
+   background: transparent !important;
+   border: none !important;
 }
 
-@keyframes pulse-glow {
-   0%, 100% {
-      filter: drop-shadow(0 0 8px rgba(148, 215, 108, 0.8)) drop-shadow(0 0 16px rgba(148, 215, 108, 0.5));
-   }
+/* Primary device - Blue (#2196F3) */
+.selected-device-icon {
+   filter: drop-shadow(0 0 8px rgba(33, 150, 243, 0.8)) drop-shadow(0 0 16px rgba(33, 150, 243, 0.5));
+   animation: pulse-glow-primary 2s ease-in-out infinite;
+}
 
+/* Comparison device 0 - Orange (#FF9800) */
+.comparison-device-icon-0 {
+   filter: drop-shadow(0 0 6px rgba(255, 152, 0, 0.8)) drop-shadow(0 0 10px rgba(255, 152, 0, 0.5));
+   animation: pulse-comparison-0 2s ease-in-out infinite;
+}
+
+/* Comparison device 1 - Green (#4CAF50) */
+.comparison-device-icon-1 {
+   filter: drop-shadow(0 0 6px rgba(76, 175, 80, 0.8)) drop-shadow(0 0 10px rgba(76, 175, 80, 0.5));
+   animation: pulse-comparison-1 2s ease-in-out infinite;
+}
+
+/* Comparison device 2 - Purple (#9C27B0) */
+.comparison-device-icon-2 {
+   filter: drop-shadow(0 0 6px rgba(156, 39, 176, 0.8)) drop-shadow(0 0 10px rgba(156, 39, 176, 0.5));
+   animation: pulse-comparison-2 2s ease-in-out infinite;
+}
+
+/* Comparison device 3 - Red (#F44336) */
+.comparison-device-icon-3 {
+   filter: drop-shadow(0 0 6px rgba(244, 67, 54, 0.8)) drop-shadow(0 0 10px rgba(244, 67, 54, 0.5));
+   animation: pulse-comparison-3 2s ease-in-out infinite;
+}
+
+/* Comparison device 4 - Cyan (#00BCD4) */
+.comparison-device-icon-4 {
+   filter: drop-shadow(0 0 6px rgba(0, 188, 212, 0.8)) drop-shadow(0 0 10px rgba(0, 188, 212, 0.5));
+   animation: pulse-comparison-4 2s ease-in-out infinite;
+}
+
+/* Animations */
+@keyframes pulse-glow-primary {
+   0%, 100% {
+      filter: drop-shadow(0 0 8px rgba(33, 150, 243, 0.8)) drop-shadow(0 0 16px rgba(33, 150, 243, 0.5));
+   }
    50% {
-      filter: drop-shadow(0 0 12px rgba(148, 215, 108, 1)) drop-shadow(0 0 24px rgba(148, 215, 108, 0.7));
+      filter: drop-shadow(0 0 12px rgba(33, 150, 243, 1)) drop-shadow(0 0 24px rgba(33, 150, 243, 0.7));
+   }
+}
+
+@keyframes pulse-comparison-0 {
+   0%, 100% {
+      filter: drop-shadow(0 0 6px rgba(255, 152, 0, 0.8)) drop-shadow(0 0 10px rgba(255, 152, 0, 0.5));
+   }
+   50% {
+      filter: drop-shadow(0 0 8px rgba(255, 152, 0, 1)) drop-shadow(0 0 14px rgba(255, 152, 0, 0.7));
+   }
+}
+
+@keyframes pulse-comparison-1 {
+   0%, 100% {
+      filter: drop-shadow(0 0 6px rgba(76, 175, 80, 0.8)) drop-shadow(0 0 10px rgba(76, 175, 80, 0.5));
+   }
+   50% {
+      filter: drop-shadow(0 0 8px rgba(76, 175, 80, 1)) drop-shadow(0 0 14px rgba(76, 175, 80, 0.7));
+   }
+}
+
+@keyframes pulse-comparison-2 {
+   0%, 100% {
+      filter: drop-shadow(0 0 6px rgba(156, 39, 176, 0.8)) drop-shadow(0 0 10px rgba(156, 39, 176, 0.5));
+   }
+   50% {
+      filter: drop-shadow(0 0 8px rgba(156, 39, 176, 1)) drop-shadow(0 0 14px rgba(156, 39, 176, 0.7));
+   }
+}
+
+@keyframes pulse-comparison-3 {
+   0%, 100% {
+      filter: drop-shadow(0 0 6px rgba(244, 67, 54, 0.8)) drop-shadow(0 0 10px rgba(244, 67, 54, 0.5));
+   }
+   50% {
+      filter: drop-shadow(0 0 8px rgba(244, 67, 54, 1)) drop-shadow(0 0 14px rgba(244, 67, 54, 0.7));
+   }
+}
+
+@keyframes pulse-comparison-4 {
+   0%, 100% {
+      filter: drop-shadow(0 0 6px rgba(0, 188, 212, 0.8)) drop-shadow(0 0 10px rgba(0, 188, 212, 0.5));
+   }
+   50% {
+      filter: drop-shadow(0 0 8px rgba(0, 188, 212, 1)) drop-shadow(0 0 14px rgba(0, 188, 212, 0.7));
    }
 }

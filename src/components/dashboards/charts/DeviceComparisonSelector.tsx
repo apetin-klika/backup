@@ -4,6 +4,7 @@ import { Clear as ClearIcon, CompareArrows as CompareIcon } from '@mui/icons-mat
 import { useTranslation } from 'react-i18next';
 import { useDeviceComparison } from './DeviceComparisonProvider';
 import type { DeviceSnapshot } from '../../devices/map/utils';
+import { DEVICE_COMPARISON_COLORS } from '../../../constants/chartColors';
 
 interface DeviceComparisonSelectorProps {
   availableDevices: DeviceSnapshot[];
@@ -89,15 +90,35 @@ export const DeviceComparisonSelector: React.FC<DeviceComparisonSelectorProps> =
           </li>
         )}
         renderValue={(value, getTagProps) =>
-          value.map((option, index) => (
-            <Chip
-              {...getTagProps({ index })}
-              key={option.id}
-              label={option.name}
-              size="small"
-              icon={<CompareIcon />}
-            />
-          ))
+          value.map((option, index) => {
+            // Get the index in comparisonDeviceIds to determine color (offset by 1 since primary is index 0)
+            const comparisonIndex = comparisonDeviceIds.indexOf(option.id);
+            const colorIndex = comparisonIndex + 1; // Offset by 1 since primary device is at index 0
+            const chipColor = DEVICE_COMPARISON_COLORS[colorIndex] || DEVICE_COMPARISON_COLORS[1];
+            
+            return (
+              <Chip
+                {...getTagProps({ index })}
+                key={option.id}
+                label={option.name}
+                size="small"
+                icon={<CompareIcon />}
+                sx={{
+                  backgroundColor: chipColor,
+                  color: '#fff',
+                  '& .MuiChip-icon': {
+                    color: '#fff',
+                  },
+                  '& .MuiChip-deleteIcon': {
+                    color: 'rgba(255, 255, 255, 0.7)',
+                    '&:hover': {
+                      color: '#fff',
+                    },
+                  },
+                }}
+              />
+            );
+          })
         }
         sx={{ minWidth: 280, flexGrow: 1 }}
         isOptionEqualToValue={(option, value) => option.id === value.id}

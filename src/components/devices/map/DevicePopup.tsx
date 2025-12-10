@@ -8,9 +8,21 @@ interface DevicePopupProps {
   telemetryItem: DeviceSnapshot;
   dashboardId?: string;
   navigate?: NavigateFunction;
+  isSelected?: boolean;
+  isComparison?: boolean;
+  canAddToComparison?: boolean;
+  onComparisonToggle?: () => void;
 }
 
-export const DevicePopup: React.FC<DevicePopupProps> = ({ telemetryItem, dashboardId, navigate }) => {
+export const DevicePopup: React.FC<DevicePopupProps> = ({ 
+  telemetryItem, 
+  dashboardId, 
+  navigate,
+  isSelected,
+  isComparison,
+  canAddToComparison,
+  onComparisonToggle,
+}) => {
   const { t } = useTranslation();
   const { getImage, formatFloatMetric, getFfi1, getDrInd, getDepthInd, getDepth1, getSignalStrength, getGatewayType } =
     useSensorDataLabels();
@@ -129,16 +141,29 @@ export const DevicePopup: React.FC<DevicePopupProps> = ({ telemetryItem, dashboa
         <Grid sx={{ mb: 1 }} size={{ xs: 6 }}>
           {gatewayTypeStr}
         </Grid>
-        {navigate && (
-          <Grid size={{ xs: 12 }}>
+        <Grid size={{ xs: 12 }}>
+          {navigate && (
             <Link
               onClick={() => navigate(`/dashboards/${dashboardId}/devices/${telemetryItem.id}`)}
-              style={{ cursor: 'pointer' }}
+              sx={{ cursor: 'pointer', mr: 2 }}
             >
               {t('pages.dashboards.goToDeviceDashboard')}
             </Link>
-          </Grid>
-        )}
+          )}
+          {!isSelected && onComparisonToggle && (isComparison || canAddToComparison) && (
+            <Link
+              onClick={onComparisonToggle}
+              sx={{ 
+                cursor: 'pointer',
+                color: isComparison ? 'secondary.main' : 'primary.main',
+              }}
+            >
+              {isComparison 
+                ? t('pages.dashboards.removeFromComparison') 
+                : t('pages.dashboards.addToComparison')}
+            </Link>
+          )}
+        </Grid>
       </Grid>
     </Box>
   );

@@ -32,7 +32,7 @@ import './chart.css';
 import { DEFAULT_CHART_TIME_RANGE, getDateRangePresets } from './constants';
 import { RainfallIntensityChart } from './RainfallIntensityChart';
 import { DateRangeProvider, useDateRange, type ChartPreset } from './DateRangeProvider';
-import { DeviceComparisonProvider, useDeviceComparison } from './DeviceComparisonProvider';
+import { useDeviceComparison } from './DeviceComparisonProvider';
 import { DeviceComparisonSelector } from './DeviceComparisonSelector';
 import type { DeviceSnapshot } from '../../devices/map/utils';
 import { useDeviceAttribute } from '../../../hooks/useDeviceAttributes';
@@ -502,9 +502,7 @@ export const DeviceSensorCharts = (props: DeviceSensorChartsProps) => {
 
   return (
     <DateRangeProvider>
-      <DeviceComparisonProvider primaryDeviceId={deviceId} maxComparisonDevices={5}>
-        <DeviceSensorChartsContent {...props} />
-      </DeviceComparisonProvider>
+      <DeviceSensorChartsContent {...props} />
     </DateRangeProvider>
   );
 };

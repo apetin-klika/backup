@@ -629,6 +629,8 @@
       "imageSchedule": "Horario de Imágenes",
       "camera": "cámara",
       "goToDeviceDashboard": "Ir al Tablero del Dispositivo",
+      "addToComparison": "Agregar a Comparación",
+      "removeFromComparison": "Eliminar de Comparación",
       "compareDevices": "Comparar con otros dispositivos ({{max}} Máx)",
       "selectDevicesToCompare": "Seleccionar dispositivos para comparar",
       "clearComparison": "Limpiar",
