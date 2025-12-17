@@ -206,7 +206,7 @@ export const createTelemetryCellRenderer = (t: (key: string) => string) => {
       case 'camera':
         return checkCameraAvailable(item) ? t('pages.dashboards.camera') : '—';
       case 'timestamp':
-        return getUnitTime(item.timestamp) || '-';
+        return getUnitTime(item.timestamp) || '—';
       default:
         return String(item[column.id as keyof DeviceSnapshot] || '—');
     }
@@ -491,15 +491,15 @@ export const createImageScheduleCellRenderer = (
       case 'name':
         return item.name || '—';
       case 'imei':
-        return item.imei || '-';
+        return item.imei || '—';
       case 'nodeId':
-        return item.nodeId || '-';
+        return item.nodeId || '—';
       case 'imgHoldEnable':
-        return item.imgHoldEnable || '-';
+        return item.imgHoldEnable || '—';
       case 'imgHoldStart':
-        return item.imgHoldStart || '-';
+        return item.imgHoldStart || '—';
       case 'imgHoldEnd':
-        return item.imgHoldEnd || '-';
+        return item.imgHoldEnd || '—';
       case 'scheduleEnabled':
         return (
           <Checkbox color="primary" checked={item.scheduleEnabled} onChange={() => toggleDeviceEnabled(item.id)} />

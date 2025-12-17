@@ -29,7 +29,7 @@ import {
   Notifications as NotificationsIcon,
 } from '@mui/icons-material';
 import { useTranslation } from 'react-i18next';
-import { useNavigate, useLocation } from 'react-router-dom';
+import { useNavigate, useLocation, Link as RouterLink } from 'react-router-dom';
 import {
   ROLE_NAVIGATION_ITEMS,
   DRAWER_WIDTH,
@@ -146,13 +146,6 @@ const SidebarComponent: React.FC<SidebarProps> = ({ open, onClose, variant = 'pe
 
   const filteredNavigationItems = getFilteredNavigationItems();
 
-  const handleNavigation = (path: string) => {
-    navigate(path);
-    if (variant === 'temporary') {
-      onClose();
-    }
-  };
-
   const handleParentClick = (item: any) => {
     // For Activity Center, just toggle expand/collapse without navigation
     if (item.id === 'activityCenter') {
@@ -160,9 +153,6 @@ const SidebarComponent: React.FC<SidebarProps> = ({ open, onClose, variant = 'pe
         ...prev,
         activityCenter: !prev.activityCenter,
       }));
-    } else {
-      // For other items, navigate as usual
-      handleNavigation(item.path);
     }
   };
 
@@ -190,6 +180,8 @@ const SidebarComponent: React.FC<SidebarProps> = ({ open, onClose, variant = 'pe
     const isActivityCenter = item.id === 'activityCenter';
     const isExpanded = isActivityCenter ? expandedItems.activityCenter : true;
 
+    const isLink = Boolean(item.path) && !isActivityCenter;
+
     // Determine if children should be shown
     const shouldShowChildren = hasChildren && (isActivityCenter ? isExpanded : true);
 
@@ -197,8 +189,33 @@ const SidebarComponent: React.FC<SidebarProps> = ({ open, onClose, variant = 'pe
       <React.Fragment key={item.id}>
         <ListItem disablePadding>
           <ListItemButton
+            {...(isLink
+              ? ({
+                  component: RouterLink,
+                  to: item.path,
+                } as any)
+              : undefined)}
             selected={isActive}
-            onClick={() => (isChild ? handleNavigation(item.path) : handleParentClick(item))}
+            onClick={(e) => {
+              // Preserve new-tab behavior (middle click / cmd+click / ctrl+click)
+              if (isActivityCenter) {
+                e.preventDefault();
+                handleParentClick(item);
+                return;
+              }
+
+              // Close temporary drawer only for a normal left click navigation.
+              if (
+                variant === 'temporary' &&
+                e.button === 0 &&
+                !e.metaKey &&
+                !e.ctrlKey &&
+                !e.shiftKey &&
+                !e.altKey
+              ) {
+                onClose();
+              }
+            }}
             sx={{
               mx: 1,
               borderRadius: 1,
@@ -246,6 +263,7 @@ const SidebarComponent: React.FC<SidebarProps> = ({ open, onClose, variant = 'pe
                 size="small"
                 onClick={(e) => {
                   e.stopPropagation();
+                  e.preventDefault();
                   handleExitDeviceContext();
                 }}
                 sx={{
@@ -267,6 +285,7 @@ const SidebarComponent: React.FC<SidebarProps> = ({ open, onClose, variant = 'pe
                 size="small"
                 onClick={(e) => {
                   e.stopPropagation();
+                  e.preventDefault();
                   handleExitCustomerContext();
                 }}
                 sx={{
