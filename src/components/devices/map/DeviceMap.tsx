@@ -30,6 +30,8 @@ const selectedDeviceIcon = new L.Icon({
   className: 'selected-device-icon',
 });
 
+const EMPTY_COMPARISON_DEVICE_IDS: string[] = [];
+
 // Create comparison icons for each index
 const createComparisonIcon = (index: number) => new L.Icon({
   iconUrl: deviceIconUrl,
@@ -43,7 +45,7 @@ function DeviceMarkers({
   navigate,
   dashboardId,
   selectedDeviceId,
-  comparisonDeviceIds = [],
+  comparisonDeviceIds,
   onComparisonDeviceToggle,
   canAddMoreDevices = true,
 }: {
@@ -57,9 +59,11 @@ function DeviceMarkers({
   canAddMoreDevices?: boolean;
 }) {
   useEffect(() => {
+    const comparisonIds = comparisonDeviceIds ?? EMPTY_COMPARISON_DEVICE_IDS;
+
     const markers = L.markerClusterGroup({
       iconCreateFunction: (cluster) => 
-        createComparisonClusterMarker(cluster, selectedDeviceId, comparisonDeviceIds),
+        createComparisonClusterMarker(cluster, selectedDeviceId, comparisonIds),
       maxClusterRadius: 80,
       spiderfyOnMaxZoom: true,
       showCoverageOnHover: false,
@@ -105,7 +109,7 @@ function DeviceMarkers({
         const finalLongitude = randomCoords.lon;
 
         const isSelected = selectedDeviceId === telemetryItem.id;
-        const comparisonIndex = comparisonDeviceIds.indexOf(telemetryItem.id);
+        const comparisonIndex = comparisonIds.indexOf(telemetryItem.id);
         const isComparison = comparisonIndex !== -1;
         
         // Determine icon based on selection state
@@ -130,9 +134,9 @@ function DeviceMarkers({
         const handleComparisonToggle = () => {
           if (telemetryItem.id !== selectedDeviceId && onComparisonDeviceToggle) {
             if (isComparison) {
-              onComparisonDeviceToggle(comparisonDeviceIds.filter(id => id !== telemetryItem.id));
+              onComparisonDeviceToggle(comparisonIds.filter((id) => id !== telemetryItem.id));
             } else if (canAddMoreDevices) {
-              onComparisonDeviceToggle([...comparisonDeviceIds, telemetryItem.id]);
+              onComparisonDeviceToggle([...comparisonIds, telemetryItem.id]);
             }
           }
         };

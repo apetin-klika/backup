@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { useGetDashboardByIdQuery } from '../store/api/dashboardsApi';
 import { Box, CircularProgress, Grid, Tab, Tabs, Typography } from '@mui/material';
@@ -28,23 +28,38 @@ const DashboardDetailsPage: React.FC = () => {
   const [
     fetchTelemetryForDevices,
     { data: telemetryData, isLoading: telemetryLoading, isUninitialized: telemetryUninitialized },
-  ] = useLazyGetLatestTelemetryForDevicesQuery({});
+  ] = useLazyGetLatestTelemetryForDevicesQuery();
 
   const telemetryDataLoading = telemetryLoading || telemetryUninitialized;
 
   const deviceSnapshots = useMemo(() => telemetryData?.map(getDeviceSnapshot), [telemetryData]);
 
+  const assignedCustomerIds = useMemo(
+    () => dashboard?.assignedCustomers?.map((c) => c.id) ?? [],
+    [dashboard?.assignedCustomers],
+  );
+
+  const telemetryFetchKey = useMemo(() => {
+    if (!dashboard?.id) return null;
+    const deviceProfileId = dashboard?.config?.filters.deviceProfileId ?? '';
+    return `${dashboard.id}|${deviceProfileId}|${assignedCustomerIds.join(',')}`;
+  }, [dashboard?.id, dashboard?.config?.filters.deviceProfileId, assignedCustomerIds]);
+
+  const lastTelemetryFetchKeyRef = useRef<string | null>(null);
+
   useEffect(() => {
-    if (dashboard) {
-      fetchTelemetryForDevices(
-        {
-          deviceProfileId: dashboard?.config?.filters.deviceProfileId,
-          customerIds: dashboard?.assignedCustomers?.map((c) => c.id),
-        },
-        false,
-      );
-    }
-  }, [dashboard, fetchTelemetryForDevices]);
+    if (!dashboard || !telemetryFetchKey) return;
+    if (lastTelemetryFetchKeyRef.current === telemetryFetchKey) return;
+    lastTelemetryFetchKeyRef.current = telemetryFetchKey;
+
+    fetchTelemetryForDevices(
+      {
+        deviceProfileId: dashboard?.config?.filters.deviceProfileId,
+        customerIds: assignedCustomerIds,
+      },
+      false,
+    );
+  }, [assignedCustomerIds, dashboard, fetchTelemetryForDevices, telemetryFetchKey]);
 
   useEffect(() => {
     if (dashboard && id && breadcrumbContext) {
