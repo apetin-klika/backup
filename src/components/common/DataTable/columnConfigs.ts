@@ -210,6 +210,8 @@ export function useTableColumnLabels() {
         return t('pages.dashboards.hasCamera');
       case 'timestamp':
         return t('pages.dashboards.lastTelemetry');
+      case 'dashboards':
+        return '';
       case 'view-action':
         return '';
       default:

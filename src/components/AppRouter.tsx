@@ -21,6 +21,8 @@ import { DashboardsPage } from '../pages/DashboardsPage';
 import { AuditLogsPage } from '../pages/AuditLogsPage';
 import DashboardDetailsPage from '../pages/DashboardPage';
 import { DeviceDashboardPage } from '../pages/DeviceDashboardPage';
+import { SirenDashboardPage } from '../pages/SirenDashboardPage';
+import { CrossingLightsDashboardPage } from '../pages/CrossingLightsDashboardPage';
 import { NotFoundPage } from '../pages/NotFoundPage';
 
 export const AppRouter: React.FC = () => {
@@ -148,6 +150,22 @@ export const AppRouter: React.FC = () => {
                 element={
                   <RoleProtectedRoute allowedRoles={['TENANT_ADMIN', 'CUSTOMER_MANAGER', 'CUSTOMER_USER']}>
                     <DeviceDashboardPage />
+                  </RoleProtectedRoute>
+                }
+              />
+              <Route
+                path="/dashboards/:id/devices/:deviceId/siren"
+                element={
+                  <RoleProtectedRoute allowedRoles={['TENANT_ADMIN', 'CUSTOMER_MANAGER', 'CUSTOMER_USER']}>
+                    <SirenDashboardPage />
+                  </RoleProtectedRoute>
+                }
+              />
+              <Route
+                path="/dashboards/:id/devices/:deviceId/crossing-lights"
+                element={
+                  <RoleProtectedRoute allowedRoles={['TENANT_ADMIN', 'CUSTOMER_MANAGER', 'CUSTOMER_USER']}>
+                    <CrossingLightsDashboardPage />
                   </RoleProtectedRoute>
                 }
               />
