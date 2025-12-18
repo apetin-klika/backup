@@ -2,7 +2,9 @@ import { createApi, fetchBaseQuery, retry } from '@reduxjs/toolkit/query/react';
 import type { BaseQueryFn, FetchArgs, FetchBaseQueryError } from '@reduxjs/toolkit/query';
 import { AuthService } from '../../services/authService';
 import { envVarsLoader } from '../../utils/env-var-loader';
-import { logout } from '../slices/authSlice';
+import { clearApiCache, logout } from '../slices/authSlice';
+import { showError } from '../slices/notificationSlice';
+import { ErrorTranslation } from '../../utils/errorTranslation';
 
 // Custom base query that handles auth token refresh and errors
 const baseQueryWithAuth: BaseQueryFn<string | FetchArgs, unknown, FetchBaseQueryError> = async (
@@ -36,7 +38,11 @@ const baseQueryWithAuth: BaseQueryFn<string | FetchArgs, unknown, FetchBaseQuery
   // If we get a 401 Unauthorized, the token might be expired or invalid
   // Note: 403 Forbidden means "authenticated but not authorized" - don't clear cache for that
   if (result.error && result.error.status === 401) {
-    // Dispatch action to clear cache since the user is no longer authenticated
+    api.dispatch(clearApiCache());
+
+    const unauthorizedError = ErrorTranslation.createError('api.generic.unauthorized');
+    api.dispatch(showError({ message: unauthorizedError.message }));
+
     api.dispatch(logout());
   }
 
