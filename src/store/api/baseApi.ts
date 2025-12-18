@@ -2,6 +2,7 @@ import { createApi, fetchBaseQuery, retry } from '@reduxjs/toolkit/query/react';
 import type { BaseQueryFn, FetchArgs, FetchBaseQueryError } from '@reduxjs/toolkit/query';
 import { AuthService } from '../../services/authService';
 import { envVarsLoader } from '../../utils/env-var-loader';
+import { logout } from '../slices/authSlice';
 
 // Custom base query that handles auth token refresh and errors
 const baseQueryWithAuth: BaseQueryFn<string | FetchArgs, unknown, FetchBaseQueryError> = async (
@@ -36,7 +37,7 @@ const baseQueryWithAuth: BaseQueryFn<string | FetchArgs, unknown, FetchBaseQuery
   // Note: 403 Forbidden means "authenticated but not authorized" - don't clear cache for that
   if (result.error && result.error.status === 401) {
     // Dispatch action to clear cache since the user is no longer authenticated
-    api.dispatch({ type: 'auth/clearApiCache' });
+    api.dispatch(logout());
   }
 
   return result;
