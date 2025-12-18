@@ -21,6 +21,7 @@ import { DashboardsPage } from '../pages/DashboardsPage';
 import { AuditLogsPage } from '../pages/AuditLogsPage';
 import DashboardDetailsPage from '../pages/DashboardPage';
 import { DeviceDashboardPage } from '../pages/DeviceDashboardPage';
+import { NotFoundPage } from '../pages/NotFoundPage';
 
 export const AppRouter: React.FC = () => {
   return (
@@ -158,6 +159,7 @@ export const AppRouter: React.FC = () => {
                   </RoleProtectedRoute>
                 }
               />
+              <Route path="*" element={<NotFoundPage />} />
             </Routes>
           </ErrorBoundary>
         </Layout>

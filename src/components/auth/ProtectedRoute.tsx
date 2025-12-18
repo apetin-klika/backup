@@ -42,12 +42,10 @@ export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ children }) => {
 
   // If not authenticated, show login modal
   if (!isAuthenticated) {
+    console.log('User is not authenticated, showing login modal.');
     return (
       <>
-        <LoginModal
-          open={!isAuthenticated}
-          onForgotPasswordClick={() => setIsForgotPasswordModalOpen(true)}
-        />
+        <LoginModal open={!isAuthenticated} onForgotPasswordClick={() => setIsForgotPasswordModalOpen(true)} />
       </>
     );
   }

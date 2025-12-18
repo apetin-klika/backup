@@ -1046,6 +1046,13 @@
         "completed": "Completado",
         "failed": "Fallido"
       }
+    },
+    "errors": {
+      "404": {
+        "title": "404 - Página No Encontrada",
+        "message": "La página que estás buscando no existe o ha sido movida.",
+        "link": "Ir a la Página de Inicio"
+      }
     }
   },
   "profile": {

@@ -1047,6 +1047,13 @@
         "completed": "Completed",
         "failed": "Failed"
       }
+    },
+    "errors": {
+      "404": {
+        "title": "404 - Page Not Found",
+        "message": "The page you are looking for does not exist or has been moved.",
+        "link": "Go to Home Page"
+      }
     }
   },
   "profile": {
