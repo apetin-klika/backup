@@ -33,7 +33,6 @@ coverage
 .idea
 .DS_Store
 Thumbs.db
-.github
 .idea/
 *.iml
 *.suo
