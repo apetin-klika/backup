@@ -43,7 +43,9 @@ export class FrontendStack extends Stack {
     if (this.stage.stageName !== 'dev') {
       buildCommand += ` -- --mode ${this.stage.stageName}`;
     }
-    execSync(`cp .env/.env.${this.stage.stageName} ${frontendPath}/.env.${this.stage.stageName}`, { cwd: __dirname });
+    execSync(`cp ${__dirname}/.env.${this.stage.stageName} ${frontendPath}/.env.${this.stage.stageName}`, {
+      cwd: __dirname,
+    });
     execSync(buildCommand, { cwd: frontendPath, stdio: 'inherit' });
 
     const siteBucket = new s3.Bucket(this, 'SiteBucket', {
