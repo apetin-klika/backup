@@ -40,10 +40,7 @@ export class FrontendStack extends Stack {
     const envFilePath = path.join(__dirname, `env/.env.${this.stage.stageName}`);
 
     console.log('Building frontend...');
-    let buildCommand = 'npm run build';
-    if (this.stage.stageName !== 'dev') {
-      buildCommand += ` -- --mode ${this.stage.stageName}`;
-    }
+    const buildCommand = `npm run build -- --mode ${this.stage.stageName}`;
     execSync(`cp ${envFilePath} ${frontendPath}/.env.${this.stage.stageName}`, {
       cwd: __dirname,
     });
