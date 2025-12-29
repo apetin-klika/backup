@@ -5,7 +5,7 @@ on:
     branches: [main]
 
 env:
-  ROLE_TO_ASSUME: 'arn:aws:iam::388054503136:role/GitHubAction-AssumeRoleWithAction'
+  ROLE_TO_ASSUME: 'arn:aws:iam::388054503136:role/githubActionsDeployRole'
   AWS_REGION: 'us-west-2'
   NODE_VERSION: '20'
 
