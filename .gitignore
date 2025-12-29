@@ -23,6 +23,8 @@ coverage
 
 .env
 .env.*
+!.env.dev
+!.env.prod
 !.env.example
 
 # Editor directories and files
