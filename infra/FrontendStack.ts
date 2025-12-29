@@ -37,13 +37,14 @@ export class FrontendStack extends Stack {
     const subDomain = this.stage.stageName !== 'prod' ? this.stage.stageName : '';
     const fullDomain = subDomain ? `${subDomain}.${domainName}` : domainName;
     const frontendPath = path.join(__dirname, '../');
+    const envFilePath = path.join(__dirname, `env/.env.${this.stage.stageName}`);
 
     console.log('Building frontend...');
     let buildCommand = 'npm run build';
     if (this.stage.stageName !== 'dev') {
       buildCommand += ` -- --mode ${this.stage.stageName}`;
     }
-    execSync(`cp ${__dirname}/.env.${this.stage.stageName} ${frontendPath}/.env.${this.stage.stageName}`, {
+    execSync(`cp ${envFilePath} ${frontendPath}/.env.${this.stage.stageName}`, {
       cwd: __dirname,
     });
     execSync(buildCommand, { cwd: frontendPath, stdio: 'inherit' });
