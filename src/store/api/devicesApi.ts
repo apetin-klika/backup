@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { baseApi } from './baseApi';
-import type { Device } from '../../types/device';
+import type { Device, LightsConfig, SirenConfig } from '../../types/device';
 import { customersApi, type CustomerShortInfo } from './customersApi';
 import { deviceProfilesApi, type DeviceProfileInfo } from './deviceProfilesInfoApi';
 import { useRoleUtils } from '../../hooks/useRole';
@@ -20,6 +20,8 @@ interface MappedDevice {
   tenantId: string;
   type: string | null;
   createdTime: number; // timestamp in milliseconds
+  sirenConfig?: SirenConfig;
+  lightsConfig?: LightsConfig;
 }
 
 interface PageDataResponse {
@@ -52,7 +54,41 @@ interface SaveDeviceRequest {
   customerId?: string | null;
   additionalInfo?: string | null;
   imageSchedule?: { enabled: boolean; schedule: Partial<Record<string, string[]>> } | null;
+  sirenConfig?: SirenConfig | null;
+  lightsConfig?: LightsConfig | null;
 }
+
+export type SirenCommandParam =
+  | '*_WAIL_'
+  | '*_VOICE'
+  | '*Q_TEST'
+  | '*DISARM'
+  | '*CANCEL'
+  | '*REPORT'
+  | '*RESET_'
+  | '*_ARM__';
+
+export interface SirenCommand {
+  type: 'SIREN';
+  params: {
+    command: SirenCommandParam;
+  };
+}
+
+export type LightCommandParam = 'setRelay' | 'getRelays';
+
+export interface LightCommand {
+  type: 'LIGHTS';
+  params: {
+    type: LightCommandParam;
+    params: Partial<{
+      'USW-Rel1': boolean;
+      'USW-Rel2': boolean;
+    }>;
+  };
+}
+
+type CreateDeviceCommand = SirenCommand | LightCommand;
 
 // Enhanced device type with customer and device profile data joined
 export interface DeviceWithCustomer extends Device {
@@ -97,6 +133,8 @@ function transformDevice(apiDevice: MappedDevice): Device {
       seconds: Math.floor(apiDevice.createdTime / 1000), // Using createdTime as updatedTime since API doesn't provide it
       nanoseconds: (apiDevice.createdTime % 1000) * 1000000,
     },
+    sirenConfig: apiDevice.sirenConfig ?? null,
+    lightsConfig: apiDevice.lightsConfig ?? null,
   };
 }
 
@@ -302,6 +340,14 @@ export const devicesApi = baseApi.injectEndpoints({
       }),
       invalidatesTags: ['Device'],
     }),
+    sendCommand: builder.mutation<void, { deviceId: string } & CreateDeviceCommand>({
+      query: ({ deviceId, ...command }) => ({
+        url: `/device/${deviceId}/command`,
+        method: 'POST',
+        body: command,
+      }),
+      invalidatesTags: ['Device'],
+    }),
   }),
   overrideExisting: false,
 });
@@ -322,6 +368,7 @@ export const {
   useAssignDeviceToCustomerMutation,
   useUnassignDeviceFromCustomerMutation,
   useBatchUpdateDevicesMutation,
+  useSendCommandMutation,
 } = devicesApi;
 
 // Custom hook to get devices with customer and device profile information
@@ -337,11 +384,11 @@ export const useDevicesWithCustomers = (params?: {
   // Convert customerId to customerIds array for the API query
   const queryParams = useMemo(() => {
     if (!params) return {};
-    
+
     const { customerId, ...restParams } = params;
-    
+
     const customerIds = customerId === null ? [] : customerId ? [customerId] : undefined;
-    
+
     return { ...restParams, customerIds };
   }, [params]);
 
@@ -364,7 +411,7 @@ export const useDevicesWithCustomers = (params?: {
   // Create customer map from dropdown data
   const customerMap = useMemo(() => {
     const map = new Map<string, CustomerShortInfo>();
-    
+
     if (allCustomers) {
       allCustomers.forEach((customer) => {
         map.set(customer.id, {
@@ -374,14 +421,14 @@ export const useDevicesWithCustomers = (params?: {
         });
       });
     }
-    
+
     return map;
   }, [allCustomers]);
 
   // Create device profile map from dropdown data
   const deviceProfileMap = useMemo(() => {
     const map = new Map<string, DeviceProfileInfo>();
-    
+
     if (allDeviceProfiles) {
       allDeviceProfiles.forEach((profile) => {
         map.set(profile.id, {
@@ -394,7 +441,7 @@ export const useDevicesWithCustomers = (params?: {
         });
       });
     }
-    
+
     return map;
   }, [allDeviceProfiles]);
 

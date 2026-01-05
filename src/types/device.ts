@@ -13,6 +13,38 @@ export interface DeviceImageSchedule {
   schedule: Record<string, string[]>;
 }
 
+export type SirenConfig = {
+  enabled: boolean;
+  primary: {
+    host: string;
+    port: number;
+  };
+  failover: {
+    host: string;
+    port: number;
+  };
+  coordinates?: {
+    latitude: string;
+    longitude: string;
+  };
+};
+
+export type LightsConfig = {
+  enabled: boolean;
+  primary: {
+    host: string;
+    port: number;
+  };
+  failover: {
+    host: string;
+    port: number;
+  };
+  coordinates?: {
+    latitude: string;
+    longitude: string;
+  };
+};
+
 export interface Device {
   additionalInfo: string | null;
   alarmSettings: DeviceAlarmSettings | null;
@@ -28,6 +60,8 @@ export interface Device {
   tenantId: string;
   type: string | null;
   updatedTime: Timestamp;
+  sirenConfig: SirenConfig | null;
+  lightsConfig: LightsConfig | null;
 }
 
 export interface DeviceProfile {

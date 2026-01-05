@@ -520,7 +520,9 @@
         },
         "validation": {
           "enabledRequiresConfig": "Siren can only be enabled when all host and port fields are set"
-        }
+        },
+        "commandSendError": "Failed to send siren command",
+        "commandSendSuccess": "Siren command sent successfully"
       },
       "crossingLights": {
         "editSettings": "Edit Crossing Lights Settings",
@@ -567,7 +569,9 @@
         },
         "validation": {
           "enabledRequiresConfig": "Crossing lights can only be enabled when all host and port fields are set"
-        }
+        },
+        "commandSendError": "Failed to send crossing lights command",
+        "commandSendSuccess": "Crossing lights command sent successfully"
       }
     },
     "deviceProfiles": {

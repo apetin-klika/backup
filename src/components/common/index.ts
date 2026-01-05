@@ -26,3 +26,5 @@ export { MetadataSection } from './sections/MetadataSection';
 export { TabPanel } from './TabPanel';
 
 export { Logo } from './Logo';
+
+export { InfoRow } from './InfoRow';

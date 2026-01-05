@@ -1,0 +1,44 @@
+import { Paper, Typography, Stack, CircularProgress } from '@mui/material';
+import { useTranslation } from 'react-i18next';
+import { InfoRow } from '../../common';
+import type { DeviceSnapshot } from '../../devices/map/utils';
+
+interface LightsInformationProps {
+  lightsTelemetry: DeviceSnapshot | null;
+  isLoading?: boolean;
+}
+
+export const LightsInformation: React.FC<LightsInformationProps> = ({ lightsTelemetry, isLoading }) => {
+  const { t } = useTranslation();
+
+  return (
+    <Paper variant="outlined" sx={{ p: 2, height: '100%' }}>
+      <Typography variant="subtitle1">{t('pages.devices.crossingLights.dashboard.info')}</Typography>
+
+      {isLoading ? (
+        <CircularProgress />
+      ) : (
+        <Stack spacing={0.5} sx={{ mt: 1 }}>
+          <InfoRow
+            label={t('pages.devices.crossingLights.dashboard.lastCommandDate')}
+            value={lightsTelemetry?.lightsTimestamp}
+          />
+          <InfoRow
+            label={t('pages.devices.crossingLights.dashboard.connectionState')}
+            value={lightsTelemetry?.lightConnection}
+          />
+          <InfoRow label={t('pages.devices.crossingLights.dashboard.status')} value={lightsTelemetry?.lightStatus} />
+          <InfoRow
+            label={t('pages.devices.crossingLights.dashboard.cyclingStatus')}
+            value={lightsTelemetry?.relay2Status}
+          />
+          <InfoRow
+            label={t('pages.devices.crossingLights.dashboard.lastCommand')}
+            value={lightsTelemetry?.lastLightCommand}
+          />
+          <InfoRow label={t('pages.devices.crossingLights.dashboard.connection')} value={lightsTelemetry?.connection} />
+        </Stack>
+      )}
+    </Paper>
+  );
+};
