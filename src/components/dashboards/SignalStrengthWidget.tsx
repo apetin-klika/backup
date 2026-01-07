@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { CHART_COLORS } from '../../constants/chartColors';
 
 interface SignalStrengthProps {
-  snapshot: DeviceSnapshot;
+  snapshot?: DeviceSnapshot;
 }
 
 const barSx = {
@@ -45,7 +45,7 @@ const getBarStyles = (bars: number) => {
 export const SignalStrength = ({ snapshot }: SignalStrengthProps) => {
   const { t } = useTranslation();
   const { getSignalStrength } = useSensorDataLabels();
-  const { label, bars } = getSignalStrength(snapshot?.rssi);
+  const { label, bars } = getSignalStrength(snapshot?.rssi ?? null);
   const barStyles = getBarStyles(bars);
 
   return (
