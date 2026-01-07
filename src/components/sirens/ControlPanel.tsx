@@ -1,8 +1,8 @@
-import { Paper, Grid, Box, Typography, IconButton } from '@mui/material';
-import { Edit as EditIcon } from '@mui/icons-material';
+import { Paper, Grid, Box, Typography } from '@mui/material';
 import { useTranslation } from 'react-i18next';
 import type { DeviceSnapshot } from '../devices/map/utils';
 import type { SirenConfig } from '../../types/device';
+import { EditSirenSettingsButton } from './AdvancedControls/EditSettingsButton';
 
 interface SirenControlPanelProps {
   config?: SirenConfig | null;
@@ -33,20 +33,7 @@ export const SirenControlPanel: React.FC<SirenControlPanelProps> = ({ config, si
               <Typography variant="body2" sx={{ fontWeight: 600 }}>
                 {config?.enabled ? t('common.on') : t('common.off')}
               </Typography>
-              <IconButton
-                onClick={onEditSettings}
-                size="small"
-                sx={{
-                  color: 'grey.500',
-                  '&:hover': {
-                    backgroundColor: 'grey.100',
-                    color: 'primary.main',
-                  },
-                }}
-                title={t('common.edit')}
-              >
-                <EditIcon fontSize="small" />
-              </IconButton>
+              <EditSirenSettingsButton onClick={onEditSettings} />
             </Box>
           </Box>
         </Grid>

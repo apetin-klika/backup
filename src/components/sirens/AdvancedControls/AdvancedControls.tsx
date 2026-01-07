@@ -9,6 +9,7 @@ import { SirenSettings } from './Settings';
 import { SirenStatusBits } from './SirenStatusBits';
 import { useNotification } from '../../../hooks/useNotification';
 import { useTranslation } from 'react-i18next';
+import { useRoleUtils } from '../../../hooks/useRole';
 
 interface SirenAdvancedControlsProps {
   deviceId?: string;
@@ -30,6 +31,7 @@ export const SirenAdvancedControls: React.FC<SirenAdvancedControlsProps> = ({
   const { t } = useTranslation();
   const { showSuccess, showError } = useNotification();
   const [sendCommand, { isLoading: commandInProgress }] = useSendCommandMutation();
+  const { isTenantAdmin } = useRoleUtils();
 
   const handleSendCommandClick = async (commandType: SirenCommandType) => {
     try {
@@ -54,9 +56,15 @@ export const SirenAdvancedControls: React.FC<SirenAdvancedControlsProps> = ({
         <SirenInformation sirenTelemetry={sirenTelemetry || null} isLoading={isTelemetryLoading} />
       </Grid>
 
-      <Grid size={{ xs: 12, md: 6 }} sx={{ order: { xs: 2, md: 3 } }}>
-        <SirenSettings sirenConfig={sirenConfig || null} onEditSettings={onEditSettings} isLoading={isDeviceLoading} />
-      </Grid>
+      {isTenantAdmin() && (
+        <Grid size={{ xs: 12, md: 6 }} sx={{ order: { xs: 2, md: 3 } }}>
+          <SirenSettings
+            sirenConfig={sirenConfig || null}
+            onEditSettings={onEditSettings}
+            isLoading={isDeviceLoading}
+          />
+        </Grid>
+      )}
       <Grid size={{ xs: 12, md: 6 }} sx={{ order: { xs: 4, md: 4 } }}>
         <SirenStatusBits sirenTelemetry={sirenTelemetry || null} isLoading={isTelemetryLoading} />
       </Grid>

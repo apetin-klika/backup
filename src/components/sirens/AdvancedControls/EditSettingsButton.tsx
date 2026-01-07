@@ -1,0 +1,38 @@
+import { Edit as EditIcon } from '@mui/icons-material';
+import { IconButton } from '@mui/material';
+import { useTranslation } from 'react-i18next';
+import { useRoleUtils } from '../../../hooks/useRole';
+
+interface EditSirenSettingsButtonProps {
+  onClick: () => void;
+  disabled?: boolean;
+}
+
+export const EditSirenSettingsButton: React.FC<EditSirenSettingsButtonProps> = ({ onClick, disabled }) => {
+  const { t } = useTranslation();
+  const { isTenantAdmin } = useRoleUtils();
+
+  const canEditSettings = isTenantAdmin();
+
+  if (!canEditSettings) {
+    return null;
+  }
+
+  return (
+    <IconButton
+      onClick={onClick}
+      size="small"
+      sx={{
+        color: 'grey.500',
+        '&:hover': {
+          backgroundColor: 'grey.100',
+          color: 'primary.main',
+        },
+      }}
+      title={t('common.edit')}
+      disabled={disabled}
+    >
+      <EditIcon fontSize="small" />
+    </IconButton>
+  );
+};

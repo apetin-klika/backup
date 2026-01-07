@@ -1,8 +1,8 @@
-import { Paper, Box, Typography, IconButton, Stack, CircularProgress } from '@mui/material';
-import { Edit as EditIcon } from '@mui/icons-material';
+import { Paper, Box, Typography, Stack, CircularProgress } from '@mui/material';
 import { InfoRow } from '../../common';
 import type { SirenConfig } from '../../../types/device';
 import { useTranslation } from 'react-i18next';
+import { EditSirenSettingsButton } from './EditSettingsButton';
 
 interface SirenSettingsProps {
   sirenConfig: SirenConfig | null;
@@ -17,21 +17,7 @@ export const SirenSettings: React.FC<SirenSettingsProps> = ({ sirenConfig, onEdi
     <Paper variant="outlined" sx={{ p: 2, height: '100%' }}>
       <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 1 }}>
         <Typography variant="subtitle1">{t('pages.devices.siren.dashboard.settings')}</Typography>
-        <IconButton
-          onClick={onEditSettings}
-          size="small"
-          sx={{
-            color: 'grey.500',
-            '&:hover': {
-              backgroundColor: 'grey.100',
-              color: 'primary.main',
-            },
-          }}
-          title={t('common.edit')}
-          disabled={isLoading}
-        >
-          <EditIcon fontSize="small" />
-        </IconButton>
+        <EditSirenSettingsButton onClick={onEditSettings} disabled={isLoading} />
       </Box>
 
       {isLoading ? (

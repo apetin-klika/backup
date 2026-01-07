@@ -188,7 +188,6 @@ const EditSirenSettingsModalComponent: React.FC<EditSirenSettingsModalProps> = (
         />
       </FormSection>
 
-      {/* Failover Section */}
       <FormSection title={t('pages.devices.siren.failover')}>
         <FormTextField
           control={control}

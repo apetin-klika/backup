@@ -11,11 +11,15 @@ import { useGetDeviceByIdQuery, useSaveDeviceMutation } from '../store/api/devic
 import { SirenControlPanel } from '../components/sirens/ControlPanel';
 import { SirenAdvancedControls } from '../components/sirens/AdvancedControls/AdvancedControls';
 import { useGetDeviceSnapshot } from '../store/api/telemetryApi';
+import { useRoleUtils } from '../hooks/useRole';
 
 export const SirenDashboardPage: React.FC = () => {
   const { t } = useTranslation();
   const { id: dashboardId, deviceId } = useParams<{ id: string; deviceId: string }>();
   const breadcrumbContext = useBreadcrumb();
+  const { isTenantAdmin, isCustomerManager } = useRoleUtils();
+
+  const canSeeAdvancedControls = isCustomerManager() || isTenantAdmin();
 
   // Fetch dashboard and device data for breadcrumbs
   const { data: dashboard } = useGetDashboardByIdQuery(dashboardId!, {
@@ -61,14 +65,6 @@ export const SirenDashboardPage: React.FC = () => {
     };
   }, [device?.name, deviceId]);
 
-  // const [settings, setSettings] = useState({
-  //   sirenEnabled: true,
-  //   sirenPrimaryHost: '192.168.0.10',
-  //   sirenPrimaryPort: '5000',
-  //   sirenFailoverHost: '192.168.0.11',
-  //   sirenFailoverPort: '5001',
-  // });
-
   const [editSettingsModalOpen, setEditSettingsModalOpen] = useState(false);
   const { showSuccess } = useNotification();
 
@@ -111,23 +107,25 @@ export const SirenDashboardPage: React.FC = () => {
         onEditSettings={handleEditSettingsClick}
       />
 
-      <Accordion defaultExpanded={false} variant="outlined">
-        <AccordionSummary expandIcon={<ExpandMoreIcon />}>
-          <Typography variant="subtitle1" sx={{ fontWeight: 600 }}>
-            {t('pages.devices.siren.dashboard.advancedControl')}
-          </Typography>
-        </AccordionSummary>
-        <AccordionDetails>
-          <SirenAdvancedControls
-            deviceId={device?.id}
-            sirenConfig={device?.sirenConfig}
-            sirenTelemetry={deviceSnapshot}
-            onEditSettings={handleEditSettingsClick}
-            isTelemetryLoading={isLoadingSnapshot}
-            isDeviceLoading={isLoadingDevice}
-          />
-        </AccordionDetails>
-      </Accordion>
+      {canSeeAdvancedControls && (
+        <Accordion defaultExpanded={false} variant="outlined">
+          <AccordionSummary expandIcon={<ExpandMoreIcon />}>
+            <Typography variant="subtitle1" sx={{ fontWeight: 600 }}>
+              {t('pages.devices.siren.dashboard.advancedControl')}
+            </Typography>
+          </AccordionSummary>
+          <AccordionDetails>
+            <SirenAdvancedControls
+              deviceId={device?.id}
+              sirenConfig={device?.sirenConfig}
+              sirenTelemetry={deviceSnapshot}
+              onEditSettings={handleEditSettingsClick}
+              isTelemetryLoading={isLoadingSnapshot}
+              isDeviceLoading={isLoadingDevice}
+            />
+          </AccordionDetails>
+        </Accordion>
+      )}
 
       <EditSirenSettingsModal
         open={editSettingsModalOpen}
