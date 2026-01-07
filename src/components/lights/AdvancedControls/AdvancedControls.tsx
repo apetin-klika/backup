@@ -9,6 +9,7 @@ import { LightsStatusBits } from './LightsStatusBits';
 import type { DeviceSnapshot } from '../../devices/map/utils';
 import { useNotification } from '../../../hooks/useNotification';
 import { useTranslation } from 'react-i18next';
+import { useRoleUtils } from '../../../hooks/useRole';
 
 interface LightsAdvancedControlsProps {
   deviceId?: string;
@@ -30,6 +31,7 @@ export const LightsAdvancedControls: React.FC<LightsAdvancedControlsProps> = ({
   const { t } = useTranslation();
   const { showSuccess, showError } = useNotification();
   const [sendCommand, { isLoading: commandInProgress }] = useSendCommandMutation();
+  const { isTenantAdmin } = useRoleUtils();
 
   const handleSendCommandClick = async (commandType: LightsCommandType) => {
     try {
@@ -52,13 +54,15 @@ export const LightsAdvancedControls: React.FC<LightsAdvancedControlsProps> = ({
         <LightsInformation lightsTelemetry={lightsTelemetry || null} isLoading={isTelemetryLoading} />
       </Grid>
 
-      <Grid size={{ xs: 12, md: 6 }} sx={{ order: { xs: 2, md: 3 } }}>
-        <LightsSettings
-          lightsConfig={lightsConfig || null}
-          onEditSettings={onEditSettings}
-          isLoading={isDeviceLoading}
-        />
-      </Grid>
+      {isTenantAdmin() && (
+        <Grid size={{ xs: 12, md: 6 }} sx={{ order: { xs: 2, md: 3 } }}>
+          <LightsSettings
+            lightsConfig={lightsConfig || null}
+            onEditSettings={onEditSettings}
+            isLoading={isDeviceLoading}
+          />
+        </Grid>
+      )}
       <Grid size={{ xs: 12, md: 6 }} sx={{ order: { xs: 4, md: 4 } }}>
         <LightsStatusBits lightsTelemetry={lightsTelemetry || null} isLoading={isTelemetryLoading} />
       </Grid>

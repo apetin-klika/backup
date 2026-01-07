@@ -14,11 +14,15 @@ import { useGetDeviceByIdQuery, useSaveDeviceMutation } from '../store/api/devic
 import { LightsControlPanel } from '../components/lights/ControlPanel';
 import { LightsAdvancedControls } from '../components/lights/AdvancedControls/AdvancedControls';
 import { useGetDeviceSnapshot } from '../store/api';
+import { useRoleUtils } from '../hooks/useRole';
 
 export const CrossingLightsDashboardPage: React.FC = () => {
   const { t } = useTranslation();
   const { id: dashboardId, deviceId } = useParams<{ id: string; deviceId: string }>();
   const breadcrumbContext = useBreadcrumb();
+  const { isTenantAdmin, isCustomerManager } = useRoleUtils();
+
+  const canSeeAdvancedControls = isCustomerManager() || isTenantAdmin();
 
   // Fetch dashboard and device data for breadcrumbs
   const { data: dashboard } = useGetDashboardByIdQuery(dashboardId!, {
@@ -106,23 +110,25 @@ export const CrossingLightsDashboardPage: React.FC = () => {
         onEditSettings={handleEditSettingsClick}
       />
 
-      <Accordion defaultExpanded={false} variant="outlined">
-        <AccordionSummary expandIcon={<ExpandMoreIcon />}>
-          <Typography variant="subtitle1" sx={{ fontWeight: 600 }}>
-            {t('pages.devices.crossingLights.dashboard.advancedControl')}
-          </Typography>
-        </AccordionSummary>
-        <AccordionDetails>
-          <LightsAdvancedControls
-            deviceId={deviceId!}
-            lightsConfig={device?.lightsConfig || null}
-            lightsTelemetry={deviceSnapshot || null}
-            onEditSettings={handleEditSettingsClick}
-            isDeviceLoading={isDeviceLoading}
-            isTelemetryLoading={isTelemetryLoading}
-          />
-        </AccordionDetails>
-      </Accordion>
+      {canSeeAdvancedControls && (
+        <Accordion defaultExpanded={false} variant="outlined">
+          <AccordionSummary expandIcon={<ExpandMoreIcon />}>
+            <Typography variant="subtitle1" sx={{ fontWeight: 600 }}>
+              {t('pages.devices.crossingLights.dashboard.advancedControl')}
+            </Typography>
+          </AccordionSummary>
+          <AccordionDetails>
+            <LightsAdvancedControls
+              deviceId={deviceId!}
+              lightsConfig={device?.lightsConfig || null}
+              lightsTelemetry={deviceSnapshot || null}
+              onEditSettings={handleEditSettingsClick}
+              isDeviceLoading={isDeviceLoading}
+              isTelemetryLoading={isTelemetryLoading}
+            />
+          </AccordionDetails>
+        </Accordion>
+      )}
 
       <EditCrossingLightsSettingsModal
         open={editSettingsModalOpen}

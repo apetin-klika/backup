@@ -1,8 +1,8 @@
-import { Paper, Box, Typography, IconButton, Stack, CircularProgress } from '@mui/material';
-import { Edit as EditIcon } from '@mui/icons-material';
+import { Paper, Box, Typography, Stack, CircularProgress } from '@mui/material';
 import { InfoRow } from '../../common';
 import type { LightsConfig } from '../../../types/device';
 import { useTranslation } from 'react-i18next';
+import { EditLightsSettingsButton } from './EditSettingsButton';
 
 interface LightsSettingsProps {
   lightsConfig: LightsConfig | null;
@@ -17,21 +17,7 @@ export const LightsSettings: React.FC<LightsSettingsProps> = ({ lightsConfig, on
     <Paper variant="outlined" sx={{ p: 2, height: '100%' }}>
       <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 1 }}>
         <Typography variant="subtitle1">{t('pages.devices.crossingLights.dashboard.settings')}</Typography>
-        <IconButton
-          onClick={onEditSettings}
-          size="small"
-          sx={{
-            color: 'grey.500',
-            '&:hover': {
-              backgroundColor: 'grey.100',
-              color: 'primary.main',
-            },
-          }}
-          title={t('common.edit')}
-          disabled={isLoading}
-        >
-          <EditIcon fontSize="small" />
-        </IconButton>
+        <EditLightsSettingsButton onClick={onEditSettings} disabled={isLoading} />
       </Box>
 
       {isLoading ? (
