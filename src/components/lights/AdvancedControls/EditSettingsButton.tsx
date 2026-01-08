@@ -10,9 +10,9 @@ interface EditLightsSettingsButtonProps {
 
 export const EditLightsSettingsButton: React.FC<EditLightsSettingsButtonProps> = ({ onClick, disabled }) => {
   const { t } = useTranslation();
-  const { isTenantAdmin } = useRoleUtils();
+  const { isTenantAdmin, isCustomerManager } = useRoleUtils();
 
-  const canEditSettings = isTenantAdmin();
+  const canEditSettings = isTenantAdmin() || isCustomerManager();
 
   if (!canEditSettings) {
     return null;

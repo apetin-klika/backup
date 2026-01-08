@@ -7,6 +7,7 @@ import { BaseModal } from '../common/BaseModal';
 import { FormSection, FormTextField } from '../common/FormField';
 import { useEntityForm } from '../../hooks/useEntityForm';
 import type { Device } from '../../types';
+import { useRoleUtils } from '../../hooks/useRole';
 
 export type SirenSettingsFormData = {
   sirenEnabled: boolean;
@@ -32,6 +33,9 @@ const EditSirenSettingsModalComponent: React.FC<EditSirenSettingsModalProps> = (
   saveInProgress,
 }) => {
   const { t } = useTranslation();
+  const { isTenantAdmin } = useRoleUtils();
+
+  const canConfigureIP = isTenantAdmin();
 
   const SirenSettingsSchema = useMemo(
     () =>
@@ -175,6 +179,7 @@ const EditSirenSettingsModalComponent: React.FC<EditSirenSettingsModalProps> = (
           helperText={t('pages.devices.siren.hostHelperText')}
           placeholder="192.168.0.10"
           required
+          disabled={!canConfigureIP}
         />
 
         <FormTextField
@@ -185,6 +190,7 @@ const EditSirenSettingsModalComponent: React.FC<EditSirenSettingsModalProps> = (
           placeholder="5000"
           type="number"
           required
+          disabled={!canConfigureIP}
         />
       </FormSection>
 
@@ -196,6 +202,7 @@ const EditSirenSettingsModalComponent: React.FC<EditSirenSettingsModalProps> = (
           helperText={t('pages.devices.siren.hostHelperText')}
           placeholder="192.168.0.11"
           required
+          disabled={!canConfigureIP}
         />
 
         <FormTextField
@@ -206,6 +213,7 @@ const EditSirenSettingsModalComponent: React.FC<EditSirenSettingsModalProps> = (
           placeholder="5001"
           type="number"
           required
+          disabled={!canConfigureIP}
         />
       </FormSection>
     </BaseModal>

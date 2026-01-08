@@ -7,6 +7,7 @@ import { BaseModal } from '../common/BaseModal';
 import { FormSection, FormTextField } from '../common/FormField';
 import { useEntityForm } from '../../hooks/useEntityForm';
 import type { Device } from '../../types';
+import { useRoleUtils } from '../../hooks/useRole';
 
 export type CrossingLightsSettingsFormData = {
   lightsEnabled: boolean;
@@ -32,6 +33,9 @@ const EditCrossingLightsSettingsModalComponent: React.FC<EditCrossingLightsSetti
   saveInProgress,
 }) => {
   const { t } = useTranslation();
+  const { isTenantAdmin } = useRoleUtils();
+
+  const canConfigureIP = isTenantAdmin();
 
   const CrossingLightsSettingsSchema = useMemo(
     () =>
@@ -177,6 +181,7 @@ const EditCrossingLightsSettingsModalComponent: React.FC<EditCrossingLightsSetti
           helperText={t('pages.devices.crossingLights.hostHelperText')}
           placeholder="192.168.0.20"
           required
+          disabled={!canConfigureIP}
         />
 
         <FormTextField
@@ -187,6 +192,7 @@ const EditCrossingLightsSettingsModalComponent: React.FC<EditCrossingLightsSetti
           placeholder="6000"
           type="number"
           required
+          disabled={!canConfigureIP}
         />
       </FormSection>
 
@@ -199,6 +205,7 @@ const EditCrossingLightsSettingsModalComponent: React.FC<EditCrossingLightsSetti
           helperText={t('pages.devices.crossingLights.hostHelperText')}
           placeholder="192.168.0.21"
           required
+          disabled={!canConfigureIP}
         />
 
         <FormTextField
@@ -209,6 +216,7 @@ const EditCrossingLightsSettingsModalComponent: React.FC<EditCrossingLightsSetti
           placeholder="6001"
           type="number"
           required
+          disabled={!canConfigureIP}
         />
       </FormSection>
     </BaseModal>

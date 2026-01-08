@@ -10,9 +10,9 @@ interface EditSirenSettingsButtonProps {
 
 export const EditSirenSettingsButton: React.FC<EditSirenSettingsButtonProps> = ({ onClick, disabled }) => {
   const { t } = useTranslation();
-  const { isTenantAdmin } = useRoleUtils();
+  const { isTenantAdmin, isCustomerManager } = useRoleUtils();
 
-  const canEditSettings = isTenantAdmin();
+  const canEditSettings = isTenantAdmin() || isCustomerManager();
 
   if (!canEditSettings) {
     return null;
