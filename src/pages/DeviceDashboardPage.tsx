@@ -30,8 +30,11 @@ const DeviceDashboardPageContent: React.FC = () => {
 
   const availableDevices = useMemo(() => telemetryData?.map(getDeviceSnapshot) || [], [telemetryData]);
   
-  // Use all available devices for the map display
-  const memoizedDeviceSnapshot = useMemo(() => availableDevices, [availableDevices]);
+  // Find the current device snapshot based on deviceId from URL
+  const currentDeviceSnapshot = useMemo(
+    () => availableDevices.find(device => device.id === deviceId),
+    [availableDevices, deviceId]
+  );
 
   useEffect(() => {
     if (dashboard) {
@@ -85,13 +88,13 @@ const DeviceDashboardPageContent: React.FC = () => {
             <CurrentTimeWidget />
           </Grid>
           <Grid size={{ xs: 12, md: 6, lg: 4 }} sx={{ maxWidth: 400 }}>
-            <SignalStrength snapshot={memoizedDeviceSnapshot[0]} />
+            <SignalStrength snapshot={currentDeviceSnapshot} />
           </Grid>
         </Grid>
         <Paper variant="outlined" sx={{ p: { xs: 0, sm: 2 }, mb: 1 }}>
           <Box sx={{ height: { xs: '280px', md: '420px', xl: '500px' }, width: '100%' }}>
             <DeviceMap 
-              data={memoizedDeviceSnapshot} 
+              data={availableDevices} 
               isLoading={isLoading} 
               selectedDeviceId={deviceId}
               comparisonDeviceIds={comparisonDeviceIds}
@@ -102,11 +105,11 @@ const DeviceDashboardPageContent: React.FC = () => {
         </Paper>
         <DeviceSensorCharts 
           deviceId={deviceId} 
-          snapshot={memoizedDeviceSnapshot[0]} 
+          snapshot={currentDeviceSnapshot} 
           availableDevices={availableDevices}
         />
         <Paper variant="outlined" sx={{ p: { xs: 0, sm: 2 } }}>
-          <SensorDataContainer snapshot={memoizedDeviceSnapshot[0]} loading={isLoading} />
+          <SensorDataContainer snapshot={currentDeviceSnapshot} loading={isLoading} />
         </Paper>
       </Box>
     </LocalizationProvider>

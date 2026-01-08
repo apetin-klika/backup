@@ -70,44 +70,10 @@ function DeviceMarkers({
       zoomToBoundsOnClick: true,
     });
 
-    // TEMPORARY: Simple hash function to generate consistent seed from device name
-    const hashString = (str: string): number => {
-      let hash = 0;
-      for (let i = 0; i < str.length; i++) {
-        const char = str.charCodeAt(i);
-        hash = (hash << 5) - hash + char;
-        hash = hash & hash; // Convert to 32-bit integer
-      }
-      return Math.abs(hash);
-    };
-
-    // TEMPORARY: Seeded random number generator
-    const seededRandom = (seed: number): number => {
-      const x = Math.sin(seed) * 10000;
-      return x - Math.floor(x);
-    };
-
-    // TEMPORARY: Generate consistent USA coordinates based on device name
-    const getSeededUSACoords = (deviceName: string) => {
-      const seed = hashString(deviceName);
-      const latRandom = seededRandom(seed);
-      const lonRandom = seededRandom(seed + 1);
-
-      return {
-        lat: 35 + latRandom * 10, // 35°N to 45°N
-        lon: -105 + lonRandom * 10, // -105°W to -95°W
-      };
-    };
-
     data.forEach((telemetryItem) => {
-      const latitude = telemetryItem?.lat;
-      const longitude = telemetryItem?.lon;
+      const latitude = telemetryItem?.lat ? Number(telemetryItem.lat) : undefined;
+      const longitude = telemetryItem?.lon ? Number(telemetryItem.lon) : undefined;
       if (latitude && longitude) {
-        // TEMPORARY: Use seeded USA coordinates based on device name
-        const randomCoords = getSeededUSACoords(telemetryItem.name);
-        const finalLatitude = randomCoords.lat;
-        const finalLongitude = randomCoords.lon;
-
         const isSelected = selectedDeviceId === telemetryItem.id;
         const comparisonIndex = comparisonIds.indexOf(telemetryItem.id);
         const isComparison = comparisonIndex !== -1;
@@ -123,7 +89,7 @@ function DeviceMarkers({
           zOffset = 500;
         }
         
-        const marker = L.marker([finalLatitude, finalLongitude], { 
+        const marker = L.marker([latitude, longitude], { 
           icon: markerIcon,
           zIndexOffset: zOffset,
           // Store device ID for cluster categorization
