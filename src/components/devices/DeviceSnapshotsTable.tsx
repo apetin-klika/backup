@@ -68,7 +68,7 @@ export const DeviceSnapshotsTable: React.FC<DeviceSnapshotsTableProps> = ({ data
 
       return (
         <Box sx={{ display: 'flex', justifyContent: 'flex-end', gap: 0.5 }}>
-          <Tooltip title="Go To Siren Dashboard">
+          <Tooltip title={t('pages.devices.siren.goToSirenDashboard')}>
             <span>
               <IconButton
                 size="small"
@@ -83,7 +83,7 @@ export const DeviceSnapshotsTable: React.FC<DeviceSnapshotsTableProps> = ({ data
               </IconButton>
             </span>
           </Tooltip>
-          <Tooltip title="Go to Crossing Lights Dashboard">
+          <Tooltip title={t('pages.devices.crossingLights.goToLightsDashboard')}>
             <span>
               <IconButton
                 size="small"

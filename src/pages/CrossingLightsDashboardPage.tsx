@@ -37,7 +37,7 @@ export const CrossingLightsDashboardPage: React.FC = () => {
   const [saveDevice, { isLoading: saveInProgress }] = useSaveDeviceMutation();
 
   useEffect(() => {
-    if (dashboard && dashboardId && breadcrumbContext) {
+    if (dashboard?.title && dashboardId && breadcrumbContext) {
       breadcrumbContext.setEntity({
         id: dashboardId,
         name: dashboard.title,
@@ -50,10 +50,10 @@ export const CrossingLightsDashboardPage: React.FC = () => {
         breadcrumbContext.removeEntity(dashboardId);
       }
     };
-  }, [dashboard, dashboardId, breadcrumbContext]);
+  }, [dashboard?.title, dashboardId]);
 
   useEffect(() => {
-    if (device && deviceId && breadcrumbContext) {
+    if (device?.name && deviceId && breadcrumbContext) {
       breadcrumbContext.setEntity({
         id: deviceId,
         name: device.name,
@@ -66,7 +66,7 @@ export const CrossingLightsDashboardPage: React.FC = () => {
         breadcrumbContext.removeEntity(deviceId);
       }
     };
-  }, [device, deviceId, breadcrumbContext]);
+  }, [device?.name, deviceId]);
 
   const [editSettingsModalOpen, setEditSettingsModalOpen] = useState(false);
   const { showSuccess } = useNotification();

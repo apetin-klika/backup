@@ -479,6 +479,7 @@
         "failoverPort": "Puerto de Respaldo de Sirena",
         "hostHelperText": "Formato de dirección IP (ej., 192.168.0.10)",
         "portHelperText": "Número de puerto entre 1 y 65535",
+        "goToSirenDashboard": "Ir al Tablero de Sirena",
         "dashboard": {
           "title": "Tablero de Sirena",
           "controls": "Controles",
@@ -536,6 +537,7 @@
         "failoverPort": "Puerto de Respaldo de Luces",
         "hostHelperText": "Formato de dirección IP (ej., 192.168.0.20)",
         "portHelperText": "Número de puerto entre 1 y 65535",
+        "goToLightsDashboard": "Ir al Tablero de Luces de Cruce",
         "dashboard": {
           "title": "Tablero de Luces de Cruce",
           "lightCommands": "Comandos de Luces",

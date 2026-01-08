@@ -479,6 +479,7 @@
         "failoverPort": "Siren Failover Port",
         "hostHelperText": "IP address format (e.g., 192.168.0.10)",
         "portHelperText": "Port number between 1 and 65535",
+        "goToSirenDashboard": "Go To Siren Dashboard",
         "dashboard": {
           "title": "Siren Dashboard",
           "controls": "Controls",
@@ -536,6 +537,7 @@
         "failoverPort": "Lights Failover Port",
         "hostHelperText": "IP address format (e.g., 192.168.0.20)",
         "portHelperText": "Port number between 1 and 65535",
+        "goToLightsDashboard": "Go To Crossing Lights Dashboard",
         "dashboard": {
           "title": "Crossing Lights Dashboard",
           "lightCommands": "Light Commands",
