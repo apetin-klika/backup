@@ -1,20 +1,25 @@
-import React, { memo, useEffect } from 'react';
+import React, { memo, useEffect, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useEntityForm } from '../../hooks/useEntityForm';
 import { useValidationSchemas } from '../../hooks/useValidationSchemas';
-import type { DeviceFormData } from '../../hooks/useValidationSchemas';
+import type { DeviceFormWithNetworkConfigData } from '../../hooks/useValidationSchemas';
 import { BaseModal } from '../common/BaseModal';
 import { FormSection, FormTextField, FormSearchableSelectField } from '../common/FormField';
 import { transformForUpdate } from '../../utils/formDataTransformer';
 import type { Device } from '../../types/device';
+import type { SaveDeviceRequest } from '../../store/api';
+import { requiresNetworkConfig, getDeviceProfileCategory } from '../../constants/deviceProfiles';
+
+// Type for update operations - id is required
+type UpdateDeviceRequest = SaveDeviceRequest & { id: string };
 
 interface EditDeviceModalProps {
   open: boolean;
   onClose: () => void;
-  onSave: (device: { id: string; name: string; label?: string | null; type?: string | null; deviceProfileId?: string; customerId?: string | null; additionalInfo?: string | null }) => void;
+  onSave: (device: UpdateDeviceRequest) => void;
   device: Device | null;
   availableCustomers: Array<{ id: string; title: string }>;
-  availableDeviceProfiles: Array<{ id: string; name: string }>;
+  availableDeviceProfiles: Array<{ id: string; name: string; type: string }>;
 }
 
 const EditDeviceModalComponent: React.FC<EditDeviceModalProps> = ({ 
@@ -26,10 +31,44 @@ const EditDeviceModalComponent: React.FC<EditDeviceModalProps> = ({
   availableDeviceProfiles
 }) => {
   const { t } = useTranslation();
-  const { DeviceFormSchema } = useValidationSchemas();
+  const { createDeviceFormSchema } = useValidationSchemas();
+
+  // Create schema with profile lookup function for conditional validation
+  const schema = useMemo(() => 
+    createDeviceFormSchema((profileId) => 
+      availableDeviceProfiles.find(p => p.id === profileId)?.type
+    ),
+    [createDeviceFormSchema, availableDeviceProfiles]
+  );
   
-  const getDefaultValues = (device: Device | null): DeviceFormData => {
-    // TODO: Check default values completeness
+  // Helper to extract network config from device
+  const getNetworkConfigFromDevice = (device: Device | null): { 
+    ipAddress: string; 
+    fallbackIpAddress: string; 
+    gpsLatitude: string; 
+    gpsLongitude: string;
+  } => {
+    // Check sirenConfig first, then lightsConfig
+    const config = device?.sirenConfig || device?.lightsConfig;
+    if (config) {
+      return {
+        ipAddress: config.primary?.host || '',
+        fallbackIpAddress: config.failover?.host || '',
+        gpsLatitude: config.coordinates?.latitude || '',
+        gpsLongitude: config.coordinates?.longitude || '',
+      };
+    }
+    return {
+      ipAddress: '',
+      fallbackIpAddress: '',
+      gpsLatitude: '',
+      gpsLongitude: '',
+    };
+  };
+
+  const getDefaultValues = (device: Device | null): DeviceFormWithNetworkConfigData => {
+    const networkConfig = getNetworkConfigFromDevice(device);
+    
     if (!device) {
       return {
         name: '',
@@ -38,6 +77,7 @@ const EditDeviceModalComponent: React.FC<EditDeviceModalProps> = ({
         customerId: '',
         deviceProfileId: '',
         additionalInfo: '',
+        ...networkConfig,
       };
     }
     
@@ -48,27 +88,72 @@ const EditDeviceModalComponent: React.FC<EditDeviceModalProps> = ({
       customerId: device.customerId || '',
       deviceProfileId: device.deviceProfileId || '',
       additionalInfo: device.additionalInfo || '',
+      ...networkConfig,
     };
   };
 
-  const { control, formState: { isValid, errors }, reset, onSubmit, trigger, setValue, watch } = useEntityForm<DeviceFormData>({
-    schema: DeviceFormSchema,
+  const { control, formState: { isValid, errors }, reset, onSubmit, trigger, setValue, watch } = useEntityForm<DeviceFormWithNetworkConfigData>({
+    schema,
     defaultValues: getDefaultValues(device),
-    onSubmit: async (data: DeviceFormData) => {
+    onSubmit: async (data: DeviceFormWithNetworkConfigData) => {
       if (!device) return;
       
+      const selectedProfile = availableDeviceProfiles.find(p => p.id === data.deviceProfileId);
+      const profileCategory = getDeviceProfileCategory(selectedProfile?.type);
+      const needsNetworkConfig = requiresNetworkConfig(selectedProfile?.type);
+      
       // Transform form data for update operation - empty fields become null
-      const transformedData = transformForUpdate(data, ['name', 'type', 'deviceProfileId']);
-      const deviceData = {
+      const { ipAddress, fallbackIpAddress, gpsLatitude, gpsLongitude, ...baseData } = data;
+      const transformedData = transformForUpdate(baseData, ['name', 'type', 'deviceProfileId']);
+      
+      const deviceData: UpdateDeviceRequest = {
         id: device.id,
+        name: data.name, // name is required
         ...transformedData,
-      } as Parameters<typeof onSave>[0];
+      };
+      
+      // Build config based on profile category
+      if (needsNetworkConfig && ipAddress && fallbackIpAddress && gpsLatitude && gpsLongitude) {
+        const networkConfig = {
+          enabled: device.sirenConfig?.enabled || device.lightsConfig?.enabled || false,
+          primary: {
+            host: ipAddress,
+            port: device.sirenConfig?.primary?.port || device.lightsConfig?.primary?.port || 0,
+          },
+          failover: {
+            host: fallbackIpAddress,
+            port: device.sirenConfig?.failover?.port || device.lightsConfig?.failover?.port || 0,
+          },
+          coordinates: {
+            latitude: gpsLatitude,
+            longitude: gpsLongitude,
+          },
+        };
+
+        if (profileCategory === 'siren') {
+          deviceData.sirenConfig = networkConfig;
+        } else if (profileCategory === 'crossing-lights') {
+          deviceData.lightsConfig = networkConfig;
+        }
+      }
       
       onSave(deviceData);
       reset();
       onClose();
     },
   });
+
+  const currentDeviceProfileId = watch('deviceProfileId');
+
+  // Determine if the selected profile requires network config fields
+  const selectedProfile = useMemo(() => 
+    availableDeviceProfiles.find(p => p.id === currentDeviceProfileId),
+    [availableDeviceProfiles, currentDeviceProfileId]
+  );
+  const needsNetworkConfig = useMemo(() => 
+    requiresNetworkConfig(selectedProfile?.type),
+    [selectedProfile?.type]
+  );
 
   // Reset form with device data when device changes or modal opens
   useEffect(() => {
@@ -185,6 +270,49 @@ const EditDeviceModalComponent: React.FC<EditDeviceModalProps> = ({
           emptyOptionLabel={t('pages.devices.addDeviceForm.unassigned')}
         />
       </FormSection>
+
+      {needsNetworkConfig && (
+        <FormSection 
+          title={t('pages.devices.addDeviceForm.networkConfiguration')} 
+          columns={2}
+        >
+          <FormTextField
+            control={control}
+            name="ipAddress"
+            label={t('pages.devices.addDeviceForm.ipAddress')}
+            helperText={t('pages.devices.addDeviceForm.ipAddressHelperText')}
+            placeholder="192.168.0.10"
+            required
+          />
+          
+          <FormTextField
+            control={control}
+            name="fallbackIpAddress"
+            label={t('pages.devices.addDeviceForm.fallbackIpAddress')}
+            helperText={t('pages.devices.addDeviceForm.fallbackIpAddressHelperText')}
+            placeholder="192.168.0.11"
+            required
+          />
+          
+          <FormTextField
+            control={control}
+            name="gpsLatitude"
+            label={t('pages.devices.addDeviceForm.gpsLatitude')}
+            helperText={t('pages.devices.addDeviceForm.gpsLatitudeHelperText')}
+            placeholder="29.7604"
+            required
+          />
+          
+          <FormTextField
+            control={control}
+            name="gpsLongitude"
+            label={t('pages.devices.addDeviceForm.gpsLongitude')}
+            helperText={t('pages.devices.addDeviceForm.gpsLongitudeHelperText')}
+            placeholder="-95.3698"
+            required
+          />
+        </FormSection>
+      )}
 
       <FormSection 
         title={t('pages.devices.addDeviceForm.additionalInformation')} 

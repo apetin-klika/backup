@@ -33,6 +33,7 @@ export {
   useDevicesWithCustomers,
   type DeviceWithCustomer,
   type DevicesListResult,
+  type SaveDeviceRequest,
 } from './devicesApi';
 export {
   customersApi,

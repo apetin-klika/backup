@@ -139,6 +139,7 @@ export const useValidationSchemas = () => {
     // Device Profile validation schema based on backend CreateDeviceProfileSchema
     const DeviceProfileFormSchema = z.object({
       name: requiredString(2, 255),
+      type: requiredString(1, 50),
       description: z
         .string()
         .max(320, t('validation.maxLength', { max: 320 }))
@@ -237,6 +238,132 @@ export const useValidationSchemas = () => {
         },
       );
 
+    // IP Address validation regex - validates IPv4 format (e.g., 192.168.0.10)
+    const ipAddressRegex = /^(?:(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.){3}(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)$/;
+
+    // Device Network Config schema - for LWC and HWWS device profiles
+    const DeviceNetworkConfigSchema = z.object({
+      ipAddress: z
+        .string()
+        .min(1, t('validation.ipAddressRequired'))
+        .regex(ipAddressRegex, t('validation.invalidIpAddress')),
+      fallbackIpAddress: z
+        .string()
+        .min(1, t('validation.fallbackIpAddressRequired'))
+        .regex(ipAddressRegex, t('validation.invalidIpAddress')),
+      gpsLatitude: z
+        .string()
+        .min(1, t('validation.gpsLatitudeRequired'))
+        .refine(
+          (val) => {
+            const num = parseFloat(val);
+            return !isNaN(num) && num >= -90 && num <= 90;
+          },
+          { message: t('pages.dashboards.manualGpsForm.validation.latitudeRange') }
+        ),
+      gpsLongitude: z
+        .string()
+        .min(1, t('validation.gpsLongitudeRequired'))
+        .refine(
+          (val) => {
+            const num = parseFloat(val);
+            return !isNaN(num) && num >= -180 && num <= 180;
+          },
+          { message: t('pages.dashboards.manualGpsForm.validation.longitudeRange') }
+        ),
+    });
+
+    // Extended Device form schema with optional network config fields
+    // Network fields are always present but validated conditionally via superRefine
+    const DeviceFormWithNetworkConfigSchema = DeviceFormSchema.extend({
+      ipAddress: optionalString(),
+      fallbackIpAddress: optionalString(),
+      gpsLatitude: optionalString(),
+      gpsLongitude: optionalString(),
+    });
+
+    // Factory function to create schema with conditional network validation
+    // Pass a function that returns the profile type based on deviceProfileId
+    const createDeviceFormSchema = (getProfileType: (profileId: string) => string | undefined) => {
+      return DeviceFormSchema.extend({
+        ipAddress: optionalString(),
+        fallbackIpAddress: optionalString(),
+        gpsLatitude: optionalString(),
+        gpsLongitude: optionalString(),
+      }).superRefine((data, ctx) => {
+        const profileType = getProfileType(data.deviceProfileId);
+        const needsNetwork = profileType === 'LWC' || profileType === 'HWWS';
+        
+        if (!needsNetwork) return;
+
+        // Validate ipAddress
+        if (!data.ipAddress || data.ipAddress.trim() === '') {
+          ctx.addIssue({
+            code: z.ZodIssueCode.custom,
+            message: t('validation.ipAddressRequired'),
+            path: ['ipAddress'],
+          });
+        } else if (!ipAddressRegex.test(data.ipAddress)) {
+          ctx.addIssue({
+            code: z.ZodIssueCode.custom,
+            message: t('validation.invalidIpAddress'),
+            path: ['ipAddress'],
+          });
+        }
+
+        // Validate fallbackIpAddress
+        if (!data.fallbackIpAddress || data.fallbackIpAddress.trim() === '') {
+          ctx.addIssue({
+            code: z.ZodIssueCode.custom,
+            message: t('validation.fallbackIpAddressRequired'),
+            path: ['fallbackIpAddress'],
+          });
+        } else if (!ipAddressRegex.test(data.fallbackIpAddress)) {
+          ctx.addIssue({
+            code: z.ZodIssueCode.custom,
+            message: t('validation.invalidIpAddress'),
+            path: ['fallbackIpAddress'],
+          });
+        }
+
+        // Validate gpsLatitude
+        if (!data.gpsLatitude || data.gpsLatitude.trim() === '') {
+          ctx.addIssue({
+            code: z.ZodIssueCode.custom,
+            message: t('validation.gpsLatitudeRequired'),
+            path: ['gpsLatitude'],
+          });
+        } else {
+          const lat = parseFloat(data.gpsLatitude);
+          if (isNaN(lat) || lat < -90 || lat > 90) {
+            ctx.addIssue({
+              code: z.ZodIssueCode.custom,
+              message: t('pages.dashboards.manualGpsForm.validation.latitudeRange'),
+              path: ['gpsLatitude'],
+            });
+          }
+        }
+
+        // Validate gpsLongitude
+        if (!data.gpsLongitude || data.gpsLongitude.trim() === '') {
+          ctx.addIssue({
+            code: z.ZodIssueCode.custom,
+            message: t('validation.gpsLongitudeRequired'),
+            path: ['gpsLongitude'],
+          });
+        } else {
+          const lon = parseFloat(data.gpsLongitude);
+          if (isNaN(lon) || lon < -180 || lon > 180) {
+            ctx.addIssue({
+              code: z.ZodIssueCode.custom,
+              message: t('pages.dashboards.manualGpsForm.validation.longitudeRange'),
+              path: ['gpsLongitude'],
+            });
+          }
+        }
+      });
+    };
+
     return {
       DeviceFormSchema,
       CustomerFormSchema,
@@ -249,6 +376,10 @@ export const useValidationSchemas = () => {
       ElevationFormSchema,
       ManualGpsFormSchema,
       DeviceSettingsFormSchema,
+      DeviceNetworkConfigSchema,
+      DeviceFormWithNetworkConfigSchema,
+      createDeviceFormSchema,
+      ipAddressRegex,
     };
   }, [t]);
 };
@@ -263,6 +394,15 @@ export type DeviceFormData = {
   deviceProfileId: string;
   additionalInfo?: string;
 };
+
+export type DeviceNetworkConfigData = {
+  ipAddress: string;
+  fallbackIpAddress: string;
+  gpsLatitude: string;
+  gpsLongitude: string;
+};
+
+export type DeviceFormWithNetworkConfigData = DeviceFormData & Partial<DeviceNetworkConfigData>;
 
 export type CustomerFormData = {
   title: string;
@@ -307,6 +447,7 @@ export type UserFormData = {
 
 export type DeviceProfileFormData = {
   name: string;
+  type: string;
   description?: string;
   isDefault?: boolean;
   profileData?: string;

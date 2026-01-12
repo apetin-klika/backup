@@ -31,6 +31,7 @@ const AddDeviceProfileModalComponent: React.FC<AddDeviceProfileModalProps> = ({
 
   const defaultValues: DeviceProfileFormData = {
     name: '',
+    type: 'AWARE',
     description: '',
     profileData: '',
   };
@@ -48,7 +49,7 @@ const AddDeviceProfileModalComponent: React.FC<AddDeviceProfileModalProps> = ({
     onSubmit: async (data: DeviceProfileFormData) => {
       try {
         // Transform form data for create operation - omit empty fields except required ones
-        const deviceProfileData = transformForCreate(data, ['name']) as DeviceProfileCreateRequest;
+        const deviceProfileData = transformForCreate(data, ['name', 'type']) as DeviceProfileCreateRequest;
 
         // Parse JSON profileData if provided
         if (deviceProfileData.profileData && typeof deviceProfileData.profileData === 'string') {
@@ -82,9 +83,9 @@ const AddDeviceProfileModalComponent: React.FC<AddDeviceProfileModalProps> = ({
     onClose();
   };
 
-  // Validate form is complete - name is required
+  // Validate form is complete - name and type are required
   const formValues = watch();
-  const isFormValid = formValues.name;
+  const isFormValid = formValues.name && formValues.type;
 
   return (
     <BaseModal
@@ -104,7 +105,14 @@ const AddDeviceProfileModalComponent: React.FC<AddDeviceProfileModalProps> = ({
           control={control}
           required
           helperText={t('pages.deviceProfiles.nameHelperText')}
-        /> 
+        />
+        <FormTextField
+          name="type"
+          label={t('pages.deviceProfiles.type')}
+          control={control}
+          required
+          helperText={t('pages.deviceProfiles.typeHelperText')}
+        />
       </FormSection>
 
       <FormSection title="" columns={1}>

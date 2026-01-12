@@ -1,6 +1,7 @@
 export interface DeviceProfile {
   id: string;
   name: string;
+  type: string; // Device profile type: AWARE, ALERT2, LWC, HWWS, etc.
   description?: string;
   isDefault?: boolean;
   profileData?: any; // JSON data - keeping flexible as requested
@@ -13,6 +14,7 @@ export interface DeviceProfile {
 // Type for creating a new device profile - excludes auto-generated fields
 export interface DeviceProfileCreateRequest {
   name: string; // Required field
+  type: string; // Required field: AWARE, ALERT2, LWC, HWWS, etc.
   description?: string;
   profileData?: any; // JSON data
 }
@@ -20,6 +22,7 @@ export interface DeviceProfileCreateRequest {
 // Type for device profile data from forms
 export interface DeviceProfileFormData {
   name: string;
+  type: string; // Required field: AWARE, ALERT2, LWC, HWWS, etc.
   description?: string;
   profileData?: string; // String representation for form input
 }

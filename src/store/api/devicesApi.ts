@@ -44,8 +44,8 @@ interface GetDevicesParams {
   sortOrder?: 'asc' | 'desc';
 }
 
-// Save device request interface
-interface SaveDeviceRequest {
+// Save device request interface - exported for use in modals
+export interface SaveDeviceRequest {
   id?: string;
   name: string;
   label?: string | null;

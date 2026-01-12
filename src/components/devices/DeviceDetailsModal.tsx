@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { IconButton } from '@mui/material';
 import { Edit as EditIcon } from '@mui/icons-material';
@@ -13,6 +13,7 @@ import {
 import { EditDeviceModal } from './EditDeviceModal';
 import { EditDeviceLabelModal } from './EditDeviceLabelModal';
 import { useRole, useRoleUtils } from '../../hooks/useRole';
+import { requiresNetworkConfig } from '../../constants/deviceProfiles';
 
 interface DeviceDetailsModalProps {
   open: boolean;
@@ -23,7 +24,7 @@ interface DeviceDetailsModalProps {
   onEdit?: (device: { id: string; name: string; label?: string | null; type?: string | null; deviceProfileId?: string; customerId?: string | null; additionalInfo?: string | null }) => void;
   onEditLabel?: (deviceId: string, label: string | null) => Promise<void>;
   availableCustomers?: Array<{ id: string; title: string }>;
-  availableDeviceProfiles?: Array<{ id: string; name: string; isDefault: boolean }>;
+  availableDeviceProfiles?: Array<{ id: string; name: string; type: string; isDefault: boolean }>;
 }
 
 export const DeviceDetailsModal: React.FC<DeviceDetailsModalProps> = ({
@@ -45,6 +46,25 @@ export const DeviceDetailsModal: React.FC<DeviceDetailsModalProps> = ({
 
   // Check if user is CUSTOMER_USER or CUSTOMER_MANAGER
   const isCustomerRole = isCustomerUser() || isCustomerManager();
+
+  // Check if device profile requires network config and get the config
+  const networkConfig = useMemo(() => {
+    if (!device) return null;
+    
+    const profileType = availableDeviceProfiles.find(p => p.id === device.deviceProfileId)?.type;
+    if (!requiresNetworkConfig(profileType)) return null;
+    
+    // Get config from sirenConfig or lightsConfig
+    const config = device.sirenConfig || device.lightsConfig;
+    if (!config) return null;
+    
+    return {
+      ipAddress: config.primary?.host,
+      fallbackIpAddress: config.failover?.host,
+      gpsLatitude: config.coordinates?.latitude,
+      gpsLongitude: config.coordinates?.longitude,
+    };
+  }, [device, availableDeviceProfiles]);
 
   if (!device) return null;
 
@@ -166,6 +186,36 @@ export const DeviceDetailsModal: React.FC<DeviceDetailsModalProps> = ({
             <ReadOnlyField
               label={t('modals.deviceDetails.customer')}
               value={currentCustomerName}
+              variant="minimal"
+            />
+          </GridLayout>
+        </FieldSection>
+      )}
+
+      {/* Network Configuration - only show for LWC/HWWS profiles */}
+      {networkConfig && !isCustomerRole && (
+        <FieldSection title={t('pages.devices.addDeviceForm.networkConfiguration')}>
+          <GridLayout spacing={2}>
+            <ReadOnlyField
+              label={t('pages.devices.addDeviceForm.ipAddress')}
+              value={networkConfig.ipAddress || t('common.notSpecified')}
+              variant="minimal"
+            />
+            <ReadOnlyField
+              label={t('pages.devices.addDeviceForm.fallbackIpAddress')}
+              value={networkConfig.fallbackIpAddress || t('common.notSpecified')}
+              variant="minimal"
+            />
+          </GridLayout>
+          <GridLayout spacing={2}>
+            <ReadOnlyField
+              label={t('pages.devices.addDeviceForm.gpsLatitude')}
+              value={networkConfig.gpsLatitude || t('common.notSpecified')}
+              variant="minimal"
+            />
+            <ReadOnlyField
+              label={t('pages.devices.addDeviceForm.gpsLongitude')}
+              value={networkConfig.gpsLongitude || t('common.notSpecified')}
               variant="minimal"
             />
           </GridLayout>
