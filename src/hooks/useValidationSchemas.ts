@@ -139,7 +139,6 @@ export const useValidationSchemas = () => {
     // Device Profile validation schema based on backend CreateDeviceProfileSchema
     const DeviceProfileFormSchema = z.object({
       name: requiredString(2, 255),
-      type: requiredString(1, 50),
       description: z
         .string()
         .max(320, t('validation.maxLength', { max: 320 }))
@@ -283,16 +282,16 @@ export const useValidationSchemas = () => {
     });
 
     // Factory function to create schema with conditional network validation
-    // Pass a function that returns the profile type based on deviceProfileId
-    const createDeviceFormSchema = (getProfileType: (profileId: string) => string | undefined) => {
+    // Now validates based on the Device type field directly (LWC or HWWS require network config)
+    const createDeviceFormSchema = () => {
       return DeviceFormSchema.extend({
         ipAddress: optionalString(),
         fallbackIpAddress: optionalString(),
         gpsLatitude: optionalString(),
         gpsLongitude: optionalString(),
       }).superRefine((data, ctx) => {
-        const profileType = getProfileType(data.deviceProfileId);
-        const needsNetwork = profileType === 'LWC' || profileType === 'HWWS';
+        const deviceType = data.type;
+        const needsNetwork = deviceType === 'LWC' || deviceType === 'HWWS';
         
         if (!needsNetwork) return;
 
@@ -447,7 +446,6 @@ export type UserFormData = {
 
 export type DeviceProfileFormData = {
   name: string;
-  type: string;
   description?: string;
   isDefault?: boolean;
   profileData?: string;

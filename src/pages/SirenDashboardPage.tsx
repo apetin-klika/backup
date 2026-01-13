@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useMemo } from 'react';
 import { useParams } from 'react-router-dom';
 import { Accordion, AccordionDetails, AccordionSummary, Box, Typography } from '@mui/material';
 import { ExpandMore as ExpandMoreIcon } from '@mui/icons-material';
@@ -12,6 +12,8 @@ import { SirenControlPanel } from '../components/sirens/ControlPanel';
 import { SirenAdvancedControls } from '../components/sirens/AdvancedControls/AdvancedControls';
 import { useGetDeviceSnapshot } from '../store/api/telemetryApi';
 import { useRoleUtils } from '../hooks/useRole';
+import { isHWWSDeviceData } from '../types/device';
+import type { HWWSDeviceData, SirenConfig } from '../types/device';
 
 export const SirenDashboardPage: React.FC = () => {
   const { t } = useTranslation();
@@ -77,32 +79,48 @@ export const SirenDashboardPage: React.FC = () => {
   };
 
   const handleEditSettingsSave = async (newSettings: SirenSettingsFormData) => {
+    // Build the new HWWSDeviceData for the data field
+    const newData: HWWSDeviceData = {
+      sirenEnabled: newSettings.sirenEnabled,
+      primaryHost: newSettings.sirenPrimaryHost,
+      primaryPort: parseInt(newSettings.sirenPrimaryPort, 10),
+      failoverHost: newSettings.sirenFailoverHost,
+      failoverPort: parseInt(newSettings.sirenFailoverPort, 10),
+      // Preserve existing latitude/longitude if present
+      latitude: (device?.data && isHWWSDeviceData(device.data, device.type)) 
+        ? device.data.latitude : '',
+      longitude: (device?.data && isHWWSDeviceData(device.data, device.type)) 
+        ? device.data.longitude : '',
+    };
+
     await saveDevice({
       id: device!.id,
       name: device!.name,
-      sirenConfig: {
-        enabled: newSettings.sirenEnabled,
-        primary: {
-          host: newSettings.sirenPrimaryHost,
-          port: parseInt(newSettings.sirenPrimaryPort, 10),
-        },
-        failover: {
-          host: newSettings.sirenFailoverHost,
-          port: parseInt(newSettings.sirenFailoverPort, 10),
-        },
-      },
+      data: newData,
     });
 
     showSuccess(t('pages.devices.siren.dashboard.settingsSaved'));
     setEditSettingsModalOpen(false);
   };
 
+  // Convert device.data to legacy SirenConfig format for control panels
+  const sirenConfig: SirenConfig | null = useMemo(() => {
+    if (!device?.data || !isHWWSDeviceData(device.data, device.type)) return null;
+    const data = device.data;
+    return {
+      enabled: data.sirenEnabled,
+      primary: { host: data.primaryHost, port: data.primaryPort },
+      failover: { host: data.failoverHost, port: data.failoverPort },
+      coordinates: { latitude: data.latitude, longitude: data.longitude },
+    };
+  }, [device?.data, device?.type]);
+
   return (
     <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
       <Typography variant="h6">{t('pages.devices.siren.dashboard.title')}</Typography>
 
       <SirenControlPanel
-        config={device?.sirenConfig}
+        config={sirenConfig}
         sirenTelemetry={deviceSnapshot}
         onEditSettings={handleEditSettingsClick}
       />
@@ -117,7 +135,7 @@ export const SirenDashboardPage: React.FC = () => {
           <AccordionDetails>
             <SirenAdvancedControls
               deviceId={device?.id}
-              sirenConfig={device?.sirenConfig}
+              sirenConfig={sirenConfig}
               sirenTelemetry={deviceSnapshot}
               onEditSettings={handleEditSettingsClick}
               isTelemetryLoading={isLoadingSnapshot}

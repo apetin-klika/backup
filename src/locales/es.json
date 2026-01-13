@@ -445,6 +445,12 @@
       "unexpectedError": "Ocurrió un error inesperado. Por favor inténtalo de nuevo.",
       "deviceProfileRequired": "El perfil de dispositivo es requerido",
       "selectDeviceProfile": "Por favor selecciona un perfil de dispositivo",
+      "deviceTypes": {
+        "aware": "Sensor de Inundación AWARE",
+        "alert2": "Sensor ALERT2",
+        "lwc": "Cruce de Aguas Bajas (LWC)",
+        "hwws": "Advertencia de Agua en Carretera (HWWS)"
+      },
       "addDeviceForm": {
         "requiredInformation": "Información",
         "assignment": "Asignación",
@@ -452,7 +458,7 @@
         "networkConfiguration": "Configuración de Red",
         "nameHelperText": "Nombre descriptivo para el dispositivo",
         "descriptionHelperText": "Identificador corto o código (opcional)",
-        "typeHelperText": "Tipo de dispositivo (predeterminado: unassigned)",
+        "deviceTypeHelperText": "Seleccione el tipo de dispositivo",
         "deviceProfileHelperText": "Perfil de configuración del dispositivo",
         "customerHelperText": "Asignación de cliente (opcional)",
         "additionalInfoHelperText": "Notas o descripción opcional",

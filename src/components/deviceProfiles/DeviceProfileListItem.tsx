@@ -78,9 +78,6 @@ export const DeviceProfileListItem: React.FC<DeviceProfileListItemProps> = ({
           {deviceProfile.name}
         </TableCell>
         <TableCell>
-          {deviceProfile.type || t('common.notSpecified')}
-        </TableCell>
-        <TableCell>
           {deviceProfile.description || t('common.notSpecified')}
         </TableCell>
         <TableCell>

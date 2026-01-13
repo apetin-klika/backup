@@ -7,6 +7,7 @@ import { BaseModal } from '../common/BaseModal';
 import { FormSection, FormTextField } from '../common/FormField';
 import { useEntityForm } from '../../hooks/useEntityForm';
 import type { Device } from '../../types';
+import { isLWCDeviceData } from '../../types/device';
 import { useRoleUtils } from '../../hooks/useRole';
 
 export type CrossingLightsSettingsFormData = {
@@ -89,14 +90,18 @@ const EditCrossingLightsSettingsModalComponent: React.FC<EditCrossingLightsSetti
   );
 
   const settings: CrossingLightsSettingsFormData = useMemo(() => {
+    const data = device?.data;
+    const type = device?.type ?? null;
+    const lwcData = data && isLWCDeviceData(data, type) ? data : null;
+    
     return {
-      lightsEnabled: device?.lightsConfig?.enabled ?? false,
-      lightsPrimaryHost: device?.lightsConfig?.primary.host ?? '',
-      lightsPrimaryPort: device?.lightsConfig?.primary.port?.toString() ?? '',
-      lightsFailoverHost: device?.lightsConfig?.failover.host ?? '',
-      lightsFailoverPort: device?.lightsConfig?.failover.port?.toString() ?? '',
+      lightsEnabled: lwcData?.lightsEnabled ?? false,
+      lightsPrimaryHost: lwcData?.primaryHost ?? '',
+      lightsPrimaryPort: lwcData?.primaryPort?.toString() ?? '',
+      lightsFailoverHost: lwcData?.failoverHost ?? '',
+      lightsFailoverPort: lwcData?.failoverPort?.toString() ?? '',
     };
-  }, [device?.lightsConfig]);
+  }, [device?.data, device?.type]);
 
   const {
     control,

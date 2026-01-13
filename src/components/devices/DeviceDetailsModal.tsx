@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { IconButton } from '@mui/material';
 import { Edit as EditIcon } from '@mui/icons-material';
 import type { Device } from '../../types/device';
+import { requiresNetworkConfig, isLWCDeviceData, isHWWSDeviceData } from '../../types/device';
 import {
   BaseDetailsModal,
   ReadOnlyField,
@@ -13,7 +14,6 @@ import {
 import { EditDeviceModal } from './EditDeviceModal';
 import { EditDeviceLabelModal } from './EditDeviceLabelModal';
 import { useRole, useRoleUtils } from '../../hooks/useRole';
-import { requiresNetworkConfig } from '../../constants/deviceProfiles';
 
 interface DeviceDetailsModalProps {
   open: boolean;
@@ -24,7 +24,7 @@ interface DeviceDetailsModalProps {
   onEdit?: (device: { id: string; name: string; label?: string | null; type?: string | null; deviceProfileId?: string; customerId?: string | null; additionalInfo?: string | null }) => void;
   onEditLabel?: (deviceId: string, label: string | null) => Promise<void>;
   availableCustomers?: Array<{ id: string; title: string }>;
-  availableDeviceProfiles?: Array<{ id: string; name: string; type: string; isDefault: boolean }>;
+  availableDeviceProfiles?: Array<{ id: string; name: string; isDefault: boolean }>;
 }
 
 export const DeviceDetailsModal: React.FC<DeviceDetailsModalProps> = ({
@@ -47,24 +47,28 @@ export const DeviceDetailsModal: React.FC<DeviceDetailsModalProps> = ({
   // Check if user is CUSTOMER_USER or CUSTOMER_MANAGER
   const isCustomerRole = isCustomerUser() || isCustomerManager();
 
-  // Check if device profile requires network config and get the config
+  // Check if device type requires network config and get the config from device.data
   const networkConfig = useMemo(() => {
     if (!device) return null;
     
-    const profileType = availableDeviceProfiles.find(p => p.id === device.deviceProfileId)?.type;
-    if (!requiresNetworkConfig(profileType)) return null;
+    const deviceType = device.type ?? null;
+    if (!requiresNetworkConfig(deviceType)) return null;
     
-    // Get config from sirenConfig or lightsConfig
-    const config = device.sirenConfig || device.lightsConfig;
-    if (!config) return null;
+    // Get config from device.data field
+    const data = device.data;
+    if (!data) return null;
     
-    return {
-      ipAddress: config.primary?.host,
-      fallbackIpAddress: config.failover?.host,
-      gpsLatitude: config.coordinates?.latitude,
-      gpsLongitude: config.coordinates?.longitude,
-    };
-  }, [device, availableDeviceProfiles]);
+    if (isLWCDeviceData(data, deviceType) || isHWWSDeviceData(data, deviceType)) {
+      return {
+        ipAddress: data.primaryHost,
+        fallbackIpAddress: data.failoverHost,
+        gpsLatitude: data.latitude,
+        gpsLongitude: data.longitude,
+      };
+    }
+    
+    return null;
+  }, [device]);
 
   if (!device) return null;
 

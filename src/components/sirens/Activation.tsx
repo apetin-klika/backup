@@ -2,7 +2,7 @@ import { Box, Button } from '@mui/material';
 import { t } from 'i18next';
 import { useSaveDeviceMutation } from '../../store/api';
 import { useCallback } from 'react';
-import type { SirenConfig } from '../../types/device';
+import type { SirenConfig, HWWSDeviceData } from '../../types/device';
 
 interface SirenActivationProps {
   id: string;
@@ -15,13 +15,20 @@ export const SirenActivation = ({ id, name, config }: SirenActivationProps) => {
 
   const handleActivateSiren = useCallback(
     (state: boolean) => {
+      // Build HWWSDeviceData from legacy config format
+      const data: HWWSDeviceData = {
+        sirenEnabled: state,
+        primaryHost: config.primary.host,
+        primaryPort: config.primary.port,
+        failoverHost: config.failover.host,
+        failoverPort: config.failover.port,
+        latitude: config.coordinates?.latitude ?? '',
+        longitude: config.coordinates?.longitude ?? '',
+      };
       saveDevice({
         id,
         name,
-        sirenConfig: {
-          ...config,
-          enabled: state,
-        },
+        data,
       });
     },
     [id, name, config, saveDevice],

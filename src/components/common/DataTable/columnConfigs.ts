@@ -441,7 +441,6 @@ export const deviceTelemetryColumns: ColumnDefinition<DeviceSnapshot>[] = [
 
 export const deviceProfileColumns: ColumnDefinition<DeviceProfile>[] = [
   { id: 'name', numeric: false, disablePadding: false },
-  { id: 'type', numeric: false, disablePadding: false },
   { id: 'description', numeric: false, disablePadding: false },
   { id: 'isDefault', numeric: false, disablePadding: false },
   { id: 'createdTime', numeric: false, disablePadding: false },

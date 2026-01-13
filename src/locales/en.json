@@ -445,6 +445,12 @@
       "unexpectedError": "An unexpected error occurred. Please try again.",
       "deviceProfileRequired": "Device profile is required",
       "selectDeviceProfile": "Please select a device profile",
+      "deviceTypes": {
+        "aware": "AWARE Flood Sensor",
+        "alert2": "ALERT2 Sensor",
+        "lwc": "Low Water Crossing (LWC)",
+        "hwws": "Highway Water Warning (HWWS)"
+      },
       "addDeviceForm": {
         "requiredInformation": "Information",
         "assignment": "Assignment",
@@ -452,7 +458,7 @@
         "networkConfiguration": "Network Configuration",
         "nameHelperText": "Descriptive name for the device",
         "descriptionHelperText": "Short identifier or code (optional)",
-        "typeHelperText": "Type of device (default: unassigned)",
+        "deviceTypeHelperText": "Select the device type",
         "deviceProfileHelperText": "Device configuration profile",
         "customerHelperText": "Customer assignment (optional)",
         "additionalInfoHelperText": "Optional notes or description",

@@ -31,7 +31,6 @@ const EditDeviceProfileModalComponent: React.FC<EditDeviceProfileModalProps> = (
 
   const defaultValues: DeviceProfileFormData = {
     name: deviceProfile.name || '',
-    type: deviceProfile.type || 'AWARE',
     description: deviceProfile.description || '',
     profileData: deviceProfile.profileData ? JSON.stringify(deviceProfile.profileData, null, 2) : '',
   };
@@ -49,7 +48,7 @@ const EditDeviceProfileModalComponent: React.FC<EditDeviceProfileModalProps> = (
     onSubmit: async (data: DeviceProfileFormData) => {
       try {
         // Transform form data for update operation
-        const deviceProfileData = transformForUpdate(data, ['name', 'type']);
+        const deviceProfileData = transformForUpdate(data, ['name']);
 
         // Parse JSON profileData if provided
         if (deviceProfileData.profileData && typeof deviceProfileData.profileData === 'string') {
@@ -88,7 +87,6 @@ const EditDeviceProfileModalComponent: React.FC<EditDeviceProfileModalProps> = (
     if (deviceProfile && open) {
       const formData: DeviceProfileFormData = {
         name: deviceProfile.name || '',
-        type: deviceProfile.type || 'AWARE',
         description: deviceProfile.description || '',
         isDefault: deviceProfile.isDefault || false,
         profileData: deviceProfile.profileData ? JSON.stringify(deviceProfile.profileData, null, 2) : '',
@@ -130,13 +128,6 @@ const EditDeviceProfileModalComponent: React.FC<EditDeviceProfileModalProps> = (
           control={control}
           required
           helperText={t('pages.deviceProfiles.nameHelperText')}
-        />
-        <FormTextField
-          name="type"
-          label={t('pages.deviceProfiles.type')}
-          control={control}
-          required
-          helperText={t('pages.deviceProfiles.typeHelperText')}
         />
       </FormSection>
 

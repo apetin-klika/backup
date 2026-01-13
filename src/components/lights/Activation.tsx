@@ -2,7 +2,7 @@ import { Box, Button } from '@mui/material';
 import { t } from 'i18next';
 import { useSaveDeviceMutation } from '../../store/api';
 import { useCallback } from 'react';
-import type { LightsConfig } from '../../types/device';
+import type { LightsConfig, LWCDeviceData } from '../../types/device';
 
 interface LightsActivationProps {
   id: string;
@@ -15,13 +15,20 @@ export const LightsActivation = ({ id, name, config }: LightsActivationProps) =>
 
   const handleActivateLights = useCallback(
     (state: boolean) => {
+      // Build LWCDeviceData from legacy config format
+      const data: LWCDeviceData = {
+        lightsEnabled: state,
+        primaryHost: config.primary.host,
+        primaryPort: config.primary.port,
+        failoverHost: config.failover.host,
+        failoverPort: config.failover.port,
+        latitude: config.coordinates?.latitude ?? '',
+        longitude: config.coordinates?.longitude ?? '',
+      };
       saveDevice({
         id,
         name,
-        lightsConfig: {
-          ...config,
-          enabled: state,
-        },
+        data,
       });
     },
     [id, name, config, saveDevice],

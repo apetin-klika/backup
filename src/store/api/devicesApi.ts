@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { baseApi } from './baseApi';
-import type { Device, LightsConfig, SirenConfig } from '../../types/device';
+import type { Device, DeviceData, LWCDeviceData, HWWSDeviceData } from '../../types/device';
 import { customersApi, type CustomerShortInfo } from './customersApi';
 import { deviceProfilesApi, type DeviceProfileInfo } from './deviceProfilesInfoApi';
 import { useRoleUtils } from '../../hooks/useRole';
@@ -18,10 +18,9 @@ interface MappedDevice {
   name: string;
   public: boolean;
   tenantId: string;
-  type: string | null;
+  type: string | null; // Device type: AWARE, ALERT2, LWC, HWWS
   createdTime: number; // timestamp in milliseconds
-  sirenConfig?: SirenConfig;
-  lightsConfig?: LightsConfig;
+  data?: DeviceData; // Type-specific configuration data
 }
 
 interface PageDataResponse {
@@ -49,14 +48,19 @@ export interface SaveDeviceRequest {
   id?: string;
   name: string;
   label?: string | null;
-  type?: string | null;
+  type?: string | null; // Device type: AWARE, ALERT2, LWC, HWWS
   deviceProfileId?: string;
   customerId?: string | null;
   additionalInfo?: string | null;
   imageSchedule?: { enabled: boolean; schedule: Partial<Record<string, string[]>> } | null;
-  sirenConfig?: SirenConfig | null;
-  lightsConfig?: LightsConfig | null;
+  data?: DeviceData; // Type-specific configuration data
 }
+
+// Type for update operations - id is required
+export type UpdateDeviceRequest = SaveDeviceRequest & { id: string };
+
+// Type exports for use in modals
+export type { LWCDeviceData, HWWSDeviceData };
 
 export type SirenCommandParam =
   | '*_WAIL_'
@@ -133,8 +137,7 @@ function transformDevice(apiDevice: MappedDevice): Device {
       seconds: Math.floor(apiDevice.createdTime / 1000), // Using createdTime as updatedTime since API doesn't provide it
       nanoseconds: (apiDevice.createdTime % 1000) * 1000000,
     },
-    sirenConfig: apiDevice.sirenConfig ?? null,
-    lightsConfig: apiDevice.lightsConfig ?? null,
+    data: apiDevice.data ?? null,
   };
 }
 

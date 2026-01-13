@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useMemo } from 'react';
 import { useParams } from 'react-router-dom';
 import { Accordion, AccordionDetails, AccordionSummary, Box, Typography } from '@mui/material';
 import { ExpandMore as ExpandMoreIcon } from '@mui/icons-material';
@@ -15,6 +15,8 @@ import { LightsControlPanel } from '../components/lights/ControlPanel';
 import { LightsAdvancedControls } from '../components/lights/AdvancedControls/AdvancedControls';
 import { useGetDeviceSnapshot } from '../store/api';
 import { useRoleUtils } from '../hooks/useRole';
+import { isLWCDeviceData } from '../types/device';
+import type { LWCDeviceData, LightsConfig } from '../types/device';
 
 export const CrossingLightsDashboardPage: React.FC = () => {
   const { t } = useTranslation();
@@ -80,32 +82,48 @@ export const CrossingLightsDashboardPage: React.FC = () => {
   };
 
   const handleEditSettingsSave = async (newSettings: CrossingLightsSettingsFormData) => {
+    // Build the new LWCDeviceData for the data field
+    const newData: LWCDeviceData = {
+      lightsEnabled: newSettings.lightsEnabled,
+      primaryHost: newSettings.lightsPrimaryHost,
+      primaryPort: parseInt(newSettings.lightsPrimaryPort, 10),
+      failoverHost: newSettings.lightsFailoverHost,
+      failoverPort: parseInt(newSettings.lightsFailoverPort, 10),
+      // Preserve existing latitude/longitude if present
+      latitude: (device?.data && isLWCDeviceData(device.data, device.type)) 
+        ? device.data.latitude : '',
+      longitude: (device?.data && isLWCDeviceData(device.data, device.type)) 
+        ? device.data.longitude : '',
+    };
+
     await saveDevice({
       id: device!.id,
       name: device!.name,
-      lightsConfig: {
-        enabled: newSettings.lightsEnabled,
-        primary: {
-          host: newSettings.lightsPrimaryHost,
-          port: parseInt(newSettings.lightsPrimaryPort, 10),
-        },
-        failover: {
-          host: newSettings.lightsFailoverHost,
-          port: parseInt(newSettings.lightsFailoverPort, 10),
-        },
-      },
+      data: newData,
     });
 
     showSuccess(t('pages.devices.crossingLights.dashboard.settingsSaved'));
     setEditSettingsModalOpen(false);
   };
 
+  // Convert device.data to legacy LightsConfig format for control panels
+  const lightsConfig: LightsConfig | null = useMemo(() => {
+    if (!device?.data || !isLWCDeviceData(device.data, device.type)) return null;
+    const data = device.data;
+    return {
+      enabled: data.lightsEnabled,
+      primary: { host: data.primaryHost, port: data.primaryPort },
+      failover: { host: data.failoverHost, port: data.failoverPort },
+      coordinates: { latitude: data.latitude, longitude: data.longitude },
+    };
+  }, [device?.data, device?.type]);
+
   return (
     <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
       <Typography variant="h6">{t('pages.devices.crossingLights.dashboard.title')}</Typography>
 
       <LightsControlPanel
-        config={device?.lightsConfig || null}
+        config={lightsConfig}
         lightsTelemetry={deviceSnapshot}
         onEditSettings={handleEditSettingsClick}
       />
@@ -120,7 +138,7 @@ export const CrossingLightsDashboardPage: React.FC = () => {
           <AccordionDetails>
             <LightsAdvancedControls
               deviceId={deviceId!}
-              lightsConfig={device?.lightsConfig || null}
+              lightsConfig={lightsConfig}
               lightsTelemetry={deviceSnapshot || null}
               onEditSettings={handleEditSettingsClick}
               isDeviceLoading={isDeviceLoading}

@@ -7,6 +7,7 @@ import { BaseModal } from '../common/BaseModal';
 import { FormSection, FormTextField } from '../common/FormField';
 import { useEntityForm } from '../../hooks/useEntityForm';
 import type { Device } from '../../types';
+import { isHWWSDeviceData } from '../../types/device';
 import { useRoleUtils } from '../../hooks/useRole';
 
 export type SirenSettingsFormData = {
@@ -87,14 +88,18 @@ const EditSirenSettingsModalComponent: React.FC<EditSirenSettingsModalProps> = (
   );
 
   const settings: SirenSettingsFormData = useMemo(() => {
+    const data = device?.data;
+    const type = device?.type ?? null;
+    const hwwsData = data && isHWWSDeviceData(data, type) ? data : null;
+    
     return {
-      sirenEnabled: device?.sirenConfig?.enabled ?? false,
-      sirenPrimaryHost: device?.sirenConfig?.primary.host ?? '',
-      sirenPrimaryPort: device?.sirenConfig?.primary.port?.toString() ?? '',
-      sirenFailoverHost: device?.sirenConfig?.failover.host ?? '',
-      sirenFailoverPort: device?.sirenConfig?.failover.port?.toString() ?? '',
+      sirenEnabled: hwwsData?.sirenEnabled ?? false,
+      sirenPrimaryHost: hwwsData?.primaryHost ?? '',
+      sirenPrimaryPort: hwwsData?.primaryPort?.toString() ?? '',
+      sirenFailoverHost: hwwsData?.failoverHost ?? '',
+      sirenFailoverPort: hwwsData?.failoverPort?.toString() ?? '',
     };
-  }, [device?.sirenConfig]);
+  }, [device?.data, device?.type]);
 
   const {
     control,

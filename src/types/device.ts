@@ -13,37 +13,102 @@ export interface DeviceImageSchedule {
   schedule: Record<string, string[]>;
 }
 
-export type SirenConfig = {
-  enabled: boolean;
-  primary: {
-    host: string;
-    port: number;
-  };
-  failover: {
-    host: string;
-    port: number;
-  };
-  coordinates?: {
-    latitude: string;
-    longitude: string;
-  };
-};
+/**
+ * Device type constants - determines the structure of the data field
+ */
+export const DEVICE_TYPES = {
+  AWARE: 'AWARE',
+  ALERT2: 'ALERT2',
+  LWC: 'LWC',
+  HWWS: 'HWWS',
+} as const;
 
-export type LightsConfig = {
-  enabled: boolean;
-  primary: {
-    host: string;
-    port: number;
+export type DeviceType = (typeof DEVICE_TYPES)[keyof typeof DEVICE_TYPES];
+
+/**
+ * Base network configuration shared between LWC and HWWS devices
+ */
+interface NetworkConfig {
+  primaryHost: string;
+  primaryPort: number;
+  failoverHost: string;
+  failoverPort: number;
+  latitude: string;
+  longitude: string;
+}
+
+/**
+ * LWC (Low Water Crossing) device data - Crossing Lights
+ */
+export interface LWCDeviceData extends NetworkConfig {
+  lightsEnabled: boolean;
+}
+
+/**
+ * HWWS (High Water Warning System) device data - Siren
+ */
+export interface HWWSDeviceData extends NetworkConfig {
+  sirenEnabled: boolean;
+}
+
+/**
+ * AWARE device data - standard device with image schedule
+ */
+export interface AWAREDeviceData {
+  imageSchedule?: {
+    enabled: boolean;
   };
-  failover: {
-    host: string;
-    port: number;
-  };
-  coordinates?: {
-    latitude: string;
-    longitude: string;
-  };
-};
+}
+
+/**
+ * ALERT2 device data - sensor mapping configuration
+ */
+export interface ALERT2DeviceData {
+  sensorMappings?: Record<string, string>;
+}
+
+/**
+ * Union type for all device data configurations
+ */
+export type DeviceData = LWCDeviceData | HWWSDeviceData | AWAREDeviceData | ALERT2DeviceData | null;
+
+/**
+ * Type guard to check if device data is LWC type
+ */
+export function isLWCDeviceData(data: DeviceData, type: string | null): data is LWCDeviceData {
+  return type === DEVICE_TYPES.LWC && data !== null && 'lightsEnabled' in data;
+}
+
+/**
+ * Type guard to check if device data is HWWS type
+ */
+export function isHWWSDeviceData(data: DeviceData, type: string | null): data is HWWSDeviceData {
+  return type === DEVICE_TYPES.HWWS && data !== null && 'sirenEnabled' in data;
+}
+
+/**
+ * Check if device type requires network configuration
+ */
+export function requiresNetworkConfig(type: string | null | undefined): boolean {
+  return type === DEVICE_TYPES.LWC || type === DEVICE_TYPES.HWWS;
+}
+
+/**
+ * Get device category based on type
+ */
+export type DeviceCategory = 'crossing-lights' | 'siren' | 'standard';
+
+export function getDeviceCategory(type: string | null | undefined): DeviceCategory {
+  if (!type) return 'standard';
+  switch (type) {
+    case DEVICE_TYPES.LWC:
+      return 'crossing-lights';
+    case DEVICE_TYPES.HWWS:
+      return 'siren';
+    default:
+      return 'standard';
+  }
+}
 
 export interface Device {
   additionalInfo: string | null;
@@ -58,15 +123,31 @@ export interface Device {
   public: boolean;
   searchText: string | null;
   tenantId: string;
-  type: string | null;
+  type: string | null; // Device type: AWARE, ALERT2, LWC, HWWS
   updatedTime: Timestamp;
-  sirenConfig: SirenConfig | null;
-  lightsConfig: LightsConfig | null;
+  data: DeviceData; // Type-specific configuration data
 }
 
 export interface DeviceProfile {
   id: string;
   name: string;
   description: string | null;
-  type: string;
 }
+
+// Legacy type aliases for backward compatibility with siren/lights dashboard components
+// These will be removed once all dashboard components are migrated to use the new data structure
+/** @deprecated Use HWWSDeviceData instead */
+export type SirenConfig = {
+  enabled: boolean;
+  primary: { host: string; port: number };
+  failover: { host: string; port: number };
+  coordinates?: { latitude: string; longitude: string };
+};
+
+/** @deprecated Use LWCDeviceData instead */
+export type LightsConfig = {
+  enabled: boolean;
+  primary: { host: string; port: number };
+  failover: { host: string; port: number };
+  coordinates?: { latitude: string; longitude: string };
+};

@@ -8,14 +8,15 @@ import { BaseModal } from '../common/BaseModal';
 import { FormTextField, FormSearchableSelectField, FormSection } from '../common/FormField';
 import { transformForCreate } from '../../utils/formDataTransformer';
 import type { DeviceFormWithNetworkConfigData } from '../../hooks/useValidationSchemas';
-import { requiresNetworkConfig, getDeviceProfileCategory } from '../../constants/deviceProfiles';
+import { DEVICE_TYPES, requiresNetworkConfig, getDeviceCategory } from '../../types/device';
+import type { LWCDeviceData, HWWSDeviceData } from '../../types/device';
 
 interface AddDeviceModalProps {
   open: boolean;
   onClose: () => void;
   onSuccess?: () => void;
   availableCustomers: Array<{ id: string; title: string }>;
-  availableDeviceProfiles?: Array<{ id: string; name: string; type: string; isDefault: boolean }>;
+  availableDeviceProfiles?: Array<{ id: string; name: string; isDefault: boolean }>;
 }
 
 const AddDeviceModalComponent: React.FC<AddDeviceModalProps> = ({
@@ -30,18 +31,13 @@ const AddDeviceModalComponent: React.FC<AddDeviceModalProps> = ({
   const { createDeviceFormSchema } = useValidationSchemas();
   const [saveDevice, { isLoading: isSaving }] = useSaveDeviceMutation();
 
-  // Create schema with profile lookup function for conditional validation
-  const schema = useMemo(() => 
-    createDeviceFormSchema((profileId) => 
-      availableDeviceProfiles.find(p => p.id === profileId)?.type
-    ),
-    [createDeviceFormSchema, availableDeviceProfiles]
-  );
+  // Create schema - validates based on Device.type field directly
+  const schema = useMemo(() => createDeviceFormSchema(), [createDeviceFormSchema]);
 
   const defaultValues: DeviceFormWithNetworkConfigData = {
     name: '',
     label: '',
-    type: 'unassigned',
+    type: DEVICE_TYPES.AWARE, // Default to AWARE type
     customerId: '',
     deviceProfileId: '',
     additionalInfo: '',
@@ -64,39 +60,40 @@ const AddDeviceModalComponent: React.FC<AddDeviceModalProps> = ({
     open,
     onSubmit: async (data: DeviceFormWithNetworkConfigData) => {
       try {
-        const selectedProfile = availableDeviceProfiles.find(p => p.id === data.deviceProfileId);
-        const profileCategory = getDeviceProfileCategory(selectedProfile?.type);
-        const needsNetworkConfig = requiresNetworkConfig(selectedProfile?.type);
+        const deviceType = data.type;
+        const deviceCategory = getDeviceCategory(deviceType);
+        const needsNetworkConfig = requiresNetworkConfig(deviceType);
 
-        // Transform form data for create operation - omit empty fields except required ones
+        // Transform form data for create - omit empty fields except required ones
         const { ipAddress, fallbackIpAddress, gpsLatitude, gpsLongitude, ...baseData } = data;
         const transformedBase = transformForCreate(baseData, ['name', 'type', 'deviceProfileId']);
         
         // Build device data with proper typing for API
         const deviceData: SaveDeviceRequest = { ...transformedBase };
 
-        // Build config based on profile category
+        // Build data field based on device type
         if (needsNetworkConfig && ipAddress && fallbackIpAddress && gpsLatitude && gpsLongitude) {
-          const networkConfig = {
-            enabled: false, // Initially disabled, user can enable later
-            primary: {
-              host: ipAddress,
-              port: 0, // Default port, will be configured later
-            },
-            failover: {
-              host: fallbackIpAddress,
-              port: 0,
-            },
-            coordinates: {
-              latitude: gpsLatitude,
-              longitude: gpsLongitude,
-            },
+          const baseNetworkConfig = {
+            primaryHost: ipAddress,
+            primaryPort: 0, // Default port, configured later
+            failoverHost: fallbackIpAddress,
+            failoverPort: 0,
+            latitude: gpsLatitude,
+            longitude: gpsLongitude,
           };
 
-          if (profileCategory === 'siren') {
-            deviceData.sirenConfig = networkConfig;
-          } else if (profileCategory === 'crossing-lights') {
-            deviceData.lightsConfig = networkConfig;
+          if (deviceCategory === 'siren') {
+            // HWWS device type
+            deviceData.data = {
+              ...baseNetworkConfig,
+              sirenEnabled: false, // Initially disabled
+            } as HWWSDeviceData;
+          } else if (deviceCategory === 'crossing-lights') {
+            // LWC device type
+            deviceData.data = {
+              ...baseNetworkConfig,
+              lightsEnabled: false, // Initially disabled
+            } as LWCDeviceData;
           }
         }
 
@@ -118,15 +115,12 @@ const AddDeviceModalComponent: React.FC<AddDeviceModalProps> = ({
   });
 
   const currentDeviceProfileId = watch('deviceProfileId');
+  const currentDeviceType = watch('type');
 
-  // Determine if the selected profile requires network config fields
-  const selectedProfile = useMemo(() => 
-    availableDeviceProfiles.find(p => p.id === currentDeviceProfileId),
-    [availableDeviceProfiles, currentDeviceProfileId]
-  );
+  // Determine if the selected device type requires network config fields
   const needsNetworkConfig = useMemo(() => 
-    requiresNetworkConfig(selectedProfile?.type),
-    [selectedProfile?.type]
+    requiresNetworkConfig(currentDeviceType),
+    [currentDeviceType]
   );
 
   // Set default device profile when modal opens or profiles are loaded
@@ -155,6 +149,14 @@ const AddDeviceModalComponent: React.FC<AddDeviceModalProps> = ({
     value: profile.id,
     label: profile.name,
   }));
+
+  // Prepare device type options
+  const deviceTypeOptions = [
+    { value: DEVICE_TYPES.AWARE, label: t('pages.devices.deviceTypes.aware') },
+    { value: DEVICE_TYPES.ALERT2, label: t('pages.devices.deviceTypes.alert2') },
+    { value: DEVICE_TYPES.LWC, label: t('pages.devices.deviceTypes.lwc') },
+    { value: DEVICE_TYPES.HWWS, label: t('pages.devices.deviceTypes.hwws') },
+  ];
 
   return (
     <BaseModal
@@ -185,12 +187,13 @@ const AddDeviceModalComponent: React.FC<AddDeviceModalProps> = ({
           helperText={t('pages.devices.addDeviceForm.descriptionHelperText')}
         />
         
-        <FormTextField
+        <FormSearchableSelectField
           name="type"
           label={t('pages.devices.type')}
           control={control}
           required
-          helperText={t('pages.devices.addDeviceForm.typeHelperText')}
+          helperText={t('pages.devices.addDeviceForm.deviceTypeHelperText')}
+          options={deviceTypeOptions}
         />
         
         <FormSearchableSelectField

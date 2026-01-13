@@ -32,7 +32,6 @@ interface PagedDeviceProfileInfoResponse {
 interface DeviceProfileDropdownItem {
   id: string;
   name: string;
-  type: string;
   isDefault: boolean;
 }
 
