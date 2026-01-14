@@ -42,7 +42,9 @@ const AddDeviceModalComponent: React.FC<AddDeviceModalProps> = ({
     deviceProfileId: '',
     additionalInfo: '',
     ipAddress: '',
+    primaryPort: '',
     fallbackIpAddress: '',
+    failoverPort: '',
     gpsLatitude: '',
     gpsLongitude: '',
   };
@@ -65,19 +67,19 @@ const AddDeviceModalComponent: React.FC<AddDeviceModalProps> = ({
         const needsNetworkConfig = requiresNetworkConfig(deviceType);
 
         // Transform form data for create - omit empty fields except required ones
-        const { ipAddress, fallbackIpAddress, gpsLatitude, gpsLongitude, ...baseData } = data;
+        const { ipAddress, primaryPort, fallbackIpAddress, failoverPort, gpsLatitude, gpsLongitude, ...baseData } = data;
         const transformedBase = transformForCreate(baseData, ['name', 'type', 'deviceProfileId']);
         
         // Build device data with proper typing for API
         const deviceData: SaveDeviceRequest = { ...transformedBase };
 
         // Build data field based on device type
-        if (needsNetworkConfig && ipAddress && fallbackIpAddress && gpsLatitude && gpsLongitude) {
+        if (needsNetworkConfig && ipAddress && primaryPort && fallbackIpAddress && failoverPort && gpsLatitude && gpsLongitude) {
           const baseNetworkConfig = {
             primaryHost: ipAddress,
-            primaryPort: 0, // Default port, configured later
+            primaryPort: parseInt(primaryPort, 10),
             failoverHost: fallbackIpAddress,
-            failoverPort: 0,
+            failoverPort: parseInt(failoverPort, 10),
             latitude: gpsLatitude,
             longitude: gpsLongitude,
           };
@@ -237,12 +239,30 @@ const AddDeviceModalComponent: React.FC<AddDeviceModalProps> = ({
           />
           
           <FormTextField
+            name="primaryPort"
+            label={t('pages.devices.addDeviceForm.primaryPort')}
+            control={control}
+            required
+            placeholder="5000"
+            helperText={t('pages.devices.addDeviceForm.primaryPortHelperText')}
+          />
+          
+          <FormTextField
             name="fallbackIpAddress"
             label={t('pages.devices.addDeviceForm.fallbackIpAddress')}
             control={control}
             required
             placeholder="192.168.0.11"
             helperText={t('pages.devices.addDeviceForm.fallbackIpAddressHelperText')}
+          />
+          
+          <FormTextField
+            name="failoverPort"
+            label={t('pages.devices.addDeviceForm.failoverPort')}
+            control={control}
+            required
+            placeholder="5000"
+            helperText={t('pages.devices.addDeviceForm.failoverPortHelperText')}
           />
           
           <FormTextField

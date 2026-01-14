@@ -43,7 +43,9 @@ const EditDeviceModalComponent: React.FC<EditDeviceModalProps> = ({
   // Helper to extract network config from device.data
   const getNetworkConfigFromDevice = (device: Device | null): { 
     ipAddress: string; 
+    primaryPort: string;
     fallbackIpAddress: string; 
+    failoverPort: string;
     gpsLatitude: string; 
     gpsLongitude: string;
   } => {
@@ -52,14 +54,18 @@ const EditDeviceModalComponent: React.FC<EditDeviceModalProps> = ({
     if (data && (isLWCDeviceData(data, type) || isHWWSDeviceData(data, type))) {
       return {
         ipAddress: data.primaryHost || '',
+        primaryPort: data.primaryPort?.toString() || '',
         fallbackIpAddress: data.failoverHost || '',
+        failoverPort: data.failoverPort?.toString() || '',
         gpsLatitude: data.latitude || '',
         gpsLongitude: data.longitude || '',
       };
     }
     return {
       ipAddress: '',
+      primaryPort: '',
       fallbackIpAddress: '',
+      failoverPort: '',
       gpsLatitude: '',
       gpsLongitude: '',
     };
@@ -102,7 +108,7 @@ const EditDeviceModalComponent: React.FC<EditDeviceModalProps> = ({
       const needsNetworkConfig = requiresNetworkConfig(deviceType);
       
       // Transform form data for update - empty fields become null
-      const { ipAddress, fallbackIpAddress, gpsLatitude, gpsLongitude, ...baseData } = data;
+      const { ipAddress, primaryPort, fallbackIpAddress, failoverPort, gpsLatitude, gpsLongitude, ...baseData } = data;
       const transformedData = transformForUpdate(baseData, ['name', 'type', 'deviceProfileId']);
       
       const deviceData: UpdateDeviceRequest = {
@@ -112,20 +118,16 @@ const EditDeviceModalComponent: React.FC<EditDeviceModalProps> = ({
       };
       
       // Build data field based on device type
-      if (needsNetworkConfig && ipAddress && fallbackIpAddress && gpsLatitude && gpsLongitude) {
-        // Preserve existing port values and enabled state from device.data
+      if (needsNetworkConfig && ipAddress && primaryPort && fallbackIpAddress && failoverPort && gpsLatitude && gpsLongitude) {
+        // Preserve existing enabled state from device.data
         const existingData = device.data;
         const existingDeviceType = device.type ?? null;
-        const existingPrimaryPort = (existingData && (isLWCDeviceData(existingData, existingDeviceType) || isHWWSDeviceData(existingData, existingDeviceType))) 
-          ? existingData.primaryPort : 0;
-        const existingFailoverPort = (existingData && (isLWCDeviceData(existingData, existingDeviceType) || isHWWSDeviceData(existingData, existingDeviceType))) 
-          ? existingData.failoverPort : 0;
 
         const baseNetworkConfig = {
           primaryHost: ipAddress,
-          primaryPort: existingPrimaryPort,
+          primaryPort: parseInt(primaryPort, 10),
           failoverHost: fallbackIpAddress,
-          failoverPort: existingFailoverPort,
+          failoverPort: parseInt(failoverPort, 10),
           latitude: gpsLatitude,
           longitude: gpsLongitude,
         };
@@ -304,10 +306,28 @@ const EditDeviceModalComponent: React.FC<EditDeviceModalProps> = ({
           
           <FormTextField
             control={control}
+            name="primaryPort"
+            label={t('pages.devices.addDeviceForm.primaryPort')}
+            helperText={t('pages.devices.addDeviceForm.primaryPortHelperText')}
+            placeholder="5000"
+            required
+          />
+          
+          <FormTextField
+            control={control}
             name="fallbackIpAddress"
             label={t('pages.devices.addDeviceForm.fallbackIpAddress')}
             helperText={t('pages.devices.addDeviceForm.fallbackIpAddressHelperText')}
             placeholder="192.168.0.11"
+            required
+          />
+          
+          <FormTextField
+            control={control}
+            name="failoverPort"
+            label={t('pages.devices.addDeviceForm.failoverPort')}
+            helperText={t('pages.devices.addDeviceForm.failoverPortHelperText')}
+            placeholder="5000"
             required
           />
           

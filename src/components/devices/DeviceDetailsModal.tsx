@@ -61,7 +61,9 @@ export const DeviceDetailsModal: React.FC<DeviceDetailsModalProps> = ({
     if (isLWCDeviceData(data, deviceType) || isHWWSDeviceData(data, deviceType)) {
       return {
         ipAddress: data.primaryHost,
+        primaryPort: data.primaryPort,
         fallbackIpAddress: data.failoverHost,
+        failoverPort: data.failoverPort,
         gpsLatitude: data.latitude,
         gpsLongitude: data.longitude,
       };
@@ -202,12 +204,16 @@ export const DeviceDetailsModal: React.FC<DeviceDetailsModalProps> = ({
           <GridLayout spacing={2}>
             <ReadOnlyField
               label={t('pages.devices.addDeviceForm.ipAddress')}
-              value={networkConfig.ipAddress || t('common.notSpecified')}
+              value={networkConfig.ipAddress && networkConfig.primaryPort 
+                ? `${networkConfig.ipAddress}:${networkConfig.primaryPort}` 
+                : t('common.notSpecified')}
               variant="minimal"
             />
             <ReadOnlyField
               label={t('pages.devices.addDeviceForm.fallbackIpAddress')}
-              value={networkConfig.fallbackIpAddress || t('common.notSpecified')}
+              value={networkConfig.fallbackIpAddress && networkConfig.failoverPort 
+                ? `${networkConfig.fallbackIpAddress}:${networkConfig.failoverPort}` 
+                : t('common.notSpecified')}
               variant="minimal"
             />
           </GridLayout>

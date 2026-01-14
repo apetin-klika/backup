@@ -246,10 +246,30 @@ export const useValidationSchemas = () => {
         .string()
         .min(1, t('validation.ipAddressRequired'))
         .regex(ipAddressRegex, t('validation.invalidIpAddress')),
+      primaryPort: z
+        .string()
+        .min(1, t('validation.portRequired'))
+        .refine(
+          (val) => {
+            const num = parseInt(val, 10);
+            return !isNaN(num) && num >= 1 && num <= 65535;
+          },
+          { message: t('validation.portRange') }
+        ),
       fallbackIpAddress: z
         .string()
         .min(1, t('validation.fallbackIpAddressRequired'))
         .regex(ipAddressRegex, t('validation.invalidIpAddress')),
+      failoverPort: z
+        .string()
+        .min(1, t('validation.portRequired'))
+        .refine(
+          (val) => {
+            const num = parseInt(val, 10);
+            return !isNaN(num) && num >= 1 && num <= 65535;
+          },
+          { message: t('validation.portRange') }
+        ),
       gpsLatitude: z
         .string()
         .min(1, t('validation.gpsLatitudeRequired'))
@@ -276,7 +296,9 @@ export const useValidationSchemas = () => {
     // Network fields are always present but validated conditionally via superRefine
     const DeviceFormWithNetworkConfigSchema = DeviceFormSchema.extend({
       ipAddress: optionalString(),
+      primaryPort: optionalString(),
       fallbackIpAddress: optionalString(),
+      failoverPort: optionalString(),
       gpsLatitude: optionalString(),
       gpsLongitude: optionalString(),
     });
@@ -286,7 +308,9 @@ export const useValidationSchemas = () => {
     const createDeviceFormSchema = () => {
       return DeviceFormSchema.extend({
         ipAddress: optionalString(),
+        primaryPort: optionalString(),
         fallbackIpAddress: optionalString(),
+        failoverPort: optionalString(),
         gpsLatitude: optionalString(),
         gpsLongitude: optionalString(),
       }).superRefine((data, ctx) => {
@@ -310,6 +334,24 @@ export const useValidationSchemas = () => {
           });
         }
 
+        // Validate primaryPort
+        if (!data.primaryPort || data.primaryPort.trim() === '') {
+          ctx.addIssue({
+            code: z.ZodIssueCode.custom,
+            message: t('validation.portRequired'),
+            path: ['primaryPort'],
+          });
+        } else {
+          const port = parseInt(data.primaryPort, 10);
+          if (isNaN(port) || port < 1 || port > 65535) {
+            ctx.addIssue({
+              code: z.ZodIssueCode.custom,
+              message: t('validation.portRange'),
+              path: ['primaryPort'],
+            });
+          }
+        }
+
         // Validate fallbackIpAddress
         if (!data.fallbackIpAddress || data.fallbackIpAddress.trim() === '') {
           ctx.addIssue({
@@ -323,6 +365,24 @@ export const useValidationSchemas = () => {
             message: t('validation.invalidIpAddress'),
             path: ['fallbackIpAddress'],
           });
+        }
+
+        // Validate failoverPort
+        if (!data.failoverPort || data.failoverPort.trim() === '') {
+          ctx.addIssue({
+            code: z.ZodIssueCode.custom,
+            message: t('validation.portRequired'),
+            path: ['failoverPort'],
+          });
+        } else {
+          const port = parseInt(data.failoverPort, 10);
+          if (isNaN(port) || port < 1 || port > 65535) {
+            ctx.addIssue({
+              code: z.ZodIssueCode.custom,
+              message: t('validation.portRange'),
+              path: ['failoverPort'],
+            });
+          }
         }
 
         // Validate gpsLatitude
@@ -396,7 +456,9 @@ export type DeviceFormData = {
 
 export type DeviceNetworkConfigData = {
   ipAddress: string;
+  primaryPort: string;
   fallbackIpAddress: string;
+  failoverPort: string;
   gpsLatitude: string;
   gpsLongitude: string;
 };
