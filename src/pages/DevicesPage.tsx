@@ -13,6 +13,7 @@ import {
   Contacts as ContactsIcon,
   Public as PublicIcon,
   Lock as PrivateIcon,
+  Link as LinkIcon,
 } from '@mui/icons-material';
 import { useTranslation } from 'react-i18next';
 import { useSearchParams, useNavigate } from 'react-router-dom';
@@ -24,6 +25,7 @@ import { ExportDevicesModal } from '../components/devices/ExportDevicesModal';
 import { BulkCustomerAssignmentModal } from '../components/devices/BulkCustomerAssignmentModal';
 import { BulkAssignCustomerModal } from '../components/devices/BulkAssignCustomerModal';
 import { BulkUnassignCustomerModal } from '../components/devices/BulkUnassignCustomerModal';
+import { ManageTriggersModal } from '../components/devices/ManageTriggersModal';
 import { ErrorBoundary } from '../components/common/ErrorBoundary';
 import { ConfirmationDialog } from '../components/common/ConfirmationDialog';
 import {
@@ -47,6 +49,7 @@ import {
   useLazyGetDeviceProfilesForDropdownQuery,
 } from '../store/api';
 import type { Device } from '../types/device';
+import { canHaveTriggers } from '../types/device';
 import { useRoleUtils } from '../hooks/useRole';
 import { DataTablePagination } from '../components/common/DataTable/DataTablePagination';
 
@@ -105,6 +108,8 @@ export const DevicesPage: React.FC = () => {
   const [bulkMakePublicConfirmOpen, setBulkMakePublicConfirmOpen] = useState(false);
   const [bulkMakePrivateConfirmOpen, setBulkMakePrivateConfirmOpen] = useState(false);
   const [deviceForPublicAction, setDeviceForPublicAction] = useState<Device | null>(null);
+  const [manageTriggersModalOpen, setManageTriggersModalOpen] = useState(false);
+  const [deviceForTriggers, setDeviceForTriggers] = useState<Device | null>(null);
 
   // Debounce search term to avoid too many API calls
   useEffect(() => {
@@ -657,6 +662,26 @@ export const DevicesPage: React.FC = () => {
     setDeviceForPublicAction(null);
   }, []);
 
+  const handleManageTriggers = useCallback(() => {
+    if (selectedRowId) {
+      const device = devices.find((d) => d.id === selectedRowId);
+      if (device) {
+        setDeviceForTriggers(device);
+        setManageTriggersModalOpen(true);
+      }
+    }
+    handleRowMenuClose();
+  }, [selectedRowId, devices, handleRowMenuClose]);
+
+  const handleManageTriggersClose = useCallback(() => {
+    setManageTriggersModalOpen(false);
+    setDeviceForTriggers(null);
+  }, []);
+
+  const handleManageTriggersSuccess = useCallback(() => {
+    refetchDevices();
+  }, [refetchDevices]);
+
   // #endregion Event handlers
 
   const formatTimestamp = useCallback((timestamp: { seconds: number; nanoseconds: number }) => {
@@ -950,6 +975,15 @@ export const DevicesPage: React.FC = () => {
                         </MenuItem>,
                       ]
                     : []),
+                  // Manage Triggers - only for Siren (HWWS) and Crossing Lights (LWC) devices
+                  ...(currentSelectedDevice && canHaveTriggers(currentSelectedDevice.type)
+                    ? [
+                        <MenuItem key="manageTriggers" onClick={handleManageTriggers}>
+                          <LinkIcon fontSize="small" sx={{ mr: 1 }} />
+                          {t('pages.devices.triggers.menuLabel')}
+                        </MenuItem>,
+                      ]
+                    : []),
                 ]
               : []),
 
@@ -1122,6 +1156,14 @@ export const DevicesPage: React.FC = () => {
           message={t('pages.devices.bulkMakePrivateConfirm', { count: selected.length })}
           severity="warning"
           confirmText={t('common.confirm')}
+        />
+
+        {/* Manage Triggers Modal for Siren/Crossing Lights */}
+        <ManageTriggersModal
+          open={manageTriggersModalOpen}
+          onClose={handleManageTriggersClose}
+          onSuccess={handleManageTriggersSuccess}
+          device={deviceForTriggers}
         />
       </Box>
     </ErrorBoundary>

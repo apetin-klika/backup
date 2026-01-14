@@ -1,9 +1,9 @@
 import React, { useState, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { IconButton } from '@mui/material';
+import { IconButton, Box, Chip, Typography, CircularProgress } from '@mui/material';
 import { Edit as EditIcon } from '@mui/icons-material';
 import type { Device } from '../../types/device';
-import { requiresNetworkConfig, isLWCDeviceData, isHWWSDeviceData } from '../../types/device';
+import { requiresNetworkConfig, isLWCDeviceData, isHWWSDeviceData, canHaveTriggers, canBeTrigger, RELATION_TYPES } from '../../types/device';
 import {
   BaseDetailsModal,
   ReadOnlyField,
@@ -14,6 +14,7 @@ import {
 import { EditDeviceModal } from './EditDeviceModal';
 import { EditDeviceLabelModal } from './EditDeviceLabelModal';
 import { useRole, useRoleUtils } from '../../hooks/useRole';
+import { useGetDeviceRelationsQuery } from '../../store/api';
 
 interface DeviceDetailsModalProps {
   open: boolean;
@@ -46,6 +47,24 @@ export const DeviceDetailsModal: React.FC<DeviceDetailsModalProps> = ({
 
   // Check if user is CUSTOMER_USER or CUSTOMER_MANAGER
   const isCustomerRole = isCustomerUser() || isCustomerManager();
+
+  // Fetch device relations
+  const shouldFetchRelations = open && device && (canHaveTriggers(device.type) || canBeTrigger(device.type));
+  const { data: deviceRelations, isLoading: relationsLoading } = useGetDeviceRelationsQuery(
+    device?.id ?? '',
+    { skip: !shouldFetchRelations }
+  );
+
+  // Filter relations by type
+  const triggerRelations = useMemo(() => {
+    if (!deviceRelations) return [];
+    return deviceRelations.filter((r) => r.relationType === RELATION_TYPES.TRIGGERS);
+  }, [deviceRelations]);
+
+  const triggeredByRelations = useMemo(() => {
+    if (!deviceRelations) return [];
+    return deviceRelations.filter((r) => r.relationType === RELATION_TYPES.TRIGGERED_BY);
+  }, [deviceRelations]);
 
   // Check if device type requires network config and get the config from device.data
   const networkConfig = useMemo(() => {
@@ -241,6 +260,66 @@ export const DeviceDetailsModal: React.FC<DeviceDetailsModalProps> = ({
           variant="minimal"
         />
       </FieldSection>
+
+      {/* Device Relations - Triggers (for Siren/Crossing Lights) */}
+      {canHaveTriggers(device.type) && (
+        <FieldSection title={t('pages.devices.triggers.triggersSection')}>
+          {relationsLoading ? (
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+              <CircularProgress size={16} />
+              <Typography variant="body2" color="text.secondary">
+                {t('common.loading')}
+              </Typography>
+            </Box>
+          ) : triggerRelations.length > 0 ? (
+            <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
+              {triggerRelations.map((relation) => (
+                <Chip
+                  key={relation.id}
+                  label={relation.name}
+                  size="small"
+                  variant="outlined"
+                  color="primary"
+                />
+              ))}
+            </Box>
+          ) : (
+            <Typography variant="body2" color="text.secondary">
+              {t('pages.devices.triggers.noTriggers')}
+            </Typography>
+          )}
+        </FieldSection>
+      )}
+
+      {/* Device Relations - Triggered By (for Sensors) */}
+      {canBeTrigger(device.type) && (
+        <FieldSection title={t('pages.devices.triggers.triggeredBySection')}>
+          {relationsLoading ? (
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+              <CircularProgress size={16} />
+              <Typography variant="body2" color="text.secondary">
+                {t('common.loading')}
+              </Typography>
+            </Box>
+          ) : triggeredByRelations.length > 0 ? (
+            <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
+              {triggeredByRelations.map((relation) => (
+                <Chip
+                  key={relation.id}
+                  label={relation.name}
+                  size="small"
+                  variant="outlined"
+                  color={relation.name.includes('LWC') || relation.name.includes('Light') ? 'warning' : 'error'}
+                />
+              ))}
+            </Box>
+          ) : (
+            <Typography variant="body2" color="text.secondary">
+              {t('pages.devices.triggers.noTriggeredBy')}
+            </Typography>
+          )}
+        </FieldSection>
+      )}
 
       {/* Metadata */}
       <MetadataSection

@@ -151,3 +151,49 @@ export type LightsConfig = {
   failover: { host: string; port: number };
   coordinates?: { latitude: string; longitude: string };
 };
+
+/**
+ * Device relation types for trigger associations
+ */
+export const RELATION_TYPES = {
+  TRIGGERS: 'TRIGGERS',
+  TRIGGERED_BY: 'TRIGGERED_BY',
+} as const;
+
+export type RelationType = (typeof RELATION_TYPES)[keyof typeof RELATION_TYPES];
+
+/**
+ * Device relation - represents a relationship between devices
+ */
+export interface DeviceRelation {
+  id: string;
+  name: string;
+  relationType: RelationType;
+}
+
+/**
+ * Request payload for saving device relations
+ */
+export interface SaveDeviceRelationRequest {
+  id: string;
+  relationType: RelationType;
+}
+
+/**
+ * Check if device type can have triggers (Siren or Crossing Light)
+ */
+export function canHaveTriggers(type: string | null | undefined): boolean {
+  return type === DEVICE_TYPES.HWWS || type === DEVICE_TYPES.LWC;
+}
+
+/**
+ * Check if device type can be a trigger (Sensor devices)
+ */
+export function canBeTrigger(type: string | null | undefined): boolean {
+  return type === DEVICE_TYPES.AWARE || type === DEVICE_TYPES.ALERT2;
+}
+
+/**
+ * Maximum number of trigger devices that can be associated
+ */
+export const MAX_TRIGGER_DEVICES = 10;

@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { baseApi } from './baseApi';
-import type { Device, DeviceData, LWCDeviceData, HWWSDeviceData } from '../../types/device';
+import type { Device, DeviceData, LWCDeviceData, HWWSDeviceData, DeviceRelation, SaveDeviceRelationRequest } from '../../types/device';
 import { customersApi, type CustomerShortInfo } from './customersApi';
 import { deviceProfilesApi, type DeviceProfileInfo } from './deviceProfilesInfoApi';
 import { useRoleUtils } from '../../hooks/useRole';
@@ -351,6 +351,28 @@ export const devicesApi = baseApi.injectEndpoints({
       }),
       invalidatesTags: ['Device'],
     }),
+
+    // Get device relations (triggers or triggered by)
+    getDeviceRelations: builder.query<DeviceRelation[], string>({
+      query: (deviceId) => `/device/${deviceId}/relations`,
+      providesTags: (_result, _error, deviceId) => [
+        { type: 'Device', id: `${deviceId}-relations` },
+        'Device',
+      ],
+    }),
+
+    // Save device relations (set trigger devices for a Siren/Light)
+    saveDeviceRelations: builder.mutation<DeviceRelation[], { deviceId: string; relations: SaveDeviceRelationRequest[] }>({
+      query: ({ deviceId, relations }) => ({
+        url: `/device/${deviceId}/relations`,
+        method: 'POST',
+        body: { relations },
+      }),
+      invalidatesTags: (_result, _error, { deviceId }) => [
+        { type: 'Device', id: `${deviceId}-relations` },
+        'Device',
+      ],
+    }),
   }),
   overrideExisting: false,
 });
@@ -372,6 +394,9 @@ export const {
   useUnassignDeviceFromCustomerMutation,
   useBatchUpdateDevicesMutation,
   useSendCommandMutation,
+  useGetDeviceRelationsQuery,
+  useLazyGetDeviceRelationsQuery,
+  useSaveDeviceRelationsMutation,
 } = devicesApi;
 
 // Custom hook to get devices with customer and device profile information

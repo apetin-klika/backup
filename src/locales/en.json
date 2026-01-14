@@ -593,6 +593,28 @@
         },
         "commandSendError": "Failed to send crossing lights command",
         "commandSendSuccess": "Crossing lights command sent successfully"
+      },
+      "triggers": {
+        "menuLabel": "Manage Triggers",
+        "title": "Manage Trigger Sensors",
+        "description": "Select sensor devices that will trigger the {{deviceType}} \"{{deviceName}}\". Up to 10 sensors can be configured.",
+        "siren": "Siren",
+        "crossingLight": "Crossing Light",
+        "selectedCount": "{{count}} / {{max}} selected",
+        "maxReached": "Maximum triggers reached",
+        "maxTriggersReached": "Cannot add more triggers. Maximum of {{max}} triggers allowed.",
+        "minTriggerRequired": "At least one trigger sensor must be selected",
+        "cannotClearAll": "Cannot remove all triggers. At least one trigger sensor must remain selected.",
+        "clearAll": "Clear all",
+        "searchPlaceholder": "Search sensors by name or label...",
+        "noSensorsAvailable": "No sensor devices available for this customer. Sensors (AWARE or ALERT2 devices) must be assigned to the same customer.",
+        "noSearchResults": "No sensors match your search criteria.",
+        "saveSuccess": "Trigger sensors saved successfully",
+        "saveError": "Failed to save trigger sensors",
+        "triggersSection": "Trigger Sensors",
+        "triggeredBySection": "Triggers",
+        "noTriggers": "No trigger sensors configured",
+        "noTriggeredBy": "This sensor does not trigger any sirens or crossing lights"
       }
     },
     "deviceProfiles": {
