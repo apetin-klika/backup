@@ -15,15 +15,13 @@ export const LightsActivation = ({ id, name, config }: LightsActivationProps) =>
 
   const handleActivateLights = useCallback(
     (state: boolean) => {
-      // Build LWCDeviceData from legacy config format
+      // Build LWCDeviceData from legacy config format (GPS is stored via telemetry, not here)
       const data: LWCDeviceData = {
         lightsEnabled: state,
         primaryHost: config.primary.host,
         primaryPort: config.primary.port,
         failoverHost: config.failover.host,
         failoverPort: config.failover.port,
-        latitude: config.coordinates?.latitude ?? '',
-        longitude: config.coordinates?.longitude ?? '',
       };
       saveDevice({
         id,

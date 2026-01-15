@@ -8,6 +8,7 @@ import { FormSection, FormTextField, FormSearchableSelectField } from '../common
 import { transformForUpdate } from '../../utils/formDataTransformer';
 import type { Device } from '../../types/device';
 import type { UpdateDeviceRequest } from '../../store/api';
+import { useSaveTelemetryForDeviceMutation } from '../../store/api/telemetryApi';
 import { 
   DEVICE_TYPES, 
   requiresNetworkConfig, 
@@ -16,12 +17,14 @@ import {
   isHWWSDeviceData 
 } from '../../types/device';
 import type { LWCDeviceData, HWWSDeviceData } from '../../types/device';
+import type { DeviceSnapshot } from '../devices/map/utils';
 
 interface EditDeviceModalProps {
   open: boolean;
   onClose: () => void;
   onSave: (device: UpdateDeviceRequest) => void;
   device: Device | null;
+  snapshot?: DeviceSnapshot;
   availableCustomers: Array<{ id: string; title: string }>;
   availableDeviceProfiles: Array<{ id: string; name: string }>;
 }
@@ -31,17 +34,19 @@ const EditDeviceModalComponent: React.FC<EditDeviceModalProps> = ({
   onClose, 
   onSave, 
   device,
+  snapshot,
   availableCustomers,
   availableDeviceProfiles
 }) => {
   const { t } = useTranslation();
   const { createDeviceFormSchema } = useValidationSchemas();
+  const [saveTelemetry] = useSaveTelemetryForDeviceMutation();
 
   // Create schema - validates based on Device.type field directly
   const schema = useMemo(() => createDeviceFormSchema(), [createDeviceFormSchema]);
   
-  // Helper to extract network config from device.data
-  const getNetworkConfigFromDevice = (device: Device | null): { 
+  // Helper to extract network config from device.data (GPS comes from snapshot/telemetry)
+  const getNetworkConfigFromDevice = (device: Device | null, snapshot?: DeviceSnapshot): { 
     ipAddress: string; 
     primaryPort: string;
     fallbackIpAddress: string; 
@@ -51,28 +56,34 @@ const EditDeviceModalComponent: React.FC<EditDeviceModalProps> = ({
   } => {
     const data = device?.data;
     const type = device?.type ?? null;
-    if (data && (isLWCDeviceData(data, type) || isHWWSDeviceData(data, type))) {
-      return {
-        ipAddress: data.primaryHost || '',
-        primaryPort: data.primaryPort?.toString() || '',
-        fallbackIpAddress: data.failoverHost || '',
-        failoverPort: data.failoverPort?.toString() || '',
-        gpsLatitude: data.latitude || '',
-        gpsLongitude: data.longitude || '',
-      };
-    }
-    return {
+    
+    // Network config from device.data
+    let networkConfig = {
       ipAddress: '',
       primaryPort: '',
       fallbackIpAddress: '',
       failoverPort: '',
-      gpsLatitude: '',
-      gpsLongitude: '',
+    };
+    
+    if (data && (isLWCDeviceData(data, type) || isHWWSDeviceData(data, type))) {
+      networkConfig = {
+        ipAddress: data.primaryHost || '',
+        primaryPort: data.primaryPort?.toString() || '',
+        fallbackIpAddress: data.failoverHost || '',
+        failoverPort: data.failoverPort?.toString() || '',
+      };
+    }
+    
+    // GPS from snapshot (telemetry) - same as AWARE/ALERT2 devices
+    return {
+      ...networkConfig,
+      gpsLatitude: snapshot?.lat?.toString() || '',
+      gpsLongitude: snapshot?.lon?.toString() || '',
     };
   };
 
-  const getDefaultValues = (device: Device | null): DeviceFormWithNetworkConfigData => {
-    const networkConfig = getNetworkConfigFromDevice(device);
+  const getDefaultValues = (device: Device | null, snapshot?: DeviceSnapshot): DeviceFormWithNetworkConfigData => {
+    const networkConfig = getNetworkConfigFromDevice(device, snapshot);
     
     if (!device) {
       return {
@@ -97,9 +108,9 @@ const EditDeviceModalComponent: React.FC<EditDeviceModalProps> = ({
     };
   };
 
-  const { control, formState: { isValid, errors }, reset, onSubmit, trigger, setValue, watch } = useEntityForm<DeviceFormWithNetworkConfigData>({
+  const { control, formState: { isValid }, reset, onSubmit, trigger, setValue, watch } = useEntityForm<DeviceFormWithNetworkConfigData>({
     schema,
-    defaultValues: getDefaultValues(device),
+    defaultValues: getDefaultValues(device, snapshot),
     onSubmit: async (data: DeviceFormWithNetworkConfigData) => {
       if (!device) return;
       
@@ -117,8 +128,8 @@ const EditDeviceModalComponent: React.FC<EditDeviceModalProps> = ({
         ...transformedData,
       };
       
-      // Build data field based on device type
-      if (needsNetworkConfig && ipAddress && primaryPort && fallbackIpAddress && failoverPort && gpsLatitude && gpsLongitude) {
+      // Build data field based on device type (network config only, GPS stored via telemetry)
+      if (needsNetworkConfig && ipAddress && primaryPort && fallbackIpAddress && failoverPort) {
         // Preserve existing enabled state from device.data
         const existingData = device.data;
         const existingDeviceType = device.type ?? null;
@@ -128,8 +139,6 @@ const EditDeviceModalComponent: React.FC<EditDeviceModalProps> = ({
           primaryPort: parseInt(primaryPort, 10),
           failoverHost: fallbackIpAddress,
           failoverPort: parseInt(failoverPort, 10),
-          latitude: gpsLatitude,
-          longitude: gpsLongitude,
         };
 
         if (deviceCategory === 'siren') {
@@ -152,6 +161,18 @@ const EditDeviceModalComponent: React.FC<EditDeviceModalProps> = ({
       }
       
       onSave(deviceData);
+
+      // Save GPS coordinates via telemetry for LWC/HWWS devices (same as AWARE/ALERT2)
+      if (needsNetworkConfig && gpsLatitude && gpsLongitude) {
+        await saveTelemetry({
+          deviceId: device.id,
+          telemetry: {
+            lat: parseFloat(gpsLatitude),
+            lon: parseFloat(gpsLongitude),
+          },
+        }).unwrap();
+      }
+
       reset();
       onClose();
     },
@@ -165,10 +186,10 @@ const EditDeviceModalComponent: React.FC<EditDeviceModalProps> = ({
     [currentDeviceType]
   );
 
-  // Reset form with device data when device changes or modal opens
+  // Reset form with device data when device/snapshot changes or modal opens
   useEffect(() => {
     if (device && open) {
-      const formData = getDefaultValues(device);
+      const formData = getDefaultValues(device, snapshot);
       reset(formData, { 
         keepDefaultValues: false,
         keepDirty: false,
@@ -182,7 +203,7 @@ const EditDeviceModalComponent: React.FC<EditDeviceModalProps> = ({
         trigger();
       }, 100);
     }
-  }, [open, device, reset, trigger]);
+  }, [open, device, snapshot, reset, trigger]);
 
   // Set default device profile when availableDeviceProfiles changes (if no profile is set)
   useEffect(() => {
@@ -191,13 +212,6 @@ const EditDeviceModalComponent: React.FC<EditDeviceModalProps> = ({
       setValue('deviceProfileId', defaultProfile.id);
     }
   }, [availableDeviceProfiles, watch, setValue, open, device]);
-
-  // Debug effect to help identify validation issues
-  useEffect(() => {
-    if (open && !isValid) {
-      console.log('EditDeviceModal: Form is not valid. Validation errors:', errors);
-    }
-  }, [open, isValid, errors]);
 
   const handleClose = () => {
     reset();
