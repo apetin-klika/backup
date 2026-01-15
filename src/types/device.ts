@@ -167,6 +167,7 @@ export type RelationType = (typeof RELATION_TYPES)[keyof typeof RELATION_TYPES];
 export interface DeviceRelation {
   id: string;
   name: string;
+  type: string | null;
   relationType: RelationType;
 }
 
