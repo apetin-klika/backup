@@ -101,9 +101,11 @@ export interface DeviceWithCustomer extends Device {
 }
 
 // Simple device interface for dropdown lists
-interface DeviceDropdownItem {
+export interface DeviceDropdownItem {
   id: string;
   name: string;
+  label: string | null;
+  type: string | null;
 }
 
 // Result type for devices list with hydrated customer data

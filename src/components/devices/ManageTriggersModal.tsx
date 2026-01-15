@@ -23,7 +23,7 @@ import {
 import { Close as CloseIcon, Search as SearchIcon } from '@mui/icons-material';
 import { useTranslation } from 'react-i18next';
 import {
-  useGetDevicesQuery,
+  useGetDevicesForDropdownQuery,
   useGetDeviceRelationsQuery,
   useSaveDeviceRelationsMutation,
   useDeleteDeviceRelationsMutation,
@@ -51,13 +51,9 @@ export const ManageTriggersModal: React.FC<ManageTriggersModalProps> = ({
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedDeviceIds, setSelectedDeviceIds] = useState<Set<string>>(new Set());
 
-  // Fetch sensor devices (AWARE and ALERT2 types) for the same customer
-  const { data: sensorsData, isLoading: sensorsLoading } = useGetDevicesQuery(
-    {
-      page: 1,
-      limit: 100, // Get more devices for selection
-      customerIds: device?.customerId ? [device.customerId] : undefined,
-    },
+  // Fetch all devices for dropdown (lightweight endpoint)
+  const { data: allDevices, isLoading: sensorsLoading } = useGetDevicesForDropdownQuery(
+    undefined,
     { skip: !open || !device }
   );
 
@@ -73,13 +69,15 @@ export const ManageTriggersModal: React.FC<ManageTriggersModalProps> = ({
   const [saveRelations, { isLoading: saving }] = useSaveDeviceRelationsMutation();
   const [deleteRelations, { isLoading: deleting }] = useDeleteDeviceRelationsMutation();
 
-  // Filter to only show sensor devices that can be triggers
+  // Filter to only show sensor devices that can be triggers for the same customer
   const availableSensors = useMemo(() => {
-    if (!sensorsData?.devices) return [];
-    return sensorsData.devices.filter(
-      (d) => canBeTrigger(d.type) && d.id !== device?.id
+    if (!allDevices || !device) return [];
+    return allDevices.filter(
+      (d) =>
+        canBeTrigger(d.type) &&
+        d.id !== device.id
     );
-  }, [sensorsData?.devices, device?.id]);
+  }, [allDevices, device]);
 
   // Filter sensors by search term
   const filteredSensors = useMemo(() => {
