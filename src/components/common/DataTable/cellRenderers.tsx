@@ -210,7 +210,7 @@ export const createTelemetryCellRenderer = (t: (key: string) => string) => {
           return '—';
         }
 
-        if (item.type === 'HWWS') {
+        if (item.type === 'HWWS' && item.sirenFunctionState) {
           const color = ['Steady', 'Wail', 'Pulsed', 'Public Address'].includes(item.sirenFunctionState || '')
             ? 'error'
             : 'default';
@@ -218,7 +218,7 @@ export const createTelemetryCellRenderer = (t: (key: string) => string) => {
           return <Chip label={item.sirenFunctionState} size="small" color={color} variant="outlined" />;
         }
 
-        if (item.type === 'LWC') {
+        if (item.type === 'LWC' && item.lightStatus) {
           const color = item.lightStatus === '1' ? 'error' : 'default';
           const label =
             item.lightStatus === '1'

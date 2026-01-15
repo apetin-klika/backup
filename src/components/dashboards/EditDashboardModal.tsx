@@ -7,6 +7,7 @@ import { FormTextField, FormSection, FormSearchableSelectField } from '../common
 import type { DashboardFormData } from '../../schemas/validationSchemas';
 import { useValidationSchemas } from '../../hooks/useValidationSchemas';
 import type { EditDashboardModalProps } from './types';
+import { DEVICE_TYPES } from '../../types/device';
 
 const EditDashboardModalComponent: React.FC<EditDashboardModalProps> = ({
   open,
@@ -27,6 +28,7 @@ const EditDashboardModalComponent: React.FC<EditDashboardModalProps> = ({
         description: '',
         title: '',
         assignedCustomers: [],
+        deviceType: [],
         deviceProfileId: '',
       };
     }
@@ -36,6 +38,7 @@ const EditDashboardModalComponent: React.FC<EditDashboardModalProps> = ({
       title: dashboard.title,
       description: dashboard.description || '',
       assignedCustomers: (dashboard.assignedCustomers || []).map((c) => c.id),
+      deviceType: dashboard.config?.filters.deviceType || [],
       deviceProfileId: dashboard.deviceProfile?.id || dashboard.config?.filters.deviceProfileId || '',
     };
   };
@@ -74,6 +77,7 @@ const EditDashboardModalComponent: React.FC<EditDashboardModalProps> = ({
         title: data.title.trim(),
         description: data.description?.trim(),
         assignedCustomers: data.assignedCustomers,
+        deviceTypes: data.deviceType,
         deviceProfileId: data.deviceProfileId,
       };
 
@@ -105,6 +109,13 @@ const EditDashboardModalComponent: React.FC<EditDashboardModalProps> = ({
     reset();
     onClose();
   }, [reset, onClose]);
+
+  const deviceTypeOptions = [
+    { value: DEVICE_TYPES.AWARE, label: t('pages.devices.deviceTypes.aware') },
+    { value: DEVICE_TYPES.ALERT2, label: t('pages.devices.deviceTypes.alert2') },
+    { value: DEVICE_TYPES.LWC, label: t('pages.devices.deviceTypes.lwc') },
+    { value: DEVICE_TYPES.HWWS, label: t('pages.devices.deviceTypes.hwws') },
+  ];
 
   return (
     <BaseModal
@@ -143,12 +154,21 @@ const EditDashboardModalComponent: React.FC<EditDashboardModalProps> = ({
         />
 
         <FormSearchableSelectField
+          name="deviceType"
+          label={t('pages.devices.type')}
+          control={control}
+          multiple={true}
+          required
+          helperText={t('pages.devices.addDeviceForm.deviceTypeHelperText')}
+          options={deviceTypeOptions}
+        />
+
+        <FormSearchableSelectField
           name="deviceProfileId"
           label={t('common.deviceProfile')}
           control={control}
           helperText={t('pages.devices.addDeviceForm.deviceProfileHelperText')}
           options={deviceProfileOptions}
-          required={true}
         />
       </FormSection>
     </BaseModal>

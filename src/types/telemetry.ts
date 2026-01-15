@@ -18,6 +18,7 @@ export interface LatestTelemetryForDevices {
 export interface LatestTelemetryForDevicesParams {
   customerIds?: string[];
   deviceProfileId?: string;
+  deviceTypes?: string[];
   page?: number;
   pageSize?: number;
   keys?: string[];

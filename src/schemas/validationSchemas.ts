@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { array, z } from 'zod';
 
 // TODO: Please use ../hooks/useValidationSchemas.ts instead - they have i18n support
 
@@ -19,7 +19,6 @@ const requiredString = (minLength: number, maxLength: number, message?: string) 
     .min(minLength, message || `Must be at least ${minLength} characters`)
     .max(maxLength, `Must be less than ${maxLength} characters`);
 
-
 export const DashboardFormSchema = z.object({
   title: requiredString(1, 255, 'Title is required'),
   description: optionalString(320),
@@ -27,9 +26,9 @@ export const DashboardFormSchema = z.object({
     .array(z.string())
     .min(1, 'At least one customer must be assigned')
     .max(10, 'No more than 10 customers can be assigned'),
-  deviceProfileId: requiredString(1, 255, 'Device profile is required'),
+  deviceType: array(z.string()).min(1, 'At least one device type is required'),
+  deviceProfileId: requiredString(1, 255, 'Device profile is required').optional(),
 });
-
 
 // Define TypeScript types from schemas
 export type DashboardFormData = z.infer<typeof DashboardFormSchema>;

@@ -43,6 +43,9 @@ export const telemetryApi = baseApi.injectEndpoints({
           if (_arg.deviceProfileId) {
             searchParams.append('deviceProfileId', _arg.deviceProfileId);
           }
+          if (_arg.deviceTypes) {
+            searchParams.append('deviceType', _arg.deviceTypes.join(','));
+          }
           const result = await fetchWithBQ(`/plugins/telemetry/latest?${searchParams.toString()}`);
 
           if (result.error) {
@@ -130,7 +133,9 @@ export const telemetryApi = baseApi.injectEndpoints({
         });
         return result;
       },
-      providesTags: (_result, _error, arg) => [{ type: 'DeviceTimeseries', id: `${arg.deviceId}-${arg.startTs}-${arg.endTs}` }],
+      providesTags: (_result, _error, arg) => [
+        { type: 'DeviceTimeseries', id: `${arg.deviceId}-${arg.startTs}-${arg.endTs}` },
+      ],
       // Aggressive caching for immutable telemetry data
       keepUnusedDataFor: 3600, // Keep data for 1 hour (default is 60 seconds)
     }),

@@ -7,6 +7,8 @@ import { FormTextField, FormSection, FormSearchableSelectField } from '../common
 import type { DashboardFormData } from '../../schemas/validationSchemas';
 import { useValidationSchemas } from '../../hooks/useValidationSchemas';
 import { useCreateDashboardMutation } from '../../store/api/dashboardsApi';
+import { DEVICE_TYPES } from '../../constants/deviceProfiles';
+import type { SaveDashboardRequest } from '../../types/dashboard';
 
 interface AddDashboardModalProps {
   open: boolean;
@@ -32,6 +34,7 @@ const AddDashboardModalComponent: React.FC<AddDashboardModalProps> = ({
     description: '',
     title: '',
     assignedCustomers: [],
+    deviceType: [],
     deviceProfileId: '',
   };
 
@@ -67,16 +70,20 @@ const AddDashboardModalComponent: React.FC<AddDashboardModalProps> = ({
     open,
     onSubmit: async (data: DashboardFormData) => {
       try {
-        const dashboardData = {
+        const dashboardData: SaveDashboardRequest = {
           title: data.title.trim(),
           description: data.description?.trim(),
           assignedCustomers: data.assignedCustomers,
           config: {
             filters: {
-              deviceProfileId: data.deviceProfileId,
+              deviceType: data.deviceType,
             },
           },
         };
+
+        if (data.deviceProfileId) {
+          dashboardData.config.filters.deviceProfileId = data.deviceProfileId;
+        }
 
         await createDashboard(dashboardData).unwrap();
         showSuccess(t('pages.dashboards.dashboardAdded', { name: dashboardData.title }));
@@ -110,6 +117,13 @@ const AddDashboardModalComponent: React.FC<AddDashboardModalProps> = ({
     reset();
     onClose();
   }, [reset, onClose]);
+
+  const deviceTypeOptions = [
+    { value: DEVICE_TYPES.AWARE, label: t('pages.devices.deviceTypes.aware') },
+    { value: DEVICE_TYPES.ALERT2, label: t('pages.devices.deviceTypes.alert2') },
+    { value: DEVICE_TYPES.LWC, label: t('pages.devices.deviceTypes.lwc') },
+    { value: DEVICE_TYPES.HWWS, label: t('pages.devices.deviceTypes.hwws') },
+  ];
 
   return (
     <BaseModal
@@ -148,12 +162,21 @@ const AddDashboardModalComponent: React.FC<AddDashboardModalProps> = ({
         />
 
         <FormSearchableSelectField
+          name="deviceType"
+          label={t('pages.devices.type')}
+          control={control}
+          multiple={true}
+          required
+          helperText={t('pages.devices.addDeviceForm.deviceTypeHelperText')}
+          options={deviceTypeOptions}
+        />
+
+        <FormSearchableSelectField
           name="deviceProfileId"
           label={t('common.deviceProfile')}
           control={control}
           helperText={t('pages.devices.addDeviceForm.deviceProfileHelperText')}
           options={deviceProfileOptions}
-          required={true}
         />
       </FormSection>
     </BaseModal>

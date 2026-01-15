@@ -166,7 +166,8 @@ export const useValidationSchemas = () => {
         .array(z.string())
         .min(1, t('pages.dashboards.oneCustomerAssigned'))
         .max(10, t('pages.dashboards.maxCustomerAssigned')),
-      deviceProfileId: z.string().min(1, t('validation.deviceProfileRequired')),
+      deviceType: z.array(z.string()).min(1, t('pages.dashboards.validation.deviceTypeRequired')),
+      deviceProfileId: z.string().optional(),
     });
 
     // Device Attribute validation schema based on backend SaveAttributesSchema
@@ -238,7 +239,8 @@ export const useValidationSchemas = () => {
       );
 
     // IP Address validation regex - validates IPv4 format (e.g., 192.168.0.10)
-    const ipAddressRegex = /^(?:(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.){3}(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)$/;
+    const ipAddressRegex =
+      /^(?:(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.){3}(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)$/;
 
     // Device Network Config schema - for LWC and HWWS device profiles
     const DeviceNetworkConfigSchema = z.object({
@@ -254,7 +256,7 @@ export const useValidationSchemas = () => {
             const num = parseInt(val, 10);
             return !isNaN(num) && num >= 1 && num <= 65535;
           },
-          { message: t('validation.portRange') }
+          { message: t('validation.portRange') },
         ),
       fallbackIpAddress: z
         .string()
@@ -268,7 +270,7 @@ export const useValidationSchemas = () => {
             const num = parseInt(val, 10);
             return !isNaN(num) && num >= 1 && num <= 65535;
           },
-          { message: t('validation.portRange') }
+          { message: t('validation.portRange') },
         ),
       gpsLatitude: z
         .string()
@@ -278,7 +280,7 @@ export const useValidationSchemas = () => {
             const num = parseFloat(val);
             return !isNaN(num) && num >= -90 && num <= 90;
           },
-          { message: t('pages.dashboards.manualGpsForm.validation.latitudeRange') }
+          { message: t('pages.dashboards.manualGpsForm.validation.latitudeRange') },
         ),
       gpsLongitude: z
         .string()
@@ -288,7 +290,7 @@ export const useValidationSchemas = () => {
             const num = parseFloat(val);
             return !isNaN(num) && num >= -180 && num <= 180;
           },
-          { message: t('pages.dashboards.manualGpsForm.validation.longitudeRange') }
+          { message: t('pages.dashboards.manualGpsForm.validation.longitudeRange') },
         ),
     });
 
@@ -316,7 +318,7 @@ export const useValidationSchemas = () => {
       }).superRefine((data, ctx) => {
         const deviceType = data.type;
         const needsNetwork = deviceType === 'LWC' || deviceType === 'HWWS';
-        
+
         if (!needsNetwork) return;
 
         // Validate ipAddress

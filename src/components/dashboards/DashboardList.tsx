@@ -17,7 +17,7 @@ import {
   type DashboardWithDeviceProfile,
   useUpdateDashboardMutation,
 } from '../../store/api/dashboardsApi';
-import type { Dashboard } from '../../types/dashboard';
+import type { Dashboard, SaveDashboardRequest } from '../../types/dashboard';
 import { dashboardColumns, useTableColumnLabels } from '../common/DataTable/columnConfigs';
 import { useNotification } from '../../hooks/useNotification';
 import { useApiErrorNotification } from '../../hooks/useApiErrorNotification';
@@ -111,16 +111,20 @@ const DashboardList: React.FC = () => {
   const handleEditDashboard = useCallback(
     async (data: EditDashboardPayload) => {
       try {
-        const updatedData = {
+        const updatedData: SaveDashboardRequest = {
           title: data.title,
           description: data.description,
           assignedCustomers: data.assignedCustomers,
           config: {
             filters: {
-              deviceProfileId: data.deviceProfileId,
+              deviceType: data.deviceTypes,
             },
           },
         };
+
+        if (data.deviceProfileId) {
+          updatedData.config.filters['deviceProfileId'] = data.deviceProfileId;
+        }
         const result = await updateDashboard({ id: data.id, dashboard: updatedData }).unwrap();
         showSuccess(t('pages.dashboards.dashboardUpdated', { name: result.title }));
         if (editingDashboard && editingDashboard.id === data.id) {
@@ -260,12 +264,25 @@ const DashboardList: React.FC = () => {
     [t],
   );
 
+  const getDeviceTypeNames = useCallback(
+    (dashboard: Dashboard) => {
+      const deviceTypes = dashboard.config?.filters.deviceType;
+      if (deviceTypes && deviceTypes.length > 0) {
+        return deviceTypes.join(', ');
+      }
+      return t('common.unknownDeviceType');
+    },
+    [t],
+  );
+
   // Table cell renderer
   const renderDashboardCell = useCallback(
     (dashboard: Dashboard, columnId: ColumnDefinition<Dashboard>) => {
       switch (columnId.id) {
         case 'customer':
           return dashboard.assignedCustomers?.map((c) => c.title).join(', ') || '—';
+        case 'deviceType':
+          return getDeviceTypeNames(dashboard);
         case 'deviceProfile':
           return getDeviceProfileName(dashboard);
         case 'title':
@@ -276,7 +293,7 @@ const DashboardList: React.FC = () => {
           return new Date(dashboard.updatedTime).toLocaleString();
       }
     },
-    [getDeviceProfileName],
+    [getDeviceProfileName, getDeviceTypeNames],
   );
 
   const handleCustomerFilterChange = useCallback(

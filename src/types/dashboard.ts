@@ -15,6 +15,7 @@ export interface DashboardId {
 export interface DashboardConfig {
   filters: {
     deviceProfileId?: string;
+    deviceType: string[];
   };
 }
 
@@ -31,7 +32,7 @@ export interface Dashboard {
 
 export interface SaveDashboardRequest {
   assignedCustomers?: string[];
-  config?: DashboardConfig;
+  config: DashboardConfig;
   description?: string;
   title?: string;
 }

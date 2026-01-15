@@ -14,5 +14,6 @@ export type EditDashboardPayload = {
   title: string;
   description?: string;
   assignedCustomers: string[];
-  deviceProfileId: string;
+  deviceTypes: string[];
+  deviceProfileId?: string;
 };

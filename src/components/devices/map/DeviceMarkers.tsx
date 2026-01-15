@@ -20,12 +20,12 @@ const deviceIcon = new L.Icon({
 
 const sirenIcon = new L.Icon({
   iconUrl: sirenIconUrl,
-  iconSize: [33, 50],
+  iconSize: [33, 40],
 });
 
 const lightsIcon = new L.Icon({
   iconUrl: lightsIconUrl,
-  iconSize: [33, 50],
+  iconSize: [33, 40],
 });
 
 const selectedDeviceIcon = new L.Icon({

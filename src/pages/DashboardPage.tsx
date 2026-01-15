@@ -42,8 +42,14 @@ const DashboardDetailsPage: React.FC = () => {
   const telemetryFetchKey = useMemo(() => {
     if (!dashboard?.id) return null;
     const deviceProfileId = dashboard?.config?.filters.deviceProfileId ?? '';
-    return `${dashboard.id}|${deviceProfileId}|${assignedCustomerIds.join(',')}`;
-  }, [dashboard?.id, dashboard?.config?.filters.deviceProfileId, assignedCustomerIds]);
+    const deviceType = dashboard?.config?.filters.deviceType ?? [];
+    return `${dashboard.id}|${deviceProfileId}|${deviceType.join(',')}|${assignedCustomerIds.join(',')}`;
+  }, [
+    dashboard?.id,
+    dashboard?.config?.filters.deviceProfileId,
+    dashboard?.config?.filters.deviceType,
+    assignedCustomerIds,
+  ]);
 
   const lastTelemetryFetchKeyRef = useRef<string | null>(null);
 
@@ -55,6 +61,7 @@ const DashboardDetailsPage: React.FC = () => {
     fetchTelemetryForDevices(
       {
         deviceProfileId: dashboard?.config?.filters.deviceProfileId,
+        deviceTypes: dashboard?.config?.filters.deviceType,
         customerIds: assignedCustomerIds,
       },
       false,
@@ -103,12 +110,12 @@ const DashboardDetailsPage: React.FC = () => {
                 </Box>
                 <TabPanel value={value} index={0} sx={{ height: '100%' }}>
                   <Grid container spacing={2} sx={{ height: { xs: 'auto', sm: '100%' } }}>
-                    <Grid size={{ xs: 12, lg: 8 }}>
+                    <Grid size={{ xs: 12, lg: 7 }}>
                       <Box sx={{ height: { xs: '280px', sm: '400px', lg: '100%' }, width: '100%' }}>
                         <DeviceMap data={deviceSnapshots} />
                       </Box>
                     </Grid>
-                    <Grid size={{ xs: 12, lg: 4 }}>
+                    <Grid size={{ xs: 12, lg: 5 }}>
                       <DeviceSnapshotsTable data={deviceSnapshots} />
                     </Grid>
                   </Grid>

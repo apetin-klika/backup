@@ -189,6 +189,8 @@ export function useTableColumnLabels() {
     switch (columnId) {
       case 'title':
         return t('pages.dashboards.dashboardTitle');
+      case 'deviceType':
+        return t('pages.devices.type');
       case 'deviceProfile':
         return t('pages.devices.profile');
       case 'customer':
@@ -210,6 +212,10 @@ export function useTableColumnLabels() {
         return t('pages.dashboards.hasCamera');
       case 'timestamp':
         return t('pages.dashboards.lastTelemetry');
+      case 'type':
+        return t('pages.devices.type');
+      case 'status':
+        return t('common.status');
       case 'dashboards':
         return '';
       case 'view-action':
@@ -451,6 +457,7 @@ export const deviceProfileColumns: ColumnDefinition<DeviceProfile>[] = [
 export const dashboardColumns: ColumnDefinition<Dashboard>[] = [
   { id: 'title', numeric: false, disablePadding: false },
   { id: 'customer', numeric: false, disablePadding: false },
+  { id: 'deviceType', numeric: false, disablePadding: false },
   { id: 'deviceProfile', numeric: false, disablePadding: false },
   { id: 'createdTime', numeric: false, disablePadding: false },
   { id: 'updatedTime', numeric: false, disablePadding: false },
