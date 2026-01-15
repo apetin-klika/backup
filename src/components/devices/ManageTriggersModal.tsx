@@ -26,6 +26,7 @@ import {
   useGetDevicesQuery,
   useGetDeviceRelationsQuery,
   useSaveDeviceRelationsMutation,
+  useDeleteDeviceRelationsMutation,
 } from '../../store/api';
 import { useNotification } from '../../hooks/useNotification';
 import type { Device } from '../../types/device';
@@ -70,6 +71,7 @@ export const ManageTriggersModal: React.FC<ManageTriggersModalProps> = ({
   });
 
   const [saveRelations, { isLoading: saving }] = useSaveDeviceRelationsMutation();
+  const [deleteRelations, { isLoading: deleting }] = useDeleteDeviceRelationsMutation();
 
   // Filter to only show sensor devices that can be triggers
   const availableSensors = useMemo(() => {
@@ -131,24 +133,24 @@ export const ManageTriggersModal: React.FC<ManageTriggersModalProps> = ({
   const handleSubmit = async () => {
     if (!device) return;
 
-    // Backend requires at least 1 relation - can't save empty array
-    if (selectedDeviceIds.size === 0) {
-      showError(t('pages.devices.triggers.minTriggerRequired'));
-      return;
-    }
-
     try {
-      const relations = Array.from(selectedDeviceIds).map((id) => ({
-        id,
-        relationType: RELATION_TYPES.TRIGGERS,
-      }));
+      // Use DELETE endpoint when clearing all relations
+      if (selectedDeviceIds.size === 0) {
+        await deleteRelations(device.id).unwrap();
+        showSuccess(t('pages.devices.triggers.clearSuccess'));
+      } else {
+        const relations = Array.from(selectedDeviceIds).map((id) => ({
+          id,
+          relationType: RELATION_TYPES.TRIGGERS,
+        }));
 
-      await saveRelations({
-        deviceId: device.id,
-        relations,
-      }).unwrap();
+        await saveRelations({
+          deviceId: device.id,
+          relations,
+        }).unwrap();
+        showSuccess(t('pages.devices.triggers.saveSuccess'));
+      }
 
-      showSuccess(t('pages.devices.triggers.saveSuccess'));
       refetchRelations();
       onSuccess?.();
       onClose();
@@ -163,12 +165,7 @@ export const ManageTriggersModal: React.FC<ManageTriggersModalProps> = ({
   };
 
   const isLoading = sensorsLoading || relationsLoading;
-
-  // Check if current relations exist (already saved)
-  const hasExistingRelations = useMemo(() => {
-    if (!currentRelations) return false;
-    return currentRelations.filter((r) => r.relationType === RELATION_TYPES.TRIGGERS).length > 0;
-  }, [currentRelations]);
+  const isSaving = saving || deleting;
 
   const hasChanges = useMemo(() => {
     if (!currentRelations) return selectedDeviceIds.size > 0;
@@ -183,9 +180,6 @@ export const ManageTriggersModal: React.FC<ManageTriggersModalProps> = ({
     }
     return false;
   }, [currentRelations, selectedDeviceIds]);
-
-  // Can't save if no selections and there are existing relations (backend requires min 1)
-  const cannotClearAll = hasExistingRelations && selectedDeviceIds.size === 0;
 
   if (!device) return null;
 
@@ -222,7 +216,7 @@ export const ManageTriggersModal: React.FC<ManageTriggersModalProps> = ({
         {t('pages.devices.triggers.title')}
         <IconButton
           onClick={handleCancel}
-          disabled={saving}
+          disabled={isSaving}
           sx={{
             color: 'grey.500',
             '&:hover': { backgroundColor: 'grey.100' },
@@ -288,13 +282,6 @@ export const ManageTriggersModal: React.FC<ManageTriggersModalProps> = ({
           <Box sx={{ display: 'flex', justifyContent: 'center', py: 4 }}>
             <CircularProgress />
           </Box>
-        )}
-
-        {/* Warning when trying to clear all triggers */}
-        {cannotClearAll && (
-          <Alert severity="warning" sx={{ mb: 2 }}>
-            {t('pages.devices.triggers.cannotClearAll')}
-          </Alert>
         )}
 
         {/* No sensors available */}
@@ -372,17 +359,17 @@ export const ManageTriggersModal: React.FC<ManageTriggersModalProps> = ({
       </DialogContent>
 
       <DialogActions sx={{ px: 3, pb: 3 }}>
-        <Button onClick={handleCancel} disabled={saving} color="inherit">
+        <Button onClick={handleCancel} disabled={isSaving} color="inherit">
           {t('common.cancel')}
         </Button>
         <Button
           onClick={handleSubmit}
-          disabled={saving || !hasChanges || cannotClearAll}
+          disabled={isSaving || !hasChanges}
           variant="contained"
           color="primary"
-          startIcon={saving ? <CircularProgress size={16} /> : null}
+          startIcon={isSaving ? <CircularProgress size={16} /> : null}
         >
-          {saving ? t('common.saving') : t('common.save')}
+          {isSaving ? t('common.saving') : t('common.save')}
         </Button>
       </DialogActions>
     </Dialog>

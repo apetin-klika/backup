@@ -34,6 +34,7 @@ export {
   useGetDeviceRelationsQuery,
   useLazyGetDeviceRelationsQuery,
   useSaveDeviceRelationsMutation,
+  useDeleteDeviceRelationsMutation,
   type DeviceWithCustomer,
   type DevicesListResult,
   type SaveDeviceRequest,

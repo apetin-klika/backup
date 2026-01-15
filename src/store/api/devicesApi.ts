@@ -373,6 +373,18 @@ export const devicesApi = baseApi.injectEndpoints({
         'Device',
       ],
     }),
+
+    // Delete all device relations
+    deleteDeviceRelations: builder.mutation<void, string>({
+      query: (deviceId) => ({
+        url: `/device/${deviceId}/relations`,
+        method: 'DELETE',
+      }),
+      invalidatesTags: (_result, _error, deviceId) => [
+        { type: 'Device', id: `${deviceId}-relations` },
+        'Device',
+      ],
+    }),
   }),
   overrideExisting: false,
 });
@@ -397,6 +409,7 @@ export const {
   useGetDeviceRelationsQuery,
   useLazyGetDeviceRelationsQuery,
   useSaveDeviceRelationsMutation,
+  useDeleteDeviceRelationsMutation,
 } = devicesApi;
 
 // Custom hook to get devices with customer and device profile information
