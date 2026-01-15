@@ -557,6 +557,8 @@
         "hostHelperText": "IP address format (e.g., 192.168.0.20)",
         "portHelperText": "Port number between 1 and 65535",
         "goToLightsDashboard": "Go To Crossing Lights Dashboard",
+        "lightsOn": "Lights On",
+        "lightsOff": "Lights Off",
         "dashboard": {
           "title": "Crossing Lights Dashboard",
           "lightCommands": "Light Commands",

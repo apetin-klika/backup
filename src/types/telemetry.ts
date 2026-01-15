@@ -6,6 +6,7 @@ export interface Telemetry {
 export interface TelemetryForDevice {
   id: string;
   name: string;
+  type: string;
   telemetry: Telemetry[];
 }
 

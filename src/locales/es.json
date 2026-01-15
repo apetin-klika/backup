@@ -557,6 +557,8 @@
         "hostHelperText": "Formato de dirección IP (ej., 192.168.0.20)",
         "portHelperText": "Número de puerto entre 1 y 65535",
         "goToLightsDashboard": "Ir al Tablero de Luces de Cruce",
+        "lightsOn": "Luces de Cruce Encendidas",
+        "lightsOff": "Luces de Cruce Apagadas",
         "dashboard": {
           "title": "Tablero de Luces de Cruce",
           "lightCommands": "Comandos de Luces",

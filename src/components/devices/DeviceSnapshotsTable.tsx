@@ -1,14 +1,14 @@
 import React, { useState, useMemo, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useParams } from 'react-router-dom';
-import { Box, IconButton, Paper, Table, TableContainer, Tooltip } from '@mui/material';
-import { Lightbulb as LightbulbIcon, VolumeUp as VolumeUpIcon } from '@mui/icons-material';
+import { Paper, Table, TableContainer } from '@mui/material';
 import { DataTableToolbar, DataTableHead, DataTableBody } from '../../components/common/DataTable';
 import type { DeviceSnapshot } from './map/utils';
 import { deviceTelemetryColumns, useTableColumnLabels } from '../common/DataTable/columnConfigs';
 import { createTelemetryCellRenderer } from '../common/DataTable/cellRenderers';
 import { DataTablePagination } from '../common/DataTable/DataTablePagination';
 import type { ColumnDefinition } from '../common/DataTable/types';
+import type { DeviceType } from '../../types/device';
 
 interface DeviceSnapshotsTableProps {
   data: DeviceSnapshot[];
@@ -22,20 +22,6 @@ export const DeviceSnapshotsTable: React.FC<DeviceSnapshotsTableProps> = ({ data
   const [searchTerm, setSearchTerm] = useState('');
   const [page, setPage] = useState(0);
   const [rowsPerPage, setRowsPerPage] = useState(10);
-
-  const columns = useMemo<ColumnDefinition<DeviceSnapshot>[]>(
-    () => [
-      ...deviceTelemetryColumns,
-      {
-        id: 'dashboards',
-        numeric: false,
-        disablePadding: false,
-        align: 'right',
-        cellStyle: { width: '1%', whiteSpace: 'nowrap' },
-      },
-    ],
-    [],
-  );
 
   const filteredDevices = useMemo(
     () =>
@@ -62,52 +48,23 @@ export const DeviceSnapshotsTable: React.FC<DeviceSnapshotsTableProps> = ({ data
 
   const renderCell = useCallback(
     (snapshot: DeviceSnapshot, column: ColumnDefinition<DeviceSnapshot>) => {
-      if (column.id !== 'dashboards') return renderDeviceSnapshotCell(snapshot, column);
-
-      const disabled = !snapshot.id || !dashboardId;
-
-      return (
-        <Box sx={{ display: 'flex', justifyContent: 'flex-end', gap: 0.5 }}>
-          <Tooltip title={t('pages.devices.siren.goToSirenDashboard')}>
-            <span>
-              <IconButton
-                size="small"
-                disabled={disabled}
-                onClick={(e) => {
-                  e.stopPropagation();
-                  if (!snapshot.id || !dashboardId) return;
-                  navigate(`/dashboards/${dashboardId}/devices/${snapshot.id}/siren`);
-                }}
-              >
-                <VolumeUpIcon fontSize="small" />
-              </IconButton>
-            </span>
-          </Tooltip>
-          <Tooltip title={t('pages.devices.crossingLights.goToLightsDashboard')}>
-            <span>
-              <IconButton
-                size="small"
-                disabled={disabled}
-                onClick={(e) => {
-                  e.stopPropagation();
-                  if (!snapshot.id || !dashboardId) return;
-                  navigate(`/dashboards/${dashboardId}/devices/${snapshot.id}/crossing-lights`);
-                }}
-              >
-                <LightbulbIcon fontSize="small" />
-              </IconButton>
-            </span>
-          </Tooltip>
-        </Box>
-      );
+      return renderDeviceSnapshotCell(snapshot, column);
     },
-    [dashboardId, navigate, renderDeviceSnapshotCell],
+    [renderDeviceSnapshotCell],
   );
 
   const handleRowClick = useCallback(
     (_event: React.MouseEvent<unknown>, snapshot: DeviceSnapshot) => {
-      if (snapshot.id) {
-        navigate(`/dashboards/${dashboardId}/devices/${snapshot.id}`);
+      const navigationLinkMap: Record<DeviceType, string> = {
+        HWWS: `/dashboards/${dashboardId}/devices/${snapshot.id}/siren`,
+        LWC: `/dashboards/${dashboardId}/devices/${snapshot.id}/crossing-lights`,
+        AWARE: `/dashboards/${dashboardId}/devices/${snapshot.id}`,
+        ALERT2: `/dashboards/${dashboardId}/devices/${snapshot.id}`,
+      };
+
+      if (snapshot.type && snapshot.id && navigationLinkMap[snapshot.type as DeviceType]) {
+        navigate(navigationLinkMap[snapshot.type as DeviceType]);
+        return;
       }
     },
     [dashboardId, navigate],
@@ -125,7 +82,7 @@ export const DeviceSnapshotsTable: React.FC<DeviceSnapshotsTableProps> = ({ data
       <TableContainer>
         <Table style={{ width: '100%' }} size="medium">
           <DataTableHead<DeviceSnapshot>
-            columns={columns}
+            columns={deviceTelemetryColumns}
             rowCount={paginatedDevices.length}
             showCheckbox={false}
             showActions={false}
@@ -133,7 +90,7 @@ export const DeviceSnapshotsTable: React.FC<DeviceSnapshotsTableProps> = ({ data
           />
           <DataTableBody<DeviceSnapshot>
             data={paginatedDevices}
-            columns={columns}
+            columns={deviceTelemetryColumns}
             showCheckbox={false}
             getItemId={(device) => device.id}
             renderCell={renderCell}

@@ -203,6 +203,32 @@ export const createTelemetryCellRenderer = (t: (key: string) => string) => {
     switch (column.id) {
       case 'name':
         return item.name || '—';
+      case 'type':
+        return item.type || '—';
+      case 'status':
+        if (item.type !== 'HWWS' && item.type !== 'LWC') {
+          return '—';
+        }
+
+        if (item.type === 'HWWS') {
+          const color = ['Steady', 'Wail', 'Pulsed', 'Public Address'].includes(item.sirenFunctionState || '')
+            ? 'error'
+            : 'default';
+
+          return <Chip label={item.sirenFunctionState} size="small" color={color} variant="outlined" />;
+        }
+
+        if (item.type === 'LWC') {
+          const color = item.lightStatus === '1' ? 'error' : 'default';
+          const label =
+            item.lightStatus === '1'
+              ? t('pages.devices.crossingLights.lightsOn')
+              : t('pages.devices.crossingLights.lightsOff');
+
+          return <Chip label={label} size="small" color={color} variant="outlined" />;
+        }
+
+        return '-';
       case 'camera':
         return checkCameraAvailable(item) ? t('pages.dashboards.camera') : '—';
       case 'timestamp':
