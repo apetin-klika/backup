@@ -1,6 +1,7 @@
 import React, { memo, useEffect, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useSaveDeviceMutation, type SaveDeviceRequest } from '../../store/api';
+import { useSaveTelemetryForDeviceMutation } from '../../store/api/telemetryApi';
 import { useNotification } from '../../hooks/useNotification';
 import { useEntityForm } from '../../hooks/useEntityForm';
 import { useValidationSchemas } from '../../hooks/useValidationSchemas';
@@ -30,6 +31,7 @@ const AddDeviceModalComponent: React.FC<AddDeviceModalProps> = ({
   const { showSuccess, showError } = useNotification();
   const { createDeviceFormSchema } = useValidationSchemas();
   const [saveDevice, { isLoading: isSaving }] = useSaveDeviceMutation();
+  const [saveTelemetry] = useSaveTelemetryForDeviceMutation();
 
   // Create schema - validates based on Device.type field directly
   const schema = useMemo(() => createDeviceFormSchema(), [createDeviceFormSchema]);
@@ -73,15 +75,13 @@ const AddDeviceModalComponent: React.FC<AddDeviceModalProps> = ({
         // Build device data with proper typing for API
         const deviceData: SaveDeviceRequest = { ...transformedBase };
 
-        // Build data field based on device type
-        if (needsNetworkConfig && ipAddress && primaryPort && fallbackIpAddress && failoverPort && gpsLatitude && gpsLongitude) {
+        // Build data field based on device type (network config only, GPS stored via telemetry)
+        if (needsNetworkConfig && ipAddress && primaryPort && fallbackIpAddress && failoverPort) {
           const baseNetworkConfig = {
             primaryHost: ipAddress,
             primaryPort: parseInt(primaryPort, 10),
             failoverHost: fallbackIpAddress,
             failoverPort: parseInt(failoverPort, 10),
-            latitude: gpsLatitude,
-            longitude: gpsLongitude,
           };
 
           if (deviceCategory === 'siren') {
@@ -99,7 +99,18 @@ const AddDeviceModalComponent: React.FC<AddDeviceModalProps> = ({
           }
         }
 
-        await saveDevice(deviceData).unwrap();
+        const createdDevice = await saveDevice(deviceData).unwrap();
+
+        // Save GPS coordinates via telemetry for LWC/HWWS devices (same as AWARE/ALERT2)
+        if (needsNetworkConfig && gpsLatitude && gpsLongitude) {
+          await saveTelemetry({
+            deviceId: createdDevice.id,
+            telemetry: {
+              lat: parseFloat(gpsLatitude),
+              lon: parseFloat(gpsLongitude),
+            },
+          }).unwrap();
+        }
         
         showSuccess(t('pages.devices.deviceAdded', { name: deviceData.name }));
         handleClose();

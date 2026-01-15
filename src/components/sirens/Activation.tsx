@@ -15,15 +15,13 @@ export const SirenActivation = ({ id, name, config }: SirenActivationProps) => {
 
   const handleActivateSiren = useCallback(
     (state: boolean) => {
-      // Build HWWSDeviceData from legacy config format
+      // Build HWWSDeviceData from legacy config format (GPS is stored via telemetry, not here)
       const data: HWWSDeviceData = {
         sirenEnabled: state,
         primaryHost: config.primary.host,
         primaryPort: config.primary.port,
         failoverHost: config.failover.host,
         failoverPort: config.failover.port,
-        latitude: config.coordinates?.latitude ?? '',
-        longitude: config.coordinates?.longitude ?? '',
       };
       saveDevice({
         id,

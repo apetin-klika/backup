@@ -79,18 +79,13 @@ export const SirenDashboardPage: React.FC = () => {
   };
 
   const handleEditSettingsSave = async (newSettings: SirenSettingsFormData) => {
-    // Build the new HWWSDeviceData for the data field
+    // Build the new HWWSDeviceData for the data field (GPS is stored via telemetry, not here)
     const newData: HWWSDeviceData = {
       sirenEnabled: newSettings.sirenEnabled,
       primaryHost: newSettings.sirenPrimaryHost,
       primaryPort: parseInt(newSettings.sirenPrimaryPort, 10),
       failoverHost: newSettings.sirenFailoverHost,
       failoverPort: parseInt(newSettings.sirenFailoverPort, 10),
-      // Preserve existing latitude/longitude if present
-      latitude: (device?.data && isHWWSDeviceData(device.data, device.type)) 
-        ? device.data.latitude : '',
-      longitude: (device?.data && isHWWSDeviceData(device.data, device.type)) 
-        ? device.data.longitude : '',
     };
 
     await saveDevice({
@@ -104,6 +99,7 @@ export const SirenDashboardPage: React.FC = () => {
   };
 
   // Convert device.data to legacy SirenConfig format for control panels
+  // GPS coordinates come from telemetry (deviceSnapshot), not device.data
   const sirenConfig: SirenConfig | null = useMemo(() => {
     if (!device?.data || !isHWWSDeviceData(device.data, device.type)) return null;
     const data = device.data;
@@ -111,9 +107,12 @@ export const SirenDashboardPage: React.FC = () => {
       enabled: data.sirenEnabled,
       primary: { host: data.primaryHost, port: data.primaryPort },
       failover: { host: data.failoverHost, port: data.failoverPort },
-      coordinates: { latitude: data.latitude, longitude: data.longitude },
+      coordinates: { 
+        latitude: deviceSnapshot?.lat?.toString() || '', 
+        longitude: deviceSnapshot?.lon?.toString() || '' 
+      },
     };
-  }, [device?.data, device?.type]);
+  }, [device?.data, device?.type, deviceSnapshot]);
 
   return (
     <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>

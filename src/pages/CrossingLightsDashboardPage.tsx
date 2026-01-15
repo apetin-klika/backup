@@ -82,18 +82,13 @@ export const CrossingLightsDashboardPage: React.FC = () => {
   };
 
   const handleEditSettingsSave = async (newSettings: CrossingLightsSettingsFormData) => {
-    // Build the new LWCDeviceData for the data field
+    // Build the new LWCDeviceData for the data field (GPS is stored via telemetry, not here)
     const newData: LWCDeviceData = {
       lightsEnabled: newSettings.lightsEnabled,
       primaryHost: newSettings.lightsPrimaryHost,
       primaryPort: parseInt(newSettings.lightsPrimaryPort, 10),
       failoverHost: newSettings.lightsFailoverHost,
       failoverPort: parseInt(newSettings.lightsFailoverPort, 10),
-      // Preserve existing latitude/longitude if present
-      latitude: (device?.data && isLWCDeviceData(device.data, device.type)) 
-        ? device.data.latitude : '',
-      longitude: (device?.data && isLWCDeviceData(device.data, device.type)) 
-        ? device.data.longitude : '',
     };
 
     await saveDevice({
@@ -107,6 +102,7 @@ export const CrossingLightsDashboardPage: React.FC = () => {
   };
 
   // Convert device.data to legacy LightsConfig format for control panels
+  // GPS coordinates come from telemetry (deviceSnapshot), not device.data
   const lightsConfig: LightsConfig | null = useMemo(() => {
     if (!device?.data || !isLWCDeviceData(device.data, device.type)) return null;
     const data = device.data;
@@ -114,9 +110,12 @@ export const CrossingLightsDashboardPage: React.FC = () => {
       enabled: data.lightsEnabled,
       primary: { host: data.primaryHost, port: data.primaryPort },
       failover: { host: data.failoverHost, port: data.failoverPort },
-      coordinates: { latitude: data.latitude, longitude: data.longitude },
+      coordinates: { 
+        latitude: deviceSnapshot?.lat?.toString() || '', 
+        longitude: deviceSnapshot?.lon?.toString() || '' 
+      },
     };
-  }, [device?.data, device?.type]);
+  }, [device?.data, device?.type, deviceSnapshot]);
 
   return (
     <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>

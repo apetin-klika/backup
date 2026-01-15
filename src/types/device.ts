@@ -27,14 +27,13 @@ export type DeviceType = (typeof DEVICE_TYPES)[keyof typeof DEVICE_TYPES];
 
 /**
  * Base network configuration shared between LWC and HWWS devices
+ * Note: GPS coordinates (lat, lon) are stored via telemetry API, not in device.data
  */
 interface NetworkConfig {
   primaryHost: string;
   primaryPort: number;
   failoverHost: string;
   failoverPort: number;
-  latitude: string;
-  longitude: string;
 }
 
 /**

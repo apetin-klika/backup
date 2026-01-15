@@ -15,6 +15,7 @@ import { EditDeviceModal } from './EditDeviceModal';
 import { EditDeviceLabelModal } from './EditDeviceLabelModal';
 import { useRole, useRoleUtils } from '../../hooks/useRole';
 import { useGetDeviceRelationsQuery } from '../../store/api';
+import { useGetDeviceSnapshot } from '../../store/api/telemetryApi';
 
 interface DeviceDetailsModalProps {
   open: boolean;
@@ -47,6 +48,9 @@ export const DeviceDetailsModal: React.FC<DeviceDetailsModalProps> = ({
 
   // Check if user is CUSTOMER_USER or CUSTOMER_MANAGER
   const isCustomerRole = isCustomerUser() || isCustomerManager();
+
+  // Fetch device snapshot (telemetry) for GPS coordinates
+  const { data: deviceSnapshot } = useGetDeviceSnapshot(device?.id, ['lat', 'lon']);
 
   // Fetch device relations
   const shouldFetchRelations = open && device && (canHaveTriggers(device.type) || canBeTrigger(device.type));
@@ -83,13 +87,14 @@ export const DeviceDetailsModal: React.FC<DeviceDetailsModalProps> = ({
         primaryPort: data.primaryPort,
         fallbackIpAddress: data.failoverHost,
         failoverPort: data.failoverPort,
-        gpsLatitude: data.latitude,
-        gpsLongitude: data.longitude,
+        // GPS comes from telemetry (deviceSnapshot), not device.data
+        gpsLatitude: deviceSnapshot?.lat?.toString() || '',
+        gpsLongitude: deviceSnapshot?.lon?.toString() || '',
       };
     }
     
     return null;
-  }, [device]);
+  }, [device, deviceSnapshot]);
 
   if (!device) return null;
 
@@ -335,6 +340,7 @@ export const DeviceDetailsModal: React.FC<DeviceDetailsModalProps> = ({
         onClose={handleEditClose}
         onSave={handleEditSave}
         device={device}
+        snapshot={deviceSnapshot}
         availableCustomers={availableCustomers}
         availableDeviceProfiles={availableDeviceProfiles}
       />
