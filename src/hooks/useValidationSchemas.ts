@@ -238,16 +238,21 @@ export const useValidationSchemas = () => {
         },
       );
 
-    // IP Address validation regex - validates IPv4 format (e.g., 192.168.0.10)
+    // Host validation regex - validates IPv4 format or DNS hostname
+    // IPv4: 192.168.0.10
+    // DNS: modem.example.com, device-router.local, my-modem-01
     const ipAddressRegex =
       /^(?:(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.){3}(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)$/;
+    const hostnameRegex =
+      /^(?=.{1,253}$)(?!-)[a-zA-Z0-9-]{1,63}(?<!-)(?:\.(?!-)[a-zA-Z0-9-]{1,63}(?<!-))*$/;
+    const hostRegex = (value: string) => ipAddressRegex.test(value) || hostnameRegex.test(value);
 
     // Device Network Config schema - for LWC and HWWS device profiles
     const DeviceNetworkConfigSchema = z.object({
       ipAddress: z
         .string()
-        .min(1, t('validation.ipAddressRequired'))
-        .regex(ipAddressRegex, t('validation.invalidIpAddress')),
+        .min(1, t('validation.hostRequired'))
+        .refine(hostRegex, { message: t('validation.invalidHost') }),
       primaryPort: z
         .string()
         .min(1, t('validation.portRequired'))
@@ -260,8 +265,8 @@ export const useValidationSchemas = () => {
         ),
       fallbackIpAddress: z
         .string()
-        .min(1, t('validation.fallbackIpAddressRequired'))
-        .regex(ipAddressRegex, t('validation.invalidIpAddress')),
+        .min(1, t('validation.fallbackHostRequired'))
+        .refine(hostRegex, { message: t('validation.invalidHost') }),
       failoverPort: z
         .string()
         .min(1, t('validation.portRequired'))
@@ -321,17 +326,17 @@ export const useValidationSchemas = () => {
 
         if (!needsNetwork) return;
 
-        // Validate ipAddress
+        // Validate ipAddress (IP or hostname)
         if (!data.ipAddress || data.ipAddress.trim() === '') {
           ctx.addIssue({
             code: z.ZodIssueCode.custom,
-            message: t('validation.ipAddressRequired'),
+            message: t('validation.hostRequired'),
             path: ['ipAddress'],
           });
-        } else if (!ipAddressRegex.test(data.ipAddress)) {
+        } else if (!hostRegex(data.ipAddress)) {
           ctx.addIssue({
             code: z.ZodIssueCode.custom,
-            message: t('validation.invalidIpAddress'),
+            message: t('validation.invalidHost'),
             path: ['ipAddress'],
           });
         }
@@ -354,17 +359,17 @@ export const useValidationSchemas = () => {
           }
         }
 
-        // Validate fallbackIpAddress
+        // Validate fallbackIpAddress (IP or hostname)
         if (!data.fallbackIpAddress || data.fallbackIpAddress.trim() === '') {
           ctx.addIssue({
             code: z.ZodIssueCode.custom,
-            message: t('validation.fallbackIpAddressRequired'),
+            message: t('validation.fallbackHostRequired'),
             path: ['fallbackIpAddress'],
           });
-        } else if (!ipAddressRegex.test(data.fallbackIpAddress)) {
+        } else if (!hostRegex(data.fallbackIpAddress)) {
           ctx.addIssue({
             code: z.ZodIssueCode.custom,
-            message: t('validation.invalidIpAddress'),
+            message: t('validation.invalidHost'),
             path: ['fallbackIpAddress'],
           });
         }
