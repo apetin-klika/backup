@@ -65,12 +65,16 @@ const EditDeviceModalComponent: React.FC<EditDeviceModalProps> = ({
       failoverPort: '',
     };
     
-    if (data && (isLWCDeviceData(data, type) || isHWWSDeviceData(data, type))) {
+    // For LWC/HWWS devices, extract network config if present
+    // Check for network properties directly since the enabled flags might not exist yet
+    const needsNetwork = requiresNetworkConfig(type);
+    if (needsNetwork && data && typeof data === 'object') {
+      const networkData = data as Partial<LWCDeviceData | HWWSDeviceData>;
       networkConfig = {
-        ipAddress: data.primaryHost || '',
-        primaryPort: data.primaryPort?.toString() || '',
-        fallbackIpAddress: data.failoverHost || '',
-        failoverPort: data.failoverPort?.toString() || '',
+        ipAddress: networkData.primaryHost || '',
+        primaryPort: networkData.primaryPort?.toString() || '',
+        fallbackIpAddress: networkData.failoverHost || '',
+        failoverPort: networkData.failoverPort?.toString() || '',
       };
     }
     
@@ -108,7 +112,7 @@ const EditDeviceModalComponent: React.FC<EditDeviceModalProps> = ({
     };
   };
 
-  const { control, formState: { isValid }, reset, onSubmit, trigger, setValue, watch } = useEntityForm<DeviceFormWithNetworkConfigData>({
+  const { control, formState: { isValid }, reset, onSubmit, trigger, setValue, watch, getValues } = useEntityForm<DeviceFormWithNetworkConfigData>({
     schema,
     defaultValues: getDefaultValues(device, snapshot),
     onSubmit: async (data: DeviceFormWithNetworkConfigData) => {
@@ -135,10 +139,10 @@ const EditDeviceModalComponent: React.FC<EditDeviceModalProps> = ({
         const existingDeviceType = device.type ?? null;
 
         const baseNetworkConfig = {
-          primaryHost: ipAddress,
-          primaryPort: parseInt(primaryPort, 10),
-          failoverHost: fallbackIpAddress,
-          failoverPort: parseInt(failoverPort, 10),
+          primaryHost: ipAddress.trim(),
+          primaryPort: parseInt(primaryPort.trim(), 10),
+          failoverHost: fallbackIpAddress.trim(),
+          failoverPort: parseInt(failoverPort.trim(), 10),
         };
 
         if (deviceCategory === 'siren') {
@@ -204,6 +208,35 @@ const EditDeviceModalComponent: React.FC<EditDeviceModalProps> = ({
       }, 100);
     }
   }, [open, device, snapshot, reset, trigger]);
+
+  // Re-set network config values when needsNetworkConfig becomes true
+  // This handles the timing issue where fields aren't registered during initial reset
+  useEffect(() => {
+    if (device && open && needsNetworkConfig) {
+      const networkConfig = getNetworkConfigFromDevice(device, snapshot);
+      // Only set if current values are empty (to preserve user edits)
+      const currentValues = getValues();
+      
+      if (!currentValues.ipAddress && networkConfig.ipAddress) {
+        setValue('ipAddress', networkConfig.ipAddress);
+      }
+      if (!currentValues.primaryPort && networkConfig.primaryPort) {
+        setValue('primaryPort', networkConfig.primaryPort);
+      }
+      if (!currentValues.fallbackIpAddress && networkConfig.fallbackIpAddress) {
+        setValue('fallbackIpAddress', networkConfig.fallbackIpAddress);
+      }
+      if (!currentValues.failoverPort && networkConfig.failoverPort) {
+        setValue('failoverPort', networkConfig.failoverPort);
+      }
+      if (!currentValues.gpsLatitude && networkConfig.gpsLatitude) {
+        setValue('gpsLatitude', networkConfig.gpsLatitude);
+      }
+      if (!currentValues.gpsLongitude && networkConfig.gpsLongitude) {
+        setValue('gpsLongitude', networkConfig.gpsLongitude);
+      }
+    }
+  }, [open, device, snapshot, needsNetworkConfig, setValue, getValues]);
 
   // Set default device profile when availableDeviceProfiles changes (if no profile is set)
   useEffect(() => {
