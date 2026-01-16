@@ -101,9 +101,11 @@ export interface DeviceWithCustomer extends Device {
 }
 
 // Simple device interface for dropdown lists
-interface DeviceDropdownItem {
+export interface DeviceDropdownItem {
   id: string;
   name: string;
+  label: string | null;
+  type: string | null;
 }
 
 // Result type for devices list with hydrated customer data
@@ -373,6 +375,18 @@ export const devicesApi = baseApi.injectEndpoints({
         'Device',
       ],
     }),
+
+    // Delete all device relations
+    deleteDeviceRelations: builder.mutation<void, string>({
+      query: (deviceId) => ({
+        url: `/device/${deviceId}/relations`,
+        method: 'DELETE',
+      }),
+      invalidatesTags: (_result, _error, deviceId) => [
+        { type: 'Device', id: `${deviceId}-relations` },
+        'Device',
+      ],
+    }),
   }),
   overrideExisting: false,
 });
@@ -397,6 +411,7 @@ export const {
   useGetDeviceRelationsQuery,
   useLazyGetDeviceRelationsQuery,
   useSaveDeviceRelationsMutation,
+  useDeleteDeviceRelationsMutation,
 } = devicesApi;
 
 // Custom hook to get devices with customer and device profile information

@@ -266,8 +266,8 @@ export const DeviceDetailsModal: React.FC<DeviceDetailsModalProps> = ({
         />
       </FieldSection>
 
-      {/* Device Relations - Triggers (for Siren/Crossing Lights) */}
-      {canHaveTriggers(device.type) && (
+      {/* Device Relations - Triggered Devices (for Sensors - AWARE/ALERT2) */}
+      {canBeTrigger(device.type) && (
         <FieldSection title={t('pages.devices.triggers.triggersSection')}>
           {relationsLoading ? (
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
@@ -284,7 +284,7 @@ export const DeviceDetailsModal: React.FC<DeviceDetailsModalProps> = ({
                   label={relation.name}
                   size="small"
                   variant="outlined"
-                  color="primary"
+                  color={relation.type === 'HWWS' ? 'error' : 'warning'}
                 />
               ))}
             </Box>
@@ -296,8 +296,8 @@ export const DeviceDetailsModal: React.FC<DeviceDetailsModalProps> = ({
         </FieldSection>
       )}
 
-      {/* Device Relations - Triggered By (for Sensors) */}
-      {canBeTrigger(device.type) && (
+      {/* Device Relations - Triggered By (for Targets - HWWS/LWC) */}
+      {canHaveTriggers(device.type) && (
         <FieldSection title={t('pages.devices.triggers.triggeredBySection')}>
           {relationsLoading ? (
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
@@ -314,7 +314,7 @@ export const DeviceDetailsModal: React.FC<DeviceDetailsModalProps> = ({
                   label={relation.name}
                   size="small"
                   variant="outlined"
-                  color={relation.name.includes('LWC') || relation.name.includes('Light') ? 'warning' : 'error'}
+                  color="primary"
                 />
               ))}
             </Box>
