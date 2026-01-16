@@ -22,6 +22,7 @@
     "@mui/material": "^7.2.0",
     "@mui/x-date-pickers": "^8.12.0",
     "@reduxjs/toolkit": "^2.8.2",
+    "@types/leaflet.markercluster.layersupport": "^1.0.6",
     "aws-amplify": "^6.15.4",
     "d3-scale": "^4.0.2",
     "dayjs": "^1.11.18",

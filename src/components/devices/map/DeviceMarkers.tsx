@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { L } from '../../../utils/leafletConfig';
 import 'leaflet.markercluster';
 import 'leaflet.markercluster.layersupport';
@@ -55,13 +55,6 @@ const getMarkerIconByType = (type: DeviceType) => {
   }
 };
 
-// const layerGroups: Record<DeviceType, L.LayerGroup> | null = {
-//   HWWS: L.layerGroup(),
-//   LWC: L.layerGroup(),
-//   AWARE: L.layerGroup(),
-//   ALERT2: L.layerGroup(),
-// };
-
 export function DeviceMarkers({
   data,
   map,
@@ -81,25 +74,32 @@ export function DeviceMarkers({
   onComparisonDeviceToggle?: (deviceIds: string[]) => void;
   canAddMoreDevices?: boolean;
 }) {
-  //   const layerGroups = useRef<Record<DeviceType, L.LayerGroup>>({
-  //     HWWS: L.layerGroup(),
-  //     LWC: L.layerGroup(),
-  //     AWARE: L.layerGroup(),
-  //     ALERT2: L.layerGroup(),
-  //   });
-  //   const layerControl = useRef<L.Control.Layers | null>(null);
+  const initialized = useRef(false);
+  const layerControl = useRef<L.Control.Layers>(L.control.layers(undefined, undefined, { collapsed: false }));
 
   useEffect(() => {
-    console.log('Rendering DeviceMarkers with data:', data);
+    if (initialized.current) {
+      return;
+    }
+    initialized.current = true;
+
     const comparisonIds = comparisonDeviceIds ?? EMPTY_COMPARISON_DEVICE_IDS;
 
-    const markers = L.markerClusterGroup({
+    const markers = L.markerClusterGroup.layerSupport({
+      singleAddRemoveBufferDuration: 0,
       iconCreateFunction: (cluster) => createComparisonClusterMarker(cluster, selectedDeviceId, comparisonIds),
       maxClusterRadius: 80,
       spiderfyOnMaxZoom: true,
       showCoverageOnHover: false,
       zoomToBoundsOnClick: true,
     });
+
+    const layerGroups = {
+      HWWS: L.layerGroup(),
+      LWC: L.layerGroup(),
+      AWARE: L.layerGroup(),
+      ALERT2: L.layerGroup(),
+    };
 
     data.forEach((telemetryItem) => {
       const latitude = telemetryItem?.lat ? Number(telemetryItem.lat) : undefined;
@@ -184,25 +184,22 @@ export function DeviceMarkers({
             });
           }
         });
-        // if (layerGroups.current) {
-        //   const deviceType = telemetryItem.type;
-        //   layerGroups.current[deviceType as DeviceType].addLayer(marker);
-        // }
-        markers.addLayer(marker);
+        if (layerGroups) {
+          const deviceType = telemetryItem.type;
+          marker.addTo(layerGroups[deviceType as DeviceType]);
+        }
       }
     });
-    // if (layerGroups.current) {
-    //   if (layerControl.current) {
-    //     map.removeControl(layerControl.current);
-    //   }
-
-    //   markers.addTo(map);
-    //   markers.checkIn(Object.values(layerGroups.current));
-    //   layerGroups.current.AWARE.addTo(map);
-    //   layerControl.current = L.control.layers(undefined, layerGroups.current).addTo(map);
-    // }
-
     markers.addTo(map);
+    markers.checkIn(Object.values(layerGroups));
+
+    if (layerGroups) {
+      for (const deviceType in layerGroups) {
+        layerGroups[deviceType as DeviceType].addTo(map);
+        layerControl.current.addOverlay(layerGroups[deviceType as DeviceType], deviceType);
+      }
+      layerControl.current.addTo(map);
+    }
 
     if (markers.getLayers().length > 0) {
       map.fitBounds(markers.getBounds());
