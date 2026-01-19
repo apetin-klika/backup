@@ -66,8 +66,8 @@ const TemperatureChartComponent: React.FC<SensorChartProps> = ({
 
     return data['h2oTemp'].map((d) => ({
       timestamp: d.ts,
-      temperatureCelcius: d.value != undefined ? parseFloat(d.value) : null,
-      temperatureFahrenheit: d.value != undefined ? celsiusToFahrenheit(parseFloat(d.value)) : null,
+      temperatureCelcius: d.value != null ? parseFloat(d.value) : null,
+      temperatureFahrenheit: d.value != null ? celsiusToFahrenheit(parseFloat(d.value)) : null,
     }));
   }, [data, isMultiDevice, actualMultiDeviceData]);
 
@@ -220,7 +220,7 @@ const TemperatureChartComponent: React.FC<SensorChartProps> = ({
             return dayjs(ts).format('YYYY-MM-DD HH:mm:ss');
           }}
           formatter={(value: number, name: string) => {
-            if (!value) return [];
+            if (value == null) return [];
             
             // Multi-device mode formatting
             if (isMultiDevice && name.includes('_temp')) {

@@ -78,7 +78,7 @@ export const mergeMultiDeviceTimeseries = (
           allData.set(point.ts, dataPoint);
         }
 
-        if (point.value != undefined) {
+        if (point.value != null) {
           if (transformFn) {
             const transformed = transformFn(key, point.value, deviceId);
             Object.assign(dataPoint, transformed);

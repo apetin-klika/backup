@@ -62,14 +62,14 @@ const BatteryVoltageSignalStrengthChartComponent: React.FC<SensorChartProps> = (
       if (acc.has(curr.ts)) {
         acc.set(curr.ts, {
           batteryVoltage:
-            curr.type === 'battery' && curr.value ? parseFloat(curr.value) : acc.get(curr.ts)?.batteryVoltage || null,
+            curr.type === 'battery' && curr.value != null ? parseFloat(curr.value) : acc.get(curr.ts)?.batteryVoltage ?? null,
           signalStrength:
-            curr.type === 'rssi' && curr.value ? parseFloat(curr.value) : acc.get(curr.ts)?.signalStrength || null,
+            curr.type === 'rssi' && curr.value != null ? parseFloat(curr.value) : acc.get(curr.ts)?.signalStrength ?? null,
         });
       } else {
         acc.set(curr.ts, {
-          batteryVoltage: curr.type === 'battery' && curr.value ? parseFloat(curr.value) : null,
-          signalStrength: curr.type === 'rssi' && curr.value ? parseFloat(curr.value) : null,
+          batteryVoltage: curr.type === 'battery' && curr.value != null ? parseFloat(curr.value) : null,
+          signalStrength: curr.type === 'rssi' && curr.value != null ? parseFloat(curr.value) : null,
         });
       }
       return acc;
@@ -232,7 +232,7 @@ const BatteryVoltageSignalStrengthChartComponent: React.FC<SensorChartProps> = (
             return dayjs(ts).format('YYYY-MM-DD HH:mm:ss');
           }}
           formatter={(value: number, name: string) => {
-            if (value == undefined) return [];
+            if (value == null) return [];
             
             // Multi-device mode formatting
             if (isMultiDevice && name.includes('_battery')) {

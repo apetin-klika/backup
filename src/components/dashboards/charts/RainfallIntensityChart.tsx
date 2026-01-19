@@ -50,7 +50,7 @@ export const RainfallIntensityChart: React.FC<SensorChartProps> = ({
           if (!allData[point.ts]) {
             allData[point.ts] = { timestamp: point.ts };
           }
-          if (point.value) {
+          if (point.value != null) {
             allData[point.ts][`${deviceId}_rainfall`] = parseFloat(point.value);
           }
         });
@@ -60,7 +60,7 @@ export const RainfallIntensityChart: React.FC<SensorChartProps> = ({
           if (!allData[point.ts]) {
             allData[point.ts] = { timestamp: point.ts };
           }
-          if (point.value) {
+          if (point.value != null) {
             allData[point.ts][`${deviceId}_intensity`] = parseFloat(point.value);
           }
         });
@@ -70,7 +70,7 @@ export const RainfallIntensityChart: React.FC<SensorChartProps> = ({
           if (!allData[point.ts]) {
             allData[point.ts] = { timestamp: point.ts };
           }
-          if (point.value) {
+          if (point.value != null) {
             allData[point.ts][`${deviceId}_tips`] = parseFloat(point.value);
           }
         });
@@ -90,16 +90,16 @@ export const RainfallIntensityChart: React.FC<SensorChartProps> = ({
       if (acc.has(curr.ts)) {
         acc.set(curr.ts, {
           rainfall:
-            curr.type === 'rainfall' && curr.value ? parseFloat(curr.value) : acc.get(curr.ts)?.rainfall || null,
+            curr.type === 'rainfall' && curr.value != null ? parseFloat(curr.value) : acc.get(curr.ts)?.rainfall ?? null,
           intensity:
-            curr.type === 'intensity' && curr.value ? parseFloat(curr.value) : acc.get(curr.ts)?.intensity || null,
-          tips: curr.type === 'tips' && curr.value ? parseFloat(curr.value) : acc.get(curr.ts)?.tips || null,
+            curr.type === 'intensity' && curr.value != null ? parseFloat(curr.value) : acc.get(curr.ts)?.intensity ?? null,
+          tips: curr.type === 'tips' && curr.value != null ? parseFloat(curr.value) : acc.get(curr.ts)?.tips ?? null,
         });
       } else {
         acc.set(curr.ts, {
-          rainfall: curr.type === 'rainfall' && curr.value ? parseFloat(curr.value) : null,
-          intensity: curr.type === 'intensity' && curr.value ? parseFloat(curr.value) : null,
-          tips: curr.type === 'tips' && curr.value ? parseFloat(curr.value) : null,
+          rainfall: curr.type === 'rainfall' && curr.value != null ? parseFloat(curr.value) : null,
+          intensity: curr.type === 'intensity' && curr.value != null ? parseFloat(curr.value) : null,
+          tips: curr.type === 'tips' && curr.value != null ? parseFloat(curr.value) : null,
         });
       }
       return acc;
@@ -303,7 +303,7 @@ export const RainfallIntensityChart: React.FC<SensorChartProps> = ({
             return dayjs(ts).format('YYYY-MM-DD HH:mm:ss');
           }}
           formatter={(value: number, name: string) => {
-            if (!value) return [];
+            if (value == null) return [];
             
             // Multi-device mode formatting
             if (isMultiDevice && name.includes('_rainfall')) {

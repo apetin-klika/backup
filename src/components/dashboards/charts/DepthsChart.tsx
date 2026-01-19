@@ -52,7 +52,7 @@ export const DepthsChart: React.FC<SensorChartProps> = ({
           if (!allData[point.ts]) {
             allData[point.ts] = { timestamp: point.ts };
           }
-          if (point.value) {
+          if (point.value != null) {
             allData[point.ts][`${deviceId}_depth1`] = parseFloat(point.value);
             allData[point.ts][`${deviceId}_depthMm`] = parseFloat(point.value) * 25.4;
           }
@@ -63,7 +63,7 @@ export const DepthsChart: React.FC<SensorChartProps> = ({
           if (!allData[point.ts]) {
             allData[point.ts] = { timestamp: point.ts };
           }
-          if (point.value) {
+          if (point.value != null) {
             allData[point.ts][`${deviceId}_msl`] = parseFloat(point.value) / 12;
           }
         });
@@ -95,17 +95,17 @@ export const DepthsChart: React.FC<SensorChartProps> = ({
     ].reduce((acc, curr) => {
       if (acc.has(curr.ts)) {
         acc.set(curr.ts, {
-          depth1: curr.type === 'depth1' && curr.value ? parseFloat(curr.value) : acc.get(curr.ts)?.depth1 || null,
+          depth1: curr.type === 'depth1' && curr.value != null ? parseFloat(curr.value) : acc.get(curr.ts)?.depth1 ?? null,
           depthMm:
-            curr.type === 'depth1' && curr.value ? parseFloat(curr.value) * 25.4 : acc.get(curr.ts)?.depthMm || null,
-          msl: curr.type === 'NAVD88D1' && curr.value ? parseFloat(curr.value) / 12 : acc.get(curr.ts)?.msl || null,
-          anyAlert: curr.type === 'alert' && curr.value === '1' ? 1 : acc.get(curr.ts)?.anyAlert || null,
+            curr.type === 'depth1' && curr.value != null ? parseFloat(curr.value) * 25.4 : acc.get(curr.ts)?.depthMm ?? null,
+          msl: curr.type === 'NAVD88D1' && curr.value != null ? parseFloat(curr.value) / 12 : acc.get(curr.ts)?.msl ?? null,
+          anyAlert: curr.type === 'alert' && curr.value === '1' ? 1 : acc.get(curr.ts)?.anyAlert ?? null,
         });
       } else {
         acc.set(curr.ts, {
-          depth1: curr.type === 'depth1' && curr.value ? parseFloat(curr.value) : null,
-          depthMm: curr.type === 'depth1' && curr.value ? parseFloat(curr.value) * 25.4 : null,
-          msl: curr.type === 'NAVD88D1' && curr.value ? parseFloat(curr.value) / 12 : null,
+          depth1: curr.type === 'depth1' && curr.value != null ? parseFloat(curr.value) : null,
+          depthMm: curr.type === 'depth1' && curr.value != null ? parseFloat(curr.value) * 25.4 : null,
+          msl: curr.type === 'NAVD88D1' && curr.value != null ? parseFloat(curr.value) / 12 : null,
           anyAlert: curr.type === 'alert' && curr.value === '1' ? 1 : null,
         });
       }
@@ -397,7 +397,7 @@ export const DepthsChart: React.FC<SensorChartProps> = ({
             return dayjs(ts).format('YYYY-MM-DD HH:mm:ss');
           }}
           formatter={(value: number, name: string) => {
-            if (value == undefined) return [];
+            if (value == null) return [];
             
             // Multi-device mode formatting
             if (isMultiDevice && name.includes('_depth1')) {

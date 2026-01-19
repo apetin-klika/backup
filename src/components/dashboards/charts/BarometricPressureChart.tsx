@@ -54,7 +54,7 @@ const BarometricPressureChartComponent: React.FC<SensorChartProps> = ({
 
     return data['baro'].map((d) => ({
       timestamp: d.ts,
-      pressure: d.value ? parseFloat(d.value) : null,
+      pressure: d.value != null ? parseFloat(d.value) : null,
     }));
   }, [data, isMultiDevice, actualMultiDeviceData]);
 
@@ -142,7 +142,7 @@ const BarometricPressureChartComponent: React.FC<SensorChartProps> = ({
             return dayjs(ts).format('YYYY-MM-DD HH:mm:ss');
           }}
           formatter={(value: number, name: string) => {
-            if (value == undefined) return [];
+            if (value == null) return [];
             
             // Multi-device mode formatting
             if (isMultiDevice && name.includes('_baro')) {
