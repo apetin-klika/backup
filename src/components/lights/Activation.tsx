@@ -20,8 +20,11 @@ export const LightsActivation = ({ id, name, config }: LightsActivationProps) =>
         lightsEnabled: state,
         primaryHost: config.primary.host,
         primaryPort: config.primary.port,
-        failoverHost: config.failover.host,
-        failoverPort: config.failover.port,
+        // Include failover only if defined
+        ...(config.failover && {
+          failoverHost: config.failover.host,
+          failoverPort: config.failover.port,
+        }),
       };
       saveDevice({
         id,

@@ -133,17 +133,21 @@ const EditDeviceModalComponent: React.FC<EditDeviceModalProps> = ({
       };
       
       // Build data field based on device type (network config only, GPS stored via telemetry)
-      if (needsNetworkConfig && ipAddress && primaryPort && fallbackIpAddress && failoverPort) {
+      if (needsNetworkConfig && ipAddress && primaryPort) {
         // Preserve existing enabled state from device.data
         const existingData = device.data;
         const existingDeviceType = device.type ?? null;
 
-        const baseNetworkConfig = {
+        const baseNetworkConfig: Record<string, any> = {
           primaryHost: ipAddress.trim(),
           primaryPort: parseInt(primaryPort.trim(), 10),
-          failoverHost: fallbackIpAddress.trim(),
-          failoverPort: parseInt(failoverPort.trim(), 10),
         };
+        
+        // Add fallback config only if both fields are provided
+        if (fallbackIpAddress && fallbackIpAddress.trim() !== '' && failoverPort && failoverPort.trim() !== '') {
+          baseNetworkConfig.failoverHost = fallbackIpAddress.trim();
+          baseNetworkConfig.failoverPort = parseInt(failoverPort.trim(), 10);
+        }
 
         if (deviceCategory === 'siren') {
           // HWWS device type - preserve sirenEnabled state
@@ -183,12 +187,21 @@ const EditDeviceModalComponent: React.FC<EditDeviceModalProps> = ({
   });
 
   const currentDeviceType = watch('type');
+  const fallbackIpAddress = watch('fallbackIpAddress');
 
   // Determine if the selected device type requires network config fields
   const needsNetworkConfig = useMemo(() => 
     requiresNetworkConfig(currentDeviceType),
     [currentDeviceType]
   );
+
+  // Trigger validation on failoverPort when fallbackIpAddress changes
+  // This ensures the error is visible immediately without user interaction
+  useEffect(() => {
+    if (needsNetworkConfig && fallbackIpAddress && fallbackIpAddress.trim() !== '') {
+      trigger('failoverPort');
+    }
+  }, [fallbackIpAddress, needsNetworkConfig, trigger]);
 
   // Reset form with device data when device/snapshot changes or modal opens
   useEffect(() => {
@@ -366,7 +379,6 @@ const EditDeviceModalComponent: React.FC<EditDeviceModalProps> = ({
             label={t('pages.devices.addDeviceForm.fallbackIpAddress')}
             helperText={t('pages.devices.addDeviceForm.fallbackIpAddressHelperText')}
             placeholder="192.168.0.11"
-            required
           />
           
           <FormTextField
@@ -375,7 +387,6 @@ const EditDeviceModalComponent: React.FC<EditDeviceModalProps> = ({
             label={t('pages.devices.addDeviceForm.failoverPort')}
             helperText={t('pages.devices.addDeviceForm.failoverPortHelperText')}
             placeholder="5000"
-            required
           />
           
           <FormTextField

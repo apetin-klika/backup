@@ -265,13 +265,14 @@ export const useValidationSchemas = () => {
         ),
       fallbackIpAddress: z
         .string()
-        .min(1, t('validation.fallbackHostRequired'))
-        .refine(hostRegex, { message: t('validation.invalidHost') }),
+        .optional()
+        .refine((val) => !val || val.trim() === '' || hostRegex(val), { message: t('validation.invalidHost') }),
       failoverPort: z
         .string()
-        .min(1, t('validation.portRequired'))
+        .optional()
         .refine(
           (val) => {
+            if (!val || val.trim() === '') return true;
             const num = parseInt(val, 10);
             return !isNaN(num) && num >= 1 && num <= 65535;
           },
@@ -329,13 +330,13 @@ export const useValidationSchemas = () => {
         // Validate ipAddress (IP or hostname)
         if (!data.ipAddress || data.ipAddress.trim() === '') {
           ctx.addIssue({
-            code: z.ZodIssueCode.custom,
+            code: 'custom',
             message: t('validation.hostRequired'),
             path: ['ipAddress'],
           });
         } else if (!hostRegex(data.ipAddress)) {
           ctx.addIssue({
-            code: z.ZodIssueCode.custom,
+            code: 'custom',
             message: t('validation.invalidHost'),
             path: ['ipAddress'],
           });
@@ -344,7 +345,7 @@ export const useValidationSchemas = () => {
         // Validate primaryPort
         if (!data.primaryPort || data.primaryPort.trim() === '') {
           ctx.addIssue({
-            code: z.ZodIssueCode.custom,
+            code: 'custom',
             message: t('validation.portRequired'),
             path: ['primaryPort'],
           });
@@ -352,40 +353,37 @@ export const useValidationSchemas = () => {
           const port = parseInt(data.primaryPort, 10);
           if (isNaN(port) || port < 1 || port > 65535) {
             ctx.addIssue({
-              code: z.ZodIssueCode.custom,
+              code: 'custom',
               message: t('validation.portRange'),
               path: ['primaryPort'],
             });
           }
         }
 
-        // Validate fallbackIpAddress (IP or hostname)
-        if (!data.fallbackIpAddress || data.fallbackIpAddress.trim() === '') {
+        // Validate fallbackIpAddress format if provided (optional)
+        const hasFallbackHost = data.fallbackIpAddress && data.fallbackIpAddress.trim() !== '';
+        const hasFallbackPort = data.failoverPort && data.failoverPort.trim() !== '';
+        
+        if (hasFallbackHost && !hostRegex(data.fallbackIpAddress!)) {
           ctx.addIssue({
-            code: z.ZodIssueCode.custom,
-            message: t('validation.fallbackHostRequired'),
-            path: ['fallbackIpAddress'],
-          });
-        } else if (!hostRegex(data.fallbackIpAddress)) {
-          ctx.addIssue({
-            code: z.ZodIssueCode.custom,
+            code: 'custom',
             message: t('validation.invalidHost'),
             path: ['fallbackIpAddress'],
           });
         }
 
-        // Validate failoverPort
-        if (!data.failoverPort || data.failoverPort.trim() === '') {
+        // Validate failoverPort - required if fallbackIpAddress is provided
+        if (hasFallbackHost && !hasFallbackPort) {
           ctx.addIssue({
-            code: z.ZodIssueCode.custom,
+            code: 'custom',
             message: t('validation.portRequired'),
             path: ['failoverPort'],
           });
-        } else {
-          const port = parseInt(data.failoverPort, 10);
+        } else if (hasFallbackPort) {
+          const port = parseInt(data.failoverPort!, 10);
           if (isNaN(port) || port < 1 || port > 65535) {
             ctx.addIssue({
-              code: z.ZodIssueCode.custom,
+              code: 'custom',
               message: t('validation.portRange'),
               path: ['failoverPort'],
             });
@@ -395,7 +393,7 @@ export const useValidationSchemas = () => {
         // Validate gpsLatitude
         if (!data.gpsLatitude || data.gpsLatitude.trim() === '') {
           ctx.addIssue({
-            code: z.ZodIssueCode.custom,
+            code: 'custom',
             message: t('validation.gpsLatitudeRequired'),
             path: ['gpsLatitude'],
           });
@@ -403,7 +401,7 @@ export const useValidationSchemas = () => {
           const lat = parseFloat(data.gpsLatitude);
           if (isNaN(lat) || lat < -90 || lat > 90) {
             ctx.addIssue({
-              code: z.ZodIssueCode.custom,
+              code: 'custom',
               message: t('pages.dashboards.manualGpsForm.validation.latitudeRange'),
               path: ['gpsLatitude'],
             });
@@ -413,7 +411,7 @@ export const useValidationSchemas = () => {
         // Validate gpsLongitude
         if (!data.gpsLongitude || data.gpsLongitude.trim() === '') {
           ctx.addIssue({
-            code: z.ZodIssueCode.custom,
+            code: 'custom',
             message: t('validation.gpsLongitudeRequired'),
             path: ['gpsLongitude'],
           });
@@ -421,7 +419,7 @@ export const useValidationSchemas = () => {
           const lon = parseFloat(data.gpsLongitude);
           if (isNaN(lon) || lon < -180 || lon > 180) {
             ctx.addIssue({
-              code: z.ZodIssueCode.custom,
+              code: 'custom',
               message: t('pages.dashboards.manualGpsForm.validation.longitudeRange'),
               path: ['gpsLongitude'],
             });

@@ -108,15 +108,19 @@ export const CrossingLightsDashboardPage: React.FC = () => {
   const lightsConfig: LightsConfig | null = useMemo(() => {
     if (!device?.data || !isLWCDeviceData(device.data, device.type)) return null;
     const data = device.data;
-    return {
+    const config: LightsConfig = {
       enabled: data.lightsEnabled,
       primary: { host: data.primaryHost, port: data.primaryPort },
-      failover: { host: data.failoverHost, port: data.failoverPort },
       coordinates: {
         latitude: deviceSnapshot?.lat?.toString() || '',
         longitude: deviceSnapshot?.lon?.toString() || '',
       },
     };
+    // Only include failover if both host and port are defined
+    if (data.failoverHost && data.failoverPort) {
+      config.failover = { host: data.failoverHost, port: data.failoverPort };
+    }
+    return config;
   }, [device?.data, device?.type, deviceSnapshot]);
 
   return (

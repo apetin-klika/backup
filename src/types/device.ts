@@ -28,12 +28,13 @@ export type DeviceType = (typeof DEVICE_TYPES)[keyof typeof DEVICE_TYPES];
 /**
  * Base network configuration shared between LWC and HWWS devices
  * Note: GPS coordinates (lat, lon) are stored via telemetry API, not in device.data
+ * Failover host/port are optional - only required if redundancy is needed
  */
 interface NetworkConfig {
   primaryHost: string;
   primaryPort: number;
-  failoverHost: string;
-  failoverPort: number;
+  failoverHost?: string;
+  failoverPort?: number;
 }
 
 /**
@@ -139,7 +140,7 @@ export interface DeviceProfile {
 export type SirenConfig = {
   enabled: boolean;
   primary: { host: string; port: number };
-  failover: { host: string; port: number };
+  failover?: { host: string; port: number };
   coordinates?: { latitude: string; longitude: string };
 };
 
@@ -147,7 +148,7 @@ export type SirenConfig = {
 export type LightsConfig = {
   enabled: boolean;
   primary: { host: string; port: number };
-  failover: { host: string; port: number };
+  failover?: { host: string; port: number };
   coordinates?: { latitude: string; longitude: string };
 };
 

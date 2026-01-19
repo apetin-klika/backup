@@ -57,6 +57,7 @@ const AddDeviceModalComponent: React.FC<AddDeviceModalProps> = ({
     reset,
     setValue,
     watch,
+    trigger,
     onSubmit,
   } = useEntityForm({
     schema,
@@ -76,13 +77,17 @@ const AddDeviceModalComponent: React.FC<AddDeviceModalProps> = ({
         const deviceData: SaveDeviceRequest = { ...transformedBase };
 
         // Build data field based on device type (network config only, GPS stored via telemetry)
-        if (needsNetworkConfig && ipAddress && primaryPort && fallbackIpAddress && failoverPort) {
-          const baseNetworkConfig = {
+        if (needsNetworkConfig && ipAddress && primaryPort) {
+          const baseNetworkConfig: Record<string, any> = {
             primaryHost: ipAddress,
             primaryPort: parseInt(primaryPort, 10),
-            failoverHost: fallbackIpAddress,
-            failoverPort: parseInt(failoverPort, 10),
           };
+          
+          // Add fallback config only if both fields are provided
+          if (fallbackIpAddress && fallbackIpAddress.trim() !== '' && failoverPort && failoverPort.trim() !== '') {
+            baseNetworkConfig.failoverHost = fallbackIpAddress;
+            baseNetworkConfig.failoverPort = parseInt(failoverPort, 10);
+          }
 
           if (deviceCategory === 'siren') {
             // HWWS device type
@@ -129,12 +134,21 @@ const AddDeviceModalComponent: React.FC<AddDeviceModalProps> = ({
 
   const currentDeviceProfileId = watch('deviceProfileId');
   const currentDeviceType = watch('type');
+  const fallbackIpAddress = watch('fallbackIpAddress');
 
   // Determine if the selected device type requires network config fields
   const needsNetworkConfig = useMemo(() => 
     requiresNetworkConfig(currentDeviceType),
     [currentDeviceType]
   );
+
+  // Trigger validation on failoverPort when fallbackIpAddress changes
+  // This ensures the error is visible immediately without user interaction
+  useEffect(() => {
+    if (needsNetworkConfig && fallbackIpAddress && fallbackIpAddress.trim() !== '') {
+      trigger('failoverPort');
+    }
+  }, [fallbackIpAddress, needsNetworkConfig, trigger]);
 
   // Set default device profile when modal opens or profiles are loaded
   useEffect(() => {
@@ -262,7 +276,6 @@ const AddDeviceModalComponent: React.FC<AddDeviceModalProps> = ({
             name="fallbackIpAddress"
             label={t('pages.devices.addDeviceForm.fallbackIpAddress')}
             control={control}
-            required
             placeholder="192.168.0.11"
             helperText={t('pages.devices.addDeviceForm.fallbackIpAddressHelperText')}
           />
@@ -271,7 +284,6 @@ const AddDeviceModalComponent: React.FC<AddDeviceModalProps> = ({
             name="failoverPort"
             label={t('pages.devices.addDeviceForm.failoverPort')}
             control={control}
-            required
             placeholder="5000"
             helperText={t('pages.devices.addDeviceForm.failoverPortHelperText')}
           />
