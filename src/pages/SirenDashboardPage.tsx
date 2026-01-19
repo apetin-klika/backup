@@ -107,9 +107,9 @@ export const SirenDashboardPage: React.FC = () => {
       enabled: data.sirenEnabled,
       primary: { host: data.primaryHost, port: data.primaryPort },
       failover: { host: data.failoverHost, port: data.failoverPort },
-      coordinates: { 
-        latitude: deviceSnapshot?.lat?.toString() || '', 
-        longitude: deviceSnapshot?.lon?.toString() || '' 
+      coordinates: {
+        latitude: deviceSnapshot?.lat?.toString() || '',
+        longitude: deviceSnapshot?.lon?.toString() || '',
       },
     };
   }, [device?.data, device?.type, deviceSnapshot]);

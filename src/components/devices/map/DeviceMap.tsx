@@ -1,254 +1,147 @@
-import React, { memo, useEffect, useMemo, useState } from 'react';
-import { CircularProgress, Typography, IconButton, Box } from '@mui/material';
-import { Fullscreen, FullscreenExit } from '@mui/icons-material';
-import { useTranslation } from 'react-i18next';
-import { MapContainer, TileLayer } from 'react-leaflet';
+import React, { useCallback, useEffect, useMemo, useRef } from 'react';
+import { LayerGroup, LayersControl, Popup, Tooltip } from 'react-leaflet';
 import { useMap } from 'react-leaflet';
-import 'leaflet/dist/leaflet.css';
-import 'leaflet.markercluster/dist/MarkerCluster.css';
-import 'leaflet.markercluster/dist/MarkerCluster.Default.css';
-import './map.css';
-import 'leaflet.markercluster';
 import { type DeviceSnapshot } from './utils';
-import { envVarsLoader } from '../../../utils/env-var-loader';
-import { useNavigate, useParams, type NavigateFunction } from 'react-router-dom';
-import { DeviceMarkers } from './DeviceMarkers';
+import { useNavigate, useParams } from 'react-router-dom';
+import { DeviceTooltip } from './DeviceTooltip';
+import { DevicePopup } from './DevicePopup';
+import { DeviceMarker } from './DeviceMarker';
+import { L } from '../../../utils/leafletConfig';
+import { createComparisonClusterMarker } from './createComparisonClusterMarker';
+import { MapContainer } from '../../common';
 
 interface DeviceMapProps {
   data: DeviceSnapshot[];
   isLoading?: boolean;
-  dashboardId?: string;
-  navigate?: NavigateFunction;
-  isFullscreen?: boolean;
   selectedDeviceId?: string;
   comparisonDeviceIds?: string[];
   onComparisonDeviceToggle?: (deviceIds: string[]) => void;
   canAddMoreDevices?: boolean;
 }
 
-const DeviceMapContainer: React.FC<DeviceMapProps> = memo((props) => {
-  const {
-    data,
-    isLoading = false,
-    selectedDeviceId,
-    comparisonDeviceIds,
-    onComparisonDeviceToggle,
-    canAddMoreDevices,
-  } = props;
-  const { t } = useTranslation();
-  const navigate = useNavigate();
-  const { id: dashboardId, deviceId } = useParams<{ id: string; deviceId: string }>();
-  const [isFullscreen, setIsFullscreen] = useState(false);
-
-  const toggleFullscreen = () => {
-    setIsFullscreen(!isFullscreen);
-  };
-
+const DeviceMapContainer = (props: DeviceMapProps) => {
   return (
-    <Box
-      sx={{
-        position: isFullscreen ? 'fixed' : 'relative',
-        top: isFullscreen ? 0 : 'auto',
-        left: isFullscreen ? 0 : 'auto',
-        right: isFullscreen ? 0 : 'auto',
-        bottom: isFullscreen ? 0 : 'auto',
-        width: isFullscreen ? '100vw' : '100%',
-        height: isFullscreen ? '100vh' : '100%',
-        zIndex: isFullscreen ? 1300 : 'auto',
-        backgroundColor: 'white',
-      }}
-    >
-      {isLoading ? (
-        <CircularProgress />
-      ) : data.length > 0 ? (
-        <>
-          <IconButton
-            onClick={toggleFullscreen}
-            sx={{
-              position: 'absolute',
-              top: 10,
-              right: 10,
-              zIndex: 1000,
-              backgroundColor: 'white',
-              '&:hover': {
-                backgroundColor: 'rgba(255, 255, 255, 0.9)',
-              },
-              boxShadow: 2,
-            }}
-          >
-            {isFullscreen ? <FullscreenExit /> : <Fullscreen />}
-          </IconButton>
-          <MapContainer
-            center={[51.505, -0.09]}
-            zoom={13}
-            style={{ height: '100%', width: '100%' }}
-            scrollWheelZoom={false}
-            doubleClickZoom={true}
-          >
-            <DeviceMap
-              data={data}
-              navigate={!deviceId ? navigate : undefined}
-              dashboardId={dashboardId}
-              isFullscreen={isFullscreen}
-              selectedDeviceId={selectedDeviceId}
-              comparisonDeviceIds={comparisonDeviceIds}
-              onComparisonDeviceToggle={onComparisonDeviceToggle}
-              canAddMoreDevices={canAddMoreDevices}
-            />
-          </MapContainer>
-        </>
-      ) : (
-        <Typography color="error">{t('pages.dashboards.noTelemetryData')}</Typography>
-      )}
-    </Box>
+    <MapContainer data={props.data} isLoading={props.isLoading}>
+      <DeviceMap {...props} />
+    </MapContainer>
   );
-});
+};
 
 const DeviceMap: React.FC<DeviceMapProps> = ({
   data,
-  navigate,
-  dashboardId,
-  isFullscreen = false,
   selectedDeviceId,
   comparisonDeviceIds,
   onComparisonDeviceToggle,
   canAddMoreDevices,
 }) => {
   const map = useMap();
-  const { t } = useTranslation();
-  const [esriToken, setEsriToken] = useState<string | null>(null);
-  const [showScrollHint, setShowScrollHint] = useState(false);
-  const env = envVarsLoader();
-  const mapContainerRef = useMemo(() => map.getContainer(), [map]);
+  const navigate = useNavigate();
+  const { id: dashboardId } = useParams<{ id: string; deviceId: string }>();
+  const initialized = useRef(false);
 
-  // Handle resize observer
+  const markers = useRef(
+    L.markerClusterGroup.layerSupport({
+      singleAddRemoveBufferDuration: 0,
+      iconCreateFunction: (cluster) =>
+        createComparisonClusterMarker(cluster, selectedDeviceId, comparisonDeviceIds ?? []),
+      maxClusterRadius: 80,
+      spiderfyOnMaxZoom: true,
+      showCoverageOnHover: false,
+      zoomToBoundsOnClick: true,
+    }),
+  );
+
   useEffect(() => {
-    const resizeObserver = new ResizeObserver(() => {
-      if (mapContainerRef) {
-        map.invalidateSize();
-      }
-    });
+    if (data && data.length > 0) {
+      const bounds = L.latLngBounds(
+        data.map((item) => (item.lat && item.lon ? [Number(item.lat), Number(item.lon)] : [0, 0])),
+      );
 
-    resizeObserver.observe(mapContainerRef);
-
-    return () => {
-      resizeObserver.unobserve(mapContainerRef);
-    };
-  }, [map, mapContainerRef]);
-
-  // Enable scroll zoom based on fullscreen mode or click-to-activate
-  useEffect(() => {
-    if (isFullscreen) {
-      // In fullscreen mode, always enable scroll zoom
-      map.scrollWheelZoom.enable();
-      setShowScrollHint(false);
-      return;
+      map.fitBounds(bounds);
     }
-
-    // In normal mode, require click to activate
-    map.scrollWheelZoom.disable();
-
-    const handleClick = () => {
-      map.scrollWheelZoom.enable();
-      setShowScrollHint(false);
-    };
-
-    const handleMouseLeave = () => {
-      map.scrollWheelZoom.disable();
-    };
-
-    const handleMouseEnter = () => {
-      // Show hint on first hover
-      if (map.scrollWheelZoom.enabled()) {
-        setShowScrollHint(false);
-      } else {
-        setShowScrollHint(true);
-        setTimeout(() => setShowScrollHint(false), 2500);
-      }
-    };
-
-    mapContainerRef.addEventListener('click', handleClick);
-    mapContainerRef.addEventListener('mouseleave', handleMouseLeave);
-    mapContainerRef.addEventListener('mouseenter', handleMouseEnter);
-
-    return () => {
-      mapContainerRef.removeEventListener('click', handleClick);
-      mapContainerRef.removeEventListener('mouseleave', handleMouseLeave);
-      mapContainerRef.removeEventListener('mouseenter', handleMouseEnter);
-    };
-  }, [map, mapContainerRef, isFullscreen]);
+  }, [data, map]);
 
   useEffect(() => {
-    const getEsriToken = async () => {
-      if (!env.esriClientId || !env.esriClientSecret) {
-        console.warn('Esri credentials not configured, map may not load properly');
-        return;
-      }
-
-      try {
-        const response = await fetch('https://www.arcgis.com/sharing/rest/oauth2/token', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/x-www-form-urlencoded',
-          },
-          body: new URLSearchParams({
-            client_id: env.esriClientId,
-            client_secret: env.esriClientSecret,
-            grant_type: 'client_credentials',
-          }),
-        });
-
-        const data = await response.json();
-        if (data.access_token) {
-          setEsriToken(data.access_token);
+    if (map && !initialized.current) {
+      initialized.current = true;
+      const groups: L.LayerGroup[] = [];
+      map.eachLayer((layer: unknown) => {
+        if (layer instanceof L.LayerGroup) {
+          groups.push(layer);
         }
-      } catch (error) {
-        console.error('Failed to obtain Esri token:', error);
+      });
+
+      markers.current.addTo(map);
+      markers.current.checkIn(groups);
+    }
+  }, [map]);
+
+  // Group data by type for LayersControl
+  const groupedData = useMemo(() => {
+    return data.reduce(
+      (acc, item) => {
+        if (item.lat == null || item.lon == null) {
+          return acc;
+        }
+        if (!acc[item.type]) {
+          acc[item.type] = [];
+        }
+        acc[item.type].push(item);
+        return acc;
+      },
+      {} as Record<string, DeviceSnapshot[]>,
+    );
+  }, [data]);
+
+  const handleComparisonToggle = useCallback(
+    (telemetryItem: DeviceSnapshot) => {
+      if (telemetryItem.id !== selectedDeviceId && comparisonDeviceIds && onComparisonDeviceToggle) {
+        const isComparison = comparisonDeviceIds.includes(telemetryItem.id);
+        if (isComparison) {
+          onComparisonDeviceToggle(comparisonDeviceIds.filter((id) => id !== telemetryItem.id));
+        } else if (canAddMoreDevices) {
+          onComparisonDeviceToggle([...comparisonDeviceIds, telemetryItem.id]);
+        }
       }
-    };
-
-    getEsriToken();
-  }, [env.esriClientId, env.esriClientSecret]);
-
-  const tileUrl = esriToken
-    ? `https://services.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}?token=${esriToken}`
-    : 'https://services.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}';
+    },
+    [selectedDeviceId, comparisonDeviceIds, onComparisonDeviceToggle, canAddMoreDevices],
+  );
 
   return (
     <>
-      <TileLayer url={tileUrl} attribution="Powered by <a href='https://www.esri.com/'>Esri</a>" />
-      <DeviceMarkers
-        map={map}
-        data={data}
-        navigate={navigate}
-        dashboardId={dashboardId}
-        selectedDeviceId={selectedDeviceId}
-        comparisonDeviceIds={comparisonDeviceIds}
-        onComparisonDeviceToggle={onComparisonDeviceToggle}
-        canAddMoreDevices={canAddMoreDevices}
-      />
-      {showScrollHint && (
-        <Box
-          sx={{
-            position: 'absolute',
-            bottom: 10,
-            left: 10,
-            backgroundColor: 'rgba(255, 255, 255, 0.9)',
-            color: 'text.secondary',
-            padding: '6px 12px',
-            borderRadius: '4px',
-            zIndex: 1000,
-            pointerEvents: 'none',
-            fontSize: '12px',
-            fontWeight: 400,
-            boxShadow: '0 1px 3px rgba(0, 0, 0, 0.2)',
-            border: '1px solid',
-            borderColor: 'divider',
-          }}
-        >
-          {t('pages.dashboards.mapScrollHint')}
-        </Box>
-      )}
+      <LayersControl position="topright">
+        {Object.entries(groupedData).map(([type, items]) => (
+          <LayersControl.Overlay checked key={type} name={type}>
+            <LayerGroup>
+              {items.map((item, idx) => (
+                <DeviceMarker
+                  key={item.id}
+                  item={item}
+                  isSelected={selectedDeviceId === item.id}
+                  isComparison={comparisonDeviceIds?.includes(item.id) || false}
+                  comparisonIndex={idx}
+                >
+                  <Tooltip direction="top" className="device-label" offset={[0, -10]} opacity={1} permanent interactive>
+                    <DeviceTooltip name={item.name} />
+                  </Tooltip>
+
+                  <Popup>
+                    <DevicePopup
+                      telemetryItem={item}
+                      dashboardId={dashboardId}
+                      navigate={navigate}
+                      isSelected={selectedDeviceId === item.id}
+                      isComparison={comparisonDeviceIds?.includes(item.id) || false}
+                      canAddToComparison={canAddMoreDevices || false}
+                      onComparisonToggle={() => handleComparisonToggle(item)}
+                    />
+                  </Popup>
+                </DeviceMarker>
+              ))}
+            </LayerGroup>
+          </LayersControl.Overlay>
+        ))}
+      </LayersControl>
     </>
   );
 };

@@ -39,7 +39,7 @@ const donutSegment = (start: number, end: number, r: number, r0: number, color: 
 
 /**
  * Create a cluster marker icon showing device comparison distribution
- * 
+ *
  * @param cluster - Leaflet marker cluster
  * @param selectedDeviceId - ID of the primary selected device
  * @param comparisonDeviceIds - Array of comparison device IDs
@@ -48,17 +48,17 @@ const donutSegment = (start: number, end: number, r: number, r0: number, color: 
 export const createComparisonClusterMarker = (
   cluster: MarkerCluster,
   selectedDeviceId?: string,
-  comparisonDeviceIds: string[] = []
+  comparisonDeviceIds: string[] = [],
 ) => {
   // Build a map of device categories:
   // 0 = primary device
   // 1-N = comparison devices (by index in comparisonDeviceIds)
   // -1 = unselected devices
   const categoryCounts: Record<number, number> = {};
-  
+
   cluster.getAllChildMarkers().forEach((marker) => {
-    const deviceId = (marker.options as any).deviceId;
-    
+    const deviceId = marker.options.deviceId || '';
+
     if (deviceId === selectedDeviceId) {
       categoryCounts[0] = (categoryCounts[0] || 0) + 1;
     } else {
@@ -84,18 +84,18 @@ export const createComparisonClusterMarker = (
     });
 
   const totalDevices = Object.values(categoryCounts).reduce((sum, count) => sum + count, 0);
-  
+
   const offsets: number[] = [];
   const counts: number[] = [];
   const colors: string[] = [];
-  
+
   let runningTotal = 0;
   sortedCategories.forEach((categoryIndex) => {
     const count = categoryCounts[categoryIndex];
     offsets.push(runningTotal);
     counts.push(count);
     runningTotal += count;
-    
+
     // Get color for this category
     if (categoryIndex === -1) {
       // Unselected devices - gray
@@ -115,13 +115,7 @@ export const createComparisonClusterMarker = (
 
   // Draw donut segments
   for (let i = 0; i < counts.length; i++) {
-    html += donutSegment(
-      offsets[i] / totalDevices,
-      (offsets[i] + counts[i]) / totalDevices,
-      r,
-      r0,
-      colors[i]
-    );
+    html += donutSegment(offsets[i] / totalDevices, (offsets[i] + counts[i]) / totalDevices, r, r0, colors[i]);
   }
 
   // Draw white center circle and count text

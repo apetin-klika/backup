@@ -1,0 +1,75 @@
+import { Marker } from 'react-leaflet';
+import { L } from '../../../utils/leafletConfig';
+import deviceIconUrl from './device_icon.png';
+import sirenIconUrl from './siren_icon.png';
+import lightsIconUrl from './lights_icon.png';
+import type { DeviceSnapshot } from './utils';
+import type { DeviceType } from '../../../types/device';
+
+const deviceIcon = new L.Icon({
+  iconUrl: deviceIconUrl,
+  iconSize: [33, 50],
+});
+
+const sirenIcon = new L.Icon({
+  iconUrl: sirenIconUrl,
+  iconSize: [33, 40],
+});
+
+const lightsIcon = new L.Icon({
+  iconUrl: lightsIconUrl,
+  iconSize: [33, 40],
+});
+
+const selectedDeviceIcon = new L.Icon({
+  iconUrl: deviceIconUrl,
+  iconSize: [45, 68],
+  className: 'selected-device-icon',
+});
+
+const getMarkerIconByType = (type: DeviceType) => {
+  switch (type) {
+    case 'HWWS':
+      return sirenIcon;
+    case 'LWC':
+      return lightsIcon;
+    default:
+      return deviceIcon;
+  }
+};
+
+const createComparisonIcon = (index: number) =>
+  new L.Icon({
+    iconUrl: deviceIconUrl,
+    iconSize: [38, 57],
+    className: `comparison-device-icon-${index}`,
+  });
+
+interface DeviceMarkerProps {
+  item: DeviceSnapshot;
+  isSelected?: boolean;
+  isComparison?: boolean;
+  comparisonIndex?: number;
+  children?: React.ReactNode;
+}
+
+export const DeviceMarker = ({ item, isSelected, isComparison, comparisonIndex = -1, children }: DeviceMarkerProps) => {
+  let markerIcon = getMarkerIconByType(item.type as DeviceType);
+  let zOffset = 0;
+  if (isSelected) {
+    markerIcon = selectedDeviceIcon;
+    zOffset = 1000;
+  } else if (isComparison) {
+    markerIcon = createComparisonIcon(comparisonIndex);
+    zOffset = 500;
+  }
+
+  const latitude = item?.lat ? Number(item.lat) : 0;
+  const longitude = item?.lon ? Number(item.lon) : 0;
+
+  return (
+    <Marker position={[latitude, longitude]} icon={markerIcon} zIndexOffset={zOffset} deviceId={item.id}>
+      {children}
+    </Marker>
+  );
+};
