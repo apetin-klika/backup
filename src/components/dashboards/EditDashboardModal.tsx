@@ -4,8 +4,7 @@ import { type DashboardWithDeviceProfile } from '../../store/api/dashboardsApi';
 import { useEntityForm } from '../../hooks/useEntityForm';
 import { BaseModal } from '../common/BaseModal';
 import { FormTextField, FormSection, FormSearchableSelectField } from '../common/FormField';
-import type { DashboardFormData } from '../../schemas/validationSchemas';
-import { useValidationSchemas } from '../../hooks/useValidationSchemas';
+import { useValidationSchemas, type DashboardFormData } from '../../hooks/useValidationSchemas';
 import type { EditDashboardModalProps } from './types';
 import { DEVICE_TYPES } from '../../types/device';
 

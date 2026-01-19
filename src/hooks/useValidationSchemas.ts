@@ -523,3 +523,11 @@ export type AttributeFormData = {
   value: string;
   scope: 'SERVER_SCOPE' | 'SHARED_SCOPE';
 };
+
+export type DashboardFormData = {
+  title: string;
+  description?: string;
+  assignedCustomers: string[];
+  deviceType: string[];
+  deviceProfileId?: string;
+};

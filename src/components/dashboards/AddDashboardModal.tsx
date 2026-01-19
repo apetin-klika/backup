@@ -4,8 +4,7 @@ import { useNotification } from '../../hooks/useNotification';
 import { useEntityForm } from '../../hooks/useEntityForm';
 import { BaseModal } from '../common/BaseModal';
 import { FormTextField, FormSection, FormSearchableSelectField } from '../common/FormField';
-import type { DashboardFormData } from '../../schemas/validationSchemas';
-import { useValidationSchemas } from '../../hooks/useValidationSchemas';
+import { useValidationSchemas, type DashboardFormData } from '../../hooks/useValidationSchemas';
 import { useCreateDashboardMutation } from '../../store/api/dashboardsApi';
 import { DEVICE_TYPES } from '../../constants/deviceProfiles';
 import type { SaveDashboardRequest } from '../../types/dashboard';
@@ -109,6 +108,7 @@ const AddDashboardModalComponent: React.FC<AddDashboardModalProps> = ({
       description: '',
       title: '',
       assignedCustomers: [],
+      deviceType: [],
       deviceProfileId: '',
     });
   }, [reset]);

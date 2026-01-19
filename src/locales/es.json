@@ -773,6 +773,9 @@
       "description": "Descripción",
       "oneCustomerAssigned": "Se debe asignar al menos un cliente",
       "maxCustomerAssigned": "No se pueden asignar más de 10 clientes",
+      "validation": {
+        "deviceTypeRequired": "Se requiere al menos un tipo de dispositivo"
+      },
       "data": "Datos",
       "commands": "Comandos",
       "settings": "Configuraciones",
