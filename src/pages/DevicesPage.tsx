@@ -777,12 +777,16 @@ export const DevicesPage: React.FC = () => {
   );
 
   // Filter columns based on user role
-  // CUSTOMER_MANAGER and CUSTOMER_USER should not see Device Profile, Customer, Additional Info, Visibility, and Type columns
+  // CUSTOMER_MANAGER and CUSTOMER_USER should not see Device Profile, Customer, Visibility, and Type columns
+  // Additional Info column is hidden for all users
   const visibleDeviceColumns = useMemo(() => {
+    // Always hide additionalInfo column
+    const baseColumnsToHide = ['additionalInfo'];
+    
     if (!canViewAdditionalColumns) {
-      // Filter out 'deviceProfile', 'customer', 'additionalInfo', and 'type' columns
+      // Filter out 'deviceProfile', 'customer', and 'type' columns
       // Note: 'visibility' is allowed for both TENANT_ADMIN and CUSTOMER_MANAGER
-      const columnsToHide = ['deviceProfile', 'customer', 'additionalInfo', 'type'];
+      const columnsToHide = [...baseColumnsToHide, 'deviceProfile', 'customer', 'type'];
       
       // For CUSTOMER_MANAGER, also hide 'visibility' column
       if (!isCustomerManager()) {
@@ -791,7 +795,7 @@ export const DevicesPage: React.FC = () => {
       
       return deviceColumns.filter((col) => !columnsToHide.includes(col.id));
     }
-    return deviceColumns;
+    return deviceColumns.filter((col) => !baseColumnsToHide.includes(col.id));
   }, [canViewAdditionalColumns, isCustomerManager]);
 
   // Get selected devices for bulk operations
