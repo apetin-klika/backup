@@ -1,0 +1,53 @@
+import React, { useEffect } from 'react';
+import { Popup, Tooltip } from 'react-leaflet';
+import { useMap } from 'react-leaflet';
+import { type DeviceSnapshot } from './utils';
+import { useNavigate, useParams } from 'react-router-dom';
+import { DeviceTooltip } from './DeviceTooltip';
+import { DevicePopup } from './DevicePopup';
+import { DeviceMarker } from './DeviceMarker';
+import { L } from '../../../utils/leafletConfig';
+import { MapContainer } from '../../common';
+
+interface SingleDeviceMapProps {
+  item: DeviceSnapshot;
+  isLoading?: boolean;
+}
+
+const SingleDeviceMapContainer = (props: SingleDeviceMapProps) => {
+  return (
+    <MapContainer data={[props.item]} isLoading={props.isLoading}>
+      <SingleDeviceMap {...props} />
+    </MapContainer>
+  );
+};
+
+const SingleDeviceMap: React.FC<SingleDeviceMapProps> = ({ item }) => {
+  const map = useMap();
+  const navigate = useNavigate();
+  const { id: dashboardId } = useParams<{ id: string; deviceId: string }>();
+
+  useEffect(() => {
+    if (item) {
+      const bounds = L.latLngBounds(item.lat && item.lon ? [[Number(item.lat), Number(item.lon)]] : [[0, 0]]);
+
+      map.fitBounds(bounds);
+    }
+  }, [item, map]);
+
+  return (
+    <>
+      <DeviceMarker key={item.id} item={item}>
+        <Tooltip direction="top" className="device-label" offset={[0, -10]} opacity={1} permanent interactive>
+          <DeviceTooltip name={item.name} />
+        </Tooltip>
+
+        <Popup>
+          <DevicePopup telemetryItem={item} dashboardId={dashboardId} navigate={navigate} />
+        </Popup>
+      </DeviceMarker>
+    </>
+  );
+};
+
+export default SingleDeviceMapContainer;

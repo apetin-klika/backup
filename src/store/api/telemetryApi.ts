@@ -244,6 +244,7 @@ export const useGetDeviceSnapshot = (deviceId: string | undefined, keys?: string
     return {
       id: deviceId,
       name: deviceData?.name,
+      type: deviceData?.type,
       dataTimestamp: getDataTimestamp(data),
       ...getDeviceMetricsFromTimeseries(data),
     } as DeviceSnapshot;

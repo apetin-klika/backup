@@ -1,6 +1,6 @@
 import React, { useEffect, useState, useMemo } from 'react';
 import { useParams } from 'react-router-dom';
-import { Accordion, AccordionDetails, AccordionSummary, Box, Typography } from '@mui/material';
+import { Accordion, AccordionDetails, AccordionSummary, Box, Paper, Typography } from '@mui/material';
 import { ExpandMore as ExpandMoreIcon } from '@mui/icons-material';
 import { useTranslation } from 'react-i18next';
 import { useNotification } from '../hooks/useNotification';
@@ -14,6 +14,8 @@ import { useGetDeviceSnapshot } from '../store/api/telemetryApi';
 import { useRoleUtils } from '../hooks/useRole';
 import { isHWWSDeviceData } from '../types/device';
 import type { HWWSDeviceData, SirenConfig } from '../types/device';
+import SingleDeviceMap from '../components/devices/map/SingleDeviceMap';
+import type { DeviceSnapshot } from '../components/devices/map/utils';
 
 export const SirenDashboardPage: React.FC = () => {
   const { t } = useTranslation();
@@ -143,6 +145,11 @@ export const SirenDashboardPage: React.FC = () => {
           </AccordionDetails>
         </Accordion>
       )}
+      <Paper variant="outlined" sx={{ p: { xs: 0, sm: 2 }, mb: 1 }}>
+        <Box sx={{ height: { xs: '280px', md: '420px', xl: '500px' }, width: '100%' }}>
+          <SingleDeviceMap item={deviceSnapshot || ({} as DeviceSnapshot)} isLoading={isLoadingSnapshot} />
+        </Box>
+      </Paper>
 
       <EditSirenSettingsModal
         open={editSettingsModalOpen}

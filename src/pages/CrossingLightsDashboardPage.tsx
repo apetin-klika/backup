@@ -1,6 +1,6 @@
 import React, { useEffect, useState, useMemo } from 'react';
 import { useParams } from 'react-router-dom';
-import { Accordion, AccordionDetails, AccordionSummary, Box, Typography } from '@mui/material';
+import { Accordion, AccordionDetails, AccordionSummary, Box, Paper, Typography } from '@mui/material';
 import { ExpandMore as ExpandMoreIcon } from '@mui/icons-material';
 import { useTranslation } from 'react-i18next';
 import { useNotification } from '../hooks/useNotification';
@@ -17,6 +17,8 @@ import { useGetDeviceSnapshot } from '../store/api';
 import { useRoleUtils } from '../hooks/useRole';
 import { isLWCDeviceData } from '../types/device';
 import type { LWCDeviceData, LightsConfig } from '../types/device';
+import SingleDeviceMap from '../components/devices/map/SingleDeviceMap';
+import type { DeviceSnapshot } from '../components/devices/map/utils';
 
 export const CrossingLightsDashboardPage: React.FC = () => {
   const { t } = useTranslation();
@@ -110,9 +112,9 @@ export const CrossingLightsDashboardPage: React.FC = () => {
       enabled: data.lightsEnabled,
       primary: { host: data.primaryHost, port: data.primaryPort },
       failover: { host: data.failoverHost, port: data.failoverPort },
-      coordinates: { 
-        latitude: deviceSnapshot?.lat?.toString() || '', 
-        longitude: deviceSnapshot?.lon?.toString() || '' 
+      coordinates: {
+        latitude: deviceSnapshot?.lat?.toString() || '',
+        longitude: deviceSnapshot?.lon?.toString() || '',
       },
     };
   }, [device?.data, device?.type, deviceSnapshot]);
@@ -146,6 +148,12 @@ export const CrossingLightsDashboardPage: React.FC = () => {
           </AccordionDetails>
         </Accordion>
       )}
+
+      <Paper variant="outlined" sx={{ p: { xs: 0, sm: 2 }, mb: 1 }}>
+        <Box sx={{ height: { xs: '280px', md: '420px', xl: '500px' }, width: '100%' }}>
+          <SingleDeviceMap item={deviceSnapshot || ({} as DeviceSnapshot)} isLoading={isTelemetryLoading} />
+        </Box>
+      </Paper>
 
       <EditCrossingLightsSettingsModal
         open={editSettingsModalOpen}
