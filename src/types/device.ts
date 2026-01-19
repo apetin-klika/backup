@@ -187,10 +187,10 @@ export function canHaveTriggers(type: string | null | undefined): boolean {
 }
 
 /**
- * Check if device type can be a trigger (Sensor devices)
+ * Check if device type can be a trigger source (only AWARE devices)
  */
 export function canBeTrigger(type: string | null | undefined): boolean {
-  return type === DEVICE_TYPES.AWARE || type === DEVICE_TYPES.ALERT2;
+  return type === DEVICE_TYPES.AWARE;
 }
 
 /**

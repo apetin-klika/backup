@@ -261,7 +261,14 @@ export const ManageTriggersModal: React.FC<ManageTriggersModalProps> = ({
           fontWeight: 500,
         }}
       >
-        {t('pages.devices.triggers.title')}
+        <Box>
+          <Typography variant="h6" component="span">
+            {t('pages.devices.triggers.title')}
+          </Typography>
+          <Typography variant="body2" sx={{ mt: 0.5 }}>
+            {device.label ? `${device.label} (${device.name})` : device.name}
+          </Typography>
+        </Box>
         <IconButton
           onClick={handleCancel}
           disabled={isSaving}
