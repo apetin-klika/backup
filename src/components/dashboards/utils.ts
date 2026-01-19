@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import type { DeviceSnapshot } from '../devices/map/utils';
+import { envVarsLoader } from '../../utils/env-var-loader';
 
 export function celsiusToFahrenheit(celsius: number) {
   return celsius * (9 / 5) + 32;
@@ -232,7 +233,7 @@ export const useSensorDataLabels = () => {
   };
 
   const getImage = (pict?: string | null, IMEI?: string | null) => {
-    const imageUrl = 'https://dev.images.flashflood.info:8282'; // TODO: move to env
+    const imageUrl = envVarsLoader().imageUrl;
     let address = 'null';
     if (typeof pict !== 'undefined' && pict !== 'null' && pict != null && pict !== '') {
       if (pict == 'null') {
