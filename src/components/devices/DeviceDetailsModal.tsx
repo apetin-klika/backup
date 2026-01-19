@@ -4,6 +4,7 @@ import { IconButton, Box, Chip, Typography, CircularProgress } from '@mui/materi
 import { Edit as EditIcon } from '@mui/icons-material';
 import type { Device } from '../../types/device';
 import { requiresNetworkConfig, isLWCDeviceData, isHWWSDeviceData, canHaveTriggers, canBeTrigger, RELATION_TYPES } from '../../types/device';
+import type { UpdateDeviceRequest } from '../../store/api';
 import {
   BaseDetailsModal,
   ReadOnlyField,
@@ -23,7 +24,7 @@ interface DeviceDetailsModalProps {
   device: Device | null;
   deviceProfileName?: string;
   customerName?: string;
-  onEdit?: (device: { id: string; name: string; label?: string | null; type?: string | null; deviceProfileId?: string; customerId?: string | null; additionalInfo?: string | null }) => void;
+  onEdit?: (device: UpdateDeviceRequest) => void;
   onEditLabel?: (deviceId: string, label: string | null) => Promise<void>;
   availableCustomers?: Array<{ id: string; title: string }>;
   availableDeviceProfiles?: Array<{ id: string; name: string; isDefault: boolean }>;
@@ -124,7 +125,7 @@ export const DeviceDetailsModal: React.FC<DeviceDetailsModalProps> = ({
     setEditLabelModalOpen(false);
   };
 
-  const handleEditSave = (updatedDevice: { id: string; name: string; label?: string | null; type?: string | null; deviceProfileId?: string; customerId?: string | null; additionalInfo?: string | null }) => {
+  const handleEditSave = (updatedDevice: UpdateDeviceRequest) => {
     onEdit?.(updatedDevice);
     setEditModalOpen(false);
   };

@@ -360,6 +360,7 @@ export const DevicesPage: React.FC = () => {
       deviceProfileId?: string;
       customerId?: string | null;
       additionalInfo?: string | null;
+      data?: any; // Device-specific data (network config for LWC/HWWS)
     }) => {
       try {
         // Convert the data to match SaveDeviceRequest interface (preserve null values for API)
@@ -371,6 +372,7 @@ export const DevicesPage: React.FC = () => {
           deviceProfileId: deviceData.deviceProfileId,
           customerId: deviceData.customerId,
           additionalInfo: deviceData.additionalInfo,
+          ...(deviceData.data && { data: deviceData.data }), // Include data field if present
         };
 
         const result = await updateDeviceMutation(updateData).unwrap();
