@@ -253,8 +253,16 @@ export const devicesApi = baseApi.injectEndpoints({
     }),
 
     // Get simple list of devices for dropdown population
-    getDevicesForDropdown: builder.query<DeviceDropdownItem[], void>({
-      query: () => '/devices/list',
+    getDevicesForDropdown: builder.query<DeviceDropdownItem[], { customerId?: string | null } | void>({
+      query: (params) => {
+        const searchParams = new URLSearchParams();
+        if (params && params.customerId !== undefined) {
+          // Pass customerId filter (null means unassigned devices)
+          searchParams.set('customerId', params.customerId ?? '');
+        }
+        const queryString = searchParams.toString();
+        return `/devices/list${queryString ? `?${queryString}` : ''}`;
+      },
       providesTags: ['Device'],
       transformErrorResponse: (response: { status: number; data?: unknown }) => {
         if (response.status === 403) {

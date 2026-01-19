@@ -56,10 +56,14 @@ export const ManageTriggersModal: React.FC<ManageTriggersModalProps> = ({
   const [takenDevicesMap, setTakenDevicesMap] = useState<Map<string, string>>(new Map());
   const [loadingRelations, setLoadingRelations] = useState(false);
 
-  // Fetch all devices for dropdown (lightweight endpoint)
+  // Check if device is unassigned (no customer) - relations not allowed for unassigned devices
+  const isUnassignedDevice = !device?.customerId;
+
+  // Fetch devices for dropdown filtered by customer (only same customer devices can be linked)
+  // Skip if device is unassigned since relations are not allowed
   const { data: allDevices, isLoading: devicesLoading } = useGetDevicesForDropdownQuery(
-    undefined,
-    { skip: !open || !device }
+    device && device.customerId ? { customerId: device.customerId } : undefined,
+    { skip: !open || !device || isUnassignedDevice }
   );
 
   // Fetch current relations for the source device (sensor)
@@ -78,6 +82,7 @@ export const ManageTriggersModal: React.FC<ManageTriggersModalProps> = ({
   const [deleteRelations, { isLoading: deleting }] = useDeleteDeviceRelationsMutation();
 
   // Filter to only show target devices (HWWS/LWC) that can be triggered
+  // Customer filtering is done by the API via customerId param
   const availableTargets = useMemo(() => {
     if (!allDevices || !device) return [];
     return allDevices.filter(
@@ -282,11 +287,18 @@ export const ManageTriggersModal: React.FC<ManageTriggersModalProps> = ({
       </DialogTitle>
 
       <DialogContent sx={{ pt: 2, display: 'flex', flexDirection: 'column' }}>
-        <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
-          {t('pages.devices.triggers.descriptionInverted', {
-            deviceName: device.label || device.name,
-          })}
-        </Typography>
+        {/* Show alert if device is unassigned */}
+        {isUnassignedDevice ? (
+          <Alert severity="warning" sx={{ mb: 2 }}>
+            {t('pages.devices.triggers.unassignedDeviceWarning')}
+          </Alert>
+        ) : (
+          <>
+            <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
+              {t('pages.devices.triggers.descriptionInverted', {
+                deviceName: device.label || device.name,
+              })}
+            </Typography>
 
         {/* Selection count and limit */}
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 2 }}>
@@ -446,6 +458,8 @@ export const ManageTriggersModal: React.FC<ManageTriggersModalProps> = ({
             })}
           </List>
         )}
+        </>
+        )}
       </DialogContent>
 
       <DialogActions sx={{ px: 3, pb: 3 }}>
@@ -454,7 +468,7 @@ export const ManageTriggersModal: React.FC<ManageTriggersModalProps> = ({
         </Button>
         <Button
           onClick={handleSubmit}
-          disabled={isSaving || !hasChanges}
+          disabled={isSaving || !hasChanges || isUnassignedDevice}
           variant="contained"
           color="primary"
           startIcon={isSaving ? <CircularProgress size={16} /> : null}

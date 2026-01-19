@@ -622,7 +622,8 @@
         "noTriggeredBy": "Este dispositivo no está activado por ningún sensor",
         "alreadyTaken": "Este dispositivo ya está activado por \"{{sensorName}}\"",
         "takenBy": "Vinculado a {{sensorName}}",
-        "takenTooltip": "Este dispositivo ya está activado por \"{{sensorName}}\". Un dispositivo solo puede ser activado por un sensor."
+        "takenTooltip": "Este dispositivo ya está activado por \"{{sensorName}}\". Un dispositivo solo puede ser activado por un sensor.",
+        "unassignedDeviceWarning": "No se pueden configurar relaciones de activación para dispositivos sin asignar. Por favor, asigne este dispositivo a un cliente primero."
       }
     },
     "deviceProfiles": {

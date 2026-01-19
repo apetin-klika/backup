@@ -622,7 +622,8 @@
         "noTriggeredBy": "This device is not triggered by any sensor",
         "alreadyTaken": "This device is already triggered by \"{{sensorName}}\"",
         "takenBy": "Linked to {{sensorName}}",
-        "takenTooltip": "This device is already triggered by \"{{sensorName}}\". A device can only be triggered by one sensor."
+        "takenTooltip": "This device is already triggered by \"{{sensorName}}\". A device can only be triggered by one sensor.",
+        "unassignedDeviceWarning": "Trigger relations cannot be configured for unassigned devices. Please assign this device to a customer first."
       }
     },
     "deviceProfiles": {
