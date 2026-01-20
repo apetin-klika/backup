@@ -58,3 +58,14 @@ export const getMetricTimestamp = (data: DeviceTimeseries[], key: string): numbe
 export const getDataTimestamp = (data: DeviceTimeseries[]): number | undefined => {
   return getMetricTimestamp(data, 'IMEI');
 };
+
+export const isDeviceInAlarmState = (deviceSnapshot: DeviceSnapshot): boolean => {
+  if (deviceSnapshot.type === 'HWWS' && deviceSnapshot.sirenFunctionState) {
+    return ['Wail'].includes(deviceSnapshot.sirenFunctionState);
+  }
+
+  if (deviceSnapshot.type === 'LWC' && deviceSnapshot.lightStatus) {
+    return Number(deviceSnapshot.lightStatus) === 1;
+  }
+  return false;
+};

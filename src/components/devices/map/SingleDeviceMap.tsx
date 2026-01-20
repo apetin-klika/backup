@@ -8,9 +8,13 @@ import { DevicePopup } from './DevicePopup';
 import { DeviceMarker } from './DeviceMarker';
 import { L } from '../../../utils/leafletConfig';
 import { MapContainer } from '../../common';
+import { type DeviceData } from '../../../types/device';
+import { DeviceStatusIcon } from './DeviceStatusIcon';
 
 interface SingleDeviceMapProps {
   item: DeviceSnapshot;
+  deviceType: string;
+  deviceData?: DeviceData;
   isLoading?: boolean;
 }
 
@@ -22,7 +26,7 @@ const SingleDeviceMapContainer = (props: SingleDeviceMapProps) => {
   );
 };
 
-const SingleDeviceMap: React.FC<SingleDeviceMapProps> = ({ item }) => {
+const SingleDeviceMap: React.FC<SingleDeviceMapProps> = ({ item, deviceData, deviceType }) => {
   const map = useMap();
   const navigate = useNavigate();
   const { id: dashboardId } = useParams<{ id: string; deviceId: string }>();
@@ -39,7 +43,11 @@ const SingleDeviceMap: React.FC<SingleDeviceMapProps> = ({ item }) => {
     <>
       <DeviceMarker key={item.id} item={item}>
         <Tooltip direction="top" className="device-label" offset={[0, -10]} opacity={1} permanent interactive>
-          <DeviceTooltip name={item.name} />
+          <DeviceTooltip name={item.name}>
+            {item.type === 'LWC' || item.type === 'HWWS' ? (
+              <DeviceStatusIcon deviceData={deviceData} type={deviceType} />
+            ) : null}
+          </DeviceTooltip>
         </Tooltip>
 
         <Popup>

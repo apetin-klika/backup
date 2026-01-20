@@ -155,7 +155,12 @@ export const SirenDashboardPage: React.FC = () => {
       )}
       <Paper variant="outlined" sx={{ p: { xs: 0, sm: 2 }, mb: 1 }}>
         <Box sx={{ height: { xs: '280px', md: '420px', xl: '500px' }, width: '100%' }}>
-          <SingleDeviceMap item={deviceSnapshot || ({} as DeviceSnapshot)} isLoading={isLoadingSnapshot} />
+          <SingleDeviceMap
+            item={deviceSnapshot || ({} as DeviceSnapshot)}
+            isLoading={isLoadingSnapshot}
+            deviceData={device?.data}
+            deviceType={device?.type || ''}
+          />
         </Box>
       </Paper>
 

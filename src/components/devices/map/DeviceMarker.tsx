@@ -3,7 +3,7 @@ import { L } from '../../../utils/leafletConfig';
 import deviceIconUrl from './device_icon.png';
 import sirenIconUrl from './siren_icon.png';
 import lightsIconUrl from './lights_icon.png';
-import type { DeviceSnapshot } from './utils';
+import { isDeviceInAlarmState, type DeviceSnapshot } from './utils';
 import type { DeviceType } from '../../../types/device';
 
 const deviceIcon = new L.Icon({
@@ -27,7 +27,7 @@ const selectedDeviceIcon = new L.Icon({
   className: 'selected-device-icon',
 });
 
-const getMarkerIconByType = (type: DeviceType) => {
+const getMarkerIconByType = (type: DeviceType): L.Icon => {
   switch (type) {
     case 'HWWS':
       return sirenIcon;
@@ -62,6 +62,10 @@ export const DeviceMarker = ({ item, isSelected, isComparison, comparisonIndex =
   } else if (isComparison) {
     markerIcon = createComparisonIcon(comparisonIndex);
     zOffset = 500;
+  }
+
+  if (isDeviceInAlarmState(item)) {
+    markerIcon.options.className = 'device-alarm-state';
   }
 
   const latitude = item?.lat ? Number(item.lat) : 0;

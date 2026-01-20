@@ -159,7 +159,12 @@ export const CrossingLightsDashboardPage: React.FC = () => {
 
       <Paper variant="outlined" sx={{ p: { xs: 0, sm: 2 }, mb: 1 }}>
         <Box sx={{ height: { xs: '280px', md: '420px', xl: '500px' }, width: '100%' }}>
-          <SingleDeviceMap item={deviceSnapshot || ({} as DeviceSnapshot)} isLoading={isTelemetryLoading} />
+          <SingleDeviceMap
+            item={deviceSnapshot || ({} as DeviceSnapshot)}
+            isLoading={isTelemetryLoading}
+            deviceData={device?.data}
+            deviceType={device?.type || ''}
+          />
         </Box>
       </Paper>
 

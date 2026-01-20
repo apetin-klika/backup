@@ -54,6 +54,11 @@
    animation: pulse-comparison-4 2s ease-in-out infinite;
 }
 
+.device-alarm-state {
+   filter: drop-shadow(0 0 6px rgba(244, 67, 54, 0.8)) drop-shadow(0 0 10px rgba(244, 67, 54, 0.5));
+   animation: pulse-comparison-3 2s ease-in-out infinite;
+}
+
 /* Animations */
 @keyframes pulse-glow-primary {
    0%, 100% {
