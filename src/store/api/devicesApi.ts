@@ -1,6 +1,13 @@
 import { useMemo } from 'react';
 import { baseApi } from './baseApi';
-import type { Device, DeviceData, LWCDeviceData, HWWSDeviceData, DeviceRelation, SaveDeviceRelationRequest } from '../../types/device';
+import type {
+  Device,
+  DeviceData,
+  LWCDeviceData,
+  HWWSDeviceData,
+  DeviceRelation,
+  SaveDeviceRelationRequest,
+} from '../../types/device';
 import { customersApi, type CustomerShortInfo } from './customersApi';
 import { deviceProfilesApi, type DeviceProfileInfo } from './deviceProfilesInfoApi';
 import { useRoleUtils } from '../../hooks/useRole';
@@ -53,7 +60,7 @@ export interface SaveDeviceRequest {
   customerId?: string | null;
   additionalInfo?: string | null;
   imageSchedule?: { enabled: boolean; schedule: Partial<Record<string, string[]>> } | null;
-  data?: DeviceData; // Type-specific configuration data
+  data?: Partial<DeviceData>; // Type-specific configuration data
 }
 
 // Type for update operations - id is required
@@ -73,7 +80,7 @@ export type SirenCommandParam =
   | '*_ARM__';
 
 export interface SirenCommand {
-  type: 'SIREN';
+  type: 'HWWS';
   params: {
     command: SirenCommandParam;
   };
@@ -82,7 +89,7 @@ export interface SirenCommand {
 export type LightCommandParam = 'setRelay' | 'getRelays';
 
 export interface LightCommand {
-  type: 'LIGHTS';
+  type: 'LWC';
   params: {
     type: LightCommandParam;
     params: Partial<{
@@ -365,23 +372,20 @@ export const devicesApi = baseApi.injectEndpoints({
     // Get device relations (triggers or triggered by)
     getDeviceRelations: builder.query<DeviceRelation[], string>({
       query: (deviceId) => `/device/${deviceId}/relations`,
-      providesTags: (_result, _error, deviceId) => [
-        { type: 'Device', id: `${deviceId}-relations` },
-        'Device',
-      ],
+      providesTags: (_result, _error, deviceId) => [{ type: 'Device', id: `${deviceId}-relations` }, 'Device'],
     }),
 
     // Save device relations (set trigger devices for a Siren/Light)
-    saveDeviceRelations: builder.mutation<DeviceRelation[], { deviceId: string; relations: SaveDeviceRelationRequest[] }>({
+    saveDeviceRelations: builder.mutation<
+      DeviceRelation[],
+      { deviceId: string; relations: SaveDeviceRelationRequest[] }
+    >({
       query: ({ deviceId, relations }) => ({
         url: `/device/${deviceId}/relations`,
         method: 'POST',
         body: { relations },
       }),
-      invalidatesTags: (_result, _error, { deviceId }) => [
-        { type: 'Device', id: `${deviceId}-relations` },
-        'Device',
-      ],
+      invalidatesTags: (_result, _error, { deviceId }) => [{ type: 'Device', id: `${deviceId}-relations` }, 'Device'],
     }),
 
     // Delete all device relations
@@ -390,10 +394,7 @@ export const devicesApi = baseApi.injectEndpoints({
         url: `/device/${deviceId}/relations`,
         method: 'DELETE',
       }),
-      invalidatesTags: (_result, _error, deviceId) => [
-        { type: 'Device', id: `${deviceId}-relations` },
-        'Device',
-      ],
+      invalidatesTags: (_result, _error, deviceId) => [{ type: 'Device', id: `${deviceId}-relations` }, 'Device'],
     }),
   }),
   overrideExisting: false,

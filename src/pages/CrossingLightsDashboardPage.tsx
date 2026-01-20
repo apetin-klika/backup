@@ -85,17 +85,21 @@ export const CrossingLightsDashboardPage: React.FC = () => {
 
   const handleEditSettingsSave = async (newSettings: CrossingLightsSettingsFormData) => {
     // Build the new LWCDeviceData for the data field (GPS is stored via telemetry, not here)
-    const newData: LWCDeviceData = {
+    const newData: Partial<LWCDeviceData> = {
       lightsEnabled: newSettings.lightsEnabled,
-      primaryHost: newSettings.lightsPrimaryHost,
-      primaryPort: parseInt(newSettings.lightsPrimaryPort, 10),
-      failoverHost: newSettings.lightsFailoverHost,
-      failoverPort: parseInt(newSettings.lightsFailoverPort, 10),
     };
+
+    if (isTenantAdmin()) {
+      newData.primaryHost = newSettings.lightsPrimaryHost;
+      newData.primaryPort = parseInt(newSettings.lightsPrimaryPort, 10);
+      newData.failoverHost = newSettings.lightsFailoverHost;
+      newData.failoverPort = parseInt(newSettings.lightsFailoverPort, 10);
+    }
 
     await saveDevice({
       id: device!.id,
       name: device!.name,
+      type: device!.type,
       data: newData,
     });
 

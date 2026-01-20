@@ -24,7 +24,7 @@ export const SirenTypeCommands: Record<SirenCommandType, SirenCommandParam> = {
 
 export const buildSirenCommandPayload = (commandType: SirenCommandType): SirenCommand => {
   return {
-    type: 'SIREN',
+    type: 'HWWS',
     params: {
       command: SirenTypeCommands[commandType],
     },

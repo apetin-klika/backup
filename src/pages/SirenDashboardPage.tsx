@@ -82,17 +82,21 @@ export const SirenDashboardPage: React.FC = () => {
 
   const handleEditSettingsSave = async (newSettings: SirenSettingsFormData) => {
     // Build the new HWWSDeviceData for the data field (GPS is stored via telemetry, not here)
-    const newData: HWWSDeviceData = {
+    const newData: Partial<HWWSDeviceData> = {
       sirenEnabled: newSettings.sirenEnabled,
-      primaryHost: newSettings.sirenPrimaryHost,
-      primaryPort: parseInt(newSettings.sirenPrimaryPort, 10),
-      failoverHost: newSettings.sirenFailoverHost,
-      failoverPort: parseInt(newSettings.sirenFailoverPort, 10),
     };
+
+    if (isTenantAdmin()) {
+      newData.primaryHost = newSettings.sirenPrimaryHost;
+      newData.primaryPort = parseInt(newSettings.sirenPrimaryPort, 10);
+      newData.failoverHost = newSettings.sirenFailoverHost;
+      newData.failoverPort = parseInt(newSettings.sirenFailoverPort, 10);
+    }
 
     await saveDevice({
       id: device!.id,
       name: device!.name,
+      type: device!.type,
       data: newData,
     });
 

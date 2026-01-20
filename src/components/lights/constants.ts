@@ -39,7 +39,7 @@ export const LightsTypeCommands: Record<LightsCommandType, LightCommand['params'
 export const buildLightsCommandPayload = (commandType: LightsCommandType): LightCommand => {
   const commandParams = LightsTypeCommands[commandType];
   return {
-    type: 'LIGHTS',
+    type: 'LWC',
     params: commandParams,
   };
 };
