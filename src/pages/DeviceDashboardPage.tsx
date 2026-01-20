@@ -68,7 +68,7 @@ const DeviceDashboardPageContent: React.FC = () => {
     if (deviceSnapshot && deviceId && breadcrumbContext) {
       breadcrumbContext.setEntity({
         id: deviceId,
-        name: deviceSnapshot.name,
+        name: deviceSnapshot.label || deviceSnapshot.name,
         type: 'device',
       });
     }

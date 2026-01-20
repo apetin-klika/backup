@@ -202,7 +202,7 @@ export const createTelemetryCellRenderer = (t: (key: string) => string) => {
   return (item: DeviceSnapshot, column: ColumnDefinition<DeviceSnapshot>): React.ReactNode => {
     switch (column.id) {
       case 'name':
-        return item.name || '—';
+        return item.label || item.name || '—';
       case 'type':
         return item.type || '—';
       case 'status':

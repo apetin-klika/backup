@@ -17,6 +17,7 @@ const unpackTelemetry = (telemetry: Telemetry[]) => {
 export type DeviceSnapshot = {
   id: string;
   name: string;
+  label?: string | null;
   type: string;
   dataTimestamp?: number;
 } & DeviceMetrics;
@@ -38,6 +39,7 @@ export const getDeviceSnapshot = (data: TelemetryForDevice): DeviceSnapshot => {
   return {
     id: data.id,
     name: data.name,
+    label: data.label,
     type: data.type,
     dataTimestamp: data.telemetry.find((item) => item.key === 'timestamp')?.value,
     ...unpacked,

@@ -207,7 +207,7 @@ export function useTableColumnLabels() {
   const getDeviceSnapshotsColumnLabel = (columnId: string): string => {
     switch (columnId) {
       case 'name':
-        return t('pages.dashboards.dashboardTitle');
+        return t('pages.devices.label');
       case 'camera':
         return t('pages.dashboards.hasCamera');
       case 'timestamp':

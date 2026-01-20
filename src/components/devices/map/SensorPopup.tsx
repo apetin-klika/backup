@@ -42,7 +42,7 @@ export const SensorPopup: React.FC<SensorPopupProps> = ({
         <Grid size={{ xs: 6 }}>
           <b>{t('pages.dashboards.sensorData.unit')}:</b>
         </Grid>
-        <Grid size={{ xs: 6 }}>{telemetryItem.name}</Grid>
+        <Grid size={{ xs: 6 }}>{telemetryItem.label || telemetryItem.name}</Grid>
         <Grid size={{ xs: 6 }}>
           <b>{t('pages.dashboards.sensorData.dataTimestamp')}:</b>
         </Grid>
@@ -64,7 +64,7 @@ export const SensorPopup: React.FC<SensorPopupProps> = ({
           <img
             id="awareImage"
             style={{ width: '300px', height: '169px', display: 'block', margin: '0 auto' }}
-            alt={telemetryItem.name}
+            alt={telemetryItem.label || telemetryItem.name}
             src={image.url}
           />
         </Grid>

@@ -132,7 +132,7 @@ const DeviceMap: React.FC<DeviceMapProps> = ({
                   comparisonIndex={idx}
                 >
                   <Tooltip direction="top" className="device-label" offset={[0, -10]} opacity={1} permanent interactive>
-                    <DeviceTooltip name={item.name} />
+                    <DeviceTooltip name={item.label || item.name} />
                   </Tooltip>
 
                   <Popup>
