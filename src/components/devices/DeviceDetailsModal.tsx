@@ -257,16 +257,6 @@ export const DeviceDetailsModal: React.FC<DeviceDetailsModalProps> = ({
         </FieldSection>
       )}
 
-      {/* Additional Information */}
-      <FieldSection title={t('modals.deviceDetails.additionalInformation')}>
-        <ReadOnlyField
-          label={t('modals.deviceDetails.additionalInfo')}
-          value={device.additionalInfo || ''}
-          multiline
-          variant="minimal"
-        />
-      </FieldSection>
-
       {/* Device Relations - Triggered Devices (for Sensors - AWARE/ALERT2) */}
       {canBeTrigger(device.type) && (
         <FieldSection title={t('pages.devices.triggers.triggersSection')}>

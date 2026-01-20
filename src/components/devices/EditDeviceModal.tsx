@@ -96,7 +96,6 @@ const EditDeviceModalComponent: React.FC<EditDeviceModalProps> = ({
         type: DEVICE_TYPES.AWARE,
         customerId: '',
         deviceProfileId: '',
-        additionalInfo: '',
         ...networkConfig,
       };
     }
@@ -107,7 +106,6 @@ const EditDeviceModalComponent: React.FC<EditDeviceModalProps> = ({
       type: device.type || DEVICE_TYPES.AWARE,
       customerId: device.customerId || '',
       deviceProfileId: device.deviceProfileId || '',
-      additionalInfo: device.additionalInfo || '',
       ...networkConfig,
     };
   };
@@ -296,6 +294,7 @@ const EditDeviceModalComponent: React.FC<EditDeviceModalProps> = ({
       confirmText={t('common.save')}
       cancelText={t('common.cancel')}
       confirmDisabled={!isValid || availableDeviceProfiles.length === 0}
+      minHeight="auto"
     >
       <FormSection 
         title={`${t('validation.required')} ${t('pages.devices.addDeviceForm.requiredInformation')}`}
@@ -408,20 +407,6 @@ const EditDeviceModalComponent: React.FC<EditDeviceModalProps> = ({
           />
         </FormSection>
       )}
-
-      <FormSection 
-        title={t('pages.devices.addDeviceForm.additionalInformation')} 
-        columns={1}
-      >
-        <FormTextField
-          control={control}
-          name="additionalInfo"
-          label={t('pages.devices.addDeviceForm.additionalInformation')}
-          helperText={t('pages.devices.addDeviceForm.additionalInfoHelperText')}
-          multiline
-          rows={3}
-        />
-      </FormSection>
     </BaseModal>
   );
 };

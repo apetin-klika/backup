@@ -42,7 +42,6 @@ const AddDeviceModalComponent: React.FC<AddDeviceModalProps> = ({
     type: DEVICE_TYPES.AWARE, // Default to AWARE type
     customerId: '',
     deviceProfileId: '',
-    additionalInfo: '',
     ipAddress: '',
     primaryPort: '',
     fallbackIpAddress: '',
@@ -195,6 +194,7 @@ const AddDeviceModalComponent: React.FC<AddDeviceModalProps> = ({
       confirmText={t('pages.devices.addDevice')}
       confirmDisabled={availableDeviceProfiles.length === 0}
       isLoading={isSaving || isSubmitting}
+      minHeight="auto"
     >
       <FormSection 
         title={`${t('validation.required')} ${t('pages.devices.addDeviceForm.requiredInformation')}`}
@@ -307,20 +307,6 @@ const AddDeviceModalComponent: React.FC<AddDeviceModalProps> = ({
           />
         </FormSection>
       )}
-
-      <FormSection 
-        title={t('pages.devices.addDeviceForm.additionalInformation')} 
-        columns={1}
-      >
-        <FormTextField
-          name="additionalInfo"
-          label={t('pages.devices.addDeviceForm.additionalInformation')}
-          control={control}
-          multiline
-          rows={3}
-          helperText={t('pages.devices.addDeviceForm.additionalInfoHelperText')}
-        />
-      </FormSection>
     </BaseModal>
   );
 };
