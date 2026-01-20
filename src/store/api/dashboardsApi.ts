@@ -31,7 +31,14 @@ export const dashboardsApi = baseApi.injectEndpoints({
         method: 'POST',
         body: dashboard,
       }),
-      invalidatesTags: ['Dashboard'],
+      invalidatesTags: (_result, _error, params) => {
+        const tags: Array<{ type: 'Dashboard' | 'Customer'; id?: string }> = [{ type: 'Dashboard' }];
+
+        for (const customerId of params.assignedCustomers || []) {
+          tags.push({ type: 'Customer', id: `${customerId}-dashboard` });
+        }
+        return tags;
+      },
     }),
     updateDashboard: builder.mutation<Dashboard, { id: string; dashboard: SaveDashboardRequest }>({
       query: ({ id, dashboard }) => ({
@@ -39,14 +46,28 @@ export const dashboardsApi = baseApi.injectEndpoints({
         method: 'PUT',
         body: dashboard,
       }),
-      invalidatesTags: ['Dashboard'],
+      invalidatesTags: (_result, _error, params) => {
+        const tags: Array<{ type: 'Dashboard' | 'Customer'; id?: string }> = [{ type: 'Dashboard' }];
+
+        for (const customerId of params.dashboard?.assignedCustomers || []) {
+          tags.push({ type: 'Customer', id: `${customerId}-dashboard` });
+        }
+        return tags;
+      },
     }),
-    deleteDashboard: builder.mutation<void, string>({
-      query: (dashboardId) => ({
+    deleteDashboard: builder.mutation<Dashboard, { dashboardId: string; customerIds?: string[] }>({
+      query: ({ dashboardId }) => ({
         url: `/dashboard/${dashboardId}`,
         method: 'DELETE',
       }),
-      invalidatesTags: ['Dashboard'],
+      invalidatesTags: (_result, _error, { customerIds }) => {
+        const tags: Array<{ type: 'Dashboard' | 'Customer'; id?: string }> = [{ type: 'Dashboard' }];
+
+        for (const customerId of customerIds || []) {
+          tags.push({ type: 'Customer', id: `${customerId}-dashboard` });
+        }
+        return tags;
+      },
     }),
     getDashboardById: builder.query<Dashboard, string>({
       query: (id) => ({

@@ -240,7 +240,7 @@ export const customersApi = baseApi.injectEndpoints({
           );
         });
       },
-      providesTags: (_result, _error, customerId) => [{ type: 'Customer', id: `${customerId}-dashboard` }],
+      providesTags: (_result, _error, params) => [{ type: 'Customer', id: `${params.customerId}-dashboard` }],
     }),
 
     // Set customer configuration (data forwarding settings)

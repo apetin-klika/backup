@@ -81,7 +81,6 @@ const DashboardList: React.FC = () => {
     data: dashboardsData,
     isLoading: dashboardsLoading,
     isError: dashboardsError,
-    refetch: refetchDashboards,
   } = useDashboardsWithProfiles(
     {
       page: page + 1,
@@ -130,19 +129,17 @@ const DashboardList: React.FC = () => {
         if (editingDashboard && editingDashboard.id === data.id) {
           setEditingDashboard(result);
         }
-        refetchDashboards();
       } catch (error) {
         console.error('Failed to edit dashboard:', error);
         handleError(error);
       }
     },
-    [editingDashboard, handleError, refetchDashboards, showSuccess, t, updateDashboard],
+    [editingDashboard, handleError, showSuccess, t, updateDashboard],
   );
 
   const handleAddSuccess = useCallback(() => {
     setAddModalOpen(false);
-    refetchDashboards();
-  }, [refetchDashboards]);
+  }, []);
 
   const handleDeleteDashboard = useCallback(() => {
     if (selectedRowId && isTenantAdmin()) {
@@ -158,15 +155,18 @@ const DashboardList: React.FC = () => {
   const handleDeleteConfirm = useCallback(async () => {
     if (dashboardToDelete) {
       try {
-        await deleteDashboardMutation(dashboardToDelete.id).unwrap();
+        await deleteDashboardMutation({
+          dashboardId: dashboardToDelete.id,
+          customerIds: dashboardToDelete.assignedCustomers?.map((c) => c.id) || [],
+        }).unwrap();
+        showSuccess(t('pages.dashboards.dashboardDeleted', { name: dashboardToDelete.title }));
         setDashboardToDelete(null);
-        refetchDashboards();
       } catch (error) {
         handleError(error);
       }
     }
     setDeleteDialogOpen(false);
-  }, [dashboardToDelete, deleteDashboardMutation, handleError, refetchDashboards]);
+  }, [dashboardToDelete, deleteDashboardMutation, handleError, showSuccess, t]);
 
   const handleDeleteCancel = useCallback(() => {
     setDeleteDialogOpen(false);
@@ -185,17 +185,23 @@ const DashboardList: React.FC = () => {
   const handleBulkDeleteConfirm = useCallback(async () => {
     try {
       const deletedCount = selected.length;
-      await Promise.all(selected.map((dashboardId) => deleteDashboardMutation(dashboardId).unwrap()));
+      await Promise.all(
+        selected.map((dashboardId) =>
+          deleteDashboardMutation({
+            dashboardId,
+            customerIds: dashboards.find((d) => d.id === dashboardId)?.assignedCustomers?.map((c) => c.id) || [],
+          }).unwrap(),
+        ),
+      );
 
       setSelected([]);
       showSuccess(t('pages.dashboards.dashboardsDeleted', { count: deletedCount }));
       setBulkDeleteConfirmOpen(false);
-      refetchDashboards();
     } catch (error) {
       console.error('Failed to delete dashboards:', error);
       handleError(error);
     }
-  }, [selected, showSuccess, handleError, deleteDashboardMutation, t, refetchDashboards]);
+  }, [selected, showSuccess, t, deleteDashboardMutation, dashboards, handleError]);
 
   const handleBulkDeleteCancel = useCallback(() => {
     setBulkDeleteConfirmOpen(false);
