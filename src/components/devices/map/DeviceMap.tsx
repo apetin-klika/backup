@@ -111,7 +111,7 @@ const DeviceMap: React.FC<DeviceMapProps> = ({
     <>
       <LayersControl position="topright">
         {Object.entries(groupedData).map(([type, items]) => (
-          <LayersControl.Overlay checked key={type} name={type}>
+          <LayersControl.Overlay checked={true} key={type} name={type}>
             <LayerGroup>
               {items.map((item, idx) => (
                 <DeviceMarker
