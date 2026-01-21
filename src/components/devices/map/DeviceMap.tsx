@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useRef } from 'react';
+import React, { memo, useCallback, useEffect, useMemo, useRef } from 'react';
 import { LayerGroup, LayersControl, Popup, Tooltip } from 'react-leaflet';
 import { useMap } from 'react-leaflet';
 import { type DeviceSnapshot } from './utils';
@@ -39,6 +39,8 @@ const DeviceMap: React.FC<DeviceMapProps> = ({
   const { id: dashboardId } = useParams<{ id: string; deviceId: string }>();
   const initialized = useRef(false);
 
+  // plugin Leaflet.MarkerCluster.LayerSupport
+  // to support layers inside marker clusters
   const markers = useRef(
     L.markerClusterGroup.layerSupport({
       singleAddRemoveBufferDuration: 0,
@@ -62,6 +64,8 @@ const DeviceMap: React.FC<DeviceMapProps> = ({
   }, [data, map]);
 
   useEffect(() => {
+    // plugin Leaflet.MarkerCluster.LayerSupport
+    // to support layers inside marker clusters
     if (map && !initialized.current) {
       initialized.current = true;
       const groups: L.LayerGroup[] = [];
@@ -73,12 +77,16 @@ const DeviceMap: React.FC<DeviceMapProps> = ({
 
       markers.current.addTo(map);
       markers.current.checkIn(groups);
+
+      groups.forEach((group) => {
+        group.addTo(map);
+      });
     }
   }, [map]);
 
   // Group data by type for LayersControl
   const groupedData = useMemo(() => {
-    return data.reduce(
+    const groups = data.reduce(
       (acc, item) => {
         if (item.lat == null || item.lon == null) {
           return acc;
@@ -91,6 +99,8 @@ const DeviceMap: React.FC<DeviceMapProps> = ({
       },
       {} as Record<string, DeviceSnapshot[]>,
     );
+
+    return Object.entries(groups).sort((a, b) => a[0].localeCompare(b[0]));
   }, [data]);
 
   const handleComparisonToggle = useCallback(
@@ -110,8 +120,8 @@ const DeviceMap: React.FC<DeviceMapProps> = ({
   return (
     <>
       <LayersControl position="topright" collapsed={false}>
-        {Object.entries(groupedData).map(([type, items]) => (
-          <LayersControl.Overlay checked={true} key={type} name={type}>
+        {groupedData.map(([type, items]) => (
+          <LayersControl.Overlay key={type} name={type} checked={true}>
             <LayerGroup>
               {items.map((item, idx) => (
                 <DeviceMarker
@@ -146,4 +156,4 @@ const DeviceMap: React.FC<DeviceMapProps> = ({
   );
 };
 
-export default DeviceMapContainer;
+export default memo(DeviceMapContainer);
