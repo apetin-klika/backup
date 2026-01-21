@@ -1,7 +1,7 @@
 import React from 'react';
 import { Card, CardContent, Typography, Grid, Box, Divider } from '@mui/material';
 import { type DeviceSnapshot } from '../devices/map/utils';
-import { celsiusToFahrenheit, feetToMeters, mbarToInhg, getUnitTime, useSensorDataLabels } from './utils';
+import { celsiusToFahrenheitString, feetToMeters, mbarToInhg, getUnitTime, useSensorDataLabels } from './utils';
 import { useTranslation } from 'react-i18next';
 
 interface SensorDataProps {
@@ -124,7 +124,7 @@ export const SensorData: React.FC<SensorDataProps> = ({ snapshot }) => {
                 <b>{t('pages.dashboards.sensorData.waterTemperature')}:</b>
               </Grid>
               <Grid size={{ xs: 5 }} id="h2oTemp">
-                {snapshot.h2oTemp && celsiusToFahrenheit(parseFloat(snapshot.h2oTemp))}
+                {snapshot.h2oTemp && celsiusToFahrenheitString(parseFloat(snapshot.h2oTemp))}
               </Grid>
 
               <Grid size={{ xs: 7 }}>
