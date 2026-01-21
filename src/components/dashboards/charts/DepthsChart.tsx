@@ -316,6 +316,8 @@ export const DepthsChart: React.FC<SensorChartProps> = ({
               <CustomYAxis
               yAxisId="alertAxis"
               label={{ value: t('pages.dashboards.sensorData.alertIndicator') }}
+              minValue={depthsMinMax.minAlert}
+              maxValue={depthsMinMax.maxAlert}
               hide={true}
               width={1}
               orientation="right"
@@ -381,6 +383,8 @@ export const DepthsChart: React.FC<SensorChartProps> = ({
             <CustomYAxis
               yAxisId="alertAxis"
               label={{ value: t('pages.dashboards.sensorData.alertIndicator') }}
+              minValue={depthsMinMax.minAlert}
+              maxValue={depthsMinMax.maxAlert}
               hide={true}
               width={1}
               orientation="right"
