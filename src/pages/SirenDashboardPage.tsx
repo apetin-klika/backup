@@ -7,7 +7,7 @@ import { useNotification } from '../hooks/useNotification';
 import { EditSirenSettingsModal, type SirenSettingsFormData } from '../components/devices/EditSirenSettingsModal';
 import { useBreadcrumb } from '../contexts/BreadcrumbContext';
 import { useGetDashboardByIdQuery } from '../store/api/dashboardsApi';
-import { useGetDeviceByIdQuery, useSaveDeviceMutation } from '../store/api/devicesApi';
+import { useGetDeviceByIdQuery, useUpdateDeviceMutation } from '../store/api/devicesApi';
 import { SirenControlPanel } from '../components/sirens/ControlPanel';
 import { SirenAdvancedControls } from '../components/sirens/AdvancedControls/AdvancedControls';
 import { useGetDeviceSnapshot } from '../store/api/telemetryApi';
@@ -35,7 +35,7 @@ export const SirenDashboardPage: React.FC = () => {
 
   const { data: deviceSnapshot, isLoading: isLoadingSnapshot } = useGetDeviceSnapshot(deviceId);
 
-  const [saveDevice, { isLoading: saveInProgress }] = useSaveDeviceMutation();
+  const [updateDevice, { isLoading: saveInProgress }] = useUpdateDeviceMutation();
 
   useEffect(() => {
     if (dashboard && dashboardId && breadcrumbContext) {
@@ -89,11 +89,15 @@ export const SirenDashboardPage: React.FC = () => {
     if (isTenantAdmin()) {
       newData.primaryHost = newSettings.sirenPrimaryHost;
       newData.primaryPort = parseInt(newSettings.sirenPrimaryPort, 10);
-      newData.failoverHost = newSettings.sirenFailoverHost;
-      newData.failoverPort = parseInt(newSettings.sirenFailoverPort, 10);
+      if (newSettings.sirenFailoverHost) {
+        newData.failoverHost = newSettings.sirenFailoverHost;
+      }
+      if (newSettings.sirenFailoverPort) {
+        newData.failoverPort = parseInt(newSettings.sirenFailoverPort, 10);
+      }
     }
 
-    await saveDevice({
+    await updateDevice({
       id: device!.id,
       name: device!.name,
       type: device!.type,

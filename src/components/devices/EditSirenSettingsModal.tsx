@@ -14,8 +14,8 @@ export type SirenSettingsFormData = {
   sirenEnabled: boolean;
   sirenPrimaryHost: string;
   sirenPrimaryPort: string;
-  sirenFailoverHost: string;
-  sirenFailoverPort: string;
+  sirenFailoverHost?: string;
+  sirenFailoverPort?: string;
 };
 
 interface EditSirenSettingsModalProps {
@@ -59,23 +59,25 @@ const EditSirenSettingsModalComponent: React.FC<EditSirenSettingsModalProps> = (
             }, t('validation.portRange')),
           sirenFailoverHost: z
             .string()
-            .min(1, t('validation.failoverHostRequired'))
             .regex(
               /^(?:(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.){3}(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)$/,
               t('validation.invalidIpAddress'),
-            ),
+            )
+            .optional()
+            .or(z.literal('')),
           sirenFailoverPort: z
             .string()
-            .min(1, t('validation.failoverPortRequired'))
             .refine((val) => {
+              if (!val) return true; // Optional field
               const port = Number(val);
               return Number.isInteger(port) && port >= 1 && port <= 65535;
-            }, t('validation.portRange')),
+            }, t('validation.portRange'))
+            .optional(),
         })
         .refine(
           (data) => {
             if (data.sirenEnabled) {
-              return data.sirenPrimaryHost && data.sirenPrimaryPort && data.sirenFailoverHost && data.sirenFailoverPort;
+              return data.sirenPrimaryHost && data.sirenPrimaryPort;
             }
             return true;
           },
@@ -91,7 +93,7 @@ const EditSirenSettingsModalComponent: React.FC<EditSirenSettingsModalProps> = (
     const data = device?.data;
     const type = device?.type ?? null;
     const hwwsData = data && isHWWSDeviceData(data, type) ? data : null;
-    
+
     return {
       sirenEnabled: hwwsData?.sirenEnabled ?? false,
       sirenPrimaryHost: hwwsData?.primaryHost ?? '',
@@ -206,7 +208,6 @@ const EditSirenSettingsModalComponent: React.FC<EditSirenSettingsModalProps> = (
           label={t('pages.devices.siren.failoverHost')}
           helperText={t('pages.devices.siren.hostHelperText')}
           placeholder="192.168.0.11"
-          required
           disabled={!canConfigureIP}
         />
 
@@ -217,7 +218,6 @@ const EditSirenSettingsModalComponent: React.FC<EditSirenSettingsModalProps> = (
           helperText={t('pages.devices.siren.portHelperText')}
           placeholder="5001"
           type="number"
-          required
           disabled={!canConfigureIP}
         />
       </FormSection>

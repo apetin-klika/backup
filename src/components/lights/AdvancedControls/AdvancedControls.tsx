@@ -37,7 +37,7 @@ export const LightsAdvancedControls: React.FC<LightsAdvancedControlsProps> = ({
     try {
       if (!deviceId) return;
       const command = buildLightsCommandPayload(commandType);
-      await sendCommand({ ...command, deviceId });
+      await sendCommand({ ...command, deviceId }).unwrap();
       showSuccess(t('pages.devices.crossingLights.commandSendSuccess'));
     } catch (error) {
       console.error('Error sending lights command:', error);

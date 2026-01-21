@@ -10,7 +10,7 @@ import {
 } from '../components/devices/EditCrossingLightsSettingsModal';
 import { useBreadcrumb } from '../contexts/BreadcrumbContext';
 import { useGetDashboardByIdQuery } from '../store/api/dashboardsApi';
-import { useGetDeviceByIdQuery, useSaveDeviceMutation } from '../store/api/devicesApi';
+import { useGetDeviceByIdQuery, useUpdateDeviceMutation } from '../store/api/devicesApi';
 import { LightsControlPanel } from '../components/lights/ControlPanel';
 import { LightsAdvancedControls } from '../components/lights/AdvancedControls/AdvancedControls';
 import { useGetDeviceSnapshot } from '../store/api';
@@ -38,7 +38,7 @@ export const CrossingLightsDashboardPage: React.FC = () => {
 
   const { data: deviceSnapshot, isLoading: isTelemetryLoading } = useGetDeviceSnapshot(deviceId);
 
-  const [saveDevice, { isLoading: saveInProgress }] = useSaveDeviceMutation();
+  const [updateDevice, { isLoading: saveInProgress }] = useUpdateDeviceMutation();
 
   useEffect(() => {
     if (dashboard?.title && dashboardId && breadcrumbContext) {
@@ -92,11 +92,15 @@ export const CrossingLightsDashboardPage: React.FC = () => {
     if (isTenantAdmin()) {
       newData.primaryHost = newSettings.lightsPrimaryHost;
       newData.primaryPort = parseInt(newSettings.lightsPrimaryPort, 10);
-      newData.failoverHost = newSettings.lightsFailoverHost;
-      newData.failoverPort = parseInt(newSettings.lightsFailoverPort, 10);
+      if (newSettings.lightsFailoverHost) {
+        newData.failoverHost = newSettings.lightsFailoverHost;
+      }
+      if (newSettings.lightsFailoverPort) {
+        newData.failoverPort = parseInt(newSettings.lightsFailoverPort, 10);
+      }
     }
 
-    await saveDevice({
+    await updateDevice({
       id: device!.id,
       name: device!.name,
       type: device!.type,

@@ -14,8 +14,8 @@ export type CrossingLightsSettingsFormData = {
   lightsEnabled: boolean;
   lightsPrimaryHost: string;
   lightsPrimaryPort: string;
-  lightsFailoverHost: string;
-  lightsFailoverPort: string;
+  lightsFailoverHost?: string;
+  lightsFailoverPort?: string;
 };
 
 interface EditCrossingLightsSettingsModalProps {
@@ -59,25 +59,25 @@ const EditCrossingLightsSettingsModalComponent: React.FC<EditCrossingLightsSetti
             }, t('validation.portRange')),
           lightsFailoverHost: z
             .string()
-            .min(1, t('validation.failoverHostRequired'))
             .regex(
               /^(?:(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.){3}(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)$/,
               t('validation.invalidIpAddress'),
-            ),
+            )
+            .optional()
+            .or(z.literal('')),
           lightsFailoverPort: z
             .string()
-            .min(1, t('validation.failoverPortRequired'))
             .refine((val) => {
+              if (!val) return true; // Optional field
               const port = Number(val);
               return Number.isInteger(port) && port >= 1 && port <= 65535;
-            }, t('validation.portRange')),
+            }, t('validation.portRange'))
+            .optional(),
         })
         .refine(
           (data) => {
             if (data.lightsEnabled) {
-              return (
-                data.lightsPrimaryHost && data.lightsPrimaryPort && data.lightsFailoverHost && data.lightsFailoverPort
-              );
+              return data.lightsPrimaryHost && data.lightsPrimaryPort;
             }
             return true;
           },
@@ -93,7 +93,7 @@ const EditCrossingLightsSettingsModalComponent: React.FC<EditCrossingLightsSetti
     const data = device?.data;
     const type = device?.type ?? null;
     const lwcData = data && isLWCDeviceData(data, type) ? data : null;
-    
+
     return {
       lightsEnabled: lwcData?.lightsEnabled ?? false,
       lightsPrimaryHost: lwcData?.primaryHost ?? '',
@@ -209,7 +209,6 @@ const EditCrossingLightsSettingsModalComponent: React.FC<EditCrossingLightsSetti
           label={t('pages.devices.crossingLights.failoverHost')}
           helperText={t('pages.devices.crossingLights.hostHelperText')}
           placeholder="192.168.0.21"
-          required
           disabled={!canConfigureIP}
         />
 
@@ -220,7 +219,6 @@ const EditCrossingLightsSettingsModalComponent: React.FC<EditCrossingLightsSetti
           helperText={t('pages.devices.crossingLights.portHelperText')}
           placeholder="6001"
           type="number"
-          required
           disabled={!canConfigureIP}
         />
       </FormSection>
