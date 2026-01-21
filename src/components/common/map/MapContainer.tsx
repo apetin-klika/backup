@@ -4,6 +4,7 @@ import { Fullscreen, FullscreenExit } from '@mui/icons-material';
 import { useTranslation } from 'react-i18next';
 import { MapContainer as LeafletMapContainer } from 'react-leaflet';
 import { BaseMap } from './BaseMap';
+import Control from './Control';
 
 interface MapContainerProps<T> {
   data: T[];
@@ -38,22 +39,6 @@ export const MapContainer: React.FC<MapContainerProps<unknown>> = memo((props) =
         <CircularProgress />
       ) : data.length > 0 ? (
         <>
-          <IconButton
-            onClick={toggleFullscreen}
-            sx={{
-              position: 'absolute',
-              top: 10,
-              right: 10,
-              zIndex: 1000,
-              backgroundColor: 'white',
-              '&:hover': {
-                backgroundColor: 'rgba(255, 255, 255, 0.9)',
-              },
-              boxShadow: 2,
-            }}
-          >
-            {isFullscreen ? <FullscreenExit /> : <Fullscreen />}
-          </IconButton>
           <LeafletMapContainer
             center={[51.505, -0.09]}
             zoom={13}
@@ -61,6 +46,24 @@ export const MapContainer: React.FC<MapContainerProps<unknown>> = memo((props) =
             scrollWheelZoom={false}
             doubleClickZoom={true}
           >
+            <Control prepend position="topright">
+              <IconButton
+                onClick={toggleFullscreen}
+                sx={{
+                  // position: 'absolute',
+                  // top: 10,
+                  // right: 10,
+                  // zIndex: 1000,
+                  backgroundColor: 'white',
+                  '&:hover': {
+                    backgroundColor: 'rgba(255, 255, 255, 0.9)',
+                  },
+                  boxShadow: 2,
+                }}
+              >
+                {isFullscreen ? <FullscreenExit /> : <Fullscreen />}
+              </IconButton>
+            </Control>
             <BaseMap isFullscreen={isFullscreen}>{children}</BaseMap>
           </LeafletMapContainer>
         </>
