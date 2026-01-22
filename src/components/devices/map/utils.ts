@@ -1,4 +1,4 @@
-import type { DeviceImageSchedule } from '../../../types/device';
+import type { Device, DeviceImageSchedule } from '../../../types/device';
 import type { DeviceTimeseries, Telemetry, TelemetryForDevice } from '../../../types/telemetry';
 
 interface DeviceMetrics {
@@ -19,6 +19,7 @@ export type DeviceSnapshot = {
   name: string;
   label?: string | null;
   type: string;
+  deviceData?: Device['data'];
   dataTimestamp?: number;
 } & DeviceMetrics;
 

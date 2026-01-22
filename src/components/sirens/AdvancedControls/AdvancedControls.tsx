@@ -1,7 +1,7 @@
 import { Grid } from '@mui/material';
 import type { SirenConfig } from '../../../types/device';
-import { useSendCommandMutation } from '../../../store/api/devicesApi';
-import { buildSirenCommandPayload, type SirenCommandType } from '../constants';
+import { useSendCommandMutation, type SirenCommandParam } from '../../../store/api/devicesApi';
+import { buildSirenCommandPayload } from '../constants';
 import type { DeviceSnapshot } from '../../devices/map/utils';
 import { SirenCommandButtons } from './CommandButtons';
 import { SirenInformation } from './SirenInformation';
@@ -33,7 +33,7 @@ export const SirenAdvancedControls: React.FC<SirenAdvancedControlsProps> = ({
   const [sendCommand, { isLoading: commandInProgress }] = useSendCommandMutation();
   const { isTenantAdmin } = useRoleUtils();
 
-  const handleSendCommandClick = async (commandType: SirenCommandType) => {
+  const handleSendCommandClick = async (commandType: SirenCommandParam) => {
     try {
       if (!deviceId) return;
 

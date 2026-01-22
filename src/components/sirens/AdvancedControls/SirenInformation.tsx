@@ -27,8 +27,9 @@ export const SirenInformation: React.FC<SirenInformationProps> = ({ sirenTelemet
           />
           <InfoRow label={t('pages.devices.siren.dashboard.connectionState')} value={sirenTelemetry?.sirenConnection} />
           <InfoRow label={t('pages.devices.siren.dashboard.unitType')} value={sirenTelemetry?.sirenUnitType} />
-          <InfoRow label={t('pages.devices.siren.dashboard.statusBits')} value={sirenTelemetry?.sirenStatus} />
+          <InfoRow label={t('pages.devices.siren.dashboard.sirenStatus')} value={sirenTelemetry?.sirenStatus} />
           <InfoRow label={t('pages.devices.siren.dashboard.lastCommand')} value={sirenTelemetry?.sirenCommand} />
+          <InfoRow label={t('pages.devices.siren.dashboard.rawResponse')} value={sirenTelemetry?.sirenRawResponse} />
         </Stack>
       )}
     </Paper>
