@@ -72,6 +72,7 @@ export const CustomerDetailsModal: React.FC<CustomerDetailsModalProps> = ({
         onClose={onClose}
         title={t('modals.customerDetails.title')}
         actions={actions}
+        autoHeight
       >
       {/* Basic Information */}
       <FieldSection title={t('modals.customerDetails.basicInformation')}>
@@ -137,16 +138,6 @@ export const CustomerDetailsModal: React.FC<CustomerDetailsModalProps> = ({
             />
           </GridLayout>
         </div>
-      </FieldSection>
-
-      {/* Additional Information */}
-      <FieldSection title={t('modals.customerDetails.additionalInformation')}>
-        <ReadOnlyField
-          label={t('modals.customerDetails.additionalInfo')}
-          value={customer.additionalInfo || ''}
-          multiline
-          variant="minimal"
-        />
       </FieldSection>
 
       {/* Metadata */}

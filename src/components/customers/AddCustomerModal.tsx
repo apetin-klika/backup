@@ -35,7 +35,6 @@ const AddCustomerModalComponent: React.FC<AddCustomerModalProps> = ({
     state: '',
     zip: '',
     country: '',
-    additionalInfo: '',
   };
 
   const {
@@ -82,6 +81,7 @@ const AddCustomerModalComponent: React.FC<AddCustomerModalProps> = ({
       confirmText={t('pages.customers.addCustomer')}
       confirmDisabled={!isFormValid}
       isLoading={isSubmitting}
+      minHeight="auto"
     >
       <FormSection title={t('pages.customers.requiredInformation')}>
         <FormTextField
@@ -156,17 +156,6 @@ const AddCustomerModalComponent: React.FC<AddCustomerModalProps> = ({
           label={t('pages.customers.country')}
           control={control}
           helperText={t('pages.customers.countryHelperText')}
-        />
-      </FormSection>
-
-      <FormSection title={t('pages.customers.additionalInformation')} columns={1}>
-        <FormTextField
-          name="additionalInfo"
-          label={t('pages.customers.additionalInformation')}
-          control={control}
-          multiline
-          rows={3}
-          helperText={t('pages.customers.additionalInfoHelperText')}
         />
       </FormSection>
     </BaseModal>

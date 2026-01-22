@@ -10,6 +10,7 @@ interface BaseDetailsModalProps {
   maxWidth?: 'xs' | 'sm' | 'md' | 'lg' | 'xl';
   fullWidth?: boolean;
   actions?: React.ReactNode;
+  autoHeight?: boolean;
 }
 
 // TODO: Remove and substitute with BaseModal
@@ -21,6 +22,7 @@ export const BaseDetailsModal: React.FC<BaseDetailsModalProps> = ({
   maxWidth = 'md',
   fullWidth = true,
   actions,
+  autoHeight = false,
 }) => {
   return (
     <Dialog
@@ -33,7 +35,7 @@ export const BaseDetailsModal: React.FC<BaseDetailsModalProps> = ({
       PaperProps={{
         sx: {
           borderRadius: 2,
-          minHeight: '60vh',
+          minHeight: autoHeight ? 'auto' : '60vh',
         },
       }}
     >

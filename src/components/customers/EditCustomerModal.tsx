@@ -37,7 +37,6 @@ const EditCustomerModalComponent: React.FC<EditCustomerModalProps> = ({
         state: '',
         zip: '',
         country: '',
-        additionalInfo: '',
       };
     }
     
@@ -74,7 +73,6 @@ const EditCustomerModalComponent: React.FC<EditCustomerModalProps> = ({
       state: customer.state || '',
       zip: normalizeZip(customer.zip),
       country: customer.country || '',
-      additionalInfo: customer.additionalInfo || '',
     };
   };
 
@@ -140,6 +138,7 @@ const EditCustomerModalComponent: React.FC<EditCustomerModalProps> = ({
       confirmText={t('common.save')}
       cancelText={t('common.cancel')}
       confirmDisabled={!isValid}
+      minHeight="auto"
     >
       <FormSection title={t('pages.customers.requiredInformation')}>
         <FormTextField
@@ -208,18 +207,6 @@ const EditCustomerModalComponent: React.FC<EditCustomerModalProps> = ({
           name="country"
           label={t('pages.customers.country')}
           helperText={t('pages.customers.countryHelperText')}
-        />
-      </FormSection>
-
-      <FormSection title={t('pages.customers.additionalInformation')}>
-        <FormTextField
-          control={control}
-          name="additionalInfo"
-          label={t('pages.customers.additionalInfo')}
-          helperText={t('pages.customers.additionalInfoHelperText')}
-          multiline
-          rows={3}
-          fullWidth
         />
       </FormSection>
     </BaseModal>
