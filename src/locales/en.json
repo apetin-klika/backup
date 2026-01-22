@@ -1577,7 +1577,8 @@
       "deselectAll": "Deselect All",
       "noFieldsWarning": "Please select at least one field to export.",
       "exportScheduled": "Export job has been scheduled successfully. You will be notified when the export is ready.",
-      "exportError": "Failed to schedule export job. Please try again."
+      "exportError": "Failed to schedule export job. Please try again.",
+      "dateRangeExceedsMax": "The date range has been adjusted to the maximum allowed period of {{days}} days."
     },
     "confirmDelete": "Confirm Delete",
     "confirmAction": "Confirm Action",

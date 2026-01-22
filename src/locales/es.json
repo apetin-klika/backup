@@ -1578,7 +1578,8 @@
       "deselectAll": "Deseleccionar Todo",
       "noFieldsWarning": "Por favor selecciona al menos un campo para exportar.",
       "exportScheduled": "El trabajo de exportación ha sido programado exitosamente. Serás notificado cuando la exportación esté lista.",
-      "exportError": "Error al programar el trabajo de exportación. Por favor inténtalo de nuevo."
+      "exportError": "Error al programar el trabajo de exportación. Por favor inténtalo de nuevo.",
+      "dateRangeExceedsMax": "El rango de fechas se ha ajustado al período máximo permitido de {{days}} días."
     },
     "confirmDelete": "Confirmar Eliminación",
     "confirmAction": "Confirmar Acción",
