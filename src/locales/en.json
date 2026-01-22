@@ -592,14 +592,14 @@
         "dashboard": {
           "title": "Crossing Lights Dashboard",
           "lightCommands": "Light Commands",
-          "activateLight": "Activate Light (Relay 1)",
-          "activateLightTooltip": "Activates relay 1 connected to crossing light",
-          "cycleLights": "Cycle Lights (Relay 2)",
-          "cycleLightsTooltip": "Activates relay 2 to cycle between lights every 5 seconds",
-          "deactivateLights": "Deactivate Lights (Relay 1)",
-          "deactivateLightsTooltip": "Deactivates relay 1 to turn off both crossing lights",
-          "deactivateCycling": "Deactivate Light Cycling (Relay 2)",
-          "deactivateCyclingTooltip": "Deactivates relay 2 to turn off crossing light cycling",
+          "activateLight": "Activate Light (Relay {{relayNumber}})",
+          "activateLightTooltip": "Activates relay {{relayNumber}} connected to crossing light",
+          "cycleLights": "Cycle Lights (Relay {{relayNumber}})",
+          "cycleLightsTooltip": "Activates relay {{relayNumber}} to cycle between lights every 5 seconds",
+          "deactivateLights": "Deactivate Lights (Relay {{relayNumber}})",
+          "deactivateLightsTooltip": "Deactivates relay {{relayNumber}} to turn off both crossing lights",
+          "deactivateCycling": "Deactivate Light Cycling (Relay {{relayNumber}})",
+          "deactivateCyclingTooltip": "Deactivates relay {{relayNumber}} to turn off crossing light cycling",
           "getRelays": "Get Relays",
           "getRelaysTooltip": "Gets the current relay values",
           "info": "Crossing Lights Info",
@@ -618,7 +618,14 @@
           "cycling": "Cycling",
           "inactive": "Inactive",
           "activateLights": "Activate Lights",
-          "deactivateLightsShort": "Deactivate Lights"
+          "deactivateLightsShort": "Deactivate Lights",
+          "engineeringControls": "Engineering Controls",
+          "toggleLights": "Toggle Lights",
+          "toggleLightsTooltip": "Turns light on and starts blinking",
+          "turnLightsOff": "Turn Lights Off",
+          "turnLightsOffTooltip": "Turn off Lights",
+          "errorStatus": "Error Status",
+          "relay": "Relay {{number}}"
         },
         "validation": {
           "enabledRequiresConfig": "Crossing lights can only be enabled when all host and port fields are set"

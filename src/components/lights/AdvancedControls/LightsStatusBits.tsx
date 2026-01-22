@@ -1,6 +1,6 @@
 import { Paper, Typography, CircularProgress, Grid, Box } from '@mui/material';
 import { useTranslation } from 'react-i18next';
-import { isLightsBitActive, LIGHTS_BITS } from '../constants';
+import { isLightsBitActive, RELAY_COUNT } from '../constants';
 import type { DeviceSnapshot } from '../../devices/map/utils';
 
 interface LightsStatusBitsProps {
@@ -10,6 +10,11 @@ interface LightsStatusBitsProps {
 
 export const LightsStatusBits: React.FC<LightsStatusBitsProps> = ({ lightsTelemetry, isLoading }) => {
   const { t } = useTranslation();
+
+  const LIGHT_BITS = Array.from({ length: RELAY_COUNT }, (_, i) => ({
+    label: t('pages.devices.crossingLights.dashboard.relay', { number: i + 1 }),
+    bit: `relay${i + 1}`,
+  }));
 
   return (
     <Paper variant="outlined" sx={{ p: 2, height: '100%' }}>
@@ -21,7 +26,7 @@ export const LightsStatusBits: React.FC<LightsStatusBitsProps> = ({ lightsTeleme
         <CircularProgress />
       ) : (
         <Grid container spacing={1}>
-          {LIGHTS_BITS.map((bit) => (
+          {LIGHT_BITS.map(({ label, bit }) => (
             <Grid key={bit} size={{ xs: 6, sm: 4, md: 6, lg: 4 }}>
               <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
                 <Box
@@ -42,7 +47,7 @@ export const LightsStatusBits: React.FC<LightsStatusBitsProps> = ({ lightsTeleme
                     lineHeight: 1.2,
                   }}
                 >
-                  {bit}
+                  {label}
                 </Typography>
               </Box>
             </Grid>

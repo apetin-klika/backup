@@ -592,14 +592,14 @@
         "dashboard": {
           "title": "Tablero de Luces de Cruce",
           "lightCommands": "Comandos de Luces",
-          "activateLight": "Activar Luz (Relé 1)",
-          "activateLightTooltip": "Activa el relé 1 conectado a la luz de cruce",
-          "cycleLights": "Ciclo de Luces (Relé 2)",
-          "cycleLightsTooltip": "Activa el relé 2 para alternar entre luces cada 5 segundos",
-          "deactivateLights": "Desactivar Luces (Relé 1)",
-          "deactivateLightsTooltip": "Desactiva el relé 1 para apagar ambas luces de cruce",
-          "deactivateCycling": "Desactivar Ciclo de Luces (Relé 2)",
-          "deactivateCyclingTooltip": "Desactiva el relé 2 para apagar el ciclo de luces de cruce",
+          "activateLight": "Activar Luz (Relé {{relayNumber}})",
+          "activateLightTooltip": "Activa el relé {{relayNumber}} conectado a la luz de cruce",
+          "cycleLights": "Ciclo de Luces (Relé {{relayNumber}})",
+          "cycleLightsTooltip": "Activa el relé {{relayNumber}} para alternar entre luces cada 5 segundos",
+          "deactivateLights": "Desactivar Luces (Relé {{relayNumber}})",
+          "deactivateLightsTooltip": "Desactiva el relé {{relayNumber}} para apagar ambas luces de cruce",
+          "deactivateCycling": "Desactivar Ciclo de Luces (Relé {{relayNumber}})",
+          "deactivateCyclingTooltip": "Desactiva el relé {{relayNumber}} para apagar el ciclo de luces de cruce",
           "getRelays": "Obtener Relés",
           "getRelaysTooltip": "Obtiene los valores actuales de los relés",
           "info": "Información de Luces de Cruce",
@@ -618,7 +618,14 @@
           "cycling": "Ciclando",
           "inactive": "Inactivo",
           "activateLights": "Activar Luces",
-          "deactivateLightsShort": "Desactivar Luces"
+          "deactivateLightsShort": "Desactivar Luces",
+          "engineeringControls": "Controles de Ingeniería",
+          "toggleLights": "Alternar Luces",
+          "toggleLightsTooltip": "Enciende la luz y comienza a parpadear",
+          "turnLightsOff": "Apagar Luces",
+          "turnLightsOffTooltip": "Apagar Luces",
+          "errorStatus": "Estado de Error",
+          "relay": "Relé {{number}}"
         },
         "validation": {
           "enabledRequiresConfig": "Las luces de cruce solo pueden habilitarse cuando todos los campos de host y puerto están configurados"
