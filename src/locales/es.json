@@ -883,7 +883,7 @@
         "batteryVoltageSignalStrength": "Voltaje de la batería e intensidad de señal",
         "depths": "Profundidades",
         "depth": "Profundidad",
-        "depthReadings": "Lecturas de Profundidad",
+        "depthReading": "Lectura de Profundidad",
         "alertIndicators": "Indicadores de alerta"
       },
       "elevationForm": {
