@@ -23,7 +23,6 @@ import {
   isDateRangeValid, 
   adjustEndDateToMaxRange, 
   adjustStartDateToMaxRange,
-  MAX_DATE_RANGE_DAYS 
 } from '../../../utils/dateRangeValidation';
 
 // Date range presets
@@ -62,6 +61,12 @@ export interface DateRangeFilterProps {
    * @default true
    */
   requireApply?: boolean;
+  /**
+   * Maximum allowed date range in days. If undefined, no limit is applied.
+   * Only telemetry-related pages should set this (e.g., Device Dashboard charts).
+   * @default undefined (no limit)
+   */
+  maxRangeDays?: number;
 }
 
 export const DateRangeFilter: React.FC<DateRangeFilterProps> = ({
@@ -71,6 +76,7 @@ export const DateRangeFilter: React.FC<DateRangeFilterProps> = ({
   className,
   sx,
   requireApply = true,
+  maxRangeDays,
 }) => {
   const { t } = useTranslation();
   
@@ -127,10 +133,10 @@ export const DateRangeFilter: React.FC<DateRangeFilterProps> = ({
           // If new start date is after end date, adjust end date to be same as start date
           let adjustedEnd = newDate.isAfter(currentEnd) ? newDate : currentEnd;
           
-          // Validate and adjust if range exceeds max
-          if (!isDateRangeValid(newDate.toDate(), adjustedEnd.toDate())) {
-            adjustedEnd = dayjs(adjustEndDateToMaxRange(newDate.toDate(), adjustedEnd.toDate()));
-            setRangeError(t(`${translationPrefix}.dateRangeExceedsMax`, { days: MAX_DATE_RANGE_DAYS }));
+          // Validate and adjust if range exceeds max (only if maxRangeDays is set)
+          if (maxRangeDays !== undefined && !isDateRangeValid(newDate.toDate(), adjustedEnd.toDate(), maxRangeDays)) {
+            adjustedEnd = dayjs(adjustEndDateToMaxRange(newDate.toDate(), adjustedEnd.toDate(), maxRangeDays));
+            setRangeError(t(`${translationPrefix}.dateRangeExceedsMax`, { days: maxRangeDays }));
           } else {
             setRangeError(null);
           }
@@ -142,10 +148,10 @@ export const DateRangeFilter: React.FC<DateRangeFilterProps> = ({
         const currentEnd = dayjs(dateRange.end);
         let adjustedEnd = newDate.isAfter(currentEnd) ? newDate : currentEnd;
         
-        // Validate and adjust if range exceeds max
-        if (!isDateRangeValid(newDate.toDate(), adjustedEnd.toDate())) {
-          adjustedEnd = dayjs(adjustEndDateToMaxRange(newDate.toDate(), adjustedEnd.toDate()));
-          setRangeError(t(`${translationPrefix}.dateRangeExceedsMax`, { days: MAX_DATE_RANGE_DAYS }));
+        // Validate and adjust if range exceeds max (only if maxRangeDays is set)
+        if (maxRangeDays !== undefined && !isDateRangeValid(newDate.toDate(), adjustedEnd.toDate(), maxRangeDays)) {
+          adjustedEnd = dayjs(adjustEndDateToMaxRange(newDate.toDate(), adjustedEnd.toDate(), maxRangeDays));
+          setRangeError(t(`${translationPrefix}.dateRangeExceedsMax`, { days: maxRangeDays }));
         } else {
           setRangeError(null);
         }
@@ -158,7 +164,7 @@ export const DateRangeFilter: React.FC<DateRangeFilterProps> = ({
       setSelectedPreset('');
       setShowCustomRange(true);
     }
-  }, [dateRange.end, onDateRangeChange, requireApply, t, translationPrefix]);
+  }, [dateRange.end, maxRangeDays, onDateRangeChange, requireApply, t, translationPrefix]);
 
   const handleEndDateChange = useCallback((newDate: Dayjs | null) => {
     if (newDate && newDate.isValid()) {
@@ -169,10 +175,10 @@ export const DateRangeFilter: React.FC<DateRangeFilterProps> = ({
           // If new end date is before start date, adjust start date to be same as end date
           let adjustedStart = newDate.isBefore(currentStart) ? newDate : currentStart;
           
-          // Validate and adjust if range exceeds max
-          if (!isDateRangeValid(adjustedStart.toDate(), newDate.toDate())) {
-            adjustedStart = dayjs(adjustStartDateToMaxRange(adjustedStart.toDate(), newDate.toDate()));
-            setRangeError(t(`${translationPrefix}.dateRangeExceedsMax`, { days: MAX_DATE_RANGE_DAYS }));
+          // Validate and adjust if range exceeds max (only if maxRangeDays is set)
+          if (maxRangeDays !== undefined && !isDateRangeValid(adjustedStart.toDate(), newDate.toDate(), maxRangeDays)) {
+            adjustedStart = dayjs(adjustStartDateToMaxRange(adjustedStart.toDate(), newDate.toDate(), maxRangeDays));
+            setRangeError(t(`${translationPrefix}.dateRangeExceedsMax`, { days: maxRangeDays }));
           } else {
             setRangeError(null);
           }
@@ -184,10 +190,10 @@ export const DateRangeFilter: React.FC<DateRangeFilterProps> = ({
         const currentStart = dayjs(dateRange.start);
         let adjustedStart = newDate.isBefore(currentStart) ? newDate : currentStart;
         
-        // Validate and adjust if range exceeds max
-        if (!isDateRangeValid(adjustedStart.toDate(), newDate.toDate())) {
-          adjustedStart = dayjs(adjustStartDateToMaxRange(adjustedStart.toDate(), newDate.toDate()));
-          setRangeError(t(`${translationPrefix}.dateRangeExceedsMax`, { days: MAX_DATE_RANGE_DAYS }));
+        // Validate and adjust if range exceeds max (only if maxRangeDays is set)
+        if (maxRangeDays !== undefined && !isDateRangeValid(adjustedStart.toDate(), newDate.toDate(), maxRangeDays)) {
+          adjustedStart = dayjs(adjustStartDateToMaxRange(adjustedStart.toDate(), newDate.toDate(), maxRangeDays));
+          setRangeError(t(`${translationPrefix}.dateRangeExceedsMax`, { days: maxRangeDays }));
         } else {
           setRangeError(null);
         }
@@ -200,7 +206,7 @@ export const DateRangeFilter: React.FC<DateRangeFilterProps> = ({
       setSelectedPreset('');
       setShowCustomRange(true);
     }
-  }, [dateRange.start, onDateRangeChange, requireApply, t, translationPrefix]);
+  }, [dateRange.start, maxRangeDays, onDateRangeChange, requireApply, t, translationPrefix]);
 
   const handleApplyCustomRange = useCallback(() => {
     if (pendingCustomRange) {

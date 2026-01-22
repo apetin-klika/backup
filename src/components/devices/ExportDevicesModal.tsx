@@ -198,6 +198,7 @@ export const ExportDevicesModal: React.FC<ExportDevicesModalProps> = ({
           onDateRangeChange={setDateRange}
           translationPrefix="modals.exportDevices"
           requireApply={false}
+          maxRangeDays={30}
         />
 
         <Divider />
