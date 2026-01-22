@@ -27,16 +27,21 @@ function getTicksForPreset(preset: ChartPreset) {
     const fallbackNow = dayjs();
     const fallbackStart = fallbackNow.subtract(1, 'hour');
     const timeScale = scaleTime().domain([fallbackStart.valueOf(), fallbackNow.valueOf()]);
+    const innerTicks = timeScale.ticks(5).map((d) => d.valueOf());
     return {
       domain: timeScale.domain().map((d) => d.valueOf()),
       scale: timeScale as RechartsScale,
-      ticks: timeScale.ticks(5).map((d) => d.valueOf()),
+      ticks: [fallbackStart.valueOf(), ...innerTicks, fallbackNow.valueOf()],
     };
   }
 
-  const timeScale = scaleTime().domain([start.valueOf(), now.valueOf()]);
+  const startTs = start.valueOf();
+  const endTs = now.valueOf();
+  const timeScale = scaleTime().domain([startTs, endTs]);
 
-  const ticks = timeScale.ticks(5).map((d) => d.valueOf());
+  // Get d3 "nice" ticks and add boundary ticks for start/end labels
+  const innerTicks = timeScale.ticks(5).map((d) => d.valueOf());
+  const ticks = [startTs, ...innerTicks.filter(t => t > startTs && t < endTs), endTs];
 
   return {
     domain: timeScale.domain().map((d) => d.valueOf()),
@@ -99,7 +104,9 @@ function getTicksForDateRange(start: Date | number, end: Date | number) {
 
   const timeScale = scaleTime().domain([startTs, endTs]);
 
-  const ticks = timeScale.ticks(5).map((d) => d.valueOf());
+  // Get d3 "nice" ticks and add boundary ticks for start/end labels
+  const innerTicks = timeScale.ticks(5).map((d) => d.valueOf());
+  const ticks = [startTs, ...innerTicks.filter(t => t > startTs && t < endTs), endTs];
 
   return {
     domain: timeScale.domain().map((d) => d.valueOf()),
@@ -142,6 +149,7 @@ export const CommonChartComponents = () => {
       dataKey="timestamp"
       tickFormatter={handleTickFormat}
       type="number"
+      allowDataOverflow={true}
       label={{
         value: t('pages.dashboards.sensorData.time'),
         position: 'insideBottom',
@@ -151,7 +159,7 @@ export const CommonChartComponents = () => {
       tickLine={false}
       {...config}
       tick={chartTickStyle}
-      padding={{ left: 20, right: 10 }}
+      padding={{ left: 20, right: 20 }}
     />
   );
 };

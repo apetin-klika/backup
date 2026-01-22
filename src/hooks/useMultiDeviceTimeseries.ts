@@ -31,6 +31,10 @@ const useDeviceTimeseries = (deviceId: string, startTs: number, endTs: number, k
   );
 };
 
+// Buffer percentage to extend query range beyond visible chart area
+// This ensures chart lines extend to the visible boundaries
+const QUERY_BUFFER_PERCENT = 0.10; // 10% on each side
+
 export const useMultiDeviceTimeseries = ({ deviceIds, dateRange, keys }: UseMultiDeviceTimeseriesParams) => {
   const startTs = dateRange.start.valueOf();
   const endTs = dateRange.end.valueOf();
@@ -38,9 +42,15 @@ export const useMultiDeviceTimeseries = ({ deviceIds, dateRange, keys }: UseMult
   // Memoize device IDs array to prevent unnecessary re-renders
   const stableDeviceIds = useMemo(() => deviceIds, [JSON.stringify(deviceIds)]);
   
-  // Memoize timestamps to prevent unnecessary re-renders
-  const stableStartTs = useMemo(() => startTs, [startTs]);
-  const stableEndTs = useMemo(() => endTs, [endTs]);
+  // Add buffer to query range so data extends beyond visible chart boundaries
+  const { stableStartTs, stableEndTs } = useMemo(() => {
+    const rangeMs = endTs - startTs;
+    const bufferMs = Math.round(rangeMs * QUERY_BUFFER_PERCENT);
+    return {
+      stableStartTs: startTs - bufferMs,
+      stableEndTs: endTs + bufferMs,
+    };
+  }, [startTs, endTs]);
 
   // Call hooks unconditionally for up to a fixed maximum number of devices
   // This ensures hooks are always called in the same order

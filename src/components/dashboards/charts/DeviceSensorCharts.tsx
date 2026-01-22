@@ -204,6 +204,18 @@ const DeviceSensorChartsContent = ({ deviceId, snapshot, availableDevices = [] }
     keys: ['h2oTemp', 'depth1', 'baro', 'battery', 'rssi', 'depthInd', 'NAVD88D1', 'rainfall', 'intensity', 'tips'],
   });
 
+  // Calculate buffered query range to extend data beyond visible chart boundaries
+  const queryRange = useMemo(() => {
+    const startTs = dateRange.start.valueOf();
+    const endTs = dateRange.end.valueOf();
+    const rangeMs = endTs - startTs;
+    const bufferMs = Math.round(rangeMs * 0.10); // 10% buffer on each side
+    return {
+      startTs: startTs - bufferMs,
+      endTs: endTs + bufferMs,
+    };
+  }, [dateRange.start, dateRange.end]);
+
   // Also fetch primary device data for backward compatibility
   const {
     data: timeseries,
@@ -212,8 +224,8 @@ const DeviceSensorChartsContent = ({ deviceId, snapshot, availableDevices = [] }
   } = useGetTimeseriesForDeviceQuery(
     {
       deviceId,
-      startTs: dateRange.start.valueOf(),
-      endTs: dateRange.end.valueOf(),
+      startTs: queryRange.startTs,
+      endTs: queryRange.endTs,
       keys: ['h2oTemp', 'depth1', 'baro', 'battery', 'rssi', 'depthInd', 'NAVD88D1', 'rainfall', 'intensity', 'tips'],
     },
     { skip: !deviceId },
