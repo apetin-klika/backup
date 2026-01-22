@@ -47,17 +47,17 @@ const calculateTightTicks = (
   const niceMin = Math.floor(min / niceStep) * niceStep;
   const niceMax = Math.ceil(max / niceStep) * niceStep;
   
-  // Generate ticks
-  const ticks: number[] = [];
+  // Generate ticks using Set to ensure uniqueness
+  const tickSet = new Set<number>();
   for (let tick = niceMin; tick <= niceMax + niceStep * 0.001; tick += niceStep) {
     // Round to avoid floating point issues
     const roundedTick = allowDecimals 
       ? Math.round(tick * 1e10) / 1e10 
       : Math.round(tick);
-    ticks.push(roundedTick);
+    tickSet.add(roundedTick);
   }
   
-  return ticks;
+  return Array.from(tickSet);
 };
 
 export const CustomYAxis = (props: CustomYAxisProps) => {
@@ -81,10 +81,14 @@ export const CustomYAxis = (props: CustomYAxisProps) => {
       allowDecimals ?? true
     );
     
-    // Use first and last tick as domain boundaries
-    const calculatedDomain: [number, number] = calculatedTicks.length >= 2 
-      ? [calculatedTicks[0], calculatedTicks[calculatedTicks.length - 1]]
-      : [extendedMin, extendedMax];
+    // Domain must encompass both the ticks AND the actual data with padding
+    // This ensures data points are never rendered outside the visible area
+    const tickMin = calculatedTicks.length >= 1 ? calculatedTicks[0] : extendedMin;
+    const tickMax = calculatedTicks.length >= 1 ? calculatedTicks[calculatedTicks.length - 1] : extendedMax;
+    const calculatedDomain: [number, number] = [
+      Math.min(tickMin, extendedMin),
+      Math.max(tickMax, extendedMax),
+    ];
     
     return { ticks: calculatedTicks, domain: calculatedDomain };
   }, [minValue, maxValue, allowDecimals, ticksCount, paddingPercent]);

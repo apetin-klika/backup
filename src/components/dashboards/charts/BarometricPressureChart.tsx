@@ -91,48 +91,51 @@ const BarometricPressureChartComponent: React.FC<SensorChartProps> = ({
     return { min: min === Infinity ? 900 : min, max: max === -Infinity ? 1100 : max };
   }, [pressureData, isMultiDevice, actualMultiDeviceData]);
 
+  // Get device IDs for rendering - memoize to prevent unstable reference
+  const deviceIds = useMemo(() => {
+    return actualMultiDeviceData ? Object.keys(actualMultiDeviceData) : [];
+  }, [actualMultiDeviceData]);
+
   return (
     <ChartContainer isLoading={isLoading} title={t('pages.dashboards.sensorData.barometricPressure')}>
       <LineChart data={pressureData} margin={{ bottom: 40, right: 40 }} style={{ padding: '0.5rem' }}>
+        <CartesianGrid yAxisId="pressureAxis" />
+        <CustomYAxis
+          yAxisId="pressureAxis"
+          label={{ value: `${t('pages.dashboards.sensorData.barometricPressure')} (mbar)` }}
+          allowDecimals={true}
+          minValue={pressureMinMax.min}
+          maxValue={pressureMinMax.max}
+          
+        />
+        
         {/* Multi-device mode: render pressure lines for each device */}
-        {isMultiDevice && actualMultiDeviceData && Object.keys(actualMultiDeviceData).map((deviceId, index) => {
+        {isMultiDevice && deviceIds.map((deviceId, index) => {
           const deviceName = deviceNames?.[deviceId] || `Device ${index + 1}`;
           const color = getDeviceComparisonColor(index);
           const baroKey = `${deviceId}_baro`;
           
           return (
-            <React.Fragment key={deviceId}>
-              <CartesianGrid />
-              <CustomYAxis
-                label={{ value: `${t('pages.dashboards.sensorData.barometricPressure')} (mbar)` }}
-                allowDecimals={false}
-                minValue={pressureMinMax.min}
-                maxValue={pressureMinMax.max}
-                hide={!activeLines.has(baroKey)}
-              />
-              <CustomLine 
-                dataKey={baroKey} 
-                stroke={color} 
-                name={`${deviceName} - Pressure`}
-                hide={!activeLines.has(baroKey)}
-                isMultiDeviceMode={true}
-              />
-            </React.Fragment>
+            <CustomLine 
+              key={deviceId}
+              yAxisId="pressureAxis"
+              dataKey={baroKey} 
+              stroke={color} 
+              name={`${deviceName} - Pressure`}
+              hide={!activeLines.has(baroKey)}
+              isMultiDeviceMode={true}
+            />
           );
         })}
         
         {/* Single device mode: original behavior */}
         {!isMultiDevice && (
-          <>
-            <CartesianGrid />
-            <CustomYAxis
-              label={{ value: `${t('pages.dashboards.sensorData.barometricPressure')} (mbar)` }}
-              allowDecimals={false}
-              minValue={pressureMinMax.min}
-              maxValue={pressureMinMax.max}
-            />
-            <CustomLine dataKey="pressure" stroke={CHART_COLOR_MAP.barometricPressure} isMultiDeviceMode={false} />
-          </>
+          <CustomLine 
+            yAxisId="pressureAxis"
+            dataKey="pressure" 
+            stroke={CHART_COLOR_MAP.barometricPressure} 
+            isMultiDeviceMode={false} 
+          />
         )}
         
         <CommonChartComponents />
