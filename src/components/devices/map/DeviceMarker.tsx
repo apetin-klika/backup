@@ -68,8 +68,13 @@ export const DeviceMarker = ({ item, isSelected, isComparison, comparisonIndex =
     markerIcon.options.className = 'device-alarm-state';
   }
 
-  const latitude = item?.lat ? Number(item.lat) : 0;
-  const longitude = item?.lon ? Number(item.lon) : 0;
+  const latitude = Number(item?.lat);
+  const longitude = Number(item?.lon);
+
+  // Skip rendering if coordinates are invalid
+  if (isNaN(latitude) || isNaN(longitude)) {
+    return null;
+  }
 
   return (
     <Marker position={[latitude, longitude]} icon={markerIcon} zIndexOffset={zOffset} deviceId={item.id}>

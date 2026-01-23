@@ -55,11 +55,14 @@ const DeviceMap: React.FC<DeviceMapProps> = ({
 
   useEffect(() => {
     if (data && data.length > 0) {
-      const bounds = L.latLngBounds(
-        data.map((item) => (item.lat && item.lon ? [Number(item.lat), Number(item.lon)] : [0, 0])),
-      );
+      const validCoords = data
+        .map((item) => [Number(item.lat), Number(item.lon)] as [number, number])
+        .filter(([lat, lon]) => !isNaN(lat) && !isNaN(lon));
 
-      map.fitBounds(bounds);
+      if (validCoords.length > 0) {
+        const bounds = L.latLngBounds(validCoords);
+        map.fitBounds(bounds);
+      }
     }
   }, [data, map]);
 
@@ -88,7 +91,9 @@ const DeviceMap: React.FC<DeviceMapProps> = ({
   const groupedData = useMemo(() => {
     const groups = data.reduce(
       (acc, item) => {
-        if (item.lat == null || item.lon == null) {
+        const lat = Number(item.lat);
+        const lon = Number(item.lon);
+        if (isNaN(lat) || isNaN(lon)) {
           return acc;
         }
         if (!acc[item.type]) {

@@ -33,9 +33,12 @@ const SingleDeviceMap: React.FC<SingleDeviceMapProps> = ({ item, deviceData, dev
 
   useEffect(() => {
     if (item) {
-      const bounds = L.latLngBounds(item.lat && item.lon ? [[Number(item.lat), Number(item.lon)]] : [[0, 0]]);
-
-      map.fitBounds(bounds, { maxZoom: 10 });
+      const lat = Number(item.lat);
+      const lon = Number(item.lon);
+      if (!isNaN(lat) && !isNaN(lon)) {
+        const bounds = L.latLngBounds([[lat, lon]]);
+        map.fitBounds(bounds, { maxZoom: 10 });
+      }
     }
   }, [item, map]);
 
