@@ -217,7 +217,7 @@ export const SirenCommandButtons: React.FC<SirenCommandButtonsProps> = ({
               )
             }
           >
-            {t('pages.devices.siren.dashboard.sendCode')}
+            {t('pages.devices.siren.dashboard.sendAmplifierCommand')}
           </Button>
         </Grid>
       </Grid>
