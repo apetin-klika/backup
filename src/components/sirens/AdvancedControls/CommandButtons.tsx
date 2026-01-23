@@ -170,8 +170,8 @@ export const SirenCommandButtons: React.FC<SirenCommandButtonsProps> = ({
             disabled={commandInProgress}
             fullWidth
             onClick={() => {
-              if (commandType) {
-                onCommandButtonClick(commandType.id);
+              if (commandCode) {
+                onCommandButtonClick(commandCode.id);
               }
             }}
           >
