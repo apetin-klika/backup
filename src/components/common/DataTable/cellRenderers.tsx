@@ -9,6 +9,7 @@ import type { Tenant } from '../../../types/tenant';
 import type { DeviceProfile } from '../../../types/deviceProfile';
 import type { AuditLog } from '../../../types/auditLog';
 import type { DeviceCommand } from '../../../types/deviceCommand';
+import { getCommandDisplayString, getCommandIssuer } from '../../../types/deviceCommand';
 import type { Alarm } from '../../../types/alarm';
 import type { DeviceSnapshot, DeviceWithSchedule } from '../../devices/map/utils';
 import type { ExportJob } from '../../../store/api/exportJobApi';
@@ -346,12 +347,12 @@ export const createDeviceCommandCellRenderer = (
         return (
           <Box>
             <Typography variant="body2" sx={{ fontWeight: 500 }}>
-              {item.command.params.command.join(', ') || t('common.notSpecified')}
+              {getCommandDisplayString(item.command) || t('common.notSpecified')}
             </Typography>
           </Box>
         );
       case 'issuer':
-        return item.issuer || item.command.params.issuer?.[0] || t('common.notSpecified');
+        return getCommandIssuer(item) || t('common.notSpecified');
       default:
         return String(item[column.id as keyof DeviceCommand] || '—');
     }

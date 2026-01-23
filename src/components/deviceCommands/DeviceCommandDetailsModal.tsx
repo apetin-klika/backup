@@ -1,6 +1,13 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
-import type { DeviceCommand } from '../../types/deviceCommand';
+import type { DeviceCommand, DeviceCommandData } from '../../types/deviceCommand';
+import {
+  isLegacyCommand,
+  isSirenWrappedCommand,
+  isSirenFlatCommand,
+  getCommandDisplayString,
+  getCommandIssuer,
+} from '../../types/deviceCommand';
 import {
   useGetDeviceByIdQuery,
   useGetCustomerShortInfoQuery,
@@ -74,9 +81,18 @@ export const DeviceCommandDetailsModal: React.FC<DeviceCommandDetailsModalProps>
     }
   };
 
-  const formatCommandSendDate = (cmdSendDate: number) => {
+  const formatCommandSendDate = (command: DeviceCommandData) => {
     try {
-      return new Date(cmdSendDate).toLocaleString();
+      let cmdSendDate: number | undefined;
+      if (isLegacyCommand(command)) {
+        cmdSendDate = command.params.cmdSendDate;
+      } else if (isSirenWrappedCommand(command)) {
+        cmdSendDate = command.params.cmdSendDate;
+      }
+      if (cmdSendDate) {
+        return new Date(cmdSendDate).toLocaleString();
+      }
+      return t('common.notSpecified');
     } catch (error) {
       return t('common.unknown');
     }
@@ -113,19 +129,19 @@ export const DeviceCommandDetailsModal: React.FC<DeviceCommandDetailsModalProps>
           />
           <ReadOnlyField
             label={t('modals.deviceCommandDetails.issuer')}
-            value={deviceCommand.issuer || deviceCommand.command.params.issuer?.[0] || t('common.notSpecified')}
+            value={getCommandIssuer(deviceCommand) || t('common.notSpecified')}
             variant="minimal"
           />
           <ReadOnlyField
             label={t('modals.deviceCommandDetails.commandSendDate')}
-            value={formatCommandSendDate(deviceCommand.command.params.cmdSendDate)}
+            value={formatCommandSendDate(deviceCommand.command)}
             variant="minimal"
           />
         </GridLayout>
         
         <ReadOnlyField
           label={t('modals.deviceCommandDetails.commands')}
-          value={deviceCommand.command.params.command.join(', ')}
+          value={getCommandDisplayString(deviceCommand.command)}
           variant="minimal"
           sx={{ fontFamily: 'monospace', fontSize: '0.9rem' }}
         />
@@ -134,31 +150,60 @@ export const DeviceCommandDetailsModal: React.FC<DeviceCommandDetailsModalProps>
       {/* Command Details */}
       <FieldSection title={t('modals.deviceCommandDetails.commandDetails')}>
         <GridLayout spacing={2} columns={{ xs: '1fr', sm: '1fr 1fr', md: '1fr 1fr', lg: '1fr 1fr' }}>
-          <ReadOnlyField
-            label={t('modals.deviceCommandDetails.method')}
-            value={deviceCommand.command.method}
-            variant="minimal"
-          />
-          <ReadOnlyField
-            label={t('modals.deviceCommandDetails.timeout')}
-            value={`${deviceCommand.command.timeout}ms`}
-            variant="minimal"
-          />
-          <ReadOnlyField
-            label={t('modals.deviceCommandDetails.deviceType')}
-            value={deviceCommand.command.params.deviceType?.[0] || t('common.notSpecified')}
-            variant="minimal"
-          />
-          <ReadOnlyField
-            label={t('modals.deviceCommandDetails.node')}
-            value={deviceCommand.command.params.node?.[0] || t('common.notSpecified')}
-            variant="minimal"
-          />
-          <ReadOnlyField
-            label={t('modals.deviceCommandDetails.destinationImei')}
-            value={deviceCommand.command.params.destinationImei?.[0] || t('common.notSpecified')}
-            variant="minimal"
-          />
+          {'method' in deviceCommand.command && (
+            <ReadOnlyField
+              label={t('modals.deviceCommandDetails.method')}
+              value={deviceCommand.command.method}
+              variant="minimal"
+            />
+          )}
+          {'timeout' in deviceCommand.command && (
+            <ReadOnlyField
+              label={t('modals.deviceCommandDetails.timeout')}
+              value={`${deviceCommand.command.timeout}ms`}
+              variant="minimal"
+            />
+          )}
+          {isLegacyCommand(deviceCommand.command) && (
+            <>
+              <ReadOnlyField
+                label={t('modals.deviceCommandDetails.deviceType')}
+                value={deviceCommand.command.params.deviceType?.[0] || t('common.notSpecified')}
+                variant="minimal"
+              />
+              <ReadOnlyField
+                label={t('modals.deviceCommandDetails.node')}
+                value={deviceCommand.command.params.node?.[0] || t('common.notSpecified')}
+                variant="minimal"
+              />
+              <ReadOnlyField
+                label={t('modals.deviceCommandDetails.destinationImei')}
+                value={deviceCommand.command.params.destinationImei?.[0] || t('common.notSpecified')}
+                variant="minimal"
+              />
+            </>
+          )}
+          {isSirenWrappedCommand(deviceCommand.command) && (
+            <>
+              <ReadOnlyField
+                label={t('modals.deviceCommandDetails.deviceType')}
+                value={deviceCommand.command.params.deviceType || t('common.notSpecified')}
+                variant="minimal"
+              />
+              <ReadOnlyField
+                label={t('modals.deviceCommandDetails.node')}
+                value={deviceCommand.command.params.node?.[0] || t('common.notSpecified')}
+                variant="minimal"
+              />
+            </>
+          )}
+          {isSirenFlatCommand(deviceCommand.command) && (
+            <ReadOnlyField
+              label={t('modals.deviceCommandDetails.deviceType')}
+              value={deviceCommand.command.deviceType || t('common.notSpecified')}
+              variant="minimal"
+            />
+          )}
           <ReadOnlyField
             label={t('modals.deviceCommandDetails.device')}
             value={getDeviceDisplayName()}
