@@ -36,7 +36,7 @@ const relayParamMap: Record<number, string> = {
   5: 'M2E2-Rel1',
   6: 'M2E2-Rel2',
   7: 'M2E3-Rel1',
-  8: 'M2E3-Rel1',
+  8: 'M2E3-Rel2',
 };
 
 export const buildLightsCommandPayload = (commandType: LightsCommandType, relayNumber?: number): LightCommand => {
