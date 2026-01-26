@@ -1511,7 +1511,8 @@
         "codeMismatch": "The verification code you entered is incorrect. Please check your code and try again.",
         "expiredCode": "The verification code has expired. Please request a new code.",
         "invalidParameter": "Invalid password format. Please check the password requirements.",
-        "limitExceeded": "The limit for password reset attempts has been exceeded. Please try again later."
+        "limitExceeded": "Too many attempts. Please wait a few minutes before trying again.",
+        "tooManyRequests": "You've made too many requests. Please wait a few minutes and try again."
       },
       "auth": {
         "logoutFailed": "Logout failed",

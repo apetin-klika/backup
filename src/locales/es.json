@@ -1512,7 +1512,9 @@
       "cognito": {
         "codeMismatch": "El código de verificación ingresado es incorrecto. Por favor verifica tu código e inténtalo de nuevo.",
         "expiredCode": "El código de verificación ha expirado. Por favor solicita un nuevo código.",
-        "invalidParameter": "Formato de contraseña inválido. Por favor verifica los requisitos de contraseña."
+        "invalidParameter": "Formato de contraseña inválido. Por favor verifica los requisitos de contraseña.",
+        "limitExceeded": "Demasiados intentos. Por favor espera unos minutos antes de intentar de nuevo.",
+        "tooManyRequests": "Has realizado demasiadas solicitudes. Por favor espera unos minutos e inténtalo de nuevo."
       },
       "auth": {
         "logoutFailed": "Error al cerrar sesión",
