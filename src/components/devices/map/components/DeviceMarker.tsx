@@ -23,7 +23,7 @@ const lightsIcon = new L.Icon({
 
 const selectedDeviceIcon = new L.Icon({
   iconUrl: deviceIconUrl,
-  iconSize: [45, 68],
+  iconSize: [33, 50],
   className: 'selected-device-icon',
 });
 
@@ -41,7 +41,7 @@ const getMarkerIconByType = (type: DeviceType): L.Icon => {
 const createComparisonIcon = (index: number) =>
   new L.Icon({
     iconUrl: deviceIconUrl,
-    iconSize: [38, 57],
+    iconSize: [33, 50],
     className: `comparison-device-icon-${index}`,
   });
 

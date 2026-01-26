@@ -40,33 +40,63 @@ const DeviceMap: React.FC<DeviceMapProps> = ({
 }) => {
   const map = useMap();
   const initialized = useRef(false);
+  const markersRef = useRef<ReturnType<typeof L.markerClusterGroup.layerSupport> | null>(null);
 
-  // plugin Leaflet.MarkerCluster.LayerSupport
-  // to support layers inside marker clusters
-  const markers = useRef(
-    L.markerClusterGroup.layerSupport({
-      singleAddRemoveBufferDuration: 0,
-      iconCreateFunction: (cluster) =>
-        createComparisonClusterMarker(cluster, selectedDeviceId, comparisonDeviceIds ?? []),
-      maxClusterRadius: 80,
-      spiderfyOnMaxZoom: true,
-      showCoverageOnHover: false,
-      zoomToBoundsOnClick: true,
-    }),
-  );
+  // Create cluster group with dynamic iconCreateFunction
+  const getMarkerClusterGroup = useCallback(() => {
+    if (!markersRef.current) {
+      markersRef.current = L.markerClusterGroup.layerSupport({
+        singleAddRemoveBufferDuration: 0,
+        iconCreateFunction: (cluster) =>
+          createComparisonClusterMarker(cluster, selectedDeviceId, comparisonDeviceIds ?? []),
+        maxClusterRadius: 80,
+        spiderfyOnMaxZoom: true,
+        showCoverageOnHover: false,
+        zoomToBoundsOnClick: true,
+      });
+    }
+    return markersRef.current;
+  }, []);
 
+  // Update cluster icons when comparison devices change
   useEffect(() => {
-    if (data && data.length > 0) {
-      const validCoords = data
-        .map((item) => [Number(item.lat), Number(item.lon)] as [number, number])
-        .filter(([lat, lon]) => !isNaN(lat) && !isNaN(lon));
+    if (markersRef.current) {
+      // Update the iconCreateFunction with new values
+      (markersRef.current.options as L.MarkerClusterGroupOptions).iconCreateFunction = (cluster: L.MarkerCluster) =>
+        createComparisonClusterMarker(cluster, selectedDeviceId, comparisonDeviceIds ?? []);
+      // Refresh clusters to apply new icons
+      markersRef.current.refreshClusters();
+    }
+  }, [selectedDeviceId, comparisonDeviceIds]);
 
-      if (validCoords.length > 0) {
-        const bounds = L.latLngBounds(validCoords);
-        map.fitBounds(bounds);
+  // Focus on selected device with fixed zoom, or fit all devices if none selected
+  useEffect(() => {
+    if (!data || data.length === 0) return;
+
+    // If a device is selected, center map on it with comfortable zoom
+    if (selectedDeviceId) {
+      const selectedDevice = data.find((d) => d.id === selectedDeviceId);
+      if (selectedDevice) {
+        const lat = Number(selectedDevice.lat);
+        const lon = Number(selectedDevice.lon);
+        if (!isNaN(lat) && !isNaN(lon)) {
+          // Zoom level 11 shows roughly ~30km view
+          map.setView([lat, lon], 11);
+          return;
+        }
       }
     }
-  }, [data, map]);
+
+    // Fallback: fit all devices if no selected device or it lacks GPS
+    const validCoords = data
+      .map((item) => [Number(item.lat), Number(item.lon)] as [number, number])
+      .filter(([lat, lon]) => !isNaN(lat) && !isNaN(lon));
+
+    if (validCoords.length > 0) {
+      const bounds = L.latLngBounds(validCoords);
+      map.fitBounds(bounds);
+    }
+  }, [data, map, selectedDeviceId]);
 
   useEffect(() => {
     // plugin Leaflet.MarkerCluster.LayerSupport
@@ -80,14 +110,15 @@ const DeviceMap: React.FC<DeviceMapProps> = ({
         }
       });
 
-      markers.current.addTo(map);
-      markers.current.checkIn(groups);
+      const markers = getMarkerClusterGroup();
+      markers.addTo(map);
+      markers.checkIn(groups);
 
       groups.forEach((group) => {
         group.addTo(map);
       });
     }
-  }, [map]);
+  }, [map, getMarkerClusterGroup]);
 
   // Group data by type for LayersControl
   const groupedData = useMemo(() => {
@@ -130,16 +161,19 @@ const DeviceMap: React.FC<DeviceMapProps> = ({
         {groupedData.map(([type, items]) => (
           <LayersControl.Overlay key={type} name={type} checked={true}>
             <LayerGroup>
-              {items.map((item, idx) => (
-                <DeviceMarker
-                  key={item.id}
-                  item={item}
-                  isSelected={selectedDeviceId === item.id}
-                  isComparison={comparisonDeviceIds?.includes(item.id) || false}
-                  comparisonIndex={idx}
-                >
+              {items.map((item) => {
+                // Get correct comparison index from comparisonDeviceIds array
+                const comparisonIndex = comparisonDeviceIds?.indexOf(item.id) ?? -1;
+                return (
+                  <DeviceMarker
+                    key={item.id}
+                    item={item}
+                    isSelected={selectedDeviceId === item.id}
+                    isComparison={comparisonIndex !== -1}
+                    comparisonIndex={comparisonIndex}
+                  >
                   <Tooltip direction="top" className="device-label" offset={[0, -10]} opacity={1} permanent interactive>
-                    <DeviceTooltip name={item.label || item.name}>
+                    <DeviceTooltip name={item.label || item.name} isSelected={selectedDeviceId === item.id}>
                       {item.type === 'LWC' || item.type === 'HWWS' ? (
                         <DeviceStatusIcon deviceData={item.deviceData} type={item.type} />
                       ) : null}
@@ -151,14 +185,15 @@ const DeviceMap: React.FC<DeviceMapProps> = ({
                       <DeviceDashboardLink deviceId={item.id} deviceType={item.type} />
                       <DeviceComparisonLink
                         isSelected={selectedDeviceId === item.id}
-                        isComparison={comparisonDeviceIds?.includes(item.id) || false}
+                        isComparison={comparisonIndex !== -1}
                         canAddToComparison={canAddMoreDevices || false}
                         onComparisonToggle={() => handleComparisonToggle(item)}
                       />
                     </DevicePopup>
                   </Popup>
                 </DeviceMarker>
-              ))}
+                );
+              })}
             </LayerGroup>
           </LayersControl.Overlay>
         ))}

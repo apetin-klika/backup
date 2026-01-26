@@ -2,7 +2,7 @@ import React, { memo, useState } from 'react';
 import { CircularProgress, Typography, IconButton, Box } from '@mui/material';
 import { Fullscreen, FullscreenExit } from '@mui/icons-material';
 import { useTranslation } from 'react-i18next';
-import { MapContainer as LeafletMapContainer } from 'react-leaflet';
+import { MapContainer as LeafletMapContainer, ScaleControl } from 'react-leaflet';
 import { BaseMap } from './BaseMap';
 import Control from './Control';
 
@@ -65,6 +65,7 @@ export const MapContainer: React.FC<MapContainerProps<unknown>> = memo((props) =
               </IconButton>
             </Control>
             <BaseMap isFullscreen={isFullscreen}>{children}</BaseMap>
+            <ScaleControl position="bottomright" />
           </LeafletMapContainer>
         </>
       ) : (
