@@ -1,16 +1,11 @@
-import { Box, Grid, Link } from '@mui/material';
-import { type DeviceSnapshot } from './utils';
+import { Box, Grid } from '@mui/material';
 import { useTranslation } from 'react-i18next';
-import { getUnitTime } from '../../dashboards/utils';
-import { type NavigateFunction } from 'react-router-dom';
+import { getUnitTime } from '../../../../dashboards/utils';
+import type { DevicePopupProps } from './DevicePopup';
 
-interface SirenPopupProps {
-  telemetryItem: DeviceSnapshot;
-  dashboardId?: string;
-  navigate?: NavigateFunction;
-}
+type SirenPopupProps = DevicePopupProps;
 
-export const SirenPopup: React.FC<SirenPopupProps> = ({ telemetryItem, dashboardId, navigate }) => {
+export const SirenPopup: React.FC<SirenPopupProps> = ({ telemetryItem, children }) => {
   const { t } = useTranslation();
 
   return (
@@ -45,7 +40,7 @@ export const SirenPopup: React.FC<SirenPopupProps> = ({ telemetryItem, dashboard
         </Grid>
 
         <Grid size={{ xs: 6 }}>
-          <b>{t('pages.devices.siren.dashboard.statusBits')}:</b>
+          <b>{t('pages.devices.siren.dashboard.sirenStatus')}:</b>
         </Grid>
         <Grid size={{ xs: 6 }}>
           <b>{telemetryItem?.sirenStatus}</b>
@@ -55,16 +50,7 @@ export const SirenPopup: React.FC<SirenPopupProps> = ({ telemetryItem, dashboard
           <b>{t('pages.devices.siren.dashboard.lastCommand')}:</b>
         </Grid>
         <Grid size={{ xs: 6 }}>{telemetryItem?.sirenCommand}</Grid>
-        <Grid size={{ xs: 12 }}>
-          {navigate && (
-            <Link
-              onClick={() => navigate(`/dashboards/${dashboardId}/devices/${telemetryItem.id}/siren`)}
-              sx={{ cursor: 'pointer', mr: 2 }}
-            >
-              {t('pages.devices.siren.goToSirenDashboard')}
-            </Link>
-          )}
-        </Grid>
+        <Grid size={{ xs: 12 }}>{children}</Grid>
       </Grid>
     </Box>
   );

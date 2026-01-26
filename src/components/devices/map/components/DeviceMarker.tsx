@@ -1,10 +1,10 @@
 import { Marker } from 'react-leaflet';
-import { L } from '../../../utils/leafletConfig';
-import deviceIconUrl from './device_icon.png';
-import sirenIconUrl from './siren_icon.png';
-import lightsIconUrl from './lights_icon.png';
-import { isDeviceInAlarmState, type DeviceSnapshot } from './utils';
-import type { DeviceType } from '../../../types/device';
+import { L } from '../../../../utils/leafletConfig';
+import deviceIconUrl from './icons/device_icon.png';
+import sirenIconUrl from './icons/siren_icon.png';
+import lightsIconUrl from './icons/lights_icon.png';
+import { isDeviceInAlarmState, type DeviceSnapshot } from '../utils';
+import type { DeviceType } from '../../../../types/device';
 
 const deviceIcon = new L.Icon({
   iconUrl: deviceIconUrl,

@@ -2,14 +2,17 @@ import React, { memo, useCallback, useEffect, useMemo, useRef } from 'react';
 import { LayerGroup, LayersControl, Popup, Tooltip } from 'react-leaflet';
 import { useMap } from 'react-leaflet';
 import { type DeviceSnapshot } from './utils';
-import { useNavigate, useParams } from 'react-router-dom';
-import { DeviceTooltip } from './DeviceTooltip';
-import { DevicePopup } from './DevicePopup';
-import { DeviceMarker } from './DeviceMarker';
+import {
+  DeviceComparisonLink,
+  DeviceDashboardLink,
+  DeviceMarker,
+  DevicePopup,
+  DeviceStatusIcon,
+  DeviceTooltip,
+} from './components';
 import { L } from '../../../utils/leafletConfig';
 import { createComparisonClusterMarker } from './createComparisonClusterMarker';
 import { MapContainer } from '../../common';
-import { DeviceStatusIcon } from './DeviceStatusIcon';
 
 interface DeviceMapProps {
   data: DeviceSnapshot[];
@@ -36,8 +39,6 @@ const DeviceMap: React.FC<DeviceMapProps> = ({
   canAddMoreDevices,
 }) => {
   const map = useMap();
-  const navigate = useNavigate();
-  const { id: dashboardId } = useParams<{ id: string; deviceId: string }>();
   const initialized = useRef(false);
 
   // plugin Leaflet.MarkerCluster.LayerSupport
@@ -146,15 +147,15 @@ const DeviceMap: React.FC<DeviceMapProps> = ({
                   </Tooltip>
 
                   <Popup>
-                    <DevicePopup
-                      telemetryItem={item}
-                      dashboardId={dashboardId}
-                      navigate={navigate}
-                      isSelected={selectedDeviceId === item.id}
-                      isComparison={comparisonDeviceIds?.includes(item.id) || false}
-                      canAddToComparison={canAddMoreDevices || false}
-                      onComparisonToggle={() => handleComparisonToggle(item)}
-                    />
+                    <DevicePopup telemetryItem={item}>
+                      <DeviceDashboardLink deviceId={item.id} deviceType={item.type} />
+                      <DeviceComparisonLink
+                        isSelected={selectedDeviceId === item.id}
+                        isComparison={comparisonDeviceIds?.includes(item.id) || false}
+                        canAddToComparison={canAddMoreDevices || false}
+                        onComparisonToggle={() => handleComparisonToggle(item)}
+                      />
+                    </DevicePopup>
                   </Popup>
                 </DeviceMarker>
               ))}

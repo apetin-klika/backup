@@ -1,5 +1,5 @@
 import { Box } from '@mui/material';
-import { isHWWSDeviceData, isLWCDeviceData, type DeviceData } from '../../../types/device';
+import { isHWWSDeviceData, isLWCDeviceData, type DeviceData } from '../../../../types/device';
 
 export const DeviceStatusIcon = ({ deviceData, type }: { deviceData?: DeviceData; type: string }) => {
   if (!deviceData) return null;

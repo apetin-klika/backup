@@ -2,14 +2,10 @@ import React, { useEffect } from 'react';
 import { Popup, Tooltip } from 'react-leaflet';
 import { useMap } from 'react-leaflet';
 import { type DeviceSnapshot } from './utils';
-import { useNavigate, useParams } from 'react-router-dom';
-import { DeviceTooltip } from './DeviceTooltip';
-import { DevicePopup } from './DevicePopup';
-import { DeviceMarker } from './DeviceMarker';
+import { DeviceDashboardLink, DeviceMarker, DevicePopup, DeviceStatusIcon, DeviceTooltip } from './components';
 import { L } from '../../../utils/leafletConfig';
 import { MapContainer } from '../../common';
 import { type DeviceData } from '../../../types/device';
-import { DeviceStatusIcon } from './DeviceStatusIcon';
 
 interface SingleDeviceMapProps {
   item: DeviceSnapshot;
@@ -28,8 +24,6 @@ const SingleDeviceMapContainer = (props: SingleDeviceMapProps) => {
 
 const SingleDeviceMap: React.FC<SingleDeviceMapProps> = ({ item, deviceData, deviceType }) => {
   const map = useMap();
-  const navigate = useNavigate();
-  const { id: dashboardId } = useParams<{ id: string; deviceId: string }>();
 
   useEffect(() => {
     if (item) {
@@ -54,7 +48,9 @@ const SingleDeviceMap: React.FC<SingleDeviceMapProps> = ({ item, deviceData, dev
         </Tooltip>
 
         <Popup>
-          <DevicePopup telemetryItem={item} dashboardId={dashboardId} navigate={navigate} />
+          <DevicePopup telemetryItem={item}>
+            <DeviceDashboardLink deviceId={item.id} deviceType={deviceType} />
+          </DevicePopup>
         </Popup>
       </DeviceMarker>
     </>

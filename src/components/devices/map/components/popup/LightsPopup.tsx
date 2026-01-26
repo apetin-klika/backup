@@ -1,16 +1,11 @@
-import { Box, Grid, Link } from '@mui/material';
-import { type DeviceSnapshot } from './utils';
+import { Box, Grid } from '@mui/material';
 import { useTranslation } from 'react-i18next';
-import { getUnitTime } from '../../dashboards/utils';
-import { type NavigateFunction } from 'react-router-dom';
+import { getUnitTime } from '../../../../dashboards/utils';
+import type { DevicePopupProps } from './DevicePopup';
 
-interface LightsPopupProps {
-  telemetryItem: DeviceSnapshot;
-  dashboardId?: string;
-  navigate?: NavigateFunction;
-}
+type LightsPopupProps = DevicePopupProps;
 
-export const LightsPopup: React.FC<LightsPopupProps> = ({ telemetryItem, dashboardId, navigate }) => {
+export const LightsPopup: React.FC<LightsPopupProps> = ({ telemetryItem, children }) => {
   const { t } = useTranslation();
 
   return (
@@ -46,16 +41,7 @@ export const LightsPopup: React.FC<LightsPopupProps> = ({ telemetryItem, dashboa
           <b>{t('pages.devices.crossingLights.dashboard.lastCommand')}:</b>
         </Grid>
         <Grid size={{ xs: 6 }}>{telemetryItem?.lastLightCommand}</Grid>
-        <Grid size={{ xs: 12 }}>
-          {navigate && (
-            <Link
-              onClick={() => navigate(`/dashboards/${dashboardId}/devices/${telemetryItem.id}/crossing-lights`)}
-              sx={{ cursor: 'pointer', mr: 2 }}
-            >
-              {t('pages.devices.crossingLights.goToLightsDashboard')}
-            </Link>
-          )}
-        </Grid>
+        <Grid size={{ xs: 12 }}>{children}</Grid>
       </Grid>
     </Box>
   );

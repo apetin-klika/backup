@@ -1,28 +1,11 @@
-import { Box, Grid, Link } from '@mui/material';
-import { type DeviceSnapshot } from './utils';
+import { Box, Grid } from '@mui/material';
 import { useTranslation } from 'react-i18next';
-import { celsiusToFahrenheitString, getUnitTime, useSensorDataLabels } from '../../dashboards/utils';
-import { type NavigateFunction } from 'react-router-dom';
+import { celsiusToFahrenheitString, getUnitTime, useSensorDataLabels } from '../../../../dashboards/utils';
+import type { DevicePopupProps } from './DevicePopup';
 
-interface SensorPopupProps {
-  telemetryItem: DeviceSnapshot;
-  dashboardId?: string;
-  navigate?: NavigateFunction;
-  isSelected?: boolean;
-  isComparison?: boolean;
-  canAddToComparison?: boolean;
-  onComparisonToggle?: () => void;
-}
+type SensorPopupProps = DevicePopupProps;
 
-export const SensorPopup: React.FC<SensorPopupProps> = ({
-  telemetryItem,
-  dashboardId,
-  navigate,
-  isSelected,
-  isComparison,
-  canAddToComparison,
-  onComparisonToggle,
-}) => {
+export const SensorPopup: React.FC<SensorPopupProps> = ({ telemetryItem, children }) => {
   const { t } = useTranslation();
   const { getImage, formatFloatMetric, getFfi1, getDrInd, getDepthInd, getDepth1, getSignalStrength, getGatewayType } =
     useSensorDataLabels();
@@ -141,27 +124,7 @@ export const SensorPopup: React.FC<SensorPopupProps> = ({
         <Grid sx={{ mb: 1 }} size={{ xs: 6 }}>
           {gatewayTypeStr}
         </Grid>
-        <Grid size={{ xs: 12 }}>
-          {navigate && (
-            <Link
-              onClick={() => navigate(`/dashboards/${dashboardId}/devices/${telemetryItem.id}`)}
-              sx={{ cursor: 'pointer', mr: 2 }}
-            >
-              {t('pages.dashboards.goToDeviceDashboard')}
-            </Link>
-          )}
-          {!isSelected && onComparisonToggle && (isComparison || canAddToComparison) && (
-            <Link
-              onClick={onComparisonToggle}
-              sx={{
-                cursor: 'pointer',
-                color: isComparison ? 'secondary.main' : 'primary.main',
-              }}
-            >
-              {isComparison ? t('pages.dashboards.removeFromComparison') : t('pages.dashboards.addToComparison')}
-            </Link>
-          )}
-        </Grid>
+        <Grid size={{ xs: 12 }}>{children}</Grid>
       </Grid>
     </Box>
   );
