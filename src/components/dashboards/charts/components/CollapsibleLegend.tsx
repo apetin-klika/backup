@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Legend } from 'recharts';
 import type { Props as LegendProps } from 'recharts/types/component/Legend';
-import { Box, IconButton, useMediaQuery, useTheme } from '@mui/material';
+import { Box, IconButton } from '@mui/material';
 import { ExpandLess, ExpandMore } from '@mui/icons-material';
 import { useTranslation } from 'react-i18next';
 
@@ -15,8 +15,6 @@ export const CollapsibleLegend: React.FC<CollapsibleLegendProps> = ({
   formatter,
   ...legendProps
 }) => {
-  const theme = useTheme();
-  const isMobile = useMediaQuery(theme.breakpoints.down('md'));
   // Collapsed by default on all screen sizes
   const [isExpanded, setIsExpanded] = useState(false);
   const { t } = useTranslation();

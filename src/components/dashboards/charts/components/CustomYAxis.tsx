@@ -5,7 +5,7 @@ import { useMemo } from 'react';
 const chartYAxisLabelStyle = {
   angle: -90,
   position: 'center',
-  dx: -20,
+  dx: -30,
   ...chartLabelStyle,
 };
 
@@ -16,6 +16,64 @@ interface CustomYAxisProps extends YAxisProps {
   /** Padding as fraction of data range (default 0.05 = 5%) */
   paddingPercent?: number;
 }
+
+/**
+ * Create a smart tick formatter that adapts based on data range.
+ * - If range is small relative to values (low dispersion), show full precision
+ * - Otherwise use K/M abbreviations for large values
+ */
+const createTickFormatter = (
+  minValue: number | undefined, 
+  maxValue: number | undefined, 
+  allowDecimals: boolean
+): ((value: number) => string) => {
+  // Check if we should use abbreviation or full precision
+  const range = (maxValue ?? 0) - (minValue ?? 0);
+  const absMax = Math.max(Math.abs(minValue ?? 0), Math.abs(maxValue ?? 0));
+  
+  // If range is less than 0.1% of max value, don't abbreviate - precision matters
+  const useFullPrecision = absMax > 0 && (range / absMax) < 0.001;
+  
+  return (value: number): string => {
+    const absValue = Math.abs(value);
+    
+    // For low dispersion data, show actual values
+    if (useFullPrecision) {
+      if (allowDecimals && !Number.isInteger(value)) {
+        return value.toFixed(1);
+      }
+      return value.toString();
+    }
+    
+    // For very large numbers, use K/M suffix
+    if (absValue >= 1000000) {
+      // Check if we need more precision for M values
+      const mValue = value / 1000000;
+      const mRange = range / 1000000;
+      if (mRange < 0.1) {
+        return `${mValue.toFixed(2)}M`;
+      }
+      return `${mValue.toFixed(1)}M`;
+    }
+    
+    if (absValue >= 10000) {
+      // Check if we need more precision for K values
+      const kValue = value / 1000;
+      const kRange = range / 1000;
+      if (kRange < 0.1) {
+        return `${kValue.toFixed(2)}K`;
+      }
+      return `${kValue.toFixed(1)}K`;
+    }
+    
+    // For numbers with decimals, limit precision
+    if (allowDecimals && !Number.isInteger(value)) {
+      return value.toFixed(1);
+    }
+    
+    return value.toString();
+  };
+};
 
 /**
  * Calculate nice tick values that fit tightly around the data range.
@@ -93,17 +151,25 @@ export const CustomYAxis = (props: CustomYAxisProps) => {
     return { ticks: calculatedTicks, domain: calculatedDomain };
   }, [minValue, maxValue, allowDecimals, ticksCount, paddingPercent]);
 
+  // Memoize tick formatter - uses min/max context for smart formatting
+  const tickFormatter = useMemo(
+    () => createTickFormatter(minValue, maxValue, allowDecimals ?? true),
+    [minValue, maxValue, allowDecimals]
+  );
+
   return (
     <YAxis
+      width={75}
       tick={chartTickStyle}
       tickLine={false}
+      tickFormatter={tickFormatter}
       allowDecimals
       ticks={ticks}
       domain={domain}
       {...props}
       label={
         typeof props.label === 'object'
-          ? { ...chartYAxisLabelStyle, dx: props.orientation === 'right' ? 20 : -20 , ...props.label}
+          ? { ...chartYAxisLabelStyle, dx: props.orientation === 'right' ? 30 : -30 , ...props.label}
           : props.label
       }
     />
