@@ -1,5 +1,5 @@
 import React, { useMemo } from 'react';
-import { LineChart, Tooltip, CartesianGrid, Legend } from 'recharts';
+import { LineChart, Tooltip, CartesianGrid } from 'recharts';
 import dayjs from 'dayjs';
 import { useTranslation } from 'react-i18next';
 import type { SensorChartProps } from './useSensorChart';
@@ -8,6 +8,7 @@ import { CommonChartComponents } from './components/CommonChartComponents';
 import { ChartContainer } from './components/ChartContainer';
 import { CustomYAxis } from './components/CustomYAxis';
 import { CustomLine } from './components/CustomLine';
+import { CollapsibleLegend } from './components/CollapsibleLegend';
 import { CHART_COLOR_MAP, getDeviceComparisonColor } from '../../../constants/chartColors';
 import { mergeMultiDeviceTimeseries } from './multiDeviceUtils';
 
@@ -156,7 +157,7 @@ const BarometricPressureChartComponent: React.FC<SensorChartProps> = ({
             return [`${value} mbar`, name];
           }}
         />
-        {isMultiDevice && <Legend wrapperStyle={{ bottom: 10 }} onClick={handleLegendClick} formatter={renderColorfulLegendText} />}
+        {isMultiDevice && <CollapsibleLegend onClick={handleLegendClick} formatter={renderColorfulLegendText} />}
       </LineChart>
     </ChartContainer>
   );

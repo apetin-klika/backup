@@ -48,6 +48,7 @@
     "success": "Success",
     "warning": "Warning",
     "info": "Info",
+    "legend": "Legend",
     "required": "Required",
     "optional": "Optional",
     "to": "to",

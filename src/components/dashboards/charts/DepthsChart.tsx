@@ -1,5 +1,5 @@
 import React, { useMemo } from 'react';
-import { LineChart, Tooltip, CartesianGrid, Legend } from 'recharts';
+import { LineChart, Tooltip, CartesianGrid } from 'recharts';
 import dayjs from 'dayjs';
 import { useTranslation } from 'react-i18next';
 import { useSensorChart, type SensorChartProps } from './useSensorChart';
@@ -7,6 +7,7 @@ import { CommonChartComponents } from './components/CommonChartComponents';
 import { ChartContainer } from './components/ChartContainer';
 import { CustomYAxis } from './components/CustomYAxis';
 import { CustomLine } from './components/CustomLine';
+import { CollapsibleLegend } from './components/CollapsibleLegend';
 import { CHART_COLOR_MAP, getDeviceComparisonColor } from '../../../constants/chartColors';
 
 export const DepthsChart: React.FC<SensorChartProps> = ({ 
@@ -425,7 +426,7 @@ export const DepthsChart: React.FC<SensorChartProps> = ({
             return [`${value.toFixed(2)} in`, t('pages.dashboards.sensorData.depthReading')];
           }}
         />
-        <Legend wrapperStyle={{ bottom: 10 }} onClick={handleLegendClick} formatter={renderColorfulLegendText} />
+        <CollapsibleLegend onClick={handleLegendClick} formatter={renderColorfulLegendText} />
       </LineChart>
     </ChartContainer>
   );

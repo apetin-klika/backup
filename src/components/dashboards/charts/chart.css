@@ -2,6 +2,23 @@
     .recharts-text.recharts-label {
         font-size: 10px;
     }
+
+    /* Scale down tooltip for mobile view */
+    .recharts-tooltip-wrapper .recharts-default-tooltip {
+        padding: 6px !important;
+        font-size: 11px !important;
+    }
+
+    .recharts-tooltip-wrapper .recharts-tooltip-label {
+        font-size: 10px !important;
+        margin-bottom: 4px !important;
+    }
+
+    .recharts-tooltip-wrapper .recharts-tooltip-item {
+        padding-top: 2px !important;
+        padding-bottom: 2px !important;
+        font-size: 11px !important;
+    }
 }
 
 /* Remove focus outline from Recharts SVG */
