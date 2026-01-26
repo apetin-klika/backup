@@ -42,6 +42,7 @@ export const getDeviceSnapshot = (data: TelemetryForDevice): DeviceSnapshot => {
     name: data.name,
     label: data.label,
     type: data.type,
+    deviceData: data.data,
     dataTimestamp: data.telemetry.find((item) => item.key === 'timestamp')?.value,
     ...unpacked,
   } as DeviceSnapshot;

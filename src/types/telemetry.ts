@@ -1,3 +1,5 @@
+import type { Device } from './device';
+
 export interface Telemetry {
   key: string;
   value: string | null;
@@ -8,6 +10,7 @@ export interface TelemetryForDevice {
   name: string;
   label?: string | null;
   type: string;
+  data?: Device['data'];
   telemetry: Telemetry[];
 }
 

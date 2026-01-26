@@ -9,6 +9,7 @@ import { DeviceMarker } from './DeviceMarker';
 import { L } from '../../../utils/leafletConfig';
 import { createComparisonClusterMarker } from './createComparisonClusterMarker';
 import { MapContainer } from '../../common';
+import { DeviceStatusIcon } from './DeviceStatusIcon';
 
 interface DeviceMapProps {
   data: DeviceSnapshot[];
@@ -137,7 +138,11 @@ const DeviceMap: React.FC<DeviceMapProps> = ({
                   comparisonIndex={idx}
                 >
                   <Tooltip direction="top" className="device-label" offset={[0, -10]} opacity={1} permanent interactive>
-                    <DeviceTooltip name={item.label || item.name} />
+                    <DeviceTooltip name={item.label || item.name}>
+                      {item.type === 'LWC' || item.type === 'HWWS' ? (
+                        <DeviceStatusIcon deviceData={item.deviceData} type={item.type} />
+                      ) : null}
+                    </DeviceTooltip>
                   </Tooltip>
 
                   <Popup>
