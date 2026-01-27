@@ -36,7 +36,14 @@ export const LightsInformation: React.FC<LightsInformationProps> = ({ lightsTele
             label={t('pages.devices.crossingLights.dashboard.lastCommand')}
             value={lightsTelemetry?.lastLightCommand}
           />
-          <InfoRow label={t('pages.devices.crossingLights.dashboard.connection')} value={lightsTelemetry?.connection} />
+          <InfoRow
+            label={t('pages.devices.crossingLights.dashboard.connection')}
+            value={
+              lightsTelemetry?.connection
+                ? `${lightsTelemetry?.connection} to ${lightsTelemetry?.lastDeviceConnection}`
+                : ''
+            }
+          />
           <InfoRow
             label={t('pages.devices.crossingLights.dashboard.errorStatus')}
             value={lightsTelemetry?.lightError}
