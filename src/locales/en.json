@@ -13,6 +13,7 @@
     "attributes": "Attributes",
     "dashboards": "Dashboards",
     "auditLogs": "Audit Logs",
+    "sites": "Sites",
     "profile": "Profile",
     "logout": "Logout",
     "search": "Search",
@@ -1050,6 +1051,52 @@
         }
       }
     },
+    "sites": {
+      "title": "Sites",
+      "subtitle": "Named locations for devices and monitoring",
+      "searchSites": "Search sites...",
+      "addSite": "Add Site",
+      "editSite": "Edit Site",
+      "deleteSite": "Delete Site",
+      "viewSite": "View Site",
+      "selected": "selected",
+      "noSitesFound": "No sites found",
+      "noSitesMessage": "No sites match your current filters.",
+      "siteDeleted": "Site \"{{name}}\" has been deleted",
+      "sitesDeleted": "{{count}} sites have been deleted",
+      "siteAdded": "Site \"{{name}}\" has been added successfully",
+      "siteUpdated": "Site \"{{name}}\" has been updated successfully",
+      "deleteConfirmMessage": "Are you sure you want to delete \"{{name}}\"? This action cannot be undone.",
+      "deleteSelectedConfirmMessage": "Are you sure you want to delete {{count}} selected site(s)? This action cannot be undone.",
+      "deleteSelectedSites": "Delete Selected Sites",
+      "selectAllSites": "select all sites",
+      "loadError": "Failed to load sites",
+      "deleteError": "Failed to delete site",
+      "saveError": "Failed to save site",
+      "updateError": "Failed to update site",
+      "name": "Name",
+      "customer": "Customer",
+      "latitude": "Latitude",
+      "longitude": "Longitude",
+      "notes": "Notes",
+      "createdTime": "Created",
+      "form": {
+        "basicInformation": "Basic Information",
+        "locationInformation": "Location Information",
+        "additionalInformation": "Additional Information",
+        "nameHelperText": "Descriptive name for the site",
+        "customerHelperText": "Customer assignment",
+        "latitudeHelperText": "Latitude coordinate (-90 to 90)",
+        "longitudeHelperText": "Longitude coordinate (-180 to 180)",
+        "notesHelperText": "Optional notes or description"
+      },
+      "validation": {
+        "latitudeRequired": "Latitude is required",
+        "latitudeRange": "Latitude must be between -90 and 90",
+        "longitudeRequired": "Longitude is required",
+        "longitudeRange": "Longitude must be between -180 and 180"
+      }
+    },
     "auditLogs": {
       "title": "Audit Logs",
       "subtitle": "System activity and security logs",
@@ -1802,6 +1849,16 @@
       "deviceProfile": "Device Profile",
       "description": "Description",
       "assignedCustomers": "Assigned Customers"
+    },
+    "siteDetails": {
+      "title": "Site Details",
+      "basicInformation": "Basic Information",
+      "locationInformation": "Location Information",
+      "notes": "Notes",
+      "name": "Name",
+      "customer": "Customer",
+      "latitude": "Latitude",
+      "longitude": "Longitude"
     }
   },
   "validation": {
@@ -1887,6 +1944,12 @@
       "titleExists": "A customer with this title already exists.",
       "titleRequired": "Customer title cannot be empty.",
       "unknown": "Customer operation failed"
+    },
+    "site": {
+      "notFound": "Site not found.",
+      "nameExists": "A site with this name already exists.",
+      "nameRequired": "Site name cannot be empty.",
+      "unknown": "Site operation failed"
     }
   }
 }

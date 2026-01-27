@@ -189,6 +189,33 @@ export const useValidationSchemas = () => {
       elevation: z.string().min(1, t('pages.dashboards.elevationForm.validation.required')).trim(),
     });
 
+    // Site validation schema
+    const SiteFormSchema = z.object({
+      name: requiredString(1, 255),
+      customerId: z.string().min(1, t('validation.customerRequired')),
+      latitude: z
+        .string()
+        .min(1, t('pages.sites.validation.latitudeRequired'))
+        .refine(
+          (val) => {
+            const num = parseFloat(val);
+            return !isNaN(num) && num >= -90 && num <= 90;
+          },
+          { message: t('pages.sites.validation.latitudeRange') },
+        ),
+      longitude: z
+        .string()
+        .min(1, t('pages.sites.validation.longitudeRequired'))
+        .refine(
+          (val) => {
+            const num = parseFloat(val);
+            return !isNaN(num) && num >= -180 && num <= 180;
+          },
+          { message: t('pages.sites.validation.longitudeRange') },
+        ),
+      notes: optionalString(1000),
+    });
+
     const ManualGpsFormSchema = z.object({
       lat: z.coerce
         .number()
@@ -444,6 +471,7 @@ export const useValidationSchemas = () => {
       DeviceFormWithNetworkConfigSchema,
       createDeviceFormSchema,
       ipAddressRegex,
+      SiteFormSchema,
     };
   }, [t]);
 };
@@ -530,4 +558,12 @@ export type DashboardFormData = {
   assignedCustomers: string[];
   deviceType: string[];
   deviceProfileId?: string;
+};
+
+export type SiteFormData = {
+  name: string;
+  customerId: string;
+  latitude: number | string;
+  longitude: number | string;
+  notes?: string;
 };

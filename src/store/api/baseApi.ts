@@ -86,6 +86,7 @@ export const baseApi = createApi({
     'ExportJob',
     'LatestDeviceTelemetry', // Used by polling latest telemetry for sensor data display
     'DeviceTimeseries', // Used by chart timeseries queries with date ranges
+    'Site',
   ],
   endpoints: () => ({}),
   keepUnusedDataFor: 300, // Keep data for 5 minutes

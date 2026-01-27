@@ -13,6 +13,7 @@
     "attributes": "Atributos",
     "dashboards": "Tableros",
     "auditLogs": "Registros de Auditoría",
+    "sites": "Sitios",
     "profile": "Perfil",
     "logout": "Cerrar Sesión",
     "search": "Buscar",
@@ -1049,6 +1050,52 @@
         }
       }
     },
+    "sites": {
+      "title": "Sitios",
+      "subtitle": "Ubicaciones nombradas para dispositivos y monitoreo",
+      "searchSites": "Buscar sitios...",
+      "addSite": "Agregar Sitio",
+      "editSite": "Editar Sitio",
+      "deleteSite": "Eliminar Sitio",
+      "viewSite": "Ver Sitio",
+      "selected": "seleccionados",
+      "noSitesFound": "No se encontraron sitios",
+      "noSitesMessage": "No hay sitios que coincidan con sus filtros actuales.",
+      "siteDeleted": "El sitio \"{{name}}\" ha sido eliminado",
+      "sitesDeleted": "{{count}} sitios han sido eliminados",
+      "siteAdded": "El sitio \"{{name}}\" ha sido agregado exitosamente",
+      "siteUpdated": "El sitio \"{{name}}\" ha sido actualizado exitosamente",
+      "deleteConfirmMessage": "¿Estás seguro de que quieres eliminar \"{{name}}\"? Esta acción no se puede deshacer.",
+      "deleteSelectedConfirmMessage": "¿Estás seguro de que quieres eliminar {{count}} sitio(s) seleccionado(s)? Esta acción no se puede deshacer.",
+      "deleteSelectedSites": "Eliminar Sitios Seleccionados",
+      "selectAllSites": "seleccionar todos los sitios",
+      "loadError": "Error al cargar sitios",
+      "deleteError": "Error al eliminar sitio",
+      "saveError": "Error al guardar sitio",
+      "updateError": "Error al actualizar sitio",
+      "name": "Nombre",
+      "customer": "Cliente",
+      "latitude": "Latitud",
+      "longitude": "Longitud",
+      "notes": "Notas",
+      "createdTime": "Creado",
+      "form": {
+        "basicInformation": "Información Básica",
+        "locationInformation": "Información de Ubicación",
+        "additionalInformation": "Información Adicional",
+        "nameHelperText": "Nombre descriptivo para el sitio",
+        "customerHelperText": "Asignación de cliente",
+        "latitudeHelperText": "Coordenada de latitud (-90 a 90)",
+        "longitudeHelperText": "Coordenada de longitud (-180 a 180)",
+        "notesHelperText": "Notas o descripción opcionales"
+      },
+      "validation": {
+        "latitudeRequired": "La latitud es requerida",
+        "latitudeRange": "La latitud debe estar entre -90 y 90",
+        "longitudeRequired": "La longitud es requerida",
+        "longitudeRange": "La longitud debe estar entre -180 y 180"
+      }
+    },
     "auditLogs": {
       "title": "Registros de Auditoría",
       "subtitle": "Actividad del sistema y registros de seguridad",
@@ -1804,6 +1851,16 @@
       "deviceProfile": "Perfil del Dispositivo",
       "description": "Descripción",
       "assignedCustomers": "Clientes Asignados"
+    },
+    "siteDetails": {
+      "title": "Detalles del Sitio",
+      "basicInformation": "Información Básica",
+      "locationInformation": "Información de Ubicación",
+      "notes": "Notas",
+      "name": "Nombre",
+      "customer": "Cliente",
+      "latitude": "Latitud",
+      "longitude": "Longitud"
     }
   },
   "validation": {
@@ -1887,6 +1944,12 @@
       "titleExists": "Ya existe un cliente con este título.",
       "titleRequired": "El título del cliente no puede estar vacío.",
       "unknown": "Falló la operación del cliente"
+    },
+    "site": {
+      "notFound": "Sitio no encontrado.",
+      "nameExists": "Ya existe un sitio con este nombre.",
+      "nameRequired": "El nombre del sitio no puede estar vacío.",
+      "unknown": "Falló la operación del sitio"
     }
   }
 }

@@ -9,7 +9,7 @@ import type { AuditLog } from '../../../types/auditLog';
 import type { DeviceCommand } from '../../../types/deviceCommand';
 import type { Alarm } from '../../../types/alarm';
 import type { DeviceSnapshot, DeviceWithSchedule } from '../../devices/map/utils';
-import type { Dashboard } from '../../../types';
+import type { Dashboard, Site } from '../../../types';
 import type { ExportJob } from '../../../store/api/exportJobApi';
 
 /**
@@ -340,6 +340,28 @@ export function useTableColumnLabels() {
     }
   };
 
+  /**
+   * Get label for site table columns
+   */
+  const getSiteColumnLabel = (columnId: string): string => {
+    switch (columnId) {
+      case 'name':
+        return t('pages.sites.name');
+      case 'customer':
+        return t('pages.sites.customer');
+      case 'latitude':
+        return t('pages.sites.latitude');
+      case 'longitude':
+        return t('pages.sites.longitude');
+      case 'notes':
+        return t('pages.sites.notes');
+      case 'createdTime':
+        return t('pages.sites.createdTime');
+      default:
+        return columnId;
+    }
+  };
+
   return {
     getCustomerColumnLabel,
     getUserColumnLabel,
@@ -355,6 +377,7 @@ export function useTableColumnLabels() {
     getAlarmColumnLabel,
     getDeviceImageScheduleColumnLabel,
     getExportJobColumnLabel,
+    getSiteColumnLabel,
   };
 }
 
@@ -569,4 +592,14 @@ export const exportJobColumns: ColumnDefinition<ExportJob>[] = [
   { id: 'createdAt', numeric: false, disablePadding: false },
   { id: 'completedAt', numeric: false, disablePadding: false },
   { id: 'download', numeric: false, disablePadding: false, label: '' },
+];
+
+// Site table columns
+export const siteColumns: ColumnDefinition<Site>[] = [
+  { id: 'name', numeric: false, disablePadding: false },
+  { id: 'customer', numeric: false, disablePadding: false },
+  { id: 'latitude', numeric: true, disablePadding: false },
+  { id: 'longitude', numeric: true, disablePadding: false },
+  { id: 'notes', numeric: false, disablePadding: false },
+  { id: 'createdTime', numeric: false, disablePadding: false },
 ];

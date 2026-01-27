@@ -627,3 +627,52 @@ export const createExportJobCellRenderer = (
     }
   };
 };
+
+// Site cell renderers
+import type { Site } from '../../../types/site';
+
+export const createSiteCellRenderer = (
+  formatTimestamp: (timestamp: any) => string,
+  customerMap: Map<string, string>,
+) => {
+  return (item: Site, column: ColumnDefinition<Site>): React.ReactNode => {
+    switch (column.id) {
+      case 'name':
+        return (
+          <Box>
+            <Typography variant="body2" sx={{ fontWeight: 500 }}>
+              {item.name}
+            </Typography>
+          </Box>
+        );
+      case 'customer':
+        return item.customerId ? customerMap.get(item.customerId) || '—' : '—';
+      case 'latitude':
+        return item.latitude?.toFixed(6) || '—';
+      case 'longitude':
+        return item.longitude?.toFixed(6) || '—';
+      case 'notes':
+        return item.notes ? (
+          <Tooltip title={item.notes}>
+            <Typography
+              variant="body2"
+              sx={{
+                maxWidth: 200,
+                overflow: 'hidden',
+                textOverflow: 'ellipsis',
+                whiteSpace: 'nowrap',
+              }}
+            >
+              {item.notes}
+            </Typography>
+          </Tooltip>
+        ) : (
+          '—'
+        );
+      case 'createdTime':
+        return formatTimestamp(item.createdTime);
+      default:
+        return String(item[column.id as keyof Site] || '—');
+    }
+  };
+};

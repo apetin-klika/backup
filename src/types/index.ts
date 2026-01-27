@@ -12,6 +12,7 @@ export type {
 export type { NavigationItem } from './navigation';
 export type { Customer } from './customer';
 export type { Device } from './device';
+export type { Site, SiteCreateRequest, SiteUpdateRequest, SiteFormData } from './site';
 export type { DeviceProfile, DeviceProfileCreateRequest, DeviceProfileFormData, DeviceProfilesResponse } from './deviceProfile';
 export type { DeviceCommand, DeviceCommandsResponse, GetDeviceCommandsParams } from './deviceCommand';
 export type { Alarm, AlarmsResponse, GetAlarmsParams, GetEntityAlarmsParams, AlarmSeverity, AlarmStatus } from './alarm';

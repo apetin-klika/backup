@@ -121,6 +121,30 @@ function handleCustomerErrorCode(errorCode: string, relatedData: Record<string, 
 }
 
 /**
+ * Handles site-specific error codes with proper i18n translations
+ */
+function handleSiteErrorCode(errorCode: string, message: string | undefined, t: TFunction): string {
+  // Check message content for specific errors since errorCode might be generic
+  if (message?.toLowerCase().includes('name already exists')) {
+    return t('api.site.nameExists');
+  }
+
+  switch (errorCode) {
+    case 'SITE_NOT_FOUND':
+      return t('api.site.notFound');
+
+    case 'SITE_NAME_EXISTS':
+      return t('api.site.nameExists');
+
+    case 'NAME_REQUIRED':
+      return t('api.site.nameRequired');
+
+    default:
+      return t('api.site.unknown');
+  }
+}
+
+/**
  * Main error handler that processes API errors and returns user-friendly messages
  * 
  * @param error - RTK Query error object
@@ -174,12 +198,14 @@ export function handleApiError(
         context ||
         (errorCode.includes('TENANT')
           ? 'tenant'
-          : errorCode.includes('DEVICE')
-          ? 'device'
           : errorCode.includes('DEVICE_PROFILE')
           ? 'deviceProfile'
+          : errorCode.includes('DEVICE')
+          ? 'device'
           : errorCode.includes('CUSTOMER')
           ? 'customer'
+          : errorCode.includes('SITE')
+          ? 'site'
           : '');
 
       switch (contextFromCode) {
@@ -191,6 +217,8 @@ export function handleApiError(
           return handleDeviceProfileErrorCode(errorCode, relatedData, t);
         case 'customer':
           return handleCustomerErrorCode(errorCode, relatedData, t);
+        case 'site':
+          return handleSiteErrorCode(errorCode, message, t);
         default:
           // Generic error code handling
           return t('api.generic.withCode', { message, errorCode });
