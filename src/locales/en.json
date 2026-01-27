@@ -48,6 +48,7 @@
     "success": "Success",
     "warning": "Warning",
     "info": "Info",
+    "legend": "Legend",
     "required": "Required",
     "optional": "Optional",
     "to": "to",
@@ -794,6 +795,7 @@
       "noDashboardsFound": "No dashboards found",
       "noDashboardFound": "Dashboard not found",
       "noTelemetryData": "No telemetry data available",
+      "deviceNoGpsData": "This device has no GPS coordinates in its telemetry and cannot be displayed on the map.",
       "mapScrollHint": "Click map to enable zoom",
       "deleteSelectedDashboards": "Delete Selected Dashboards",
       "deleteSelectedConfirmMessage": "Are you sure you want to delete {{count}} dashboards? This action cannot be undone.",
@@ -1511,7 +1513,8 @@
         "codeMismatch": "The verification code you entered is incorrect. Please check your code and try again.",
         "expiredCode": "The verification code has expired. Please request a new code.",
         "invalidParameter": "Invalid password format. Please check the password requirements.",
-        "limitExceeded": "The limit for password reset attempts has been exceeded. Please try again later."
+        "limitExceeded": "Too many attempts. Please wait a few minutes before trying again.",
+        "tooManyRequests": "You've made too many requests. Please wait a few minutes and try again."
       },
       "auth": {
         "logoutFailed": "Logout failed",

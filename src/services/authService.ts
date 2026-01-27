@@ -65,6 +65,10 @@ export class AuthService {
         throw ErrorTranslation.createError('auth.errors.login.incorrectPassword');
       }
 
+      if (error.name === 'LimitExceededException' || error.name === 'TooManyRequestsException') {
+        throw ErrorTranslation.createError('auth.errors.cognito.limitExceeded');
+      }
+
       // Generic error
       throw new Error(ErrorTranslation.t('auth.errors.login.loginFailed'));
     }
@@ -84,7 +88,10 @@ export class AuthService {
       }
 
       throw ErrorTranslation.createError('auth.errors.passwordConfirmation.failed');
-    } catch {
+    } catch (error: any) {
+      if (error.name === 'LimitExceededException' || error.name === 'TooManyRequestsException') {
+        throw ErrorTranslation.createError('auth.errors.cognito.limitExceeded');
+      }
       // Generic error
       throw new Error(ErrorTranslation.t('auth.errors.passwordConfirmation.failed'));
     }
@@ -101,6 +108,9 @@ export class AuthService {
     } catch (error: any) {
       if (error.name === 'UserNotFoundException') {
         throw ErrorTranslation.createError('auth.errors.forgotPassword.userNotFound');
+      }
+      if (error.name === 'LimitExceededException' || error.name === 'TooManyRequestsException') {
+        throw ErrorTranslation.createError('auth.errors.cognito.limitExceeded');
       }
       // Generic error
       throw new Error(ErrorTranslation.t('auth.errors.forgotPassword.sendCodeFailed'));
@@ -152,6 +162,9 @@ export class AuthService {
     } catch (error: any) {
       if (error.name === 'NotAuthorizedException') {
         throw ErrorTranslation.createError('auth.errors.changePassword.incorrectPassword');
+      }
+      if (error.name === 'LimitExceededException' || error.name === 'TooManyRequestsException') {
+        throw ErrorTranslation.createError('auth.errors.cognito.limitExceeded');
       }
       // Generic error
       throw new Error(ErrorTranslation.t('auth.errors.changePassword.changeFailed'));
@@ -264,6 +277,9 @@ export class AuthService {
       return { secret, qrCodeUrl };
     } catch (error: any) {
       console.error('MFA setup error:', error);
+      if (error.name === 'LimitExceededException' || error.name === 'TooManyRequestsException') {
+        throw ErrorTranslation.createError('auth.errors.cognito.limitExceeded');
+      }
       throw ErrorTranslation.createError('auth.twoFactor.errors.setupFailed');
     }
   }
@@ -276,6 +292,9 @@ export class AuthService {
       await verifyTOTPSetup({ code });
     } catch (error: any) {
       console.error('MFA verification error:', error);
+      if (error.name === 'LimitExceededException' || error.name === 'TooManyRequestsException') {
+        throw ErrorTranslation.createError('auth.errors.cognito.limitExceeded');
+      }
       throw ErrorTranslation.createError('auth.twoFactor.errors.invalidCode');
     }
   }
@@ -288,6 +307,9 @@ export class AuthService {
       await updateMFAPreference({ totp: 'PREFERRED' });
     } catch (error: any) {
       console.error('Enable MFA error:', error);
+      if (error.name === 'LimitExceededException' || error.name === 'TooManyRequestsException') {
+        throw ErrorTranslation.createError('auth.errors.cognito.limitExceeded');
+      }
       throw ErrorTranslation.createError('auth.twoFactor.errors.setupFailed');
     }
   }
@@ -317,6 +339,9 @@ export class AuthService {
         if (verifyError.name === 'NotAuthorizedException') {
           throw ErrorTranslation.createError('auth.twoFactor.errors.incorrectPassword');
         }
+        if (verifyError.name === 'LimitExceededException' || verifyError.name === 'TooManyRequestsException') {
+          throw ErrorTranslation.createError('auth.errors.cognito.limitExceeded');
+        }
         throw verifyError;
       }
       
@@ -326,6 +351,9 @@ export class AuthService {
       console.error('Disable MFA error:', error);
       if (error.name === 'NotAuthorizedException') {
         throw ErrorTranslation.createError('auth.twoFactor.errors.incorrectPassword');
+      }
+      if (error.name === 'LimitExceededException' || error.name === 'TooManyRequestsException') {
+        throw ErrorTranslation.createError('auth.errors.cognito.limitExceeded');
       }
       throw ErrorTranslation.createError('auth.twoFactor.errors.disableFailed');
     }
@@ -347,6 +375,9 @@ export class AuthService {
       throw ErrorTranslation.createError('auth.twoFactor.errors.verifyFailed');
     } catch (error: any) {
       console.error('MFA code verification error:', error);
+      if (error.name === 'LimitExceededException' || error.name === 'TooManyRequestsException') {
+        throw ErrorTranslation.createError('auth.errors.cognito.limitExceeded');
+      }
       throw ErrorTranslation.createError('auth.twoFactor.errors.invalidCode');
     }
   }

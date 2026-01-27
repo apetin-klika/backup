@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo } from 'react';
 import { useParams } from 'react-router-dom';
-import { Box, Paper, Grid } from '@mui/material';
+import { Box, Paper, Grid, Alert } from '@mui/material';
+import { useTranslation } from 'react-i18next';
 import DeviceMap from '../components/devices/map/DeviceMap';
 import { useGetDeviceSnapshot, useLazyGetLatestTelemetryForDevicesQuery } from '../store/api/telemetryApi';
 import { SensorDataContainer } from '../components/dashboards/SensorDataContainer';
@@ -15,6 +16,7 @@ import { getDeviceSnapshot } from '../components/devices/map/utils';
 import { DeviceComparisonProvider, useDeviceComparison } from '../components/dashboards/charts/DeviceComparisonProvider';
 
 const DeviceDashboardPageContent: React.FC = () => {
+  const { t } = useTranslation();
   const { id: dashboardId, deviceId } = useParams<{ id: string; deviceId: string }>();
   const { data: dashboard } = useGetDashboardByIdQuery(dashboardId!);
   const { data: deviceSnapshot } = useGetDeviceSnapshot(deviceId);
@@ -35,6 +37,14 @@ const DeviceDashboardPageContent: React.FC = () => {
     () => availableDevices.find(device => device.id === deviceId),
     [availableDevices, deviceId]
   );
+
+  // Check if current device has valid GPS coordinates
+  const deviceHasGps = useMemo(() => {
+    if (!currentDeviceSnapshot) return true; // Don't show warning while loading
+    const lat = Number(currentDeviceSnapshot.lat);
+    const lon = Number(currentDeviceSnapshot.lon);
+    return !isNaN(lat) && !isNaN(lon);
+  }, [currentDeviceSnapshot]);
 
   useEffect(() => {
     if (dashboard) {
@@ -92,6 +102,11 @@ const DeviceDashboardPageContent: React.FC = () => {
           </Grid>
         </Grid>
         <Paper variant="outlined" sx={{ p: { xs: 0, sm: 2 }, mb: 1 }}>
+          {!deviceHasGps && (
+            <Alert severity="info" sx={{ mb: 1 }}>
+              {t('pages.dashboards.deviceNoGpsData')}
+            </Alert>
+          )}
           <Box sx={{ height: { xs: '280px', md: '420px', xl: '500px' }, width: '100%' }}>
             <DeviceMap 
               data={availableDevices} 
