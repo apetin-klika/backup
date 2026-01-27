@@ -349,6 +349,10 @@ export class AuthService {
       await updateMFAPreference({ totp: 'DISABLED' });
     } catch (error: any) {
       console.error('Disable MFA error:', error);
+      // Re-throw already translated errors (from inner catch blocks)
+      if (error.name === 'Error') {
+        throw error;
+      }
       if (error.name === 'NotAuthorizedException') {
         throw ErrorTranslation.createError('auth.twoFactor.errors.incorrectPassword');
       }

@@ -1723,6 +1723,8 @@
       "timeout": "Timeout",
       "commands": "Commands",
       "deviceType": "Device Type",
+      "commandType": "Command Type",
+      "relayParams": "Relay Parameters",
       "node": "Node",
       "destinationImei": "Destination IMEI",
       "device": "Device",

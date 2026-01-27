@@ -1725,6 +1725,8 @@
       "timeout": "Tiempo de Espera",
       "commands": "Comandos",
       "deviceType": "Tipo de Dispositivo",
+      "commandType": "Tipo de Comando",
+      "relayParams": "Parámetros de Relé",
       "node": "Nodo",
       "destinationImei": "IMEI de Destino",
       "device": "Dispositivo",

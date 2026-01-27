@@ -50,28 +50,31 @@ export interface SirenFlatCommandData {
   sirenFailoverPort: number;
 }
 
-// Light command params (LWC devices)
-export interface LightCommandParams {
-  type: 'setRelay' | 'getRelays';
-  params: Partial<{
-    'USW-Rel1': boolean;
-    'USW-Rel2': boolean;
-  }>;
-}
-
-export interface LightCommandData {
-  type: 'setRelay' | 'getRelays';
-  params: Partial<{
-    'USW-Rel1': boolean;
-    'USW-Rel2': boolean;
-  }>;
+// Light command - flat format (LWC devices)
+export interface LightFlatCommandData {
+  command: {
+    type: 'setRelay' | 'getRelays';
+    params: Record<string, boolean>; // Dynamic relay keys like M2E3-Rel1, USW-Rel1, etc.
+  };
+  deviceName: string;
+  deviceType: string;
+  originator: string;
+  lightsEnabled: boolean;
+  lightsPrimaryHost: string;
+  lightsPrimaryPort: number;
+  lightsFailoverHost: string;
+  lightsFailoverPort: number;
 }
 
 // Union type for all command types
 export type DeviceCommandType = 'LEGACY' | 'SIREN' | 'LWC' | 'HWWS';
 
 // Union type for all command data formats
-export type DeviceCommandData = LegacyCommandData | SirenWrappedCommandData | SirenFlatCommandData | LightCommandData;
+export type DeviceCommandData =
+  | LegacyCommandData
+  | SirenWrappedCommandData
+  | SirenFlatCommandData
+  | LightFlatCommandData;
 
 export interface DeviceCommand {
   id: string;
@@ -98,8 +101,21 @@ export function isSirenFlatCommand(command: DeviceCommandData): command is Siren
   return 'payload' in command && 'sirenEnabled' in command;
 }
 
-export function isLightCommand(command: DeviceCommandData): command is LightCommandData {
-  return 'type' in command && ('setRelay' === command.type || 'getRelays' === command.type);
+export function isLightFlatCommand(command: DeviceCommandData): command is LightFlatCommandData {
+  return (
+    'command' in command &&
+    typeof command.command === 'object' &&
+    command.command !== null &&
+    'type' in command.command &&
+    'lightsEnabled' in command
+  );
+}
+
+// Helper to format relay state for display (handles any relay key pattern)
+function formatRelayParams(params: Record<string, boolean>): string {
+  const entries = Object.entries(params);
+  if (entries.length === 0) return '';
+  return entries.map(([key, value]) => `${key}=${value ? 'ON' : 'OFF'}`).join(', ');
 }
 
 // Helper to extract display command string
@@ -113,8 +129,10 @@ export function getCommandDisplayString(command: DeviceCommandData): string {
   if (isSirenFlatCommand(command)) {
     return command.payload;
   }
-  if (isLightCommand(command)) {
-    return command.type;
+  if (isLightFlatCommand(command)) {
+    const { type, params } = command.command;
+    const relayInfo = formatRelayParams(params as Record<string, boolean>);
+    return relayInfo ? `${type}: ${relayInfo}` : type;
   }
   return JSON.stringify(command);
 }
@@ -132,6 +150,9 @@ export function getCommandIssuer(deviceCommand: DeviceCommand): string | null {
     return command.params.issuer?.[0] || null;
   }
   if (isSirenFlatCommand(command)) {
+    return command.originator || null;
+  }
+  if (isLightFlatCommand(command)) {
     return command.originator || null;
   }
   return null;

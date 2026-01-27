@@ -24,11 +24,14 @@ export const DeviceSnapshotsTable: React.FC<DeviceSnapshotsTableProps> = ({ data
 
   const filteredDevices = useMemo(
     () =>
-      data.filter(
-        (d) =>
-          d.name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-          (d.timestamp as string | undefined)?.toLowerCase().includes(searchTerm.toLowerCase()),
-      ),
+      data.filter((d) => {
+        const term = searchTerm.toLowerCase();
+        return (
+          d.label?.toLowerCase().includes(term) ||
+          d.name?.toLowerCase().includes(term) ||
+          d.type?.toLowerCase().includes(term)
+        );
+      }),
     [data, searchTerm],
   );
 
