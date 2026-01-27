@@ -1,0 +1,92 @@
+import { useEffect } from 'react';
+import { useBreadcrumb } from '../contexts/BreadcrumbContext';
+import { useParams } from 'react-router-dom';
+import { useGetDashboardByIdQuery } from '../store/api/dashboardsApi';
+import { useGetDeviceSnapshot } from '../store/api/telemetryApi';
+import { useGetDeviceByIdQuery } from '../store/api/devicesApi';
+import type { Dashboard, Device } from '../types';
+import type { DeviceSnapshot } from '../components/devices/map/utils';
+import { SirenDashboardPage } from './SirenDashboardPage';
+import { CrossingLightsDashboardPage } from './CrossingLightsDashboardPage';
+import { DeviceDashboardPage } from './DeviceDashboardPage';
+import type { DeviceType } from '../types/device';
+
+export interface BaseDeviceDashboardPageProps {
+  device: Device;
+  dashboard?: Dashboard;
+  deviceSnapshot?: DeviceSnapshot;
+  isDeviceLoading: boolean;
+  isTelemetryLoading: boolean;
+}
+
+const dashboardPageComponentMap = (deviceType?: DeviceType) => {
+  switch (deviceType) {
+    case 'HWWS':
+      return SirenDashboardPage;
+    case 'LWC':
+      return CrossingLightsDashboardPage;
+    default:
+      return DeviceDashboardPage;
+  }
+};
+
+export const BaseDeviceDashboardPage: React.FC = () => {
+  const { id: dashboardId, deviceId } = useParams<{ id: string; deviceId: string }>();
+  const breadcrumbContext = useBreadcrumb();
+
+  const { data: dashboard } = useGetDashboardByIdQuery(dashboardId!);
+
+  const { data: device, isLoading: isDeviceLoading } = useGetDeviceByIdQuery(deviceId!, {
+    skip: !deviceId,
+  });
+
+  const { data: deviceSnapshot, isLoading: isTelemetryLoading } = useGetDeviceSnapshot(deviceId);
+
+  useEffect(() => {
+    if (dashboard && dashboardId && breadcrumbContext) {
+      breadcrumbContext.setEntity({
+        id: dashboardId,
+        name: dashboard.title,
+        type: 'dashboard',
+      });
+    }
+
+    return () => {
+      if (dashboardId && breadcrumbContext) {
+        breadcrumbContext.removeEntity(dashboardId);
+      }
+    };
+  }, [dashboard, dashboardId]);
+
+  useEffect(() => {
+    if (deviceSnapshot && deviceId && breadcrumbContext) {
+      breadcrumbContext.setEntity({
+        id: deviceId,
+        name: deviceSnapshot.label || deviceSnapshot.name,
+        type: 'device',
+      });
+    }
+
+    return () => {
+      if (deviceId && breadcrumbContext) {
+        breadcrumbContext.removeEntity(deviceId);
+      }
+    };
+  }, [deviceSnapshot, deviceId]);
+
+  if (!device) {
+    return null;
+  }
+
+  const DashboardPageComponent = dashboardPageComponentMap(device.type as DeviceType);
+
+  return (
+    <DashboardPageComponent
+      device={device}
+      dashboard={dashboard}
+      deviceSnapshot={deviceSnapshot}
+      isDeviceLoading={isDeviceLoading}
+      isTelemetryLoading={isTelemetryLoading}
+    />
+  );
+};

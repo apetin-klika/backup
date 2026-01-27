@@ -17,12 +17,12 @@ export const DeviceDashboardLink = ({ deviceType, deviceId }: DeviceDashboardLin
     switch (deviceType) {
       case 'HWWS':
         return {
-          link: `/dashboards/${dashboardId}/devices/${deviceId}/siren`,
+          link: `/dashboards/${dashboardId}/devices/${deviceId}`,
           text: t('pages.devices.siren.goToSirenDashboard'),
         };
       case 'LWC':
         return {
-          link: `/dashboards/${dashboardId}/devices/${deviceId}/crossing-lights`,
+          link: `/dashboards/${dashboardId}/devices/${deviceId}`,
           text: t('pages.devices.crossingLights.goToLightsDashboard'),
         };
       default:

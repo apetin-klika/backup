@@ -8,7 +8,6 @@ import { deviceTelemetryColumns, useTableColumnLabels } from '../common/DataTabl
 import { createTelemetryCellRenderer } from '../common/DataTable/cellRenderers';
 import { DataTablePagination } from '../common/DataTable/DataTablePagination';
 import type { ColumnDefinition } from '../common/DataTable/types';
-import type { DeviceType } from '../../types/device';
 
 interface DeviceSnapshotsTableProps {
   data: DeviceSnapshot[];
@@ -55,15 +54,8 @@ export const DeviceSnapshotsTable: React.FC<DeviceSnapshotsTableProps> = ({ data
 
   const handleRowClick = useCallback(
     (_event: React.MouseEvent<unknown>, snapshot: DeviceSnapshot) => {
-      const navigationLinkMap: Record<DeviceType, string> = {
-        HWWS: `/dashboards/${dashboardId}/devices/${snapshot.id}/siren`,
-        LWC: `/dashboards/${dashboardId}/devices/${snapshot.id}/crossing-lights`,
-        AWARE: `/dashboards/${dashboardId}/devices/${snapshot.id}`,
-        ALERT2: `/dashboards/${dashboardId}/devices/${snapshot.id}`,
-      };
-
-      if (snapshot.type && snapshot.id && navigationLinkMap[snapshot.type as DeviceType]) {
-        navigate(navigationLinkMap[snapshot.type as DeviceType]);
+      if (snapshot.type && snapshot.id) {
+        navigate(`/dashboards/${dashboardId}/devices/${snapshot.id}`);
         return;
       }
     },

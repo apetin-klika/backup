@@ -1,73 +1,33 @@
-import React, { useEffect, useState, useMemo } from 'react';
-import { useParams } from 'react-router-dom';
+import React, { useState, useMemo } from 'react';
 import { Accordion, AccordionDetails, AccordionSummary, Box, Paper, Typography } from '@mui/material';
 import { ExpandMore as ExpandMoreIcon } from '@mui/icons-material';
 import { useTranslation } from 'react-i18next';
 import { useNotification } from '../hooks/useNotification';
 import { EditSirenSettingsModal, type SirenSettingsFormData } from '../components/devices/EditSirenSettingsModal';
-import { useBreadcrumb } from '../contexts/BreadcrumbContext';
-import { useGetDashboardByIdQuery } from '../store/api/dashboardsApi';
-import { useGetDeviceByIdQuery, useUpdateDeviceMutation } from '../store/api/devicesApi';
+import { useUpdateDeviceMutation } from '../store/api/devicesApi';
 import { SirenControlPanel } from '../components/sirens/ControlPanel';
 import { SirenAdvancedControls } from '../components/sirens/AdvancedControls/AdvancedControls';
-import { useGetDeviceSnapshot } from '../store/api/telemetryApi';
 import { useRoleUtils } from '../hooks/useRole';
 import { isHWWSDeviceData } from '../types/device';
 import type { HWWSDeviceData, SirenConfig } from '../types/device';
 import SingleDeviceMap from '../components/devices/map/SingleDeviceMap';
 import type { DeviceSnapshot } from '../components/devices/map/utils';
+import type { BaseDeviceDashboardPageProps } from './BaseDeviceDashboardPage';
 
-export const SirenDashboardPage: React.FC = () => {
+type SirenDashboardPageProps = BaseDeviceDashboardPageProps;
+
+export const SirenDashboardPage: React.FC<SirenDashboardPageProps> = ({
+  device,
+  deviceSnapshot,
+  isDeviceLoading,
+  isTelemetryLoading,
+}) => {
   const { t } = useTranslation();
-  const { id: dashboardId, deviceId } = useParams<{ id: string; deviceId: string }>();
-  const breadcrumbContext = useBreadcrumb();
   const { isTenantAdmin, isCustomerManager } = useRoleUtils();
 
   const canSeeAdvancedControls = isCustomerManager() || isTenantAdmin();
 
-  // Fetch dashboard and device data for breadcrumbs
-  const { data: dashboard } = useGetDashboardByIdQuery(dashboardId!, {
-    skip: !dashboardId,
-  });
-  const { data: device, isLoading: isLoadingDevice } = useGetDeviceByIdQuery(deviceId!, {
-    skip: !deviceId,
-  });
-
-  const { data: deviceSnapshot, isLoading: isLoadingSnapshot } = useGetDeviceSnapshot(deviceId);
-
   const [updateDevice, { isLoading: saveInProgress }] = useUpdateDeviceMutation();
-
-  useEffect(() => {
-    if (dashboard && dashboardId && breadcrumbContext) {
-      breadcrumbContext.setEntity({
-        id: dashboardId,
-        name: dashboard.title,
-        type: 'dashboard',
-      });
-    }
-
-    return () => {
-      if (dashboardId && breadcrumbContext) {
-        breadcrumbContext.removeEntity(dashboardId);
-      }
-    };
-  }, [dashboard?.title, dashboardId]);
-
-  useEffect(() => {
-    if (device && deviceId && breadcrumbContext) {
-      breadcrumbContext.setEntity({
-        id: deviceId,
-        name: device.name,
-        type: 'device',
-      });
-    }
-
-    return () => {
-      if (deviceId && breadcrumbContext) {
-        breadcrumbContext.removeEntity(deviceId);
-      }
-    };
-  }, [device?.name, deviceId]);
 
   const [editSettingsModalOpen, setEditSettingsModalOpen] = useState(false);
   const { showSuccess } = useNotification();
@@ -129,7 +89,7 @@ export const SirenDashboardPage: React.FC = () => {
   }, [device?.data, device?.type, deviceSnapshot]);
 
   return (
-    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
+    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1, padding: 2 }}>
       <Typography variant="h6">{t('pages.devices.siren.dashboard.title')}</Typography>
 
       <SirenControlPanel
@@ -151,8 +111,8 @@ export const SirenDashboardPage: React.FC = () => {
               sirenConfig={sirenConfig}
               sirenTelemetry={deviceSnapshot}
               onEditSettings={handleEditSettingsClick}
-              isTelemetryLoading={isLoadingSnapshot}
-              isDeviceLoading={isLoadingDevice}
+              isTelemetryLoading={isTelemetryLoading}
+              isDeviceLoading={isDeviceLoading}
             />
           </AccordionDetails>
         </Accordion>
@@ -161,7 +121,7 @@ export const SirenDashboardPage: React.FC = () => {
         <Box sx={{ height: { xs: '280px', md: '420px', xl: '500px' }, width: '100%' }}>
           <SingleDeviceMap
             item={deviceSnapshot || ({} as DeviceSnapshot)}
-            isLoading={isLoadingSnapshot}
+            isLoading={isTelemetryLoading}
             deviceData={device?.data}
             deviceType={device?.type || ''}
           />
