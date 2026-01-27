@@ -5,6 +5,7 @@ import {
   isLegacyCommand,
   isSirenWrappedCommand,
   isSirenFlatCommand,
+  isLightFlatCommand,
   getCommandDisplayString,
   getCommandIssuer,
 } from '../../types/deviceCommand';
@@ -203,6 +204,30 @@ export const DeviceCommandDetailsModal: React.FC<DeviceCommandDetailsModalProps>
               value={deviceCommand.command.deviceType || t('common.notSpecified')}
               variant="minimal"
             />
+          )}
+          {isLightFlatCommand(deviceCommand.command) && (
+            <>
+              <ReadOnlyField
+                label={t('modals.deviceCommandDetails.deviceType')}
+                value={deviceCommand.command.deviceType || t('common.notSpecified')}
+                variant="minimal"
+              />
+              <ReadOnlyField
+                label={t('modals.deviceCommandDetails.commandType')}
+                value={deviceCommand.command.command.type}
+                variant="minimal"
+              />
+              {Object.keys(deviceCommand.command.command.params).length > 0 && (
+                <ReadOnlyField
+                  label={t('modals.deviceCommandDetails.relayParams')}
+                  value={Object.entries(deviceCommand.command.command.params)
+                    .map(([key, value]) => `${key}: ${value ? 'ON' : 'OFF'}`)
+                    .join(', ')}
+                  variant="minimal"
+                  sx={{ fontFamily: 'monospace' }}
+                />
+              )}
+            </>
           )}
           <ReadOnlyField
             label={t('modals.deviceCommandDetails.device')}
