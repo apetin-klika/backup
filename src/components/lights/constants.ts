@@ -9,21 +9,21 @@ export const LightsTypeCommands: Record<SimpleLightCommands, LightCommand['param
   GET_RELAYS: {
     type: 'getRelays',
     params: {
-      'USW-Rel1': false,
+      'USW-Rel1': 0,
     },
   },
   TOGGLE_RELAYS: {
     type: 'setRelay',
     params: {
-      'USW-Rel1': true,
-      'USW-Rel2': true,
+      'USW-Rel1': 1,
+      'USW-Rel2': 1,
     },
   },
   DETOGGLE_RELAYS: {
     type: 'setRelay',
     params: {
-      'USW-Rel1': false,
-      'USW-Rel2': false,
+      'USW-Rel1': 0,
+      'USW-Rel2': 0,
     },
   },
 } as const;
@@ -46,7 +46,7 @@ export const buildLightsCommandPayload = (commandType: LightsCommandType, relayN
       params: {
         type: 'setRelay',
         params: {
-          [relayParamMap[relayNumber]]: commandType === 'ACTIVATE' ? true : false,
+          [relayParamMap[relayNumber]]: commandType === 'ACTIVATE' ? 1 : 0,
         },
       },
     };
@@ -60,8 +60,6 @@ export const buildLightsCommandPayload = (commandType: LightsCommandType, relayN
 };
 
 export const RELAY_COUNT = 8;
-
-export type LightBits = 'relay1' | 'relay2' | 'relay3' | 'relay4' | 'relay5' | 'relay6' | 'relay7' | 'relay8';
 
 export const isLightsBitActive = (lightTelemetry: DeviceSnapshot, bitName: string): boolean => {
   return lightTelemetry[bitName] === 'On' || lightTelemetry[bitName] === '1';

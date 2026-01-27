@@ -13,7 +13,7 @@ export const LightsStatusBits: React.FC<LightsStatusBitsProps> = ({ lightsTeleme
 
   const LIGHT_BITS = Array.from({ length: RELAY_COUNT }, (_, i) => ({
     label: t('pages.devices.crossingLights.dashboard.relay', { number: i + 1 }),
-    bit: `relay${i + 1}`,
+    bit: `relay${i + 1}Status`,
   }));
 
   return (

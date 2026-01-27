@@ -122,8 +122,8 @@ export interface LightCommand {
   params: {
     type: LightCommandParam;
     params: Partial<{
-      'USW-Rel1': boolean;
-      'USW-Rel2': boolean;
+      'USW-Rel1': number;
+      'USW-Rel2': number;
     }>;
   };
 }
