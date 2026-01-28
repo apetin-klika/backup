@@ -30,3 +30,5 @@ export { Logo } from './Logo';
 export { InfoRow } from './InfoRow';
 
 export { MapContainer } from './map/MapContainer';
+
+export { ValidatedRoute } from './ValidatedRoute';

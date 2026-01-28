@@ -1,8 +1,8 @@
 import React from 'react';
-import { Navigate } from 'react-router-dom';
 import { useRole } from '../../hooks/useRole';
 import type { ReactNode } from 'react';
 import type { UserRole } from '../../types/auth';
+import { NotFoundPage } from '../../pages/NotFoundPage';
 
 interface RoleProtectedRouteProps {
   children: ReactNode;
@@ -48,7 +48,7 @@ export const RoleProtectedRoute: React.FC<RoleProtectedRouteProps> = ({
 
   // If user doesn't have access, redirect to home
   if (!hasRouteAccess()) {
-    return <Navigate to="/" replace />;
+    return <NotFoundPage />;
   }
 
   // User has access, render the protected content
