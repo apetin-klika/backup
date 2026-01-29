@@ -33,7 +33,7 @@ const baseQueryWithAuth: BaseQueryFn<string | FetchArgs, unknown, FetchBaseQuery
     },
   });
 
-  const result = await baseQuery(args, api, extraOptions);
+  let result = await baseQuery(args, api, extraOptions);
 
   // If we get a 401 Unauthorized, the token might be expired or invalid
   // Note: 403 Forbidden means "authenticated but not authorized" - don't clear cache for that
@@ -53,15 +53,6 @@ const baseQueryWithAuth: BaseQueryFn<string | FetchArgs, unknown, FetchBaseQuery
 const baseQueryWithRetry = retry(
   async (args, api, extraOptions) => {
     const result = await baseQueryWithAuth(args, api, extraOptions);
-
-    if (result.error?.status === 404) {
-      window?.location.replace('/not-found');
-    }
-
-    if (result.error?.status === 403) {
-      const forbiddenError = ErrorTranslation.createError('api.generic.forbidden');
-      api.dispatch(showError({ message: forbiddenError.message }));
-    }
 
     // Don't retry 403, 400 and 409 errors
     if (result.error?.status === 403 || result.error?.status === 400 || result.error?.status === 409) {
