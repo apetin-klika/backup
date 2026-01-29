@@ -27,15 +27,13 @@ const AddSiteModalComponent: React.FC<AddSiteModalProps> = ({
   const { showSuccess } = useNotification();
   const { handleError } = useApiErrorNotification('site');
   const { SiteFormSchema } = useValidationSchemas();
-  const { isCustomerManager } = useRoleUtils();
+  const { isCustomerManager, customerId: currentUserCustomerId } = useRoleUtils();
   const [createSite, { isLoading }] = useCreateSiteMutation();
 
-  // For customer managers, get their customerId
-  const userCustomerId = isCustomerManager() ? availableCustomers[0]?.id : undefined;
-
+  // For CUSTOMER_MANAGER, use their customerId from auth token
   const defaultValues: SiteFormData = {
     name: '',
-    customerId: userCustomerId || '',
+    customerId: isCustomerManager() ? currentUserCustomerId || '' : '',
     latitude: '',
     longitude: '',
     notes: '',
@@ -43,9 +41,8 @@ const AddSiteModalComponent: React.FC<AddSiteModalProps> = ({
 
   const {
     control,
-    formState: { isSubmitting },
+    formState: { isSubmitting, isValid },
     reset,
-    watch,
     onSubmit,
   } = useEntityForm({
     schema: SiteFormSchema,
@@ -53,9 +50,17 @@ const AddSiteModalComponent: React.FC<AddSiteModalProps> = ({
     open,
     onSubmit: async (data: SiteFormData) => {
       try {
+        // For CUSTOMER_MANAGER, use their customerId from auth token
+        const customerId = isCustomerManager() ? currentUserCustomerId : data.customerId;
+        
+        if (!customerId) {
+          handleError(new Error(t('validation.customerRequired')));
+          return;
+        }
+
         const siteData: SiteCreateRequest = {
           name: data.name,
-          customerId: data.customerId,
+          customerId,
           latitude: typeof data.latitude === 'string' ? parseFloat(data.latitude) : data.latitude,
           longitude: typeof data.longitude === 'string' ? parseFloat(data.longitude) : data.longitude,
           notes: data.notes || null,
@@ -77,18 +82,14 @@ const AddSiteModalComponent: React.FC<AddSiteModalProps> = ({
     onClose();
   };
 
-  // Validate form is complete
-  const formValues = watch();
-  const isFormValid = formValues.name && formValues.customerId && formValues.latitude && formValues.longitude;
-
   // Prepare customer options
   const customerOptions = availableCustomers.map((customer) => ({
     value: customer.id,
     label: customer.title || t('common.untitledCustomer'),
   }));
 
-  // For customer managers, they can only see their own customer
-  const showCustomerSelect = !isCustomerManager() || availableCustomers.length > 1;
+  // CUSTOMER_MANAGER should not see customer select - their customerId is auto-populated
+  const showCustomerSelect = !isCustomerManager();
 
   return (
     <BaseModal
@@ -98,7 +99,7 @@ const AddSiteModalComponent: React.FC<AddSiteModalProps> = ({
       onCancel={handleClose}
       onConfirm={onSubmit}
       confirmText={t('pages.sites.addSite')}
-      confirmDisabled={!isFormValid || availableCustomers.length === 0}
+      confirmDisabled={!isValid || (!isCustomerManager() && availableCustomers.length === 0)}
       isLoading={isLoading || isSubmitting}
       minHeight="auto"
     >

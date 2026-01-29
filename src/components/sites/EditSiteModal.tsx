@@ -12,7 +12,7 @@ import type { Site, SiteUpdateRequest } from '../../types/site';
 interface EditSiteModalProps {
   open: boolean;
   onClose: () => void;
-  onSuccess?: () => void;
+  onSuccess?: (updatedSite: Site) => void;
   site: Site | null;
 }
 
@@ -68,10 +68,10 @@ const EditSiteModalComponent: React.FC<EditSiteModalProps> = ({
           notes: data.notes || null,
         };
 
-        await updateSite(siteData).unwrap();
+        const result = await updateSite(siteData).unwrap();
         showSuccess(t('pages.sites.siteUpdated', { name: siteData.name }));
         handleClose();
-        onSuccess?.();
+        onSuccess?.(result);
       } catch (error: unknown) {
         console.error('Failed to update site:', error);
         handleError(error);

@@ -50,6 +50,9 @@ export const SitesPage: React.FC = () => {
   // Check if user can edit sites (TENANT_ADMIN or CUSTOMER_MANAGER)
   const canEditSites = isTenantAdmin() || isCustomerManager();
 
+  // TENANT_ADMIN can view customer column; CUSTOMER_MANAGER and CUSTOMER_USER cannot
+  const canViewCustomerColumn = isTenantAdmin();
+
   const [selectedSite, setSelectedSite] = useState<Site | null>(null);
   const [modalOpen, setModalOpen] = useState(false);
   const [addModalOpen, setAddModalOpen] = useState(false);
@@ -91,8 +94,10 @@ export const SitesPage: React.FC = () => {
     setPage(0);
   }, [debouncedSearchTerm, debouncedCustomerFilter]);
 
-  // Fetch customers for customer names in table
-  const { data: customersData } = useGetCustomersForDropdownQuery();
+  // Fetch customers for customer names in table (only for TENANT_ADMIN)
+  const { data: customersData } = useGetCustomersForDropdownQuery(undefined, {
+    skip: !isTenantAdmin(),
+  });
 
   // Create customer map for cell renderer
   const customerMap = useMemo(() => {
@@ -229,7 +234,8 @@ export const SitesPage: React.FC = () => {
     handleRowMenuClose();
   }, [selectedRowId, sites, handleSiteClick, handleRowMenuClose]);
 
-  const handleEditSuccess = useCallback(() => {
+  const handleEditSuccess = useCallback((updatedSite: Site) => {
+    setSelectedSite(updatedSite);
     refetchSites();
   }, [refetchSites]);
 
@@ -313,6 +319,15 @@ export const SitesPage: React.FC = () => {
   // Show checkbox only for users who can edit
   const showCheckbox = canEditSites;
 
+  // Filter columns based on role
+  // CUSTOMER_MANAGER and CUSTOMER_USER should not see Customer column
+  const visibleSiteColumns = useMemo(() => {
+    if (!canViewCustomerColumn) {
+      return siteColumns.filter((col) => col.id !== 'customer');
+    }
+    return siteColumns;
+  }, [canViewCustomerColumn]);
+
   return (
     <ErrorBoundary>
       <Box>
@@ -340,7 +355,7 @@ export const SitesPage: React.FC = () => {
           <TableContainer>
             <Table sx={{ minWidth: 750 }} aria-labelledby="tableTitle" size="small">
               <DataTableHead<Site>
-                columns={siteColumns}
+                columns={visibleSiteColumns}
                 numSelected={selected.length}
                 onSelectAllClick={handleSelectAllClick}
                 rowCount={paginatedSites.length}
@@ -351,7 +366,7 @@ export const SitesPage: React.FC = () => {
               />
               <DataTableBody<Site>
                 data={paginatedSites}
-                columns={siteColumns}
+                columns={visibleSiteColumns}
                 showCheckbox={showCheckbox}
                 selected={selected}
                 onRowClick={handleRowClick}
