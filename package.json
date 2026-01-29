@@ -8,7 +8,7 @@
     "dev-local": "vite --mode localhost",
     "build": "tsc -b && vite build",
     "build-prod": "tsc -b && vite build --mode prod",
-    "deploy-dev": "npx cdk deploy 'dev/*' --require-approval never",
+    "deploy-dev": "npx cdk deploy 'dev/*' --require-approval never -c stage=dev",
     "deploy-prod": "npx cdk deploy 'prod/FrontendStack' --require-approval never -c stage=prod",
     "lint": "eslint .",
     "preview": "vite preview"
