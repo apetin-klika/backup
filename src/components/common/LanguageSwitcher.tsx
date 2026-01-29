@@ -20,7 +20,6 @@ export const LanguageSwitcher: React.FC<LanguageSwitcherProps> = ({ size = 'smal
   const languages = [
     { code: 'en', label: 'English' },
     { code: 'es', label: 'Español' },
-    { code: 'debug', label: 'DEBUG' },
   ];
 
   return (
