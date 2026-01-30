@@ -33,7 +33,7 @@ const useDeviceTimeseries = (deviceId: string, startTs: number, endTs: number, k
 
 // Buffer percentage to extend query range beyond visible chart area
 // This ensures chart lines extend to the visible boundaries
-const QUERY_BUFFER_PERCENT = 0.10; // 10% on each side
+const QUERY_BUFFER_PERCENT = 0.04; // 4% on each side
 
 export const useMultiDeviceTimeseries = ({ deviceIds, dateRange, keys }: UseMultiDeviceTimeseriesParams) => {
   const startTs = dateRange.start.valueOf();
