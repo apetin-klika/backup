@@ -18,7 +18,6 @@ interface BaseMapProps {
 export const BaseMap: React.FC<BaseMapProps> = ({ isFullscreen, children }) => {
   const map = useMap();
   const { t } = useTranslation();
-  const [esriToken, setEsriToken] = useState<string | null>(null);
   const [showScrollHint, setShowScrollHint] = useState(false);
   const env = envVarsLoader();
   const mapContainerRef = useMemo(() => map.getContainer(), [map]);
@@ -79,40 +78,8 @@ export const BaseMap: React.FC<BaseMapProps> = ({ isFullscreen, children }) => {
     };
   }, [map, mapContainerRef, isFullscreen]);
 
-  useEffect(() => {
-    const getEsriToken = async () => {
-      if (!env.esriClientId || !env.esriClientSecret) {
-        console.warn('Esri credentials not configured, map may not load properly');
-        return;
-      }
-
-      try {
-        const response = await fetch('https://www.arcgis.com/sharing/rest/oauth2/token', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/x-www-form-urlencoded',
-          },
-          body: new URLSearchParams({
-            client_id: env.esriClientId,
-            client_secret: env.esriClientSecret,
-            grant_type: 'client_credentials',
-          }),
-        });
-
-        const data = await response.json();
-        if (data.access_token) {
-          setEsriToken(data.access_token);
-        }
-      } catch (error) {
-        console.error('Failed to obtain Esri token:', error);
-      }
-    };
-
-    getEsriToken();
-  }, [env.esriClientId, env.esriClientSecret]);
-
-  const tileUrl = esriToken
-    ? `https://services.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}?token=${esriToken}`
+  const tileUrl = env.esriApiKey
+    ? `https://services.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}?token=${env.esriApiKey}`
     : 'https://services.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}';
 
   return (
