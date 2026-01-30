@@ -209,7 +209,7 @@ const DeviceSensorChartsContent = ({ deviceId, snapshot, availableDevices = [] }
     const startTs = dateRange.start.valueOf();
     const endTs = dateRange.end.valueOf();
     const rangeMs = endTs - startTs;
-    const bufferMs = Math.round(rangeMs * 0.10); // 10% buffer on each side
+    const bufferMs = Math.round(rangeMs * 0.04); // 4% buffer on each side
     return {
       startTs: startTs - bufferMs,
       endTs: endTs + bufferMs,
