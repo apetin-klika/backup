@@ -1,4 +1,4 @@
-import { Paper, Grid, Box, Typography } from '@mui/material';
+import { Paper, Grid, Box, Typography, CircularProgress } from '@mui/material';
 import { useTranslation } from 'react-i18next';
 import type { DeviceSnapshot } from '../devices/map/utils';
 import type { LightsConfig } from '../../types/device';
@@ -8,9 +8,15 @@ interface LightsControlPanelProps {
   config: LightsConfig | null;
   lightsTelemetry?: DeviceSnapshot;
   onEditSettings: () => void;
+  commandInProgress?: boolean;
 }
 
-export const LightsControlPanel: React.FC<LightsControlPanelProps> = ({ config, lightsTelemetry, onEditSettings }) => {
+export const LightsControlPanel: React.FC<LightsControlPanelProps> = ({
+  config,
+  lightsTelemetry,
+  onEditSettings,
+  commandInProgress,
+}) => {
   const { t } = useTranslation();
 
   return (
@@ -60,6 +66,17 @@ export const LightsControlPanel: React.FC<LightsControlPanelProps> = ({ config, 
             </Box>
           </Box>
         </Grid>
+
+        {commandInProgress && (
+          <Grid size={{ xs: 12, sm: 6, md: 3 }}>
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+              <Typography variant="caption" color="text.secondary" sx={{ display: 'block' }}>
+                {t('pages.devices.commandProcessing')}
+              </Typography>
+              <CircularProgress size={18} />
+            </Box>
+          </Grid>
+        )}
 
         {/* <Grid size={{ xs: 12, sm: 12, md: 6 }}>
           <Box

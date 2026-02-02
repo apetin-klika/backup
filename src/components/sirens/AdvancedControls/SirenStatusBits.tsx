@@ -6,9 +6,10 @@ import type { DeviceSnapshot } from '../../devices/map/utils';
 interface SirenStatusBitsProps {
   sirenTelemetry: DeviceSnapshot | null;
   isLoading?: boolean;
+  commandProcessing?: boolean;
 }
 
-export const SirenStatusBits: React.FC<SirenStatusBitsProps> = ({ sirenTelemetry, isLoading }) => {
+export const SirenStatusBits: React.FC<SirenStatusBitsProps> = ({ sirenTelemetry, isLoading, commandProcessing }) => {
   const { t } = useTranslation();
 
   const sirenBits = [
@@ -60,9 +61,10 @@ export const SirenStatusBits: React.FC<SirenStatusBitsProps> = ({ sirenTelemetry
 
   return (
     <Paper variant="outlined" sx={{ p: 2, height: '100%' }}>
-      <Typography variant="subtitle1" sx={{ mb: 1.5 }}>
-        {t('pages.devices.siren.dashboard.status')}
-      </Typography>
+      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 1.5 }}>
+        <Typography variant="subtitle1">{t('pages.devices.siren.dashboard.status')}</Typography>
+        {commandProcessing && <CircularProgress size={18} />}
+      </Box>
 
       {isLoading ? (
         <CircularProgress />

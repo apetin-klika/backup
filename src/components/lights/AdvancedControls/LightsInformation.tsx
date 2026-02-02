@@ -1,4 +1,4 @@
-import { Paper, Typography, Stack, CircularProgress } from '@mui/material';
+import { Paper, Typography, Stack, CircularProgress, Box } from '@mui/material';
 import { useTranslation } from 'react-i18next';
 import { InfoRow } from '../../common';
 import type { DeviceSnapshot } from '../../devices/map/utils';
@@ -6,14 +6,22 @@ import type { DeviceSnapshot } from '../../devices/map/utils';
 interface LightsInformationProps {
   lightsTelemetry: DeviceSnapshot | null;
   isLoading?: boolean;
+  commandProcessing?: boolean;
 }
 
-export const LightsInformation: React.FC<LightsInformationProps> = ({ lightsTelemetry, isLoading }) => {
+export const LightsInformation: React.FC<LightsInformationProps> = ({
+  lightsTelemetry,
+  isLoading,
+  commandProcessing,
+}) => {
   const { t } = useTranslation();
 
   return (
     <Paper variant="outlined" sx={{ p: 2, height: '100%' }}>
-      <Typography variant="subtitle1">{t('pages.devices.crossingLights.dashboard.info')}</Typography>
+      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 1.5 }}>
+        <Typography variant="subtitle1">{t('pages.devices.crossingLights.dashboard.info')}</Typography>
+        {commandProcessing && <CircularProgress size={18} />}
+      </Box>
 
       {isLoading ? (
         <CircularProgress />

@@ -9,7 +9,7 @@ import type {
   GetAttributesParams,
 } from '../../types/telemetry';
 import { baseApi } from './baseApi';
-import { useMemo } from 'react';
+import { useEffect, useMemo } from 'react';
 import {
   getDataTimestamp,
   getDeviceMetricsFromTimeseries,
@@ -17,6 +17,7 @@ import {
 } from '../../components/devices/map/utils';
 import { devicesApi, useGetDeviceByIdQuery } from './devicesApi';
 import mockTimeseries from './mockTimeseries';
+import { usePrevious } from '../../hooks/usePrevious';
 
 export const telemetryApi = baseApi.injectEndpoints({
   endpoints: (builder) => ({
@@ -221,8 +222,8 @@ export const {
   useDeleteDeviceAttributesMutation,
 } = telemetryApi;
 
-export const useGetDeviceSnapshot = (deviceId: string | undefined, keys?: string[]) => {
-  const { data, isLoading } = telemetryApi.useGetLatestTelemetryForDeviceQuery(
+export const useGetDeviceSnapshot = (deviceId: string | undefined, keys?: string[], pollingInterval = 60000) => {
+  const { data, isLoading, refetch } = telemetryApi.useGetLatestTelemetryForDeviceQuery(
     {
       deviceId,
       keys,
@@ -230,13 +231,21 @@ export const useGetDeviceSnapshot = (deviceId: string | undefined, keys?: string
     {
       skip: !deviceId,
       refetchOnMountOrArgChange: true,
-      pollingInterval: 60000, // Poll every 60 seconds
+      pollingInterval,
     },
   );
+
+  const prevPollingInterval = usePrevious(pollingInterval);
 
   const { data: deviceData } = useGetDeviceByIdQuery(deviceId as string, {
     skip: !deviceId,
   });
+
+  useEffect(() => {
+    if (prevPollingInterval !== undefined && prevPollingInterval !== pollingInterval) {
+      refetch();
+    }
+  }, [pollingInterval, prevPollingInterval, refetch]);
 
   const deviceSnapshot = useMemo(() => {
     if (!data || !deviceId || !deviceData) return undefined;

@@ -37,5 +37,5 @@ export type SirenBits =
 export const AMPLIFIER_ZONE_BITS = 6;
 
 export const isSirenBitActive = (sirenTelemetry: DeviceSnapshot, bitName: string): boolean => {
-  return sirenTelemetry[bitName] === 'True' || sirenTelemetry[bitName] === '1';
+  return sirenTelemetry[bitName] === 'true' || sirenTelemetry[bitName] === '1';
 };

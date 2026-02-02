@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useBreadcrumb } from '../contexts/BreadcrumbContext';
 import { useParams } from 'react-router-dom';
 import { useGetDashboardByIdQuery } from '../store/api/dashboardsApi';
@@ -17,6 +17,7 @@ export interface BaseDeviceDashboardPageProps {
   deviceSnapshot?: DeviceSnapshot;
   isDeviceLoading: boolean;
   isTelemetryLoading: boolean;
+  updatePollingInterval: (newInterval: number) => void;
 }
 
 const dashboardPageComponentMap = (deviceType?: DeviceType) => {
@@ -34,13 +35,23 @@ export const BaseDeviceDashboardPage: React.FC = () => {
   const { id: dashboardId, deviceId } = useParams<{ id: string; deviceId: string }>();
   const breadcrumbContext = useBreadcrumb();
 
+  const [pollingInterval, setPollingInterval] = useState(60000);
+
   const { data: dashboard } = useGetDashboardByIdQuery(dashboardId!);
 
   const { data: device, isLoading: isDeviceLoading } = useGetDeviceByIdQuery(deviceId!, {
     skip: !deviceId,
   });
 
-  const { data: deviceSnapshot, isLoading: isTelemetryLoading } = useGetDeviceSnapshot(deviceId);
+  const { data: deviceSnapshot, isLoading: isTelemetryLoading } = useGetDeviceSnapshot(
+    deviceId,
+    undefined,
+    pollingInterval,
+  );
+
+  const adjustPollingInterval = useCallback((newInterval: number) => {
+    setPollingInterval(newInterval);
+  }, []);
 
   useEffect(() => {
     if (dashboard && dashboardId && breadcrumbContext) {
@@ -87,6 +98,7 @@ export const BaseDeviceDashboardPage: React.FC = () => {
       deviceSnapshot={deviceSnapshot}
       isDeviceLoading={isDeviceLoading}
       isTelemetryLoading={isTelemetryLoading}
+      updatePollingInterval={adjustPollingInterval}
     />
   );
 };
