@@ -448,6 +448,7 @@
       "unexpectedError": "Ocurrió un error inesperado. Por favor inténtalo de nuevo.",
       "deviceProfileRequired": "El perfil de dispositivo es requerido",
       "selectDeviceProfile": "Por favor selecciona un perfil de dispositivo",
+      "commandProcessing": "Procesando comando...",
       "deviceTypes": {
         "aware": "Sensor de Inundación AWARE",
         "alert2": "Sensor ALERT2",

@@ -6,9 +6,14 @@ import type { DeviceSnapshot } from '../../devices/map/utils';
 interface LightsStatusBitsProps {
   lightsTelemetry: DeviceSnapshot | null;
   isLoading?: boolean;
+  commandProcessing?: boolean;
 }
 
-export const LightsStatusBits: React.FC<LightsStatusBitsProps> = ({ lightsTelemetry, isLoading }) => {
+export const LightsStatusBits: React.FC<LightsStatusBitsProps> = ({
+  lightsTelemetry,
+  isLoading,
+  commandProcessing,
+}) => {
   const { t } = useTranslation();
 
   const LIGHT_BITS = Array.from({ length: RELAY_COUNT }, (_, i) => ({
@@ -18,9 +23,10 @@ export const LightsStatusBits: React.FC<LightsStatusBitsProps> = ({ lightsTeleme
 
   return (
     <Paper variant="outlined" sx={{ p: 2, height: '100%' }}>
-      <Typography variant="subtitle1" sx={{ mb: 1.5 }}>
-        {t('pages.devices.crossingLights.dashboard.status')}
-      </Typography>
+      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 1.5 }}>
+        <Typography variant="subtitle1">{t('pages.devices.crossingLights.dashboard.status')}</Typography>
+        {commandProcessing && <CircularProgress size={18} />}
+      </Box>
 
       {isLoading ? (
         <CircularProgress />

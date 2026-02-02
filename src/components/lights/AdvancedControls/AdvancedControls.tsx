@@ -18,6 +18,8 @@ interface LightsAdvancedControlsProps {
   onEditSettings: () => void;
   isTelemetryLoading?: boolean;
   isDeviceLoading?: boolean;
+  commandProcessing?: boolean;
+  onSendCommand: () => void;
 }
 
 export const LightsAdvancedControls: React.FC<LightsAdvancedControlsProps> = ({
@@ -27,6 +29,8 @@ export const LightsAdvancedControls: React.FC<LightsAdvancedControlsProps> = ({
   onEditSettings,
   isTelemetryLoading,
   isDeviceLoading,
+  commandProcessing,
+  onSendCommand,
 }) => {
   const { t } = useTranslation();
   const { showSuccess, showError } = useNotification();
@@ -38,6 +42,7 @@ export const LightsAdvancedControls: React.FC<LightsAdvancedControlsProps> = ({
       if (!deviceId) return;
       const command = buildLightsCommandPayload(commandType, relayNumber);
       await sendCommand({ ...command, deviceId }).unwrap();
+      onSendCommand();
       showSuccess(t('pages.devices.crossingLights.commandSendSuccess'));
     } catch (error) {
       console.error('Error sending lights command:', error);
@@ -48,10 +53,17 @@ export const LightsAdvancedControls: React.FC<LightsAdvancedControlsProps> = ({
   return (
     <Grid container spacing={1} alignItems="stretch">
       <Grid size={{ xs: 12, md: 6 }} sx={{ order: { xs: 1, md: 1 } }}>
-        <LightsCommandButtons onCommandButtonClick={handleSendCommandClick} commandInProgress={commandInProgress} />
+        <LightsCommandButtons
+          onCommandButtonClick={handleSendCommandClick}
+          commandInProgress={commandInProgress || commandProcessing}
+        />
       </Grid>
       <Grid size={{ xs: 12, md: 6 }} sx={{ order: { xs: 3, md: 2 } }}>
-        <LightsInformation lightsTelemetry={lightsTelemetry || null} isLoading={isTelemetryLoading} />
+        <LightsInformation
+          lightsTelemetry={lightsTelemetry || null}
+          isLoading={isTelemetryLoading}
+          commandProcessing={commandProcessing}
+        />
       </Grid>
 
       {isTenantAdmin() && (
@@ -64,7 +76,11 @@ export const LightsAdvancedControls: React.FC<LightsAdvancedControlsProps> = ({
         </Grid>
       )}
       <Grid size={{ xs: 12, md: 6 }} sx={{ order: { xs: 4, md: 4 } }}>
-        <LightsStatusBits lightsTelemetry={lightsTelemetry || null} isLoading={isTelemetryLoading} />
+        <LightsStatusBits
+          lightsTelemetry={lightsTelemetry || null}
+          isLoading={isTelemetryLoading}
+          commandProcessing={commandProcessing}
+        />
       </Grid>
     </Grid>
   );

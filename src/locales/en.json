@@ -448,6 +448,7 @@
       "unexpectedError": "An unexpected error occurred. Please try again.",
       "deviceProfileRequired": "Device profile is required",
       "selectDeviceProfile": "Please select a device profile",
+      "commandProcessing": "Processing command...",
       "deviceTypes": {
         "aware": "AWARE Flood Sensor",
         "alert2": "ALERT2 Sensor",

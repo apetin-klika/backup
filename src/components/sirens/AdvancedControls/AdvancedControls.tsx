@@ -18,6 +18,8 @@ interface SirenAdvancedControlsProps {
   onEditSettings: () => void;
   isTelemetryLoading?: boolean;
   isDeviceLoading?: boolean;
+  commandProcessing?: boolean;
+  onSendCommand: () => void;
 }
 
 export const SirenAdvancedControls: React.FC<SirenAdvancedControlsProps> = ({
@@ -27,6 +29,8 @@ export const SirenAdvancedControls: React.FC<SirenAdvancedControlsProps> = ({
   onEditSettings,
   isTelemetryLoading,
   isDeviceLoading,
+  commandProcessing,
+  onSendCommand,
 }) => {
   const { t } = useTranslation();
   const { showSuccess, showError } = useNotification();
@@ -40,6 +44,7 @@ export const SirenAdvancedControls: React.FC<SirenAdvancedControlsProps> = ({
       const command = buildSirenCommandPayload(commandType);
 
       await sendCommand({ ...command, deviceId }).unwrap();
+      onSendCommand();
       showSuccess(t('pages.devices.siren.commandSendSuccess'));
     } catch (error) {
       console.error('Error sending siren command:', error);
@@ -50,10 +55,17 @@ export const SirenAdvancedControls: React.FC<SirenAdvancedControlsProps> = ({
   return (
     <Grid container spacing={1} alignItems="stretch">
       <Grid size={{ xs: 12, md: 6 }} sx={{ order: { xs: 1, md: 1 } }}>
-        <SirenCommandButtons onCommandButtonClick={handleSendCommandClick} commandInProgress={commandInProgress} />
+        <SirenCommandButtons
+          onCommandButtonClick={handleSendCommandClick}
+          commandInProgress={commandInProgress || commandProcessing}
+        />
       </Grid>
       <Grid size={{ xs: 12, md: 6 }} sx={{ order: { xs: 3, md: 2 } }}>
-        <SirenInformation sirenTelemetry={sirenTelemetry || null} isLoading={isTelemetryLoading} />
+        <SirenInformation
+          sirenTelemetry={sirenTelemetry || null}
+          isLoading={isTelemetryLoading}
+          commandProcessing={commandProcessing}
+        />
       </Grid>
 
       {isTenantAdmin() && (
@@ -66,7 +78,11 @@ export const SirenAdvancedControls: React.FC<SirenAdvancedControlsProps> = ({
         </Grid>
       )}
       <Grid size={{ xs: 12, md: 6 }} sx={{ order: { xs: 4, md: 4 } }}>
-        <SirenStatusBits sirenTelemetry={sirenTelemetry || null} isLoading={isTelemetryLoading} />
+        <SirenStatusBits
+          sirenTelemetry={sirenTelemetry || null}
+          isLoading={isTelemetryLoading}
+          commandProcessing={commandProcessing}
+        />
       </Grid>
     </Grid>
   );
