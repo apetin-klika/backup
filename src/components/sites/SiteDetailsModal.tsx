@@ -18,7 +18,7 @@ interface SiteDetailsModalProps {
   onClose: () => void;
   site: Site | null;
   customerName?: string;
-  onEditSuccess?: () => void;
+  onEditSuccess?: (updatedSite: Site) => void;
 }
 
 export const SiteDetailsModal: React.FC<SiteDetailsModalProps> = ({
@@ -45,9 +45,9 @@ export const SiteDetailsModal: React.FC<SiteDetailsModalProps> = ({
     setEditModalOpen(false);
   };
 
-  const handleEditSuccess = () => {
+  const handleEditSuccess = (updatedSite: Site) => {
     setEditModalOpen(false);
-    onEditSuccess?.();
+    onEditSuccess?.(updatedSite);
   };
 
   // Show edit button for users who can edit sites
@@ -85,11 +85,14 @@ export const SiteDetailsModal: React.FC<SiteDetailsModalProps> = ({
             value={site.name}
             variant="minimal"
           />
-          <ReadOnlyField
-            label={t('modals.siteDetails.customer')}
-            value={customerName || t('common.unassigned')}
-            variant="minimal"
-          />
+          {/* Only show Customer field for TENANT_ADMIN */}
+          {isTenantAdmin() && (
+            <ReadOnlyField
+              label={t('modals.siteDetails.customer')}
+              value={customerName || t('common.unassigned')}
+              variant="minimal"
+            />
+          )}
         </GridLayout>
       </FieldSection>
 

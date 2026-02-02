@@ -4,7 +4,7 @@ import { Construct } from 'constructs';
 const githubConfig = {
   owner: 'AwareMSI',
   repo: 'Frontend',
-  branch: 'main',
+  branch: 'stage',
   tag: '*',
 };
 
