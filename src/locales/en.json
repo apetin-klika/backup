@@ -141,6 +141,24 @@
       "validationFailed": "Validation failed"
     }
   },
+  "jsonEditor": {
+    "formatJson": "Format JSON",
+    "foldAll": "Fold all",
+    "unfoldAll": "Unfold all",
+    "find": "Find",
+    "replace": "Replace",
+    "next": "next",
+    "previous": "previous",
+    "all": "all",
+    "matchCase": "match case",
+    "regexp": "regexp",
+    "byWord": "by word",
+    "replaceBtn": "replace",
+    "replaceAll": "replace all",
+    "closeSearchPanel": "close",
+    "currentMatch": "{{current}} of {{total}}",
+    "noResults": "no results"
+  },
   "navigation": {
     "breadcrumbs": {
       "home": "Home"

@@ -1,12 +1,31 @@
-import React, { useCallback } from 'react';
+import React, { useCallback, useMemo } from 'react';
 import { Box, Typography, FormHelperText, IconButton, Tooltip } from '@mui/material';
 import { UnfoldMore as ExpandIcon, UnfoldLess as CollapseIcon, FormatAlignLeft as FormatIcon } from '@mui/icons-material';
 import { Controller } from 'react-hook-form';
 import type { Control, FieldPath, FieldValues } from 'react-hook-form';
+import { useTranslation } from 'react-i18next';
 import CodeMirror, { EditorView } from '@uiw/react-codemirror';
 import { json } from '@codemirror/lang-json';
 import { foldable, unfoldAll, foldEffect } from '@codemirror/language';
 import { syntaxTree } from '@codemirror/language';
+import { EditorState } from '@codemirror/state';
+
+// Create CodeMirror phrases extension for i18n
+const createPhrasesExtension = (t: (key: string) => string) => {
+  return EditorState.phrases.of({
+    'Find': t('jsonEditor.find'),
+    'Replace': t('jsonEditor.replace'),
+    'next': t('jsonEditor.next'),
+    'previous': t('jsonEditor.previous'),
+    'all': t('jsonEditor.all'),
+    'match case': t('jsonEditor.matchCase'),
+    'regexp': t('jsonEditor.regexp'),
+    'by word': t('jsonEditor.byWord'),
+    'replace': t('jsonEditor.replaceBtn'),
+    'replace all': t('jsonEditor.replaceAll'),
+    'close': t('jsonEditor.closeSearchPanel'),
+  });
+};
 
 // Shared editor styling
 const editorContainerStyles = (isInvalid: boolean) => ({
@@ -91,6 +110,11 @@ interface JsonEditorToolbarProps {
   onFormat?: () => void;
   onFoldAll: () => void;
   onUnfoldAll: () => void;
+  translations: {
+    formatJson: string;
+    foldAll: string;
+    unfoldAll: string;
+  };
 }
 
 const JsonEditorToolbar: React.FC<JsonEditorToolbarProps> = ({
@@ -102,6 +126,7 @@ const JsonEditorToolbar: React.FC<JsonEditorToolbarProps> = ({
   onFormat,
   onFoldAll,
   onUnfoldAll,
+  translations,
 }) => (
   <Box 
     sx={{ 
@@ -123,18 +148,18 @@ const JsonEditorToolbar: React.FC<JsonEditorToolbarProps> = ({
     )}
     <Box sx={{ display: 'flex', gap: 0.5 }}>
       {showFormat && onFormat && (
-        <Tooltip title="Format JSON">
+        <Tooltip title={translations.formatJson}>
           <IconButton size="small" onClick={onFormat} disabled={disabled}>
             <FormatIcon fontSize="small" />
           </IconButton>
         </Tooltip>
       )}
-      <Tooltip title="Fold all">
+      <Tooltip title={translations.foldAll}>
         <IconButton size="small" onClick={onFoldAll} disabled={disabled}>
           <CollapseIcon fontSize="small" />
         </IconButton>
       </Tooltip>
-      <Tooltip title="Unfold all">
+      <Tooltip title={translations.unfoldAll}>
         <IconButton size="small" onClick={onUnfoldAll} disabled={disabled}>
           <ExpandIcon fontSize="small" />
         </IconButton>
@@ -157,8 +182,17 @@ export const JsonViewer: React.FC<JsonViewerProps> = ({
   minHeight = '200px',
   maxHeight = '400px',
 }) => {
+  const { t } = useTranslation();
   const editorViewRef = React.useRef<EditorView | null>(null);
   const { handleFoldAll, handleUnfoldAll } = useFoldControls(editorViewRef);
+
+  const translations = useMemo(() => ({
+    formatJson: t('jsonEditor.formatJson'),
+    foldAll: t('jsonEditor.foldAll'),
+    unfoldAll: t('jsonEditor.unfoldAll'),
+  }), [t]);
+
+  const phrasesExtension = useMemo(() => createPhrasesExtension(t), [t]);
 
   return (
     <Box sx={{ position: 'relative', width: '100%', maxWidth: '100%', overflow: 'hidden' }}>
@@ -167,13 +201,14 @@ export const JsonViewer: React.FC<JsonViewerProps> = ({
         showFormat={false}
         onFoldAll={handleFoldAll}
         onUnfoldAll={handleUnfoldAll}
+        translations={translations}
       />
       <Box sx={editorContainerStyles(false)}>
         <CodeMirror
           value={value}
           readOnly
           editable={false}
-          extensions={[json(), EditorView.editable.of(false)]}
+          extensions={[json(), EditorView.editable.of(false), phrasesExtension]}
           basicSetup={{
             lineNumbers: true,
             foldGutter: true,
@@ -220,8 +255,17 @@ export const FormJsonEditor = <T extends FieldValues>({
   minHeight = '200px',
   maxHeight = '400px',
 }: FormJsonEditorProps<T>) => {
+  const { t } = useTranslation();
   const editorViewRef = React.useRef<EditorView | null>(null);
   const { handleFoldAll, handleUnfoldAll } = useFoldControls(editorViewRef);
+
+  const translations = useMemo(() => ({
+    formatJson: t('jsonEditor.formatJson'),
+    foldAll: t('jsonEditor.foldAll'),
+    unfoldAll: t('jsonEditor.unfoldAll'),
+  }), [t]);
+
+  const phrasesExtension = useMemo(() => createPhrasesExtension(t), [t]);
 
   return (
     <Controller
@@ -248,6 +292,7 @@ export const FormJsonEditor = <T extends FieldValues>({
               onFormat={handleFormat}
               onFoldAll={handleFoldAll}
               onUnfoldAll={handleUnfoldAll}
+              translations={translations}
             />
 
             <Box sx={editorContainerStyles(fieldState.invalid)}>
@@ -257,7 +302,7 @@ export const FormJsonEditor = <T extends FieldValues>({
                 onBlur={field.onBlur}
                 placeholder={placeholder}
                 readOnly={disabled}
-                extensions={[json()]}
+                extensions={[json(), phrasesExtension]}
                 basicSetup={{
                   lineNumbers: true,
                   foldGutter: true,
