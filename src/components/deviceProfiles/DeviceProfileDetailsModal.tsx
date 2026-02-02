@@ -9,6 +9,7 @@ import {
   FieldSection,
   GridLayout,
   MetadataSection,
+  JsonViewer,
 } from '../common';
 import { EditDeviceProfileModal } from './EditDeviceProfileModal';
 import { useRole } from '../../hooks/useRole';
@@ -95,11 +96,11 @@ export const DeviceProfileDetailsModal: React.FC<DeviceProfileDetailsModalProps>
         {/* Profile Data */}
         {deviceProfile.profileData && (
           <FieldSection title={t('modals.deviceProfileDetails.profileData')}>
-            <ReadOnlyField
+            <JsonViewer
               label={t('modals.deviceProfileDetails.profileData')}
               value={JSON.stringify(deviceProfile.profileData, null, 2)}
-              variant="minimal"
-              multiline
+              minHeight="150px"
+              maxHeight="350px"
             />
           </FieldSection>
         )}

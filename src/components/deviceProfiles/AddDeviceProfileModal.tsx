@@ -5,6 +5,7 @@ import { useEntityForm } from '../../hooks/useEntityForm';
 import { useValidationSchemas } from '../../hooks/useValidationSchemas';
 import { BaseModal } from '../common/BaseModal';
 import { FormTextField, FormSection } from '../common/FormField';
+import { FormJsonEditor } from '../common/FormJsonEditor';
 import { transformForCreate } from '../../utils/formDataTransformer';
 import type { DeviceProfileFormData } from '../../hooks/useValidationSchemas';
 import type { DeviceProfileCreateRequest, DeviceProfile } from '../../types/deviceProfile';
@@ -119,14 +120,14 @@ const AddDeviceProfileModalComponent: React.FC<AddDeviceProfileModalProps> = ({
       </FormSection>
 
       <FormSection title={t('pages.deviceProfiles.profileInformation')} columns={1}>
-        <FormTextField
+        <FormJsonEditor
           name="profileData"
           label={t('pages.deviceProfiles.profileData')}
           control={control}
-          multiline
-          rows={6}
           helperText={t('pages.deviceProfiles.profileDataHelperText')}
           placeholder={'{\n  "alarms": null\n}'}
+          minHeight="200px"
+          maxHeight="350px"
         />
       </FormSection>
     </BaseModal>
