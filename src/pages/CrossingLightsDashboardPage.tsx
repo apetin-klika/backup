@@ -140,6 +140,7 @@ export const CrossingLightsDashboardPage: React.FC<CrossingLightsDashboardPagePr
         config={lightsConfig}
         lightsTelemetry={deviceSnapshot}
         onEditSettings={handleEditSettingsClick}
+        commandInProgress={commandInProgress}
       />
 
       {canSeeAdvancedControls && (
