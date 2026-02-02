@@ -64,3 +64,16 @@ export const RELAY_COUNT = 8;
 export const isLightsBitActive = (lightTelemetry: DeviceSnapshot, bitName: string): boolean => {
   return lightTelemetry[bitName] === 'On' || lightTelemetry[bitName] === '1';
 };
+
+export const compareLightsTelemetry = (prev: DeviceSnapshot | undefined, curr: DeviceSnapshot | undefined): boolean => {
+  if (prev === undefined || curr === undefined) return false;
+
+  for (let i = 1; i <= RELAY_COUNT; i++) {
+    const bitName = `relay${i}Status`;
+    if (prev?.[bitName] !== curr?.[bitName]) {
+      return false;
+    }
+  }
+
+  return true;
+};

@@ -1,19 +1,11 @@
-import { useRef } from 'react';
+import { useEffect, useRef } from 'react';
 
-export const usePrevious = <TValue>(value: TValue, isEqualFunc?: (prev: TValue, next: TValue) => boolean) => {
-  const ref = useRef<{ value: TValue; prev: TValue | null }>({
-    value: value,
-    prev: null,
-  });
+export const usePrevious = <TValue>(value: TValue) => {
+  const ref = useRef<TValue | null>(null);
 
-  const current = ref.current.value;
+  useEffect(() => {
+    ref.current = value;
+  }, [value]);
 
-  if (isEqualFunc ? !isEqualFunc(current, value) : value !== current) {
-    ref.current = {
-      value: value,
-      prev: current,
-    };
-  }
-
-  return ref.current.prev;
+  return ref.current;
 };
