@@ -14,6 +14,7 @@ import SingleDeviceMap from '../components/devices/map/SingleDeviceMap';
 import type { DeviceSnapshot } from '../components/devices/map/utils';
 import type { BaseDeviceDashboardPageProps } from './BaseDeviceDashboardPage';
 import { usePrevious } from '../hooks/usePrevious';
+import { compareSirensTelemetry } from '../components/sirens/constants';
 
 type SirenDashboardPageProps = BaseDeviceDashboardPageProps;
 
@@ -40,9 +41,7 @@ export const SirenDashboardPage: React.FC<SirenDashboardPageProps> = ({
   const { showSuccess } = useNotification();
 
   const commandProcessingTimerRef = useRef<ReturnType<typeof setTimeout>>(null);
-  const previousSnapshot = usePrevious<DeviceSnapshot | undefined>(deviceSnapshot, (prev, next) => {
-    return JSON.stringify(prev) === JSON.stringify(next);
-  });
+  const previousSnapshot = usePrevious<DeviceSnapshot | undefined>(deviceSnapshot);
 
   const handleEditSettingsClick = () => {
     setEditSettingsModalOpen(true);
@@ -83,6 +82,7 @@ export const SirenDashboardPage: React.FC<SirenDashboardPageProps> = ({
   const handleFinishedCommandProcessing = useCallback(() => {
     updatePollingInterval(DEFAULT_POLLING_INTERVAL);
     setCommandInProgress(false);
+    commandProcessingTimerRef.current = null;
   }, [updatePollingInterval]);
 
   const handleSendCommand = useCallback(() => {
@@ -95,11 +95,9 @@ export const SirenDashboardPage: React.FC<SirenDashboardPageProps> = ({
   }, [handleFinishedCommandProcessing, updatePollingInterval]);
 
   useEffect(() => {
-    if (previousSnapshot && JSON.stringify(previousSnapshot) !== JSON.stringify(deviceSnapshot)) {
+    if (previousSnapshot && compareSirensTelemetry(previousSnapshot, deviceSnapshot) === false) {
       // New telemetry received, stop command processing state
-      if (commandInProgress) {
-        handleFinishedCommandProcessing();
-      }
+      handleFinishedCommandProcessing();
     }
 
     return () => {
