@@ -242,7 +242,7 @@ export const useGetDeviceSnapshot = (deviceId: string | undefined, keys?: string
   });
 
   useEffect(() => {
-    if (prevPollingInterval !== undefined && prevPollingInterval !== pollingInterval) {
+    if (prevPollingInterval != undefined && prevPollingInterval !== pollingInterval) {
       refetch();
     }
   }, [pollingInterval, prevPollingInterval, refetch]);
