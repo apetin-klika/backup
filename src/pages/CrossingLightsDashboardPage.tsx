@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useCallback, useRef, useEffect } from 'react';
+import React, { useState, useMemo } from 'react';
 import { Accordion, AccordionDetails, AccordionSummary, Box, Paper, Typography } from '@mui/material';
 import { ExpandMore as ExpandMoreIcon } from '@mui/icons-material';
 import { useTranslation } from 'react-i18next';
@@ -16,14 +16,10 @@ import type { LWCDeviceData, LightsConfig } from '../types/device';
 import SingleDeviceMap from '../components/devices/map/SingleDeviceMap';
 import type { DeviceSnapshot } from '../components/devices/map/utils';
 import type { BaseDeviceDashboardPageProps } from './BaseDeviceDashboardPage';
-import { usePrevious } from '../hooks/usePrevious';
 import { compareLightsTelemetry } from '../components/lights/constants';
+import { useCommandProcessing } from '../hooks/useCommandProcessing';
 
 type CrossingLightsDashboardPageProps = BaseDeviceDashboardPageProps;
-
-const TIMEOUT_TO_RESET_POLLING_INTERVAL = 5 * 60 * 1000; // 5 minutes
-const POLLING_INTERVAL_PROCESSING_COMMAND = 5000; // 5 seconds
-const DEFAULT_POLLING_INTERVAL = 60000; // 60 seconds
 
 export const CrossingLightsDashboardPage: React.FC<CrossingLightsDashboardPageProps> = ({
   device,
@@ -32,7 +28,6 @@ export const CrossingLightsDashboardPage: React.FC<CrossingLightsDashboardPagePr
   isTelemetryLoading,
   updatePollingInterval,
 }) => {
-  const [commandInProgress, setCommandInProgress] = useState(false);
   const { t } = useTranslation();
   const { isTenantAdmin, isCustomerManager } = useRoleUtils();
 
@@ -43,8 +38,11 @@ export const CrossingLightsDashboardPage: React.FC<CrossingLightsDashboardPagePr
   const [editSettingsModalOpen, setEditSettingsModalOpen] = useState(false);
   const { showSuccess } = useNotification();
 
-  const commandProcessingTimerRef = useRef<ReturnType<typeof setTimeout>>(null);
-  const previousSnapshot = usePrevious<DeviceSnapshot | undefined>(deviceSnapshot);
+  const { handleSendCommand, commandInProgress } = useCommandProcessing({
+    deviceSnapshot,
+    updatePollingInterval,
+    compareTelemetry: compareLightsTelemetry,
+  });
 
   const handleEditSettingsClick = () => {
     setEditSettingsModalOpen(true);
@@ -81,36 +79,6 @@ export const CrossingLightsDashboardPage: React.FC<CrossingLightsDashboardPagePr
     showSuccess(t('pages.devices.crossingLights.dashboard.settingsSaved'));
     setEditSettingsModalOpen(false);
   };
-
-  const handleFinishedCommandProcessing = useCallback(() => {
-    updatePollingInterval(DEFAULT_POLLING_INTERVAL);
-    setCommandInProgress(false);
-    commandProcessingTimerRef.current = null;
-  }, [updatePollingInterval]);
-
-  const handleSendCommand = useCallback(() => {
-    updatePollingInterval(POLLING_INTERVAL_PROCESSING_COMMAND);
-    setCommandInProgress(true);
-
-    commandProcessingTimerRef.current = setTimeout(() => {
-      handleFinishedCommandProcessing();
-    }, TIMEOUT_TO_RESET_POLLING_INTERVAL);
-  }, [handleFinishedCommandProcessing, updatePollingInterval]);
-
-  useEffect(() => {
-    console.log('previousSnapshot:', previousSnapshot);
-    console.log('deviceSnapshot:', deviceSnapshot);
-    if (previousSnapshot && compareLightsTelemetry(previousSnapshot, deviceSnapshot) === false) {
-      // New telemetry received, stop command processing state
-      handleFinishedCommandProcessing();
-    }
-
-    return () => {
-      if (commandProcessingTimerRef.current) {
-        clearTimeout(commandProcessingTimerRef.current);
-      }
-    };
-  }, [commandInProgress, deviceSnapshot, handleFinishedCommandProcessing, previousSnapshot]);
 
   // Convert device.data to legacy LightsConfig format for control panels
   // GPS coordinates come from telemetry (deviceSnapshot), not device.data
