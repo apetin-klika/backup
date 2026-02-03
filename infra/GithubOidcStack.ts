@@ -58,6 +58,15 @@ export class GithubOidcStack extends Stack {
                 }),
               ],
             }),
+            new iam.PolicyStatement({
+              actions: ['secretsmanager:ListSecrets'],
+              resources: [
+                Stack.of(this).formatArn({
+                  service: 'secretsmanager',
+                  resource: '*',
+                }),
+              ],
+            }),
           ],
         }),
       },

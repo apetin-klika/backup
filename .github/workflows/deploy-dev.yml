@@ -36,6 +36,24 @@ jobs:
           role-to-assume: ${{ env.ROLE_TO_ASSUME }}
           aws-region: ${{ env.AWS_REGION }}
 
+      - name: Get credentials from AWS Secrets Manager
+        id: esri-secret
+        uses: aws-actions/aws-secretsmanager-get-secrets@v2
+        with:
+          secret-ids: |
+            ,aware-credentials
+          parse-json-secrets: true
+
+      - name: Write ESRI API key into .env.dev
+        run: |
+          set -e
+          if [ -z "${DEV_ESRI_API_KEY}" ]; then
+            echo "DEV_ESRI_API_KEY was not set by aws-secretsmanager-get-secrets"
+            exit 1
+          fi
+
+          echo "VITE_ESRI_API_KEY=${DEV_ESRI_API_KEY}" >> infra/env/.env.dev
+
       - name: Deploy CDK stack
         run: npm run deploy-dev
         env:
