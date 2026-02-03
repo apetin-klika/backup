@@ -72,7 +72,7 @@ export const DeviceProfileDetailsModal: React.FC<DeviceProfileDetailsModalProps>
         actions={actions}
       >
         {/* Profile Information */}
-        <FieldSection title={t('modals.deviceProfileDetails.profileInformation')}>
+        <FieldSection title="">
           <GridLayout spacing={2} columns={{ xs: '1fr', sm: '1fr', md: '1fr', lg: '1fr' }}>
             <ReadOnlyField
               label={t('modals.deviceProfileDetails.name')}
@@ -95,7 +95,7 @@ export const DeviceProfileDetailsModal: React.FC<DeviceProfileDetailsModalProps>
 
         {/* Profile Data */}
         {deviceProfile.profileData && (
-          <FieldSection title={t('modals.deviceProfileDetails.profileData')}>
+          <FieldSection title="">
             <JsonViewer
               label={t('modals.deviceProfileDetails.profileData')}
               value={JSON.stringify(deviceProfile.profileData, null, 2)}

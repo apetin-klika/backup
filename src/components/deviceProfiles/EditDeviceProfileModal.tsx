@@ -122,7 +122,7 @@ const EditDeviceProfileModalComponent: React.FC<EditDeviceProfileModalProps> = (
       confirmDisabled={!isValid}
       isLoading={isSubmitting || isUpdating}
     >
-      <FormSection title={t('pages.deviceProfiles.requiredInformation')} columns={1}>
+      <FormSection title="" columns={1}>
         <FormTextField
           name="name"
           label={t('pages.deviceProfiles.name')}
@@ -143,7 +143,7 @@ const EditDeviceProfileModalComponent: React.FC<EditDeviceProfileModalProps> = (
         />
       </FormSection>
 
-      <FormSection title={t('pages.deviceProfiles.profileInformation')} columns={1}>
+      <FormSection title="" columns={1}>
         <FormJsonEditor
           name="profileData"
           label={t('pages.deviceProfiles.profileData')}
