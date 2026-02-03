@@ -10,30 +10,53 @@ import {
   Breadcrumbs,
   Link,
   useTheme,
+  SvgIcon,
 } from '@mui/material';
+import type { SvgIconProps } from '@mui/material';
 import {
   Menu as MenuIcon,
   Home as HomeIcon,
-  KeyboardDoubleArrowLeft as KeyboardDoubleArrowLeftIcon,
-  KeyboardDoubleArrowRight as KeyboardDoubleArrowRightIcon,
 } from '@mui/icons-material';
 import { useTranslation } from 'react-i18next';
 import { useLocation, Link as RouterLink } from 'react-router-dom';
 import { ProfileModal } from '../profile/ProfileModal';
 import { UserAvatar } from '../common/UserAvatar';
+import { Logo } from '../common/Logo';
 import { useAuth } from '../../hooks/useAuth';
 import { useBreakpoints } from '../../hooks/useBreakpoints';
 import type { BreadcrumbItem } from '../../types/navigation';
-import { NAVIGATION_ITEMS, DRAWER_WIDTH, DRAWER_COLLAPSED_WIDTH } from '../../utils/navigationUtils';
+import { NAVIGATION_ITEMS } from '../../utils/navigationUtils';
 import { useBreadcrumb } from '../../contexts/BreadcrumbContext';
+
+// Custom dock icons - outlined style with directional arrows
+const DockLeftIcon = (props: SvgIconProps) => (
+  <SvgIcon {...props} viewBox="0 0 24 24">
+    {/* Outer rectangle */}
+    <rect x="3" y="3" width="18" height="18" rx="2" fill="none" stroke="currentColor" strokeWidth="1.5" />
+    {/* Sidebar divider */}
+    <line x1="9" y1="3" x2="9" y2="21" stroke="currentColor" strokeWidth="1.5" />
+    {/* Left arrow */}
+    <path d="M16 8L12 12L16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+  </SvgIcon>
+);
+
+const DockRightIcon = (props: SvgIconProps) => (
+  <SvgIcon {...props} viewBox="0 0 24 24">
+    {/* Outer rectangle */}
+    <rect x="3" y="3" width="18" height="18" rx="2" fill="none" stroke="currentColor" strokeWidth="1.5" />
+    {/* Sidebar divider */}
+    <line x1="9" y1="3" x2="9" y2="21" stroke="currentColor" strokeWidth="1.5" />
+    {/* Right arrow */}
+    <path d="M12 8L16 12L12 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+  </SvgIcon>
+);
 
 interface TopBarProps {
   onMenuClick: () => void;
-  drawerOpen: boolean;
   drawerCollapsed?: boolean;
 }
 
-const TopBarComponent: React.FC<TopBarProps> = ({ onMenuClick, drawerOpen, drawerCollapsed = false }) => {
+const TopBarComponent: React.FC<TopBarProps> = ({ onMenuClick, drawerCollapsed = false }) => {
   const { t } = useTranslation();
   const { logout } = useAuth();
   const location = useLocation();
@@ -147,55 +170,51 @@ const TopBarComponent: React.FC<TopBarProps> = ({ onMenuClick, drawerOpen, drawe
 
   const breadcrumbs = generateBreadcrumbs();
 
-  // Calculate effective drawer width for AppBar positioning
-  const getEffectiveDrawerWidth = () => {
-    if (isMobile || !drawerOpen) return 0;
-    return drawerCollapsed ? DRAWER_COLLAPSED_WIDTH : DRAWER_WIDTH;
-  };
-
-  const effectiveDrawerWidth = getEffectiveDrawerWidth();
-
   return (
     <AppBar
       position="fixed"
       elevation={1}
       sx={{
-        width: `calc(100% - ${effectiveDrawerWidth}px)`,
-        ml: `${effectiveDrawerWidth}px`,
-        transition: theme.transitions.create(['width', 'margin'], {
-          easing: theme.transitions.easing.sharp,
-          duration: theme.transitions.duration.leavingScreen,
-        }),
+        width: '100%',
+        zIndex: (theme) => theme.zIndex.drawer + 1,
         backgroundColor: theme.palette.custom.main,
         color: theme.palette.custom.contrastText,
         boxShadow: '0 1px 3px rgba(0,0,0,0.12)',
       }}
     >
-      <Toolbar sx={{ display: 'flex', alignItems: 'center', gap: 0 }}>
-        {(isMobile || !drawerOpen) && (
-          <IconButton
-            color="inherit"
-            aria-label="open drawer"
-            onClick={onMenuClick}
-            edge="start"
-            sx={{ mr: 2, flexShrink: 0 }}
-          >
+      <Toolbar
+        sx={{
+          display: 'flex',
+          alignItems: 'center',
+          gap: 0,
+          minHeight: '56px !important',
+          height: 56,
+          '@media (min-width:600px)': {
+            minHeight: '56px !important',
+          },
+        }}
+      >
+        {/* Sidebar toggle button */}
+        <IconButton
+          color="inherit"
+          aria-label={drawerCollapsed ? 'expand sidebar' : 'collapse sidebar'}
+          onClick={onMenuClick}
+          edge="start"
+          sx={{ flexShrink: 0 }}
+        >
+          {isMobile ? (
             <MenuIcon />
-          </IconButton>
-        )}
+          ) : drawerCollapsed ? (
+            <DockRightIcon />
+          ) : (
+            <DockLeftIcon />
+          )}
+        </IconButton>
 
-        {/* Collapse/Expand button for desktop */}
-        {!isMobile && drawerOpen && (
-          <IconButton
-            color="inherit"
-            aria-label={drawerCollapsed ? 'expand sidebar' : 'collapse sidebar'}
-            onClick={onMenuClick}
-            edge="start"
-            sx={{ mr: 2, flexShrink: 0 }}
-          >
-            {drawerCollapsed ? <KeyboardDoubleArrowRightIcon /> : <KeyboardDoubleArrowLeftIcon />}
-          </IconButton>
-        )}
+        {/* Logo */}
+        <Box sx={{ display: 'flex', alignItems: 'center', flexShrink: 0, mx: 2 }}>
+          <Logo background={false} />
+        </Box>
 
         {/* Breadcrumbs */}
         <Box

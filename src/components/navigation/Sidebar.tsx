@@ -6,7 +6,6 @@ import {
   ListItemButton,
   ListItemIcon,
   ListItemText,
-  Toolbar,
   Box,
   IconButton,
   useTheme,
@@ -43,7 +42,9 @@ import {
   isInCustomerContextMode,
 } from '../../utils/navigationUtils';
 import { useRole } from '../../hooks/useRole';
-import { Logo } from '../common';
+
+// Match TopBar height
+const TOOLBAR_HEIGHT = 56;
 
 const iconComponents: Record<string, React.ComponentType> = {
   Home: HomeIcon,
@@ -327,11 +328,7 @@ const SidebarComponent: React.FC<SidebarProps> = ({ open, onClose, variant = 'pe
 
   const drawerContent = (
     <Box sx={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
-      <Toolbar sx={{ px: { xs: 2 } }}>
-        <Logo background={false} />
-      </Toolbar>
-
-      <List sx={{ flexGrow: 1, pt: 0 }}>{filteredNavigationItems.map((item) => renderNavigationItem(item))}</List>
+      <List sx={{ flexGrow: 1, pt: 1 }}>{filteredNavigationItems.map((item) => renderNavigationItem(item))}</List>
     </Box>
   );
 
@@ -360,6 +357,8 @@ const SidebarComponent: React.FC<SidebarProps> = ({ open, onClose, variant = 'pe
           backgroundColor: theme.palette.custom.main,
           borderRight: 'none',
           transition: 'width 0.3s ease-in-out',
+          top: TOOLBAR_HEIGHT,
+          height: `calc(100% - ${TOOLBAR_HEIGHT}px)`,
         },
       }}
     >
