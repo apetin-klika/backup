@@ -37,13 +37,9 @@ export class FrontendStack extends Stack {
     const subDomain = this.stage.stageName !== 'prod' ? this.stage.stageName : '';
     const fullDomain = subDomain ? `${subDomain}.${domainName}` : domainName;
     const frontendPath = path.join(__dirname, '../');
-    const envFilePath = path.join(__dirname, `env/.env.${this.stage.stageName}`);
 
     console.log('Building frontend...');
     const buildCommand = `npm run build -- --mode ${this.stage.stageName}`;
-    execSync(`cp ${envFilePath} ${frontendPath}/.env.${this.stage.stageName}`, {
-      cwd: __dirname,
-    });
     execSync(buildCommand, { cwd: frontendPath, stdio: 'inherit' });
 
     const siteBucket = new s3.Bucket(this, 'SiteBucket', {
