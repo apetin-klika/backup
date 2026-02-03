@@ -28,28 +28,35 @@ const createPhrasesExtension = (t: (key: string) => string) => {
 };
 
 // Shared editor styling
-const editorContainerStyles = (isInvalid: boolean) => ({
+const editorContainerStyles = ({ isInvalid, isReadonly }: { isInvalid: boolean; isReadonly?: boolean }) => ({
   border: '1px solid',
-  borderColor: isInvalid ? 'error.main' : 'rgba(0, 0, 0, 0.23)',
+  borderColor: isInvalid ? 'error.main' : isReadonly ? 'grey.300' : 'rgba(0, 0, 0, 0.23)',
   borderRadius: 1,
   overflow: 'hidden',
   width: '100%',
   maxWidth: '100%',
+  backgroundColor: isReadonly ? 'grey.100' : undefined,
   '&:hover': {
-    borderColor: isInvalid ? 'error.main' : 'rgba(0, 0, 0, 0.87)',
+    borderColor: isInvalid ? 'error.main' : isReadonly ? 'grey.300' : 'rgba(0, 0, 0, 0.87)',
   },
   '&:focus-within': {
-    borderColor: isInvalid ? 'error.main' : 'primary.main',
-    borderWidth: '2px',
-    margin: '-1px',
+    borderColor: isInvalid ? 'error.main' : isReadonly ? 'grey.300' : 'primary.main',
+    borderWidth: isReadonly ? '1px' : '2px',
+    margin: isReadonly ? '0' : '-1px',
   },
   // Override CodeMirror internal widths for mobile responsiveness
   '& .cm-editor': {
     width: '100%',
     maxWidth: '100%',
+    backgroundColor: isReadonly ? 'transparent' : undefined,
   },
   '& .cm-scroller': {
     overflow: 'auto',
+  },
+  // Style CodeMirror gutters for readonly mode
+  '& .cm-gutters': {
+    backgroundColor: isReadonly ? '#e8e8e8' : undefined,
+    borderRight: isReadonly ? '1px solid #d0d0d0' : undefined,
   },
 });
 
@@ -203,7 +210,7 @@ export const JsonViewer: React.FC<JsonViewerProps> = ({
         onUnfoldAll={handleUnfoldAll}
         translations={translations}
       />
-      <Box sx={editorContainerStyles(false)}>
+      <Box sx={editorContainerStyles({ isInvalid: false, isReadonly: true })}>
         <CodeMirror
           value={value}
           readOnly
@@ -295,7 +302,7 @@ export const FormJsonEditor = <T extends FieldValues>({
               translations={translations}
             />
 
-            <Box sx={editorContainerStyles(fieldState.invalid)}>
+            <Box sx={editorContainerStyles({ isInvalid: fieldState.invalid, isReadonly: disabled })}>
               <CodeMirror
                 value={field.value || ''}
                 onChange={field.onChange}
