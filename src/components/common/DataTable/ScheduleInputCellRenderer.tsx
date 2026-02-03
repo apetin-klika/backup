@@ -5,8 +5,10 @@ import AddIcon from '@mui/icons-material/Add';
 import DeleteIcon from '@mui/icons-material/Delete';
 import EditIcon from '@mui/icons-material/Edit';
 import dayjs, { Dayjs } from 'dayjs';
-import { DAYS } from '../../../constants/schedule';
+
 import { useTranslation } from 'react-i18next';
+
+export const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'] as const;
 
 interface ScheduleInputCellProps {
   value: Record<string, string[]>;

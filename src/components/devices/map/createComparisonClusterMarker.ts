@@ -1,6 +1,6 @@
 import type { MarkerCluster } from 'leaflet';
 import L from 'leaflet';
-import { DEVICE_COMPARISON_COLORS } from '../../../constants/chartColors';
+import { DEVICE_COMPARISON_COLORS } from '../../../utils/chartUtils';
 
 const getFontSize = (total: number): 12 | 14 | 16 | 18 => {
   if (total >= 1000) return 18;

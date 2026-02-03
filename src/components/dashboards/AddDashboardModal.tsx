@@ -6,7 +6,7 @@ import { BaseModal } from '../common/BaseModal';
 import { FormTextField, FormSection, FormSearchableSelectField } from '../common/FormField';
 import { useValidationSchemas, type DashboardFormData } from '../../hooks/useValidationSchemas';
 import { useCreateDashboardMutation } from '../../store/api/dashboardsApi';
-import { DEVICE_TYPES } from '../../constants/deviceProfiles';
+import { DEVICE_TYPES } from '../../types/device';
 import type { SaveDashboardRequest } from '../../types/dashboard';
 
 interface AddDashboardModalProps {

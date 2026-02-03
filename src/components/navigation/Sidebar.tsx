@@ -41,7 +41,7 @@ import {
   extractCustomerIdFromPath,
   isInDeviceContextMode,
   isInCustomerContextMode,
-} from '../../constants/navigation';
+} from '../../utils/navigationUtils';
 import { useRole } from '../../hooks/useRole';
 import { Logo } from '../common';
 

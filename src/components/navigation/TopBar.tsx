@@ -24,7 +24,7 @@ import { UserAvatar } from '../common/UserAvatar';
 import { useAuth } from '../../hooks/useAuth';
 import { useBreakpoints } from '../../hooks/useBreakpoints';
 import type { BreadcrumbItem } from '../../types/navigation';
-import { NAVIGATION_ITEMS, DRAWER_WIDTH, DRAWER_COLLAPSED_WIDTH } from '../../constants/navigation';
+import { NAVIGATION_ITEMS, DRAWER_WIDTH, DRAWER_COLLAPSED_WIDTH } from '../../utils/navigationUtils';
 import { useBreadcrumb } from '../../contexts/BreadcrumbContext';
 
 interface TopBarProps {

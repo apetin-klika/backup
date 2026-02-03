@@ -3,7 +3,7 @@ import { Box, Toolbar, useTheme } from '@mui/material';
 import { useLocation } from 'react-router-dom';
 import { Sidebar } from '../navigation/Sidebar';
 import { TopBar } from '../navigation/TopBar';
-import { DRAWER_WIDTH, DRAWER_COLLAPSED_WIDTH } from '../../constants/navigation';
+import { DRAWER_WIDTH, DRAWER_COLLAPSED_WIDTH } from '../../utils/navigationUtils';
 import { useBreakpoints } from '../../hooks/useBreakpoints';
 import { useSidebarState } from '../../hooks/useSidebarState';
 

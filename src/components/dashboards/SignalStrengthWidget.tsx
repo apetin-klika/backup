@@ -2,7 +2,7 @@ import { Box, Card, CardContent, Typography } from '@mui/material';
 import type { DeviceSnapshot } from '../devices/map/utils';
 import { useSensorDataLabels } from './utils';
 import { useTranslation } from 'react-i18next';
-import { CHART_COLORS } from '../../constants/chartColors';
+import { CHART_COLORS } from '../../utils/chartUtils';
 
 interface SignalStrengthProps {
   snapshot?: DeviceSnapshot;
