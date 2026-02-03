@@ -52,7 +52,7 @@ jobs:
             exit 1
           fi
 
-          echo "VITE_ESRI_API_KEY=${DEV_ESRI_API_KEY}" >> .env.dev
+          echo -e "\nVITE_ESRI_API_KEY=${DEV_ESRI_API_KEY}" >> .env.dev
 
       - name: Deploy CDK stack
         run: npm run deploy-dev
