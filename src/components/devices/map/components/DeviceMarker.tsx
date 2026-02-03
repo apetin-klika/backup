@@ -5,29 +5,30 @@ import sirenIconUrl from './icons/siren_icon.png';
 import lightsIconUrl from './icons/lights_icon.png';
 import { isDeviceInAlarmState, type DeviceSnapshot } from '../utils';
 import type { DeviceType } from '../../../../types/device';
+import type { IconOptions } from 'leaflet';
 
-const deviceIcon = new L.Icon({
+const deviceIcon = {
   iconUrl: deviceIconUrl,
-  iconSize: [33, 50],
-});
+  iconSize: [33, 50] as [number, number],
+};
 
-const sirenIcon = new L.Icon({
+const sirenIcon = {
   iconUrl: sirenIconUrl,
-  iconSize: [33, 40],
-});
+  iconSize: [33, 40] as [number, number],
+};
 
-const lightsIcon = new L.Icon({
+const lightsIcon = {
   iconUrl: lightsIconUrl,
-  iconSize: [33, 40],
-});
+  iconSize: [33, 40] as [number, number],
+};
 
-const selectedDeviceIcon = new L.Icon({
+const selectedDeviceIcon = {
   iconUrl: deviceIconUrl,
-  iconSize: [33, 50],
+  iconSize: [33, 50] as [number, number],
   className: 'selected-device-icon',
-});
+};
 
-const getMarkerIconByType = (type: DeviceType): L.Icon => {
+const getMarkerIconByType = (type: DeviceType): Partial<IconOptions> => {
   switch (type) {
     case 'HWWS':
       return sirenIcon;
@@ -38,12 +39,11 @@ const getMarkerIconByType = (type: DeviceType): L.Icon => {
   }
 };
 
-const createComparisonIcon = (index: number) =>
-  new L.Icon({
-    iconUrl: deviceIconUrl,
-    iconSize: [33, 50],
-    className: `comparison-device-icon-${index}`,
-  });
+const createComparisonIcon = (index: number) => ({
+  iconUrl: deviceIconUrl,
+  iconSize: [33, 50] as [number, number],
+  className: `comparison-device-icon-${index}`,
+});
 
 interface DeviceMarkerProps {
   item: DeviceSnapshot;
@@ -54,20 +54,25 @@ interface DeviceMarkerProps {
 }
 
 export const DeviceMarker = ({ item, isSelected, isComparison, comparisonIndex = -1, children }: DeviceMarkerProps) => {
-  let markerIcon = getMarkerIconByType(item.type as DeviceType);
+  let marker = getMarkerIconByType(item.type as DeviceType);
+
   let zOffset = 0;
   if (isSelected) {
-    markerIcon = selectedDeviceIcon;
+    marker = selectedDeviceIcon;
     zOffset = 1000;
   } else if (isComparison) {
-    markerIcon = createComparisonIcon(comparisonIndex);
+    marker = createComparisonIcon(comparisonIndex);
     zOffset = 500;
   }
 
   if (isDeviceInAlarmState(item)) {
-    markerIcon.options.className = 'device-alarm-state';
+    marker = {
+      ...marker,
+      className: marker.className + ' device-alarm-state',
+    };
   }
 
+  const markerIcon = new L.Icon(marker);
   const latitude = Number(item?.lat);
   const longitude = Number(item?.lon);
 
