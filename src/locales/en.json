@@ -518,7 +518,7 @@
         "failover": "Failover",
         "failoverHost": "Siren Failover Host",
         "failoverPort": "Siren Failover Port",
-        "hostHelperText": "IP address format (e.g., 192.168.0.10)",
+        "hostHelperText": "IP address (e.g., 192.168.0.10) or domain (e.g., siren.ddns.net)",
         "portHelperText": "Port number between 1 and 65535",
         "goToSirenDashboard": "Go To Siren Dashboard",
         "dashboard": {
@@ -605,7 +605,7 @@
         "failover": "Failover",
         "failoverHost": "Lights Failover Host",
         "failoverPort": "Lights Failover Port",
-        "hostHelperText": "IP address format (e.g., 192.168.0.20)",
+        "hostHelperText": "IP address (e.g., 192.168.0.20) or domain (e.g., lights.ddns.net)",
         "portHelperText": "Port number between 1 and 65535",
         "goToLightsDashboard": "Go To Crossing Lights Dashboard",
         "lightsOn": "Lights On",
