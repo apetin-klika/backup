@@ -10,6 +10,7 @@ import type { DeviceSnapshot } from '../../devices/map/utils';
 import { useNotification } from '../../../hooks/useNotification';
 import { useTranslation } from 'react-i18next';
 import { useRoleUtils } from '../../../hooks/useRole';
+import { AppError, isFetchBaseQueryError } from '../../../types';
 
 interface LightsAdvancedControlsProps {
   deviceId?: string;
@@ -45,6 +46,14 @@ export const LightsAdvancedControls: React.FC<LightsAdvancedControlsProps> = ({
       onSendCommand();
       showSuccess(t('pages.devices.crossingLights.commandSendSuccess'));
     } catch (error) {
+      if (isFetchBaseQueryError(error)) {
+        const appError = error.data as AppError;
+        if (appError.errorCode === 'COMMAND_LIGHTS_INVALID_STATUS') {
+          showError(t('pages.devices.crossingLights.relayAlreadyInDesiredState'));
+          return;
+        }
+      }
+
       console.error('Error sending lights command:', error);
       showError(t('pages.devices.crossingLights.commandSendError'));
     }

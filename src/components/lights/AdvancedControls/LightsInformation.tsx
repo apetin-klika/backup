@@ -2,6 +2,7 @@ import { Paper, Typography, Stack, CircularProgress, Box } from '@mui/material';
 import { useTranslation } from 'react-i18next';
 import { InfoRow } from '../../common';
 import type { DeviceSnapshot } from '../../devices/map/utils';
+import { formatTimestamp } from '../../../utils/dateFormat';
 
 interface LightsInformationProps {
   lightsTelemetry: DeviceSnapshot | null;
@@ -29,7 +30,7 @@ export const LightsInformation: React.FC<LightsInformationProps> = ({
         <Stack spacing={0.5} sx={{ mt: 1 }}>
           <InfoRow
             label={t('pages.devices.crossingLights.dashboard.lastCommandDate')}
-            value={lightsTelemetry?.lightsTimestamp}
+            value={formatTimestamp(lightsTelemetry?.lightsTimestamp)}
           />
           <InfoRow
             label={t('pages.devices.crossingLights.dashboard.connectionState')}

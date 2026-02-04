@@ -570,7 +570,7 @@
           "alternateSteady": "Alternate Steady tone (3-minute default)",
           "auxTone": "8-note Westminister Chime tone",
           "rotateZone": "Rotate to Zone {{zone}} (Rotating sirens only)",
-          "digitalVoiceMessage": "Digital Voice MSG {{number}}",
+          "digitalVoiceMessage": "Digital Voice MSG {{number}} ({{message}})",
           "lowPowerMode": "Low Power Mode",
           "selectCode": "Select Code",
           "sendCode": "Send Code",
@@ -652,7 +652,8 @@
           "enabledRequiresConfig": "Crossing lights can only be enabled when all host and port fields are set"
         },
         "commandSendError": "Failed to send crossing lights command",
-        "commandSendSuccess": "Crossing lights command sent successfully"
+        "commandSendSuccess": "Crossing lights command sent successfully",
+        "relayAlreadyInDesiredState": "The relay is already in desired state"
       },
       "triggers": {
         "menuLabel": "Manage Triggers",

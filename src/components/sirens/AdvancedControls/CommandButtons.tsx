@@ -89,7 +89,10 @@ export const SirenCommandButtons: React.FC<SirenCommandButtonsProps> = ({
       id: `*ZONE${zone}_` as SirenCommandParam,
     })),
     ...Array.from({ length: 16 }, (_, i) => ({
-      label: t('pages.devices.siren.dashboard.digitalVoiceMessage', { number: i + 1 }),
+      label: t('pages.devices.siren.dashboard.digitalVoiceMessage', {
+        number: i + 1,
+        message: String.fromCharCode(65 + i),
+      }),
       id: `*MSG_${String.fromCharCode(65 + i)}_` as SirenCommandParam,
     })),
     {

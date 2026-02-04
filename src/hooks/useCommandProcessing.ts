@@ -8,7 +8,7 @@ interface UseCommandProcessingProps {
   compareTelemetry: (prev: DeviceSnapshot | undefined, next: DeviceSnapshot | undefined) => boolean;
 }
 
-const TIMEOUT_TO_RESET_POLLING_INTERVAL = 5 * 60 * 1000;
+const TIMEOUT_TO_RESET_POLLING_INTERVAL = 60 * 1000;
 const POLLING_INTERVAL_PROCESSING_COMMAND = 5000;
 const DEFAULT_POLLING_INTERVAL = 60000;
 
@@ -24,7 +24,7 @@ export const useCommandProcessing = ({
   const handleFinishedCommandProcessing = useCallback(() => {
     updatePollingInterval(DEFAULT_POLLING_INTERVAL);
     setCommandInProgress(false);
-    commandProcessingTimerRef.current = null;
+    clearTimeout(commandProcessingTimerRef.current!);
   }, [updatePollingInterval]);
 
   const handleSendCommand = useCallback(() => {
@@ -41,12 +41,6 @@ export const useCommandProcessing = ({
       // New telemetry received, stop command processing state
       handleFinishedCommandProcessing();
     }
-
-    return () => {
-      if (commandProcessingTimerRef.current) {
-        clearTimeout(commandProcessingTimerRef.current);
-      }
-    };
   }, [commandInProgress, compareTelemetry, deviceSnapshot, handleFinishedCommandProcessing, previousSnapshot]);
 
   return {
