@@ -6,6 +6,7 @@ import lightsIconUrl from './icons/lights_icon.png';
 import { isDeviceInAlarmState, type DeviceSnapshot } from '../utils';
 import type { DeviceType } from '../../../../types/device';
 import type { IconOptions } from 'leaflet';
+import { useMemo } from 'react';
 
 const deviceIcon = {
   iconUrl: deviceIconUrl,
@@ -54,25 +55,29 @@ interface DeviceMarkerProps {
 }
 
 export const DeviceMarker = ({ item, isSelected, isComparison, comparisonIndex = -1, children }: DeviceMarkerProps) => {
-  let marker = getMarkerIconByType(item.type as DeviceType);
+  const { markerIcon, zOffset } = useMemo(() => {
+    let marker = getMarkerIconByType(item.type as DeviceType);
 
-  let zOffset = 0;
-  if (isSelected) {
-    marker = selectedDeviceIcon;
-    zOffset = 1000;
-  } else if (isComparison) {
-    marker = createComparisonIcon(comparisonIndex);
-    zOffset = 500;
-  }
+    let zOffset = 0;
+    if (isSelected) {
+      marker = selectedDeviceIcon;
+      zOffset = 1000;
+    } else if (isComparison) {
+      marker = createComparisonIcon(comparisonIndex);
+      zOffset = 500;
+    }
 
-  if (isDeviceInAlarmState(item)) {
-    marker = {
-      ...marker,
-      className: marker.className + ' device-alarm-state',
-    };
-  }
+    if (isDeviceInAlarmState(item)) {
+      marker = {
+        ...marker,
+        className: marker.className + ' device-alarm-state',
+      };
+    }
 
-  const markerIcon = new L.Icon(marker);
+    const markerIcon = new L.Icon(marker);
+    return { markerIcon, zOffset };
+  }, [item, isSelected, isComparison, comparisonIndex]);
+
   const latitude = Number(item?.lat);
   const longitude = Number(item?.lon);
 
