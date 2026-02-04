@@ -1,11 +1,14 @@
 import React from 'react';
-import { Box, Toolbar, useTheme } from '@mui/material';
+import { Box, useTheme } from '@mui/material';
 import { useLocation } from 'react-router-dom';
 import { Sidebar } from '../navigation/Sidebar';
 import { TopBar } from '../navigation/TopBar';
-import { DRAWER_WIDTH, DRAWER_COLLAPSED_WIDTH } from '../../constants/navigation';
+import { DRAWER_WIDTH, DRAWER_COLLAPSED_WIDTH } from '../../utils/navigationUtils';
 import { useBreakpoints } from '../../hooks/useBreakpoints';
 import { useSidebarState } from '../../hooks/useSidebarState';
+
+// Match TopBar height
+const TOOLBAR_HEIGHT = 56;
 
 interface LayoutProps {
   children: React.ReactNode;
@@ -25,14 +28,7 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
       setDrawerOpen(!drawerOpen);
     } else {
       // On desktop, toggle between collapsed and expanded
-      if (drawerOpen && !drawerCollapsed) {
-        setDrawerCollapsed(true);
-      } else if (drawerOpen && drawerCollapsed) {
-        setDrawerCollapsed(false);
-      } else {
-        setDrawerOpen(true);
-        setDrawerCollapsed(false);
-      }
+      setDrawerCollapsed(!drawerCollapsed);
     }
   };
 
@@ -44,7 +40,8 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
 
   // Calculate effective drawer width
   const getDrawerWidth = () => {
-    if (isMobile || !drawerOpen) return 0;
+    if (isMobile) return 0; // Mobile: sidebar overlays, no margin needed
+    // Desktop: sidebar always visible, either collapsed or expanded
     return drawerCollapsed ? DRAWER_COLLAPSED_WIDTH : DRAWER_WIDTH;
   };
 
@@ -55,7 +52,6 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
       {/* Top Navigation Bar */}
       <TopBar
         onMenuClick={handleDrawerToggle}
-        drawerOpen={drawerOpen && !isMobile}
         drawerCollapsed={drawerCollapsed && !isMobile}
       />
 
@@ -83,7 +79,8 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
           }),
         }}
       >
-        <Toolbar />
+        {/* Spacer for fixed TopBar */}
+        <Box sx={{ height: TOOLBAR_HEIGHT, flexShrink: 0 }} />
 
         {/* Page Content */}
         <Box sx={{ p: isDeviceDashboard ? 1 : 3, flexGrow: 1 }}>{children}</Box>

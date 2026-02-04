@@ -4,7 +4,7 @@ import { Clear as ClearIcon, CompareArrows as CompareIcon } from '@mui/icons-mat
 import { useTranslation } from 'react-i18next';
 import { useDeviceComparison } from './DeviceComparisonProvider';
 import type { DeviceSnapshot } from '../../devices/map/utils';
-import { DEVICE_COMPARISON_COLORS } from '../../../constants/chartColors';
+import { DEVICE_COMPARISON_COLORS } from '../../../utils/chartUtils';
 
 interface DeviceComparisonSelectorProps {
   availableDevices: DeviceSnapshot[];

@@ -2,7 +2,7 @@ import { Box, Card, CardContent, Typography, useTheme } from '@mui/material';
 import { startTime } from './utils';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { CHART_COLORS } from '../../constants/chartColors';
+import { CHART_COLORS } from '../../utils/chartUtils';
 
 export const CurrentTimeWidget = () => {
   const { t } = useTranslation();
