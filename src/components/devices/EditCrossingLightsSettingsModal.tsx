@@ -43,13 +43,7 @@ const EditCrossingLightsSettingsModalComponent: React.FC<EditCrossingLightsSetti
       z
         .object({
           lightsEnabled: z.boolean(),
-          lightsPrimaryHost: z
-            .string()
-            .min(1, t('validation.primaryHostRequired'))
-            .regex(
-              /^(?:(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.){3}(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)$/,
-              t('validation.invalidIpAddress'),
-            ),
+          lightsPrimaryHost: z.string().min(1, t('validation.primaryHostRequired')),
           lightsPrimaryPort: z
             .string()
             .min(1, t('validation.primaryPortRequired'))
@@ -57,14 +51,7 @@ const EditCrossingLightsSettingsModalComponent: React.FC<EditCrossingLightsSetti
               const port = Number(val);
               return Number.isInteger(port) && port >= 1 && port <= 65535;
             }, t('validation.portRange')),
-          lightsFailoverHost: z
-            .string()
-            .regex(
-              /^(?:(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.){3}(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)$/,
-              t('validation.invalidIpAddress'),
-            )
-            .optional()
-            .or(z.literal('')),
+          lightsFailoverHost: z.string().optional().or(z.literal('')),
           lightsFailoverPort: z
             .string()
             .refine((val) => {

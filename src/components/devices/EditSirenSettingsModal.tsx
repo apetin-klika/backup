@@ -43,13 +43,7 @@ const EditSirenSettingsModalComponent: React.FC<EditSirenSettingsModalProps> = (
       z
         .object({
           sirenEnabled: z.boolean(),
-          sirenPrimaryHost: z
-            .string()
-            .min(1, t('validation.primaryHostRequired'))
-            .regex(
-              /^(?:(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.){3}(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)$/,
-              t('validation.invalidIpAddress'),
-            ),
+          sirenPrimaryHost: z.string().min(1, t('validation.primaryHostRequired')),
           sirenPrimaryPort: z
             .string()
             .min(1, t('validation.primaryPortRequired'))
@@ -57,14 +51,7 @@ const EditSirenSettingsModalComponent: React.FC<EditSirenSettingsModalProps> = (
               const port = Number(val);
               return Number.isInteger(port) && port >= 1 && port <= 65535;
             }, t('validation.portRange')),
-          sirenFailoverHost: z
-            .string()
-            .regex(
-              /^(?:(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.){3}(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)$/,
-              t('validation.invalidIpAddress'),
-            )
-            .optional()
-            .or(z.literal('')),
+          sirenFailoverHost: z.string().optional().or(z.literal('')),
           sirenFailoverPort: z
             .string()
             .refine((val) => {
