@@ -68,12 +68,7 @@ export const isLightsBitActive = (lightTelemetry: DeviceSnapshot, bitName: strin
 export const compareLightsTelemetry = (prev: DeviceSnapshot | undefined, curr: DeviceSnapshot | undefined): boolean => {
   if (prev === undefined || curr === undefined) return false;
 
-  for (let i = 1; i <= RELAY_COUNT; i++) {
-    const bitName = `relay${i}Status`;
-    if (prev?.[bitName] !== curr?.[bitName]) {
-      return false;
-    }
-  }
+  if (prev.lightTimestamp !== curr.lightTimestamp) return false;
 
   return true;
 };

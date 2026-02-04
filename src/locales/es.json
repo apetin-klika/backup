@@ -634,7 +634,8 @@
           "enabledRequiresConfig": "Las luces de cruce solo pueden habilitarse cuando todos los campos de host y puerto están configurados"
         },
         "commandSendError": "Error al enviar comando de luces de cruce",
-        "commandSendSuccess": "Comando de luces de cruce enviado con éxito"
+        "commandSendSuccess": "Comando de luces de cruce enviado con éxito",
+        "relayAlreadyInDesiredState": "El relé ya está en el estado deseado"
       },
       "triggers": {
         "menuLabel": "Gestionar Disparadores",

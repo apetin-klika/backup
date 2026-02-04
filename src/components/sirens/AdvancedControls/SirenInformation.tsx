@@ -2,6 +2,7 @@ import { Paper, Typography, Stack, CircularProgress, Box } from '@mui/material';
 import { useTranslation } from 'react-i18next';
 import { InfoRow } from '../../common';
 import type { DeviceSnapshot } from '../../devices/map/utils';
+import { formatTimestamp } from '../../../utils/dateFormat';
 
 interface SirenInformationProps {
   sirenTelemetry: DeviceSnapshot | null;
@@ -24,7 +25,10 @@ export const SirenInformation: React.FC<SirenInformationProps> = ({ sirenTelemet
       ) : (
         <Stack spacing={0.5} sx={{ mt: 1 }}>
           <InfoRow label={t('pages.devices.siren.dashboard.unitNumber')} value={sirenTelemetry?.sirenUnitNumber} />
-          <InfoRow label={t('pages.devices.siren.dashboard.lastCommandDate')} value={sirenTelemetry?.sirenTimestamp} />
+          <InfoRow
+            label={t('pages.devices.siren.dashboard.lastCommandDate')}
+            value={formatTimestamp(sirenTelemetry?.sirenTimestamp)}
+          />
           <InfoRow
             label={t('pages.devices.siren.dashboard.functionState')}
             value={sirenTelemetry?.sirenFunctionState}
