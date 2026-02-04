@@ -1,22 +1,35 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { usePrevious } from './usePrevious';
 import type { DeviceSnapshot } from '../components/devices/map/utils';
+import { compareSirensTelemetry } from '../components/sirens/constants';
+import { compareLightsTelemetry } from '../components/lights/constants';
 
 interface UseCommandProcessingProps {
   deviceSnapshot: DeviceSnapshot | undefined;
   updatePollingInterval: (newInterval: number) => void;
-  compareTelemetry: (prev: DeviceSnapshot | undefined, next: DeviceSnapshot | undefined) => boolean;
 }
 
 const TIMEOUT_TO_RESET_POLLING_INTERVAL = 60 * 1000;
 const POLLING_INTERVAL_PROCESSING_COMMAND = 5000;
 const DEFAULT_POLLING_INTERVAL = 60000;
 
-export const useCommandProcessing = ({
-  deviceSnapshot,
-  updatePollingInterval,
-  compareTelemetry,
-}: UseCommandProcessingProps) => {
+const compareTelemetry = (prev: DeviceSnapshot | undefined, next: DeviceSnapshot | undefined): boolean => {
+  if (!prev || !next) {
+    return false;
+  }
+
+  if (prev.type === 'HWWS') {
+    return compareSirensTelemetry(prev, next);
+  }
+
+  if (prev.type === 'LWC') {
+    return compareLightsTelemetry(prev, next);
+  }
+
+  return false;
+};
+
+export const useCommandProcessing = ({ deviceSnapshot, updatePollingInterval }: UseCommandProcessingProps) => {
   const [commandInProgress, setCommandInProgress] = useState(false);
   const commandProcessingTimerRef = useRef<ReturnType<typeof setTimeout>>(null);
   const previousSnapshot = usePrevious<DeviceSnapshot | undefined>(deviceSnapshot);
@@ -41,7 +54,7 @@ export const useCommandProcessing = ({
       // New telemetry received, stop command processing state
       handleFinishedCommandProcessing();
     }
-  }, [commandInProgress, compareTelemetry, deviceSnapshot, handleFinishedCommandProcessing, previousSnapshot]);
+  }, [commandInProgress, deviceSnapshot, handleFinishedCommandProcessing, previousSnapshot]);
 
   return {
     handleSendCommand,

@@ -14,7 +14,6 @@ import SingleDeviceMap from '../components/devices/map/SingleDeviceMap';
 import type { DeviceSnapshot } from '../components/devices/map/utils';
 import type { BaseDeviceDashboardPageProps } from './BaseDeviceDashboardPage';
 import { useCommandProcessing } from '../hooks/useCommandProcessing';
-import { compareLightsTelemetry } from '../components/lights/constants';
 
 type SirenDashboardPageProps = BaseDeviceDashboardPageProps;
 
@@ -38,7 +37,6 @@ export const SirenDashboardPage: React.FC<SirenDashboardPageProps> = ({
   const { handleSendCommand, commandInProgress } = useCommandProcessing({
     deviceSnapshot,
     updatePollingInterval,
-    compareTelemetry: compareLightsTelemetry,
   });
 
   const handleEditSettingsClick = () => {

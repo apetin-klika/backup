@@ -16,7 +16,6 @@ import type { LWCDeviceData, LightsConfig } from '../types/device';
 import SingleDeviceMap from '../components/devices/map/SingleDeviceMap';
 import type { DeviceSnapshot } from '../components/devices/map/utils';
 import type { BaseDeviceDashboardPageProps } from './BaseDeviceDashboardPage';
-import { compareLightsTelemetry } from '../components/lights/constants';
 import { useCommandProcessing } from '../hooks/useCommandProcessing';
 
 type CrossingLightsDashboardPageProps = BaseDeviceDashboardPageProps;
@@ -41,7 +40,6 @@ export const CrossingLightsDashboardPage: React.FC<CrossingLightsDashboardPagePr
   const { handleSendCommand, commandInProgress } = useCommandProcessing({
     deviceSnapshot,
     updatePollingInterval,
-    compareTelemetry: compareLightsTelemetry,
   });
 
   const handleEditSettingsClick = () => {
