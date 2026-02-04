@@ -2,7 +2,7 @@ import type { NavigationItem } from '../types/navigation';
 import type { UserRole } from '../types/auth';
 
 export const DRAWER_WIDTH = 280;
-export const DRAWER_COLLAPSED_WIDTH = 72;
+export const DRAWER_COLLAPSED_WIDTH = 64;
 
 export const NAVIGATION_ITEMS: NavigationItem[] = [
   {
@@ -139,7 +139,7 @@ export const getNavigationItemsWithDeviceContext = (deviceId?: string): Navigati
             fullPath = '/alarms';
           }
           // All other paths (telemetry, attributes, alert-settings) stay as-is
-          
+
           return {
             ...child,
             path: `/devices/${deviceId}${fullPath}`,

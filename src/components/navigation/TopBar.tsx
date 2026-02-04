@@ -217,80 +217,84 @@ const TopBarComponent: React.FC<TopBarProps> = ({ onMenuClick, drawerCollapsed =
         </Box>
 
         {/* Breadcrumbs */}
-        <Box
-          sx={{
-            flex: '1 1 0%',
-            display: 'flex',
-            alignItems: 'center',
-            minWidth: 0,
-            overflow: 'hidden',
-            mr: 2,
-          }}
-        >
-          <Breadcrumbs
-            aria-label="breadcrumb"
+        {/* Hide in Mobile view */}
+          <Box
             sx={{
-              color: theme.palette.custom.contrastText,
-              width: '100%',
-              '& .MuiBreadcrumbs-ol': {
-                flexWrap: 'nowrap',
-                display: 'flex',
-                alignItems: 'center',
-              },
-              '& .MuiBreadcrumbs-li:not(:last-child)': {
-                flexShrink: 0,
-              },
-              '& .MuiBreadcrumbs-li:last-child': {
-                overflow: 'hidden',
-                minWidth: 0,
-                flex: '1 1 0%',
-              },
+              flex: '1 1 0%',
+              display: 'flex',
+              alignItems: 'center',
+              minWidth: 0,
+              overflow: 'hidden',
+              ml: 8,
+              mr: 2,
             }}
           >
-            {breadcrumbs.map((breadcrumb, index) => {
-              const isLast = index === breadcrumbs.length - 1;
-              const isFirst = index === 0;
+        {!isMobile && (
+            <Breadcrumbs
+              aria-label="breadcrumb"
+              sx={{
+                color: theme.palette.custom.contrastText,
+                width: '100%',
+                '& .MuiBreadcrumbs-ol': {
+                  flexWrap: 'nowrap',
+                  display: 'flex',
+                  alignItems: 'center',
+                },
+                '& .MuiBreadcrumbs-li:not(:last-child)': {
+                  flexShrink: 0,
+                },
+                '& .MuiBreadcrumbs-li:last-child': {
+                  overflow: 'hidden',
+                  minWidth: 0,
+                  flex: '1 1 0%',
+                },
+              }}
+            >
+              {breadcrumbs.map((breadcrumb, index) => {
+                const isLast = index === breadcrumbs.length - 1;
+                const isFirst = index === 0;
 
-              if (isLast) {
+                if (isLast) {
+                  return (
+                    <Typography
+                      key={breadcrumb.label}
+                      sx={{
+                        fontWeight: 500,
+                        overflow: 'hidden',
+                        textOverflow: 'ellipsis',
+                        whiteSpace: 'nowrap',
+                        width: '100%',
+                        color: theme.palette.custom.contrastText,
+                      }}
+                    >
+                      {breadcrumb.label}
+                    </Typography>
+                  );
+                }
+
                 return (
-                  <Typography
+                  <Link
                     key={breadcrumb.label}
+                    component={breadcrumb.path ? RouterLink : 'span'}
+                    to={breadcrumb.path || '/'}
+                    underline={breadcrumb.path ? 'hover' : 'none'}
+                    color="inherit"
                     sx={{
-                      fontWeight: 500,
-                      overflow: 'hidden',
-                      textOverflow: 'ellipsis',
+                      display: 'flex',
+                      alignItems: 'center',
                       whiteSpace: 'nowrap',
-                      width: '100%',
-                      color: theme.palette.custom.contrastText,
+                      cursor: breadcrumb.path ? 'pointer' : 'default',
+                      '&:hover': breadcrumb.path ? { color: theme.palette.custom.contrastText } : {},
                     }}
                   >
+                    {isFirst && <HomeIcon sx={{ mr: 0.5, fontSize: 18 }} />}
                     {breadcrumb.label}
-                  </Typography>
+                  </Link>
                 );
-              }
-
-              return (
-                <Link
-                  key={breadcrumb.label}
-                  component={breadcrumb.path ? RouterLink : 'span'}
-                  to={breadcrumb.path || '/'}
-                  underline={breadcrumb.path ? 'hover' : 'none'}
-                  color="inherit"
-                  sx={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    whiteSpace: 'nowrap',
-                    cursor: breadcrumb.path ? 'pointer' : 'default',
-                    '&:hover': breadcrumb.path ? { color: theme.palette.custom.contrastText } : {},
-                  }}
-                >
-                  {isFirst && <HomeIcon sx={{ mr: 0.5, fontSize: 18 }} />}
-                  {breadcrumb.label}
-                </Link>
-              );
-            })}
-          </Breadcrumbs>
-        </Box>
+              })}
+            </Breadcrumbs>
+        )}
+          </Box>
 
         {/* Right side actions */}
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexShrink: 0 }}>

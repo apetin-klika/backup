@@ -223,7 +223,7 @@ const SidebarComponent: React.FC<SidebarProps> = ({ open, onClose, variant = 'pe
               mx: 1,
               borderRadius: 1,
               justifyContent: collapsed ? 'center' : 'flex-start',
-              px: collapsed ? 1 : isChild ? 3 : 2,
+              px: collapsed ? 1 : isChild ? 3 : 0.5,
               ml: isChild ? 0 : 1,
               mr: isChild ? 0 : 1,
               '&.Mui-selected': {
