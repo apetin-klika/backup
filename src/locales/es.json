@@ -500,7 +500,7 @@
         "failover": "Respaldo",
         "failoverHost": "Host de Respaldo de Sirena",
         "failoverPort": "Puerto de Respaldo de Sirena",
-        "hostHelperText": "Formato de dirección IP (ej., 192.168.0.10)",
+        "hostHelperText": "Dirección IP (ej., 192.168.0.10) o dominio (ej., siren.ddns.net)",
         "portHelperText": "Número de puerto entre 1 y 65535",
         "goToSirenDashboard": "Ir al Tablero de Sirena",
         "dashboard": {
@@ -587,7 +587,7 @@
         "failover": "Respaldo",
         "failoverHost": "Host de Respaldo de Luces",
         "failoverPort": "Puerto de Respaldo de Luces",
-        "hostHelperText": "Formato de dirección IP (ej., 192.168.0.20)",
+        "hostHelperText": "Dirección IP (ej., 192.168.0.20) o dominio (ej., lights.ddns.net)",
         "portHelperText": "Número de puerto entre 1 y 65535",
         "goToLightsDashboard": "Ir al Tablero de Luces de Cruce",
         "lightsOn": "Luces de Cruce Encendidas",
