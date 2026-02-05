@@ -5,6 +5,7 @@ import { useEntityForm } from '../../hooks/useEntityForm';
 import { useValidationSchemas } from '../../hooks/useValidationSchemas';
 import { BaseModal } from '../common/BaseModal';
 import { FormTextField, FormSection } from '../common/FormField';
+import { FormJsonEditor } from '../common/FormJsonEditor';
 import { transformForUpdate } from '../../utils/formDataTransformer';
 import type { DeviceProfileFormData } from '../../hooks/useValidationSchemas';
 import type { DeviceProfile } from '../../types/deviceProfile';
@@ -121,7 +122,7 @@ const EditDeviceProfileModalComponent: React.FC<EditDeviceProfileModalProps> = (
       confirmDisabled={!isValid}
       isLoading={isSubmitting || isUpdating}
     >
-      <FormSection title={t('pages.deviceProfiles.requiredInformation')} columns={1}>
+      <FormSection title="" columns={1}>
         <FormTextField
           name="name"
           label={t('pages.deviceProfiles.name')}
@@ -142,15 +143,15 @@ const EditDeviceProfileModalComponent: React.FC<EditDeviceProfileModalProps> = (
         />
       </FormSection>
 
-      <FormSection title={t('pages.deviceProfiles.profileInformation')} columns={1}>
-        <FormTextField
+      <FormSection title="" columns={1}>
+        <FormJsonEditor
           name="profileData"
           label={t('pages.deviceProfiles.profileData')}
           control={control}
-          multiline
-          rows={6}
           helperText={t('pages.deviceProfiles.profileDataHelperText')}
           placeholder={'{\n  "alarms": null\n}'}
+          minHeight="200px"
+          maxHeight="350px"
         />
       </FormSection>
     </BaseModal>

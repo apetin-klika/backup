@@ -6,7 +6,6 @@ import {
   ListItemButton,
   ListItemIcon,
   ListItemText,
-  Toolbar,
   Box,
   IconButton,
   useTheme,
@@ -41,9 +40,11 @@ import {
   extractCustomerIdFromPath,
   isInDeviceContextMode,
   isInCustomerContextMode,
-} from '../../constants/navigation';
+} from '../../utils/navigationUtils';
 import { useRole } from '../../hooks/useRole';
-import { Logo } from '../common';
+
+// Match TopBar height
+const TOOLBAR_HEIGHT = 56;
 
 const iconComponents: Record<string, React.ComponentType> = {
   Home: HomeIcon,
@@ -222,7 +223,7 @@ const SidebarComponent: React.FC<SidebarProps> = ({ open, onClose, variant = 'pe
               mx: 1,
               borderRadius: 1,
               justifyContent: collapsed ? 'center' : 'flex-start',
-              px: collapsed ? 1 : isChild ? 3 : 2,
+              px: collapsed ? 1 : isChild ? 3 : 0.5,
               ml: isChild ? 0 : 1,
               mr: isChild ? 0 : 1,
               '&.Mui-selected': {
@@ -327,11 +328,7 @@ const SidebarComponent: React.FC<SidebarProps> = ({ open, onClose, variant = 'pe
 
   const drawerContent = (
     <Box sx={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
-      <Toolbar sx={{ px: { xs: 2 } }}>
-        <Logo background={false} />
-      </Toolbar>
-
-      <List sx={{ flexGrow: 1, pt: 0 }}>{filteredNavigationItems.map((item) => renderNavigationItem(item))}</List>
+      <List sx={{ flexGrow: 1, pt: 1 }}>{filteredNavigationItems.map((item) => renderNavigationItem(item))}</List>
     </Box>
   );
 
@@ -360,6 +357,8 @@ const SidebarComponent: React.FC<SidebarProps> = ({ open, onClose, variant = 'pe
           backgroundColor: theme.palette.custom.main,
           borderRight: 'none',
           transition: 'width 0.3s ease-in-out',
+          top: TOOLBAR_HEIGHT,
+          height: `calc(100% - ${TOOLBAR_HEIGHT}px)`,
         },
       }}
     >

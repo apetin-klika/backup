@@ -9,7 +9,7 @@ import { ChartContainer } from './components/ChartContainer';
 import { CustomYAxis } from './components/CustomYAxis';
 import { CustomLine } from './components/CustomLine';
 import { CollapsibleLegend } from './components/CollapsibleLegend';
-import { CHART_COLOR_MAP, getDeviceComparisonColor } from '../../../constants/chartColors';
+import { CHART_COLOR_MAP, getDeviceComparisonColor } from '../../../utils/chartUtils';
 import { mergeMultiDeviceTimeseries } from './multiDeviceUtils';
 
 const BarometricPressureChartComponent: React.FC<SensorChartProps> = ({ 

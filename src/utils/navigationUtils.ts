@@ -1,6 +1,9 @@
 import type { NavigationItem } from '../types/navigation';
 import type { UserRole } from '../types/auth';
 
+export const DRAWER_WIDTH = 280;
+export const DRAWER_COLLAPSED_WIDTH = 64;
+
 export const NAVIGATION_ITEMS: NavigationItem[] = [
   {
     id: 'home',
@@ -112,6 +115,14 @@ export const NAVIGATION_ITEMS: NavigationItem[] = [
   },
 ];
 
+// Role-based navigation mapping
+export const ROLE_NAVIGATION_ITEMS: Record<UserRole, string[]> = {
+  SYS_ADMIN: ['home', 'tenants', 'users'],
+  TENANT_ADMIN: ['home', 'customers', 'customerAlarms', 'users', 'dashboards', 'devices', 'deviceProfiles', 'commands', 'alarms', 'telemetry', 'attributes', 'activityCenter', 'alertSettings', 'exports', 'auditLogs', 'sites'],
+  CUSTOMER_MANAGER: ['home', 'dashboards', 'devices', 'commands', 'alarms', 'telemetry', 'attributes', 'activityCenter', 'alertSettings', 'exports', 'users', 'sites'],
+  CUSTOMER_USER: ['home', 'dashboards', 'devices', 'commands', 'alarms', 'telemetry', 'attributes', 'activityCenter', 'exports', 'sites'],
+};
+
 // Function to get navigation items with device context
 export const getNavigationItemsWithDeviceContext = (deviceId?: string): NavigationItem[] => {
   return NAVIGATION_ITEMS.map(item => {
@@ -128,7 +139,7 @@ export const getNavigationItemsWithDeviceContext = (deviceId?: string): Navigati
             fullPath = '/alarms';
           }
           // All other paths (telemetry, attributes, alert-settings) stay as-is
-          
+
           return {
             ...child,
             path: `/devices/${deviceId}${fullPath}`,
@@ -157,21 +168,6 @@ export const getNavigationItemsWithCustomerContext = (customerId?: string): Navi
   });
 };
 
-// Function to get navigation items with context (device or customer)
-export const getNavigationItemsWithContext = (deviceId?: string, customerId?: string): NavigationItem[] => {
-  let items = NAVIGATION_ITEMS;
-  
-  if (deviceId) {
-    items = getNavigationItemsWithDeviceContext(deviceId);
-  }
-  
-  if (customerId) {
-    items = getNavigationItemsWithCustomerContext(customerId);
-  }
-  
-  return items;
-};
-
 // Function to extract device ID from current path
 export const extractDeviceIdFromPath = (pathname: string): string | null => {
   const deviceMatch = pathname.match(/^\/devices\/([^/]+)\/(commands|alarms|telemetry|attributes)$/);
@@ -193,14 +189,3 @@ export const isInDeviceContextMode = (pathname: string): boolean => {
 export const isInCustomerContextMode = (pathname: string): boolean => {
   return /^\/customers\/[^/]+\/(alarms)$/.test(pathname);
 };
-
-// Role-based navigation mapping
-export const ROLE_NAVIGATION_ITEMS: Record<UserRole, string[]> = {
-  SYS_ADMIN: ['home', 'tenants', 'users'],
-  TENANT_ADMIN: ['home', 'customers', 'customerAlarms', 'users', 'dashboards', 'devices', 'deviceProfiles', 'commands', 'alarms', 'telemetry', 'attributes', 'activityCenter', 'alertSettings', 'exports', 'auditLogs', 'sites'],
-  CUSTOMER_MANAGER: ['home', 'dashboards', 'devices', 'commands', 'alarms', 'telemetry', 'attributes', 'activityCenter', 'alertSettings', 'exports', 'users', 'sites'],
-  CUSTOMER_USER: ['home', 'dashboards', 'devices', 'commands', 'alarms', 'telemetry', 'attributes', 'activityCenter', 'exports', 'sites'],
-};
-
-export const DRAWER_WIDTH = 280;
-export const DRAWER_COLLAPSED_WIDTH = 72;

@@ -141,6 +141,24 @@
       "validationFailed": "Error de validación"
     }
   },
+  "jsonEditor": {
+    "formatJson": "Formatear JSON",
+    "foldAll": "Contraer todo",
+    "unfoldAll": "Expandir todo",
+    "find": "Buscar",
+    "replace": "Reemplazar",
+    "next": "siguiente",
+    "previous": "anterior",
+    "all": "todo",
+    "matchCase": "coincidir mayúsculas",
+    "regexp": "expresión regular",
+    "byWord": "palabra completa",
+    "replaceBtn": "reemplazar",
+    "replaceAll": "reemplazar todo",
+    "closeSearchPanel": "cerrar",
+    "currentMatch": "{{current}} de {{total}}",
+    "noResults": "sin resultados"
+  },
   "navigation": {
     "breadcrumbs": {
       "home": "Inicio"

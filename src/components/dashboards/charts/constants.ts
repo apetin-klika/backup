@@ -1,4 +1,4 @@
-import { CHART_COLORS } from '../../../constants/chartColors';
+import { CHART_COLORS } from '../../../utils/chartUtils';
 
 export const chartLabelStyle = {
   fontWeight: 500,

@@ -1,28 +1,31 @@
-import React from 'react';
+import React, { Suspense, lazy } from 'react';
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 import { Layout } from '../components/layout/Layout';
 import { ProtectedRoute } from '../components/auth/ProtectedRoute';
 import { RoleProtectedRoute } from '../components/auth/RoleProtectedRoute';
 import { ErrorBoundary } from '../components/common/ErrorBoundary';
-import { HomePage } from '../pages/HomePage';
-import { TenantsPage } from '../pages/TenantsPage';
-import { CustomersPage } from '../pages/CustomersPage';
-import { CustomerAlarmsPage } from '../pages/CustomerAlarmsPage';
-import { DevicesPage } from '../pages/DevicesPage';
-import { DeviceCommandsPage } from '../pages/DeviceCommandsPage';
-import { DeviceAlarmsPage } from '../pages/DeviceAlarmsPage';
-import { DeviceTelemetryPage } from '../pages/DeviceTelemetryPage';
-import { DeviceAttributesPage } from '../pages/DeviceAttributesPage';
-import { AlertSettingsPage } from '../pages/AlertSettingsPage';
-import { ExportsPage } from '../pages/ExportsPage';
-import { DeviceProfilesPage } from '../pages/DeviceProfilesPage';
-import { UsersPage } from '../pages/UsersPage';
-import { DashboardsPage } from '../pages/DashboardsPage';
-import { AuditLogsPage } from '../pages/AuditLogsPage';
-import { SitesPage } from '../pages/SitesPage';
-import DashboardDetailsPage from '../pages/DashboardPage';
-import { NotFoundPage } from '../pages/NotFoundPage';
-import { BaseDeviceDashboardPage } from '../pages/BaseDeviceDashboardPage';
+import { LoadingPage } from '../components/common/Loading';
+
+// Lazy-loaded pages for bundle splitting
+const HomePage = lazy(() => import('../pages/HomePage').then((m) => ({ default: m.HomePage })));
+const TenantsPage = lazy(() => import('../pages/TenantsPage').then((m) => ({ default: m.TenantsPage })));
+const CustomersPage = lazy(() => import('../pages/CustomersPage').then((m) => ({ default: m.CustomersPage })));
+const CustomerAlarmsPage = lazy(() => import('../pages/CustomerAlarmsPage').then((m) => ({ default: m.CustomerAlarmsPage })));
+const DevicesPage = lazy(() => import('../pages/DevicesPage').then((m) => ({ default: m.DevicesPage })));
+const DeviceCommandsPage = lazy(() => import('../pages/DeviceCommandsPage').then((m) => ({ default: m.DeviceCommandsPage })));
+const DeviceAlarmsPage = lazy(() => import('../pages/DeviceAlarmsPage').then((m) => ({ default: m.DeviceAlarmsPage })));
+const DeviceTelemetryPage = lazy(() => import('../pages/DeviceTelemetryPage').then((m) => ({ default: m.DeviceTelemetryPage })));
+const DeviceAttributesPage = lazy(() => import('../pages/DeviceAttributesPage').then((m) => ({ default: m.DeviceAttributesPage })));
+const AlertSettingsPage = lazy(() => import('../pages/AlertSettingsPage').then((m) => ({ default: m.AlertSettingsPage })));
+const ExportsPage = lazy(() => import('../pages/ExportsPage').then((m) => ({ default: m.ExportsPage })));
+const DeviceProfilesPage = lazy(() => import('../pages/DeviceProfilesPage').then((m) => ({ default: m.DeviceProfilesPage })));
+const UsersPage = lazy(() => import('../pages/UsersPage').then((m) => ({ default: m.UsersPage })));
+const DashboardsPage = lazy(() => import('../pages/DashboardsPage').then((m) => ({ default: m.DashboardsPage })));
+const AuditLogsPage = lazy(() => import('../pages/AuditLogsPage').then((m) => ({ default: m.AuditLogsPage })));
+const SitesPage = lazy(() => import('../pages/SitesPage').then((m) => ({ default: m.SitesPage })));
+const DashboardDetailsPage = lazy(() => import('../pages/DashboardPage'));
+const NotFoundPage = lazy(() => import('../pages/NotFoundPage').then((m) => ({ default: m.NotFoundPage })));
+const BaseDeviceDashboardPage = lazy(() => import('../pages/BaseDeviceDashboardPage').then((m) => ({ default: m.BaseDeviceDashboardPage })));
 
 export const AppRouter: React.FC = () => {
   return (
@@ -30,7 +33,8 @@ export const AppRouter: React.FC = () => {
       <ProtectedRoute>
         <Layout>
           <ErrorBoundary>
-            <Routes>
+            <Suspense fallback={<LoadingPage message="Loading..." />}>
+              <Routes>
               <Route path="/" element={<HomePage />} />
               <Route
                 path="/tenants"
@@ -169,7 +173,8 @@ export const AppRouter: React.FC = () => {
                 }
               />
               <Route path="*" element={<NotFoundPage />} />
-            </Routes>
+              </Routes>
+            </Suspense>
           </ErrorBoundary>
         </Layout>
       </ProtectedRoute>

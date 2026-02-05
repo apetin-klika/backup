@@ -25,6 +25,9 @@ export { MetadataSection } from './sections/MetadataSection';
 
 export { TabPanel } from './TabPanel';
 
+export { FormJsonEditor } from './FormJsonEditor';
+export { JsonViewer } from './FormJsonEditor';
+
 export { Logo } from './Logo';
 
 export { InfoRow } from './InfoRow';

@@ -4,7 +4,7 @@ import type { ReactNode } from 'react';
 export interface EntityInfo {
   id: string;
   name: string;
-  type: 'dashboard' | 'customer' | 'device' | 'tenant'; // Add more types as needed
+  type: 'dashboard' | 'customer' | 'device' | 'tenant';
 }
 
 interface BreadcrumbContextType {
