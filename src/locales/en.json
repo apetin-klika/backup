@@ -511,7 +511,7 @@
       "siren": {
         "editSettings": "Edit Siren Settings",
         "enabled": "Siren Status",
-        "enableSiren": "Siren Enabled",
+        "enableAutoTriggerBySensor": "Enable Sensor-Triggered Mode",
         "primary": "Primary",
         "primaryHost": "Siren Primary Host",
         "primaryPort": "Siren Primary Port",

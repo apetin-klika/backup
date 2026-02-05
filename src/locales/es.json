@@ -511,7 +511,7 @@
       "siren": {
         "editSettings": "Editar Configuración de Sirena",
         "enabled": "Estado de Sirena",
-        "enableSiren": "Sirena Habilitada",
+        "enableAutoTriggerBySensor": "Habilitar modo activado por sensor",
         "primary": "Principal",
         "primaryHost": "Host Principal de Sirena",
         "primaryPort": "Puerto Principal de Sirena",

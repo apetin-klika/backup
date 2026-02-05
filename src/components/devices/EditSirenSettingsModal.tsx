@@ -141,12 +141,12 @@ const EditSirenSettingsModalComponent: React.FC<EditSirenSettingsModalProps> = (
       confirmDisabled={!isValid}
       isLoading={saveInProgress}
     >
-      {/* Siren Enabled Toggle */}
-      <FormSection title={t('pages.devices.siren.enabled')} columns={1}>
+      {/* Siren Auto trigger based on sensor threshold - Enabled Toggle */}
+      <FormSection title={''} columns={1}>
         <Box>
           <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
             <Typography variant="body2" sx={{ fontWeight: 600 }}>
-              {t('pages.devices.siren.enableSiren')}
+              {t('pages.devices.siren.enableAutoTriggerBySensor')}
             </Typography>
             <Controller
               name="sirenEnabled"

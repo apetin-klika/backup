@@ -141,7 +141,7 @@ const EditCrossingLightsSettingsModalComponent: React.FC<EditCrossingLightsSetti
       confirmDisabled={!isValid}
       isLoading={saveInProgress}
     >
-      {/* Lights Enabled Toggle */}
+      {/* Lights Auto trigger based on sensor threshold - Enabled Toggle */}
       <FormSection title={''} columns={1}>
         <Box>
           <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
