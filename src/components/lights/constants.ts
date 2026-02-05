@@ -68,7 +68,7 @@ export const isLightsBitActive = (lightTelemetry: DeviceSnapshot, bitName: strin
 export const compareLightsTelemetry = (prev: DeviceSnapshot | undefined, curr: DeviceSnapshot | undefined): boolean => {
   if (prev === undefined || curr === undefined) return false;
 
-  if (prev.lightTimestamp !== curr.lightTimestamp) return false;
+  if (prev.lightsTimestamp !== curr.lightsTimestamp) return false;
 
   return true;
 };
