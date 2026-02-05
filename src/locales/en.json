@@ -638,8 +638,6 @@
           "autoTriggerMode": "Sensor-Triggered Mode",
           "unitStatus": "Unit Status",
           "lightMode": "Light Mode",
-          "cycling": "Cycling",
-          "inactive": "Inactive",
           "activateLights": "Activate Lights",
           "deactivateLightsShort": "Deactivate Lights",
           "engineeringControls": "Engineering Controls",

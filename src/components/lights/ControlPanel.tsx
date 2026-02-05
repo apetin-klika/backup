@@ -70,8 +70,8 @@ export const LightsControlPanel: React.FC<LightsControlPanelProps> = ({
               />
               <Typography variant="body2" sx={{ fontWeight: 600 }}>
                 {lightsTelemetry?.lightStatus === "1"
-                  ? t('pages.devices.crossingLights.dashboard.cycling')
-                  : t('pages.devices.crossingLights.dashboard.inactive')}
+                  ? t('pages.devices.crossingLights.lightsOn')
+                  : t('pages.devices.crossingLights.lightsOff')}
               </Typography>
             </Box>
           </Box>
