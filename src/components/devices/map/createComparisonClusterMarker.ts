@@ -16,7 +16,14 @@ const getR = (total: number): 18 | 24 | 32 | 50 => {
   return 18;
 };
 
-const donutSegment = (start: number, end: number, r: number, r0: number, color: string): string => {
+const donutSegment = (
+  start: number,
+  end: number,
+  r: number,
+  r0: number,
+  color: string,
+  showStroke: boolean,
+): string => {
   let adjustedEnd = end;
   if (end - start === 1) {
     adjustedEnd -= 0.00001;
@@ -30,11 +37,13 @@ const donutSegment = (start: number, end: number, r: number, r0: number, color: 
   const y1 = Math.sin(a1);
   const largeArc = adjustedEnd - start > 0.5 ? 1 : 0;
 
+  const strokeAttr = showStroke ? "stroke='#fff' stroke-width='1'" : '';
+
   return `<path d='M ${r + r0 * x0} ${r + r0 * y0} L ${r + r * x0} ${r + r * y0} A ${r} ${r} 0 ${largeArc} 1 ${
     r + r * x1
   } ${r + r * y1} L ${r + r0 * x1} ${r + r0 * y1} A ${r0} ${r0} 0 ${largeArc} 0 ${r + r0 * x0} ${
     r + r0 * y0
-  }' fill='${color}' stroke='#fff' stroke-width='1' />`;
+  }' fill='${color}' ${strokeAttr} />`;
 };
 
 /**
@@ -99,7 +108,7 @@ export const createComparisonClusterMarker = (
     // Get color for this category
     if (categoryIndex === -1) {
       // Unselected devices - gray
-      colors.push('#9E9E9E');
+      colors.push('#686868');
     } else {
       // Selected or comparison device - use comparison color
       colors.push(DEVICE_COMPARISON_COLORS[categoryIndex]);
@@ -113,9 +122,12 @@ export const createComparisonClusterMarker = (
 
   let html = `<div><svg width="${w}" height="${w}" viewbox="0 0 ${w} ${w}" text-anchor="middle" style="font: bold ${fontSize}px sans-serif; display: block">`;
 
+  // Only show stroke separators when there are multiple colors
+  const showStroke = counts.length > 1;
+
   // Draw donut segments
   for (let i = 0; i < counts.length; i++) {
-    html += donutSegment(offsets[i] / totalDevices, (offsets[i] + counts[i]) / totalDevices, r, r0, colors[i]);
+    html += donutSegment(offsets[i] / totalDevices, (offsets[i] + counts[i]) / totalDevices, r, r0, colors[i], showStroke);
   }
 
   // Draw white center circle and count text
