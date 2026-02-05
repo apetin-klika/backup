@@ -2,7 +2,7 @@ import { Box, Button } from '@mui/material';
 import { t } from 'i18next';
 import { useSaveDeviceMutation } from '../../store/api';
 import { useCallback } from 'react';
-import type { LightsConfig, LWCDeviceData } from '../../types/device';
+import type { LightsConfig, LWCDeviceConfiguration } from '../../types/device';
 
 interface LightsActivationProps {
   id: string;
@@ -16,7 +16,7 @@ export const LightsActivation = ({ id, name, config }: LightsActivationProps) =>
   const handleActivateLights = useCallback(
     (state: boolean) => {
       // Build LWCDeviceData from legacy config format (GPS is stored via telemetry, not here)
-      const data: LWCDeviceData = {
+      const data: LWCDeviceConfiguration = {
         lightsEnabled: state,
         primaryHost: config.primary.host,
         primaryPort: config.primary.port,

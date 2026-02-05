@@ -13,10 +13,10 @@ import {
   DEVICE_TYPES, 
   requiresNetworkConfig, 
   getDeviceCategory, 
-  isLWCDeviceData, 
-  isHWWSDeviceData 
+  isLWCDeviceConfiguration, 
+  isHWWSDeviceConfiguration 
 } from '../../types/device';
-import type { LWCDeviceData, HWWSDeviceData } from '../../types/device';
+import type { LWCDeviceConfiguration, HWWSDeviceConfiguration } from '../../types/device';
 import type { DeviceSnapshot } from '../devices/map/utils';
 
 interface EditDeviceModalProps {
@@ -69,7 +69,7 @@ const EditDeviceModalComponent: React.FC<EditDeviceModalProps> = ({
     // Check for network properties directly since the enabled flags might not exist yet
     const needsNetwork = requiresNetworkConfig(type);
     if (needsNetwork && data && typeof data === 'object') {
-      const networkData = data as Partial<LWCDeviceData | HWWSDeviceData>;
+      const networkData = data as Partial<LWCDeviceConfiguration | HWWSDeviceConfiguration>;
       networkConfig = {
         ipAddress: networkData.primaryHost || '',
         primaryPort: networkData.primaryPort?.toString() || '',
@@ -149,20 +149,20 @@ const EditDeviceModalComponent: React.FC<EditDeviceModalProps> = ({
 
         if (deviceCategory === 'siren') {
           // HWWS device type - preserve sirenEnabled state
-          const existingSirenEnabled = (existingData && isHWWSDeviceData(existingData, existingDeviceType)) 
+          const existingSirenEnabled = (existingData && isHWWSDeviceConfiguration(existingData, existingDeviceType)) 
             ? existingData.sirenEnabled : false;
           deviceData.data = {
             ...baseNetworkConfig,
             sirenEnabled: existingSirenEnabled,
-          } as HWWSDeviceData;
+          } as HWWSDeviceConfiguration;
         } else if (deviceCategory === 'crossing-lights') {
           // LWC device type - preserve lightsEnabled state
-          const existingLightsEnabled = (existingData && isLWCDeviceData(existingData, existingDeviceType)) 
+          const existingLightsEnabled = (existingData && isLWCDeviceConfiguration(existingData, existingDeviceType)) 
             ? existingData.lightsEnabled : false;
           deviceData.data = {
             ...baseNetworkConfig,
             lightsEnabled: existingLightsEnabled,
-          } as LWCDeviceData;
+          } as LWCDeviceConfiguration;
         }
       }
       

@@ -7,7 +7,7 @@ import { BaseModal } from '../common/BaseModal';
 import { FormSection, FormTextField } from '../common/FormField';
 import { useEntityForm } from '../../hooks/useEntityForm';
 import type { Device } from '../../types';
-import { isLWCDeviceData } from '../../types/device';
+import { isLWCDeviceConfiguration } from '../../types/device';
 import { useRoleUtils } from '../../hooks/useRole';
 
 export type CrossingLightsSettingsFormData = {
@@ -79,7 +79,7 @@ const EditCrossingLightsSettingsModalComponent: React.FC<EditCrossingLightsSetti
   const settings: CrossingLightsSettingsFormData = useMemo(() => {
     const data = device?.data;
     const type = device?.type ?? null;
-    const lwcData = data && isLWCDeviceData(data, type) ? data : null;
+    const lwcData = data && isLWCDeviceConfiguration(data, type) ? data : null;
 
     return {
       lightsEnabled: lwcData?.lightsEnabled ?? false,
@@ -142,11 +142,11 @@ const EditCrossingLightsSettingsModalComponent: React.FC<EditCrossingLightsSetti
       isLoading={saveInProgress}
     >
       {/* Lights Enabled Toggle */}
-      <FormSection title={t('pages.devices.crossingLights.enabled')} columns={1}>
+      <FormSection title={''} columns={1}>
         <Box>
           <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
             <Typography variant="body2" sx={{ fontWeight: 600 }}>
-              {t('pages.devices.crossingLights.enableLights')}
+              {t('pages.devices.crossingLights.enableAutoTriggerBySensor')}
             </Typography>
             <Controller
               name="lightsEnabled"

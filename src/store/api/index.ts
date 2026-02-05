@@ -39,8 +39,8 @@ export {
   type DevicesListResult,
   type SaveDeviceRequest,
   type UpdateDeviceRequest,
-  type LWCDeviceData,
-  type HWWSDeviceData,
+  type LWCDeviceConfiguration,
+  type HWWSDeviceConfiguration,
 } from './devicesApi';
 export {
   customersApi,

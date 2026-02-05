@@ -5,12 +5,12 @@ import { type DeviceSnapshot } from './utils';
 import { DeviceDashboardLink, DeviceMarker, DevicePopup, DeviceStatusIcon, DeviceTooltip } from './components';
 import { L } from '../../../utils/leafletConfig';
 import { MapContainer } from '../../common';
-import { type DeviceData } from '../../../types/device';
+import { type DeviceConfiguration } from '../../../types/device';
 
 interface SingleDeviceMapProps {
   item: DeviceSnapshot;
   deviceType: string;
-  deviceData?: DeviceData;
+  deviceData?: DeviceConfiguration;
   isLoading?: boolean;
 }
 

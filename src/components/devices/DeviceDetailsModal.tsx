@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { IconButton, Box, Chip, Typography, CircularProgress } from '@mui/material';
 import { Edit as EditIcon } from '@mui/icons-material';
 import type { Device } from '../../types/device';
-import { requiresNetworkConfig, isLWCDeviceData, isHWWSDeviceData, canHaveTriggers, canBeTrigger, RELATION_TYPES } from '../../types/device';
+import { requiresNetworkConfig, isLWCDeviceConfiguration, isHWWSDeviceConfiguration, canHaveTriggers, canBeTrigger, RELATION_TYPES } from '../../types/device';
 import type { UpdateDeviceRequest } from '../../store/api';
 import {
   BaseDetailsModal,
@@ -82,7 +82,7 @@ export const DeviceDetailsModal: React.FC<DeviceDetailsModalProps> = ({
     const data = device.data;
     if (!data) return null;
     
-    if (isLWCDeviceData(data, deviceType) || isHWWSDeviceData(data, deviceType)) {
+    if (isLWCDeviceConfiguration(data, deviceType) || isHWWSDeviceConfiguration(data, deviceType)) {
       return {
         ipAddress: data.primaryHost,
         primaryPort: data.primaryPort,

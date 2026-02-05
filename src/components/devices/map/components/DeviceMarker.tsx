@@ -3,7 +3,7 @@ import { L } from '../../../../utils/leafletConfig';
 import deviceIconUrl from './icons/device_icon.png';
 import sirenIconUrl from './icons/siren_icon.png';
 import lightsIconUrl from './icons/lights_icon.png';
-import { isDeviceInAlarmState, type DeviceSnapshot } from '../utils';
+import { isDeviceInRedState, type DeviceSnapshot } from '../utils';
 import type { DeviceType } from '../../../../types/device';
 import type { IconOptions } from 'leaflet';
 import { useMemo } from 'react';
@@ -67,7 +67,7 @@ export const DeviceMarker = ({ item, isSelected, isComparison, comparisonIndex =
       zOffset = 500;
     }
 
-    if (isDeviceInAlarmState(item)) {
+    if (isDeviceInRedState(item)) {
       marker = {
         ...marker,
         className: marker.className + ' device-alarm-state',

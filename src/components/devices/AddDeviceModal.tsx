@@ -10,7 +10,7 @@ import { FormTextField, FormSearchableSelectField, FormSection } from '../common
 import { transformForCreate } from '../../utils/formDataTransformer';
 import type { DeviceFormWithNetworkConfigData } from '../../hooks/useValidationSchemas';
 import { DEVICE_TYPES, requiresNetworkConfig, getDeviceCategory } from '../../types/device';
-import type { LWCDeviceData, HWWSDeviceData } from '../../types/device';
+import type { LWCDeviceConfiguration, HWWSDeviceConfiguration } from '../../types/device';
 
 interface AddDeviceModalProps {
   open: boolean;
@@ -93,13 +93,13 @@ const AddDeviceModalComponent: React.FC<AddDeviceModalProps> = ({
             deviceData.data = {
               ...baseNetworkConfig,
               sirenEnabled: false, // Initially disabled
-            } as HWWSDeviceData;
+            } as HWWSDeviceConfiguration;
           } else if (deviceCategory === 'crossing-lights') {
             // LWC device type
             deviceData.data = {
               ...baseNetworkConfig,
               lightsEnabled: false, // Initially disabled
-            } as LWCDeviceData;
+            } as LWCDeviceConfiguration;
           }
         }
 

@@ -1,5 +1,6 @@
-import type { Device, DeviceImageSchedule } from '../../../types/device';
+import { isHWWSDeviceConfiguration, isLWCDeviceConfiguration, type Device, type DeviceImageSchedule } from '../../../types/device';
 import type { DeviceTimeseries, Telemetry, TelemetryForDevice } from '../../../types/telemetry';
+import { isSirenFunctionStateRed } from '../../../services/sirenService';
 
 interface DeviceMetrics {
   [key: string]: string | null;
@@ -63,9 +64,9 @@ export const getDataTimestamp = (data: DeviceTimeseries[]): number | undefined =
   return getMetricTimestamp(data, 'IMEI');
 };
 
-export const isDeviceInAlarmState = (deviceSnapshot: DeviceSnapshot): boolean => {
+export const isDeviceInRedState = (deviceSnapshot: DeviceSnapshot): boolean => {
   if (deviceSnapshot.type === 'HWWS' && deviceSnapshot.sirenFunctionState) {
-    return ['Wail'].includes(deviceSnapshot.sirenFunctionState);
+    return isSirenFunctionStateRed(deviceSnapshot.sirenFunctionState);
   }
 
   if (deviceSnapshot.type === 'LWC' && deviceSnapshot.lightStatus) {
@@ -73,3 +74,16 @@ export const isDeviceInAlarmState = (deviceSnapshot: DeviceSnapshot): boolean =>
   }
   return false;
 };
+
+export const isIndicatorDeviceInSensorTriggeredMode = (deviceSnapshot: DeviceSnapshot): boolean => {
+  if (deviceSnapshot.deviceData && isLWCDeviceConfiguration(deviceSnapshot.deviceData, deviceSnapshot.type)) {
+    return deviceSnapshot.deviceData.lightsEnabled;
+  }
+
+  if (deviceSnapshot.deviceData && isHWWSDeviceConfiguration(deviceSnapshot.deviceData, deviceSnapshot.type)) {
+    return deviceSnapshot.deviceData.sirenEnabled;
+  }
+  
+  return false;
+};
+    

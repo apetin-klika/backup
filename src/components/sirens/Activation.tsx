@@ -2,7 +2,7 @@ import { Box, Button } from '@mui/material';
 import { t } from 'i18next';
 import { useSaveDeviceMutation } from '../../store/api';
 import { useCallback } from 'react';
-import type { SirenConfig, HWWSDeviceData } from '../../types/device';
+import type { SirenConfig, HWWSDeviceConfiguration } from '../../types/device';
 
 interface SirenActivationProps {
   id: string;
@@ -16,7 +16,7 @@ export const SirenActivation = ({ id, name, config }: SirenActivationProps) => {
   const handleActivateSiren = useCallback(
     (state: boolean) => {
       // Build HWWSDeviceData from legacy config format (GPS is stored via telemetry, not here)
-      const data: HWWSDeviceData = {
+      const data: HWWSDeviceConfiguration = {
         sirenEnabled: state,
         primaryHost: config.primary.host,
         primaryPort: config.primary.port,

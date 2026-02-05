@@ -40,21 +40,27 @@ interface NetworkConfig {
 /**
  * LWC (Low Water Crossing) device data - Crossing Lights
  */
-export interface LWCDeviceData extends NetworkConfig {
+export interface LWCDeviceConfiguration extends NetworkConfig {
+  /**
+   * Whether the light is in Sensor Triggered mode. TODO: Bad name, need to change later.
+   */
   lightsEnabled: boolean;
 }
 
 /**
  * HWWS (High Water Warning System) device data - Siren
  */
-export interface HWWSDeviceData extends NetworkConfig {
+export interface HWWSDeviceConfiguration extends NetworkConfig {
+  /**
+   * Whether the siren is in Sensor Triggered mode. TODO: Bad name, need to change later.
+   */
   sirenEnabled: boolean;
 }
 
 /**
  * AWARE device data - standard device with image schedule
  */
-export interface AWAREDeviceData {
+export interface AWAREDeviceConfiguration {
   imageSchedule?: {
     enabled: boolean;
   };
@@ -63,26 +69,26 @@ export interface AWAREDeviceData {
 /**
  * ALERT2 device data - sensor mapping configuration
  */
-export interface ALERT2DeviceData {
+export interface ALERT2DeviceConfiguration {
   sensorMappings?: Record<string, string>;
 }
 
 /**
  * Union type for all device data configurations
  */
-export type DeviceData = LWCDeviceData | HWWSDeviceData | AWAREDeviceData | ALERT2DeviceData | null;
+export type DeviceConfiguration = LWCDeviceConfiguration | HWWSDeviceConfiguration | AWAREDeviceConfiguration | ALERT2DeviceConfiguration | null;
 
 /**
  * Type guard to check if device data is LWC type
  */
-export function isLWCDeviceData(data: DeviceData, type: string | null): data is LWCDeviceData {
+export function isLWCDeviceConfiguration(data: DeviceConfiguration, type: string | null): data is LWCDeviceConfiguration {
   return type === DEVICE_TYPES.LWC && data !== null && 'lightsEnabled' in data;
 }
 
 /**
  * Type guard to check if device data is HWWS type
  */
-export function isHWWSDeviceData(data: DeviceData, type: string | null): data is HWWSDeviceData {
+export function isHWWSDeviceConfiguration(data: DeviceConfiguration, type: string | null): data is HWWSDeviceConfiguration {
   return type === DEVICE_TYPES.HWWS && data !== null && 'sirenEnabled' in data;
 }
 
@@ -125,7 +131,7 @@ export interface Device {
   tenantId: string;
   type: string | null; // Device type: AWARE, ALERT2, LWC, HWWS
   updatedTime: Timestamp;
-  data: DeviceData; // Type-specific configuration data
+  data: DeviceConfiguration; // Type-specific configuration data
 }
 
 export interface DeviceProfile {

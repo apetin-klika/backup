@@ -1,16 +1,16 @@
 import { Box } from '@mui/material';
-import { isHWWSDeviceData, isLWCDeviceData, type DeviceData } from '../../../../types/device';
+import { isHWWSDeviceConfiguration, isLWCDeviceConfiguration, type DeviceConfiguration } from '../../../../types/device';
 
-export const DeviceStatusIcon = ({ deviceData, type }: { deviceData?: DeviceData; type: string }) => {
+export const DeviceStatusIcon = ({ deviceData, type }: { deviceData?: DeviceConfiguration; type: string }) => {
   if (!deviceData) return null;
 
   let deviceEnabled = false;
 
-  if (isHWWSDeviceData(deviceData, type)) {
+  if (isHWWSDeviceConfiguration(deviceData, type)) {
     deviceEnabled = deviceData.sirenEnabled;
   }
 
-  if (isLWCDeviceData(deviceData, type)) {
+  if (isLWCDeviceConfiguration(deviceData, type)) {
     deviceEnabled = deviceData.lightsEnabled;
   }
 

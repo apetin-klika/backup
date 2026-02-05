@@ -11,6 +11,20 @@ interface LightsControlPanelProps {
   commandInProgress?: boolean;
 }
 
+const statusIndicatorStyles = {
+  width: 10,
+  height: 10,
+  borderRadius: '50%',
+  flexShrink: 0,
+};
+
+const statusRowStyles = {
+  display: 'flex',
+  alignItems: 'center',
+  gap: 1,
+  minHeight: 28,
+};
+
 export const LightsControlPanel: React.FC<LightsControlPanelProps> = ({
   config,
   lightsTelemetry,
@@ -21,19 +35,17 @@ export const LightsControlPanel: React.FC<LightsControlPanelProps> = ({
 
   return (
     <Paper variant="outlined" sx={{ p: 2 }}>
-      <Grid container spacing={2} alignItems="center">
+      <Grid container spacing={2} alignItems="stretch">
         <Grid size={{ xs: 12, sm: 6, md: 3 }}>
-          <Box>
-            <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mb: 0.5 }}>
-              {t('pages.devices.crossingLights.dashboard.unitStatus')}
+          <Box sx={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
+            <Typography variant="caption" color="text.secondary" sx={{ mb: 0.5, lineHeight: 1.4 }}>
+              {t('pages.devices.crossingLights.dashboard.autoTriggerMode')}
             </Typography>
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+            <Box sx={statusRowStyles}>
               <Box
                 sx={{
-                  width: 12,
-                  height: 12,
-                  borderRadius: '50%',
-                  bgcolor: config?.enabled ? '#4caf50' : '#e0e0e0',
+                  ...statusIndicatorStyles,
+                  bgcolor: config?.enabled ? 'success.main' : 'grey.300',
                 }}
               />
               <Typography variant="body2" sx={{ fontWeight: 600 }}>
@@ -45,21 +57,19 @@ export const LightsControlPanel: React.FC<LightsControlPanelProps> = ({
         </Grid>
 
         <Grid size={{ xs: 12, sm: 6, md: 3 }}>
-          <Box>
-            <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mb: 0.5 }}>
+          <Box sx={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
+            <Typography variant="caption" color="text.secondary" sx={{ mb: 0.5, lineHeight: 1.4 }}>
               {t('pages.devices.crossingLights.dashboard.lightMode')}
             </Typography>
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+            <Box sx={statusRowStyles}>
               <Box
                 sx={{
-                  width: 12,
-                  height: 12,
-                  borderRadius: '50%',
-                  bgcolor: lightsTelemetry?.relay2Status === 'Cycling' ? '#ff9800' : '#e0e0e0',
+                  ...statusIndicatorStyles,
+                  bgcolor: lightsTelemetry?.lightStatus === "1" ? 'warning.main' : 'grey.300',
                 }}
               />
               <Typography variant="body2" sx={{ fontWeight: 600 }}>
-                {lightsTelemetry?.relay2Status === 'Cycling'
+                {lightsTelemetry?.lightStatus === "1"
                   ? t('pages.devices.crossingLights.dashboard.cycling')
                   : t('pages.devices.crossingLights.dashboard.inactive')}
               </Typography>
@@ -69,11 +79,13 @@ export const LightsControlPanel: React.FC<LightsControlPanelProps> = ({
 
         {commandInProgress && (
           <Grid size={{ xs: 12, sm: 6, md: 3 }}>
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-              <Typography variant="caption" color="text.secondary" sx={{ display: 'block' }}>
-                {t('pages.devices.commandProcessing')}
-              </Typography>
-              <CircularProgress size={18} />
+            <Box sx={{ display: 'flex', flexDirection: 'column', height: '100%', justifyContent: 'flex-end' }}>
+              <Box sx={statusRowStyles}>
+                <CircularProgress size={16} />
+                <Typography variant="caption" color="text.secondary">
+                  {t('pages.devices.commandProcessing')}
+                </Typography>
+              </Box>
             </Box>
           </Grid>
         )}

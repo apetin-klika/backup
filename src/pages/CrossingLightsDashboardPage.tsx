@@ -11,8 +11,8 @@ import { useUpdateDeviceMutation } from '../store/api/devicesApi';
 import { LightsControlPanel } from '../components/lights/ControlPanel';
 import { LightsAdvancedControls } from '../components/lights/AdvancedControls/AdvancedControls';
 import { useRoleUtils } from '../hooks/useRole';
-import { isLWCDeviceData } from '../types/device';
-import type { LWCDeviceData, LightsConfig } from '../types/device';
+import { isLWCDeviceConfiguration } from '../types/device';
+import type { LWCDeviceConfiguration, LightsConfig } from '../types/device';
 import SingleDeviceMap from '../components/devices/map/SingleDeviceMap';
 import type { DeviceSnapshot } from '../components/devices/map/utils';
 import type { BaseDeviceDashboardPageProps } from './BaseDeviceDashboardPage';
@@ -52,7 +52,7 @@ export const CrossingLightsDashboardPage: React.FC<CrossingLightsDashboardPagePr
 
   const handleEditSettingsSave = async (newSettings: CrossingLightsSettingsFormData) => {
     // Build the new LWCDeviceData for the data field (GPS is stored via telemetry, not here)
-    const newData: Partial<LWCDeviceData> = {
+    const newData: Partial<LWCDeviceConfiguration> = {
       lightsEnabled: newSettings.lightsEnabled,
     };
 
@@ -81,7 +81,7 @@ export const CrossingLightsDashboardPage: React.FC<CrossingLightsDashboardPagePr
   // Convert device.data to legacy LightsConfig format for control panels
   // GPS coordinates come from telemetry (deviceSnapshot), not device.data
   const lightsConfig: LightsConfig | null = useMemo(() => {
-    if (!device?.data || !isLWCDeviceData(device.data, device.type)) return null;
+    if (!device?.data || !isLWCDeviceConfiguration(device.data, device.type)) return null;
     const data = device.data;
     const config: LightsConfig = {
       enabled: data.lightsEnabled,

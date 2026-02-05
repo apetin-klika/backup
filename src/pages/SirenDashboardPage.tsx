@@ -8,8 +8,8 @@ import { useUpdateDeviceMutation } from '../store/api/devicesApi';
 import { SirenControlPanel } from '../components/sirens/ControlPanel';
 import { SirenAdvancedControls } from '../components/sirens/AdvancedControls/AdvancedControls';
 import { useRoleUtils } from '../hooks/useRole';
-import { isHWWSDeviceData } from '../types/device';
-import type { HWWSDeviceData, SirenConfig } from '../types/device';
+import { isHWWSDeviceConfiguration } from '../types/device';
+import type { HWWSDeviceConfiguration, SirenConfig } from '../types/device';
 import SingleDeviceMap from '../components/devices/map/SingleDeviceMap';
 import type { DeviceSnapshot } from '../components/devices/map/utils';
 import type { BaseDeviceDashboardPageProps } from './BaseDeviceDashboardPage';
@@ -49,7 +49,7 @@ export const SirenDashboardPage: React.FC<SirenDashboardPageProps> = ({
 
   const handleEditSettingsSave = async (newSettings: SirenSettingsFormData) => {
     // Build the new HWWSDeviceData for the data field (GPS is stored via telemetry, not here)
-    const newData: Partial<HWWSDeviceData> = {
+    const newData: Partial<HWWSDeviceConfiguration> = {
       sirenEnabled: newSettings.sirenEnabled,
     };
 
@@ -78,7 +78,7 @@ export const SirenDashboardPage: React.FC<SirenDashboardPageProps> = ({
   // Convert device.data to legacy SirenConfig format for control panels
   // GPS coordinates come from telemetry (deviceSnapshot), not device.data
   const sirenConfig: SirenConfig | null = useMemo(() => {
-    if (!device?.data || !isHWWSDeviceData(device.data, device.type)) return null;
+    if (!device?.data || !isHWWSDeviceConfiguration(device.data, device.type)) return null;
     const data = device.data;
     const config: SirenConfig = {
       enabled: data.sirenEnabled,

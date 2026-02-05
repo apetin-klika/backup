@@ -7,7 +7,7 @@ import { BaseModal } from '../common/BaseModal';
 import { FormSection, FormTextField } from '../common/FormField';
 import { useEntityForm } from '../../hooks/useEntityForm';
 import type { Device } from '../../types';
-import { isHWWSDeviceData } from '../../types/device';
+import { isHWWSDeviceConfiguration } from '../../types/device';
 import { useRoleUtils } from '../../hooks/useRole';
 
 export type SirenSettingsFormData = {
@@ -79,7 +79,7 @@ const EditSirenSettingsModalComponent: React.FC<EditSirenSettingsModalProps> = (
   const settings: SirenSettingsFormData = useMemo(() => {
     const data = device?.data;
     const type = device?.type ?? null;
-    const hwwsData = data && isHWWSDeviceData(data, type) ? data : null;
+    const hwwsData = data && isHWWSDeviceConfiguration(data, type) ? data : null;
 
     return {
       sirenEnabled: hwwsData?.sirenEnabled ?? false,

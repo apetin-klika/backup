@@ -17,6 +17,7 @@ import type { TFunction } from 'i18next';
 import { getUnitTime } from '../../dashboards/utils';
 import { JsonCell } from '../JsonCell';
 import { ScheduleInputCell } from './ScheduleInputCellRenderer';
+import { isSirenFunctionStateRed } from '../../../services/sirenService';
 
 /**
  * Utility functions for rendering table cells for different entity types
@@ -212,9 +213,7 @@ export const createTelemetryCellRenderer = (t: (key: string) => string) => {
         }
 
         if (item.type === 'HWWS' && item.sirenFunctionState) {
-          const color = ['Steady', 'Wail', 'Pulsed', 'Public Address'].includes(item.sirenFunctionState || '')
-            ? 'error'
-            : 'default';
+          const color = isSirenFunctionStateRed(item.sirenFunctionState) ? 'error' : 'default';
 
           return <Chip label={item.sirenFunctionState} size="small" color={color} variant="outlined" />;
         }

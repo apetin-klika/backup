@@ -2,9 +2,9 @@ import { useMemo } from 'react';
 import { baseApi } from './baseApi';
 import type {
   Device,
-  DeviceData,
-  LWCDeviceData,
-  HWWSDeviceData,
+  DeviceConfiguration,
+  LWCDeviceConfiguration,
+  HWWSDeviceConfiguration,
   DeviceRelation,
   SaveDeviceRelationRequest,
 } from '../../types/device';
@@ -27,7 +27,7 @@ interface MappedDevice {
   tenantId: string;
   type: string | null; // Device type: AWARE, ALERT2, LWC, HWWS
   createdTime: number; // timestamp in milliseconds
-  data?: DeviceData; // Type-specific configuration data
+  data?: DeviceConfiguration; // Type-specific configuration data
 }
 
 interface PageDataResponse {
@@ -60,14 +60,14 @@ export interface SaveDeviceRequest {
   customerId?: string | null;
   additionalInfo?: string | null;
   imageSchedule?: { enabled: boolean; schedule: Partial<Record<string, string[]>> } | null;
-  data?: Partial<DeviceData>; // Type-specific configuration data
+  data?: Partial<DeviceConfiguration>; // Type-specific configuration data
 }
 
 // Type for update operations - id is required
 export type UpdateDeviceRequest = SaveDeviceRequest & { id: string };
 
 // Type exports for use in modals
-export type { LWCDeviceData, HWWSDeviceData };
+export type { LWCDeviceConfiguration as LWCDeviceConfiguration, HWWSDeviceConfiguration as HWWSDeviceConfiguration };
 
 export type SirenCommandParam =
   | '*_WAIL_'
