@@ -7,7 +7,9 @@ import {
   EditCrossingLightsSettingsModal,
   type CrossingLightsSettingsFormData,
 } from '../components/devices/EditCrossingLightsSettingsModal';
-import { useUpdateDeviceMutation } from '../store/api/devicesApi';
+import { useSendCommandMutation, useUpdateDeviceMutation } from '../store/api/devicesApi';
+import { buildLightsCommandPayload, isLightsBitActive } from '../components/lights/constants';
+import { AppError, isFetchBaseQueryError } from '../types';
 import { LightsControlPanel } from '../components/lights/ControlPanel';
 import { LightsAdvancedControls } from '../components/lights/AdvancedControls/AdvancedControls';
 import { useRoleUtils } from '../hooks/useRole';
@@ -33,9 +35,16 @@ export const CrossingLightsDashboardPage: React.FC<CrossingLightsDashboardPagePr
   const canSeeAdvancedControls = isCustomerManager() || isTenantAdmin();
 
   const [updateDevice, { isLoading: saveInProgress }] = useUpdateDeviceMutation();
+  const [sendCommand, { isLoading: sendingCommand }] = useSendCommandMutation();
 
   const [editSettingsModalOpen, setEditSettingsModalOpen] = useState(false);
-  const { showSuccess } = useNotification();
+  const { showSuccess, showError } = useNotification();
+
+  // Compute lights state from telemetry
+  const areLightsOn = deviceSnapshot
+    ? isLightsBitActive(deviceSnapshot, 'relay1Status') || isLightsBitActive(deviceSnapshot, 'relay2Status')
+    : false;
+  const lightStatusOn = deviceSnapshot?.lightStatus === '1';
 
   const { handleSendCommand, commandInProgress } = useCommandProcessing({
     deviceSnapshot,
@@ -44,6 +53,26 @@ export const CrossingLightsDashboardPage: React.FC<CrossingLightsDashboardPagePr
 
   const handleEditSettingsClick = () => {
     setEditSettingsModalOpen(true);
+  };
+
+  const handleToggleLights = async () => {
+    try {
+      const commandType = areLightsOn ? 'DETOGGLE_RELAYS' : 'TOGGLE_RELAYS';
+      const command = buildLightsCommandPayload(commandType);
+      await sendCommand({ ...command, deviceId: device.id }).unwrap();
+      handleSendCommand();
+      showSuccess(t('pages.devices.crossingLights.commandSendSuccess'));
+    } catch (error) {
+      if (isFetchBaseQueryError(error)) {
+        const appError = error.data as AppError;
+        if (appError.errorCode === 'COMMAND_LIGHTS_INVALID_STATUS') {
+          showError(t('pages.devices.crossingLights.relayAlreadyInDesiredState'));
+          return;
+        }
+      }
+      console.error('Error sending lights command:', error);
+      showError(t('pages.devices.crossingLights.commandSendError'));
+    }
   };
 
   const handleEditSettingsClose = () => {
@@ -104,9 +133,11 @@ export const CrossingLightsDashboardPage: React.FC<CrossingLightsDashboardPagePr
 
       <LightsControlPanel
         config={lightsConfig}
-        lightsTelemetry={deviceSnapshot}
+        areLightsOn={areLightsOn}
+        lightStatusOn={lightStatusOn}
         onEditSettings={handleEditSettingsClick}
-        commandInProgress={commandInProgress}
+        onToggleLights={handleToggleLights}
+        commandInProgress={commandInProgress || sendingCommand}
       />
 
       {canSeeAdvancedControls && (

@@ -1,13 +1,14 @@
-import { Paper, Grid, Box, Typography, CircularProgress } from '@mui/material';
+import { Paper, Grid, Box, Typography, CircularProgress, Button } from '@mui/material';
 import { useTranslation } from 'react-i18next';
-import type { DeviceSnapshot } from '../devices/map/utils';
 import type { LightsConfig } from '../../types/device';
 import { EditLightsSettingsButton } from './AdvancedControls/EditSettingsButton';
 
 interface LightsControlPanelProps {
   config: LightsConfig | null;
-  lightsTelemetry?: DeviceSnapshot;
+  areLightsOn: boolean;
+  lightStatusOn: boolean;
   onEditSettings: () => void;
+  onToggleLights: () => void;
   commandInProgress?: boolean;
 }
 
@@ -27,8 +28,10 @@ const statusRowStyles = {
 
 export const LightsControlPanel: React.FC<LightsControlPanelProps> = ({
   config,
-  lightsTelemetry,
+  areLightsOn,
+  lightStatusOn,
   onEditSettings,
+  onToggleLights,
   commandInProgress,
 }) => {
   const { t } = useTranslation();
@@ -65,11 +68,11 @@ export const LightsControlPanel: React.FC<LightsControlPanelProps> = ({
               <Box
                 sx={{
                   ...statusIndicatorStyles,
-                  bgcolor: lightsTelemetry?.lightStatus === "1" ? 'warning.main' : 'grey.300',
+                  bgcolor: lightStatusOn ? 'warning.main' : 'grey.300',
                 }}
               />
               <Typography variant="body2" sx={{ fontWeight: 600 }}>
-                {lightsTelemetry?.lightStatus === "1"
+                {lightStatusOn
                   ? t('pages.devices.crossingLights.lightsOn')
                   : t('pages.devices.crossingLights.lightsOff')}
               </Typography>
@@ -79,7 +82,10 @@ export const LightsControlPanel: React.FC<LightsControlPanelProps> = ({
 
         {commandInProgress && (
           <Grid size={{ xs: 12, sm: 6, md: 3 }}>
-            <Box sx={{ display: 'flex', flexDirection: 'column', height: '100%', justifyContent: 'flex-end' }}>
+            <Box sx={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
+              <Typography variant="caption" color="text.secondary" sx={{ mb: 0.5, lineHeight: 1.4 }}>
+                &nbsp;
+              </Typography>
               <Box sx={statusRowStyles}>
                 <CircularProgress size={16} />
                 <Typography variant="caption" color="text.secondary">
@@ -90,18 +96,26 @@ export const LightsControlPanel: React.FC<LightsControlPanelProps> = ({
           </Grid>
         )}
 
-        {/* <Grid size={{ xs: 12, sm: 12, md: 6 }}>
-          <Box
-            sx={{ display: 'flex', gap: 1, justifyContent: { xs: 'flex-start', md: 'flex-end' }, alignItems: 'center' }}
-          >
-            <Button variant="contained" color="error" size="small" onClick={() => undefined}>
-              {t('pages.devices.crossingLights.dashboard.activateLights')}
-            </Button>
-            <Button variant="outlined" color="error" size="small" onClick={() => undefined}>
-              {t('pages.devices.crossingLights.dashboard.deactivateLightsShort')}
-            </Button>
+        <Grid size="grow">
+          <Box sx={{ display: 'flex', flexDirection: 'column', height: '100%', alignItems: 'flex-end' }}>
+            <Typography variant="caption" color="text.secondary" sx={{ mb: 0.5, lineHeight: 1.4 }}>
+              &nbsp;
+            </Typography>
+            <Box sx={statusRowStyles}>
+              <Button
+                variant={areLightsOn ? 'outlined' : 'contained'}
+                color="error"
+                size="small"
+                onClick={onToggleLights}
+                disabled={commandInProgress}
+              >
+                {areLightsOn
+                  ? t('pages.devices.crossingLights.dashboard.turnLightsOff')
+                  : t('pages.devices.crossingLights.dashboard.toggleLights')}
+              </Button>
+            </Box>
           </Box>
-        </Grid> */}
+        </Grid>
       </Grid>
     </Paper>
   );
