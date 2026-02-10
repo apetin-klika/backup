@@ -1,7 +1,8 @@
 import { Link } from '@mui/material';
-import { useMemo } from 'react';
+import { type MouseEvent, useCallback, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useParams } from 'react-router-dom';
+import { useMapNavigation } from '../useMapNavigation';
 
 interface DeviceDashboardLinkProps {
   deviceType: string;
@@ -11,6 +12,7 @@ interface DeviceDashboardLinkProps {
 export const DeviceDashboardLink = ({ deviceType, deviceId }: DeviceDashboardLinkProps) => {
   const { t } = useTranslation();
   const { id: dashboardId, deviceId: routeDeviceId } = useParams<{ id: string; deviceId: string }>();
+  const { updateMapNavigation } = useMapNavigation();
   const navigate = useNavigate();
 
   const linkProps = useMemo(() => {
@@ -33,12 +35,25 @@ export const DeviceDashboardLink = ({ deviceType, deviceId }: DeviceDashboardLin
     }
   }, [dashboardId, deviceType, deviceId, t]);
 
+  const handleClick = useCallback(
+    (event: MouseEvent<HTMLAnchorElement>) => {
+      // Open in new tab if Ctrl key is pressed, otherwise navigate within the app
+      if (!event.ctrlKey) {
+        event.preventDefault();
+        updateMapNavigation();
+
+        navigate(linkProps.link);
+      }
+    },
+    [updateMapNavigation, navigate, linkProps.link],
+  );
+
   if (routeDeviceId && deviceId === routeDeviceId) {
     return null;
   }
 
   return (
-    <Link onClick={() => navigate(linkProps.link)} sx={{ cursor: 'pointer', mr: 2 }}>
+    <Link href={linkProps.link} onClick={handleClick} sx={{ cursor: 'pointer', mr: 2 }}>
       {linkProps.text}
     </Link>
   );

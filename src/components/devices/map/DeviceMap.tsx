@@ -13,6 +13,7 @@ import {
 import { L } from '../../../utils/leafletConfig';
 import { createComparisonClusterMarker } from './createComparisonClusterMarker';
 import { MapContainer } from '../../common';
+import { useMapNavigation } from './useMapNavigation';
 
 interface DeviceMapProps {
   data: DeviceSnapshot[];
@@ -39,8 +40,10 @@ const DeviceMap: React.FC<DeviceMapProps> = ({
   canAddMoreDevices,
 }) => {
   const map = useMap();
+  const { mapNavigation } = useMapNavigation();
   const initialized = useRef(false);
   const markersRef = useRef<ReturnType<typeof L.markerClusterGroup.layerSupport> | null>(null);
+  const viewRestoredRef = useRef(false);
 
   // Create cluster group with dynamic iconCreateFunction
   const getMarkerClusterGroup = useCallback(() => {
@@ -69,9 +72,38 @@ const DeviceMap: React.FC<DeviceMapProps> = ({
     }
   }, [selectedDeviceId, comparisonDeviceIds]);
 
+  // Restore last saved map view (zoom + bounds) from URL params on mount
+  useEffect(() => {
+    if (!map) return;
+
+    // If a device is explicitly selected, prefer focusing that device over restoring last view
+    if (selectedDeviceId) return;
+
+    if (!mapNavigation) return;
+
+    const { zoom, bounds } = mapNavigation;
+    const { north: parsedNorth, south: parsedSouth, east: parsedEast, west: parsedWest } = bounds;
+    const leafletBounds = L.latLngBounds([parsedSouth, parsedWest], [parsedNorth, parsedEast]);
+
+    if (typeof zoom === 'number' && !Number.isNaN(zoom)) {
+      map.fitBounds(leafletBounds);
+      map.setZoom(zoom);
+    } else {
+      map.fitBounds(leafletBounds);
+    }
+
+    viewRestoredRef.current = true;
+  }, [mapNavigation, map, selectedDeviceId]);
+
   // Focus on selected device with fixed zoom, or fit all devices if none selected
   useEffect(() => {
     if (!data || data.length === 0) return;
+
+    // If we've already restored a saved view and no device is explicitly selected,
+    // keep user's last view
+    if (viewRestoredRef.current && !selectedDeviceId) {
+      return;
+    }
 
     // If a device is selected, center map on it with comfortable zoom
     if (selectedDeviceId) {
@@ -172,26 +204,33 @@ const DeviceMap: React.FC<DeviceMapProps> = ({
                     isComparison={comparisonIndex !== -1}
                     comparisonIndex={comparisonIndex}
                   >
-                  <Tooltip direction="top" className="device-label" offset={[0, -10]} opacity={1} permanent interactive>
-                    <DeviceTooltip name={item.label || item.name} isSelected={selectedDeviceId === item.id}>
-                      {item.type === 'LWC' || item.type === 'HWWS' ? (
-                        <DeviceStatusIcon deviceData={item.deviceData} type={item.type} />
-                      ) : null}
-                    </DeviceTooltip>
-                  </Tooltip>
+                    <Tooltip
+                      direction="top"
+                      className="device-label"
+                      offset={[0, -10]}
+                      opacity={1}
+                      permanent
+                      interactive
+                    >
+                      <DeviceTooltip name={item.label || item.name} isSelected={selectedDeviceId === item.id}>
+                        {item.type === 'LWC' || item.type === 'HWWS' ? (
+                          <DeviceStatusIcon deviceData={item.deviceData} type={item.type} />
+                        ) : null}
+                      </DeviceTooltip>
+                    </Tooltip>
 
-                  <Popup>
-                    <DevicePopup telemetryItem={item}>
-                      <DeviceDashboardLink deviceId={item.id} deviceType={item.type} />
-                      <DeviceComparisonLink
-                        isSelected={selectedDeviceId === item.id}
-                        isComparison={comparisonIndex !== -1}
-                        canAddToComparison={canAddMoreDevices || false}
-                        onComparisonToggle={() => handleComparisonToggle(item)}
-                      />
-                    </DevicePopup>
-                  </Popup>
-                </DeviceMarker>
+                    <Popup>
+                      <DevicePopup telemetryItem={item}>
+                        <DeviceDashboardLink deviceId={item.id} deviceType={item.type} />
+                        <DeviceComparisonLink
+                          isSelected={selectedDeviceId === item.id}
+                          isComparison={comparisonIndex !== -1}
+                          canAddToComparison={canAddMoreDevices || false}
+                          onComparisonToggle={() => handleComparisonToggle(item)}
+                        />
+                      </DevicePopup>
+                    </Popup>
+                  </DeviceMarker>
                 );
               })}
             </LayerGroup>

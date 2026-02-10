@@ -58,8 +58,12 @@ export const DeviceSnapshotsTable: React.FC<DeviceSnapshotsTableProps> = ({ data
   const handleRowClick = useCallback(
     (_event: React.MouseEvent<unknown>, snapshot: DeviceSnapshot) => {
       if (snapshot.type && snapshot.id) {
-        navigate(`/dashboards/${dashboardId}/devices/${snapshot.id}`);
-        return;
+        if (_event.ctrlKey) {
+          window.open(`/dashboards/${dashboardId}/devices/${snapshot.id}`);
+        } else {
+          _event.preventDefault();
+          navigate(`/dashboards/${dashboardId}/devices/${snapshot.id}`);
+        }
       }
     },
     [dashboardId, navigate],
