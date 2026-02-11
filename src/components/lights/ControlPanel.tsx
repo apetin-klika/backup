@@ -2,6 +2,7 @@ import { Paper, Grid, Box, Typography, CircularProgress, Button } from '@mui/mat
 import { useTranslation } from 'react-i18next';
 import type { LightsConfig } from '../../types/device';
 import { EditLightsSettingsButton } from './AdvancedControls/EditSettingsButton';
+import { useRoleUtils } from '../../hooks/useRole';
 
 interface LightsControlPanelProps {
   config: LightsConfig | null;
@@ -35,6 +36,8 @@ export const LightsControlPanel: React.FC<LightsControlPanelProps> = ({
   commandInProgress,
 }) => {
   const { t } = useTranslation();
+  const { hasAnyRole } = useRoleUtils();
+  const canToggleLights = hasAnyRole(['TENANT_ADMIN', 'CUSTOMER_MANAGER']);
 
   return (
     <Paper variant="outlined" sx={{ p: 2 }}>
@@ -80,62 +83,66 @@ export const LightsControlPanel: React.FC<LightsControlPanelProps> = ({
           </Box>
         </Grid>
 
-        <Grid
-          size={{ xs: 12, sm: 6, md: 'grow' }}
-          order={{ xs: 3, sm: 4, md: 3 }}
-          sx={{ display: { xs: commandInProgress ? 'block' : 'none', md: 'block' } }}
-        >
-          <Box
-            sx={{
-              display: 'flex',
-              flexDirection: 'column',
-              height: '100%',
-              alignItems: { xs: 'flex-start', md: 'flex-end' },
-            }}
+        {canToggleLights && (
+          <Grid
+            size={{ xs: 12, sm: 6, md: 'grow' }}
+            order={{ xs: 3, sm: 4, md: 3 }}
+            sx={{ display: { xs: commandInProgress ? 'block' : 'none', md: 'block' } }}
           >
-            {commandInProgress && (
-              <>
-                <Typography variant="caption" color="text.secondary" sx={{ mb: 0.5, lineHeight: 1.4 }}>
-                  &nbsp;
-                </Typography>
-                <Box sx={statusRowStyles}>
-                  <CircularProgress size={16} />
-                  <Typography variant="caption" color="text.secondary">
-                    {t('pages.devices.commandProcessing')}
+            <Box
+              sx={{
+                display: 'flex',
+                flexDirection: 'column',
+                height: '100%',
+                alignItems: { xs: 'flex-start', md: 'flex-end' },
+              }}
+            >
+              {commandInProgress && (
+                <>
+                  <Typography variant="caption" color="text.secondary" sx={{ mb: 0.5, lineHeight: 1.4 }}>
+                    &nbsp;
                   </Typography>
-                </Box>
-              </>
-            )}
-          </Box>
-        </Grid>
-
-        <Grid size={{ xs: 12, sm: 6, md: 'auto' }} order={{ xs: 4, sm: 3, md: 4 }}>
-          <Box
-            sx={{
-              display: 'flex',
-              flexDirection: 'column',
-              height: '100%',
-              alignItems: { xs: 'flex-start', sm: 'flex-start', md: 'flex-end' },
-            }}
-          >
-            <Typography variant="caption" color="text.secondary" sx={{ mb: 0.5, lineHeight: 1.4 }}>
-              &nbsp;
-            </Typography>
-            <Box sx={statusRowStyles}>
-              <Button
-                variant={areLightsOn ? 'outlined' : 'contained'}
-                color="error"
-                size="small"
-                onClick={onToggleLights}
-                disabled={commandInProgress}
-              >
-                {areLightsOn
-                  ? t('pages.devices.crossingLights.dashboard.turnLightsOff')
-                  : t('pages.devices.crossingLights.dashboard.toggleLights')}
-              </Button>
+                  <Box sx={statusRowStyles}>
+                    <CircularProgress size={16} />
+                    <Typography variant="caption" color="text.secondary">
+                      {t('pages.devices.commandProcessing')}
+                    </Typography>
+                  </Box>
+                </>
+              )}
             </Box>
-          </Box>
-        </Grid>
+          </Grid>
+        )}
+
+        {canToggleLights && (
+          <Grid size={{ xs: 12, sm: 6, md: 'auto' }} order={{ xs: 4, sm: 3, md: 4 }}>
+            <Box
+              sx={{
+                display: 'flex',
+                flexDirection: 'column',
+                height: '100%',
+                alignItems: { xs: 'flex-start', sm: 'flex-start', md: 'flex-end' },
+              }}
+            >
+              <Typography variant="caption" color="text.secondary" sx={{ mb: 0.5, lineHeight: 1.4 }}>
+                &nbsp;
+              </Typography>
+              <Box sx={statusRowStyles}>
+                <Button
+                  variant={areLightsOn ? 'outlined' : 'contained'}
+                  color="error"
+                  size="small"
+                  onClick={onToggleLights}
+                  disabled={commandInProgress}
+                >
+                  {areLightsOn
+                    ? t('pages.devices.crossingLights.dashboard.turnLightsOff')
+                    : t('pages.devices.crossingLights.dashboard.toggleLights')}
+                </Button>
+              </Box>
+            </Box>
+          </Grid>
+        )}
       </Grid>
     </Paper>
   );
