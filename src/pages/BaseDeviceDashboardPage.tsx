@@ -35,7 +35,7 @@ export const BaseDeviceDashboardPage: React.FC = () => {
   const { id: dashboardId, deviceId } = useParams<{ id: string; deviceId: string }>();
   const breadcrumbContext = useBreadcrumb();
 
-  const [pollingInterval, setPollingInterval] = useState(60000);
+  const [pollingInterval, setPollingInterval] = useState(4000);
 
   const { data: dashboard } = useGetDashboardByIdQuery(dashboardId!);
 

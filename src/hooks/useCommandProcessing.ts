@@ -9,9 +9,9 @@ interface UseCommandProcessingProps {
   updatePollingInterval: (newInterval: number) => void;
 }
 
-const TIMEOUT_TO_RESET_POLLING_INTERVAL = 60 * 1000;
-const POLLING_INTERVAL_PROCESSING_COMMAND = 5000;
-const DEFAULT_POLLING_INTERVAL = 60000;
+const TIMEOUT_TO_RESET_POLLING_INTERVAL = 15 * 1000;
+const POLLING_INTERVAL_PROCESSING_COMMAND = 1000;
+const DEFAULT_POLLING_INTERVAL = 5000;
 
 const compareTelemetry = (prev: DeviceSnapshot | undefined, next: DeviceSnapshot | undefined): boolean => {
   if (!prev || !next) {
