@@ -14,6 +14,7 @@ import { L } from '../../../utils/leafletConfig';
 import { createComparisonClusterMarker } from './createComparisonClusterMarker';
 import { MapContainer } from '../../common';
 import { useMapNavigation } from './useMapNavigation';
+import { DeviceConnectionLines } from './DeviceConnectionLines';
 
 interface DeviceMapProps {
   data: DeviceSnapshot[];
@@ -189,6 +190,7 @@ const DeviceMap: React.FC<DeviceMapProps> = ({
 
   return (
     <>
+      <DeviceConnectionLines data={data} />
       <LayersControl position="topright" collapsed={false}>
         {groupedData.map(([type, items]) => (
           <LayersControl.Overlay key={type} name={type} checked={true}>
@@ -222,12 +224,14 @@ const DeviceMap: React.FC<DeviceMapProps> = ({
                     <Popup>
                       <DevicePopup telemetryItem={item}>
                         <DeviceDashboardLink deviceId={item.id} deviceType={item.type} />
-                        <DeviceComparisonLink
-                          isSelected={selectedDeviceId === item.id}
-                          isComparison={comparisonIndex !== -1}
-                          canAddToComparison={canAddMoreDevices || false}
-                          onComparisonToggle={() => handleComparisonToggle(item)}
-                        />
+                        {item.type !== 'LWC' && item.type !== 'HWWS' && (
+                          <DeviceComparisonLink
+                            isSelected={selectedDeviceId === item.id}
+                            isComparison={comparisonIndex !== -1}
+                            canAddToComparison={canAddMoreDevices || false}
+                            onComparisonToggle={() => handleComparisonToggle(item)}
+                          />
+                        )}
                       </DevicePopup>
                     </Popup>
                   </DeviceMarker>

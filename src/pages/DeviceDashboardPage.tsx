@@ -47,6 +47,7 @@ const DeviceDashboardPageContent: React.FC<DeviceDashboardPageProps> = ({ device
       fetchTelemetryForDevices(
         {
           deviceProfileId: dashboard?.config?.filters.deviceProfileId,
+          deviceTypes: dashboard?.config?.filters.deviceType,
           customerIds: dashboard?.assignedCustomers?.map((c) => c.id),
         },
         false,
