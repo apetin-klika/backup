@@ -8,6 +8,7 @@ import { deviceTelemetryColumns, useTableColumnLabels } from '../common/DataTabl
 import { createTelemetryCellRenderer } from '../common/DataTable/cellRenderers';
 import { DataTablePagination } from '../common/DataTable/DataTablePagination';
 import type { ColumnDefinition } from '../common/DataTable/types';
+import { openLinkInNewTab } from '../../utils/mouseEvent';
 
 interface DeviceSnapshotsTableProps {
   data: DeviceSnapshot[];
@@ -56,9 +57,9 @@ export const DeviceSnapshotsTable: React.FC<DeviceSnapshotsTableProps> = ({ data
   );
 
   const handleRowClick = useCallback(
-    (_event: React.MouseEvent<unknown>, snapshot: DeviceSnapshot) => {
+    (_event: React.MouseEvent<Element>, snapshot: DeviceSnapshot) => {
       if (snapshot.type && snapshot.id) {
-        if (_event.ctrlKey) {
+        if (openLinkInNewTab(_event)) {
           window.open(`/dashboards/${dashboardId}/devices/${snapshot.id}`);
         } else {
           _event.preventDefault();

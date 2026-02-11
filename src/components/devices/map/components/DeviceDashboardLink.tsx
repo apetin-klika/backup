@@ -3,6 +3,7 @@ import { type MouseEvent, useCallback, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useMapNavigation } from '../useMapNavigation';
+import { openLinkInNewTab } from '../../../../utils/mouseEvent';
 
 interface DeviceDashboardLinkProps {
   deviceType: string;
@@ -37,8 +38,7 @@ export const DeviceDashboardLink = ({ deviceType, deviceId }: DeviceDashboardLin
 
   const handleClick = useCallback(
     (event: MouseEvent<HTMLAnchorElement>) => {
-      // Open in new tab if Ctrl key is pressed, otherwise navigate within the app
-      if (!event.ctrlKey) {
+      if (!openLinkInNewTab(event)) {
         event.preventDefault();
         updateMapNavigation();
 

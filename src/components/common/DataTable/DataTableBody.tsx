@@ -4,7 +4,7 @@ import { MoreVert as MoreVertIcon } from '@mui/icons-material';
 import { TableLoader } from './TableLoader';
 import type { ColumnDefinition } from './types';
 
-export interface DataTableBodyProps<T = any> {
+export interface DataTableBodyProps<T = unknown> {
   /** Array of data items to display */
   data: T[];
   /** Column definitions for rendering */
@@ -14,7 +14,7 @@ export interface DataTableBodyProps<T = any> {
   /** Array of selected item IDs */
   selected?: readonly string[];
   /** Callback when a row is clicked for selection */
-  onRowClick?: (event: React.MouseEvent<unknown>, item: T) => void;
+  onRowClick?: (event: React.MouseEvent<Element>, item: T) => void;
   /** Callback when a checkbox is clicked */
   onCheckboxClick?: (event: React.MouseEvent<unknown>, id: string) => void;
   /** Callback when the row menu button is clicked */
@@ -47,7 +47,7 @@ export interface DataTableBodyProps<T = any> {
  * - Action menu integration
  * - Cell rendering via render function
  */
-export function DataTableBody<T = any>({
+export function DataTableBody<T = unknown>({
   data,
   columns,
   showCheckbox,
@@ -101,6 +101,8 @@ export function DataTableBody<T = any>({
               selected={isItemSelected}
               sx={{ cursor: onRowClick ? 'pointer' : 'default' }}
               onClick={onRowClick ? (event) => onRowClick(event, item) : undefined}
+              // handle middle click for opening in new tab if onRowClick is provided
+              onAuxClick={onRowClick ? (event) => onRowClick(event, item) : undefined}
             >
               {/* Selection checkbox */}
               {showCheckbox && (
