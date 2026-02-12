@@ -40,8 +40,8 @@ export const LightsPopup: React.FC<LightsPopupProps> = ({ telemetryItem, childre
         <Grid size={{ xs: 6 }}>
           <b>{t('pages.devices.crossingLights.dashboard.lastCommand')}:</b>
         </Grid>
-        <Grid size={{ xs: 6 }}>{telemetryItem?.lastLightCommand}</Grid>
-        <Grid size={{ xs: 12 }}>{children}</Grid>
+        <Grid sx={{ mb: 1 }} size={{ xs: 6 }}>{telemetryItem?.lastLightCommand}</Grid>
+        <Grid sx={{ mb: 1 }} size={{ xs: 12 }}>{children}</Grid>
       </Grid>
     </Box>
   );

@@ -50,7 +50,7 @@ export const SirenPopup: React.FC<SirenPopupProps> = ({ telemetryItem, children 
           <b>{t('pages.devices.siren.dashboard.lastCommand')}:</b>
         </Grid>
         <Grid size={{ xs: 6 }}>{telemetryItem?.sirenCommand}</Grid>
-        <Grid size={{ xs: 12 }}>{children}</Grid>
+        <Grid sx={{ mb: 1 }} size={{ xs: 12 }}>{children}</Grid>
       </Grid>
     </Box>
   );

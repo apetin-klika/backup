@@ -1,4 +1,6 @@
-import { Box, Grid } from '@mui/material';
+import { useState } from 'react';
+import { Box, Grid, Link, Dialog, DialogContent, IconButton } from '@mui/material';
+import { Close as CloseIcon } from '@mui/icons-material';
 import { useTranslation } from 'react-i18next';
 import { celsiusToFahrenheitString, getUnitTime, useSensorDataLabels } from '../../../../dashboards/utils';
 import type { DevicePopupProps } from './DevicePopup';
@@ -7,6 +9,7 @@ type SensorPopupProps = DevicePopupProps;
 
 export const SensorPopup: React.FC<SensorPopupProps> = ({ telemetryItem, children }) => {
   const { t } = useTranslation();
+  const [imageDialogOpen, setImageDialogOpen] = useState(false);
   const { getImage, formatFloatMetric, getFfi1, getDrInd, getDepthInd, getDepth1, getSignalStrength, getGatewayType } =
     useSensorDataLabels();
 
@@ -34,23 +37,56 @@ export const SensorPopup: React.FC<SensorPopupProps> = ({ telemetryItem, childre
         <Grid size={{ xs: 6 }}>
           <b>{t('pages.dashboards.sensorData.imageTimestamp')}:</b>
         </Grid>
-        <Grid size={{ xs: 6 }}>{image.time}</Grid>
+        <Grid size={{ xs: 6 }}>{image.time || '-'}</Grid>
 
-        <Grid
-          size={{ xs: 12 }}
-          sx={{
-            display: { xs: 'none', sm: 'initial' },
-            justifyContent: 'center',
-            margin: '10px 0',
-          }}
-        >
-          <img
-            id="awareImage"
-            style={{ width: '300px', height: '169px', display: 'block', margin: '0 auto' }}
-            alt={telemetryItem.label || telemetryItem.name}
-            src={image.url}
-          />
+        <Grid size={{ xs: 6 }}>
+          <b>{t('pages.dashboards.sensorData.image')}:</b>
         </Grid>
+        <Grid size={{ xs: 6 }}>
+          {image.time ? (
+            <Link
+              component="button"
+              onClick={() => setImageDialogOpen(true)}
+              sx={{ cursor: 'pointer' }}
+            >
+              {t('pages.dashboards.sensorData.viewImage')}
+            </Link>
+          ) : (
+            t('pages.dashboards.sensorData.noImageAvailable')
+          )}
+        </Grid>
+
+        {image.time && (
+          <Dialog
+            open={imageDialogOpen}
+            onClose={() => setImageDialogOpen(false)}
+            maxWidth="md"
+          >
+            <IconButton
+              onClick={() => setImageDialogOpen(false)}
+              sx={{
+                position: 'absolute',
+                right: 8,
+                top: 8,
+                color: 'white',
+                backgroundColor: 'rgba(0, 0, 0, 0)',
+                zIndex: 1,
+                '&:hover': {
+                  backgroundColor: 'rgba(0, 0, 0, 0.2)',
+                },
+              }}
+            >
+              <CloseIcon />
+            </IconButton>
+            <DialogContent sx={{ p: 1 }}>
+              <img
+                style={{ maxWidth: '100%', display: 'block' }}
+                alt={telemetryItem.label || telemetryItem.name}
+                src={image.url}
+              />
+            </DialogContent>
+          </Dialog>
+        )}
 
         <Grid size={{ xs: 6 }}>
           <b>{t('pages.dashboards.sensorData.riseRateIndicator')}:</b>

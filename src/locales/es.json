@@ -908,6 +908,8 @@
         "noDepthAlert": "Sin alerta de profundidad",
         "depthAlert": "¡Alerta de profundidad!",
         "imageTimestamp": "Marca de tiempo de la imagen",
+        "image": "Imagen",
+        "viewImage": "Ver Imagen",
         "dataTimestamp": "Marca de tiempo de los datos",
         "noImageAvailable": "No hay imagen disponible",
         "sensorData": "Datos del Sensor",
