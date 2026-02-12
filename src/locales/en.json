@@ -909,6 +909,8 @@
         "noDepthAlert": "No depth alert",
         "depthAlert": "Depth alert!",
         "imageTimestamp": "Image Timestamp",
+        "image": "Image",
+        "viewImage": "View Image",
         "dataTimestamp": "Data Timestamp",
         "noImageAvailable": "No image available",
         "sensorData": "Sensor Data",

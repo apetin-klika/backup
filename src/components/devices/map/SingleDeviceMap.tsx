@@ -40,7 +40,7 @@ const SingleDeviceMap: React.FC<SingleDeviceMapProps> = ({ item, deviceData, dev
     <>
       <DeviceMarker key={item.id} item={item}>
         <Tooltip direction="top" className="device-label" offset={[0, -10]} opacity={1} permanent interactive>
-          <DeviceTooltip name={item.name}>
+          <DeviceTooltip name={item.label || item.name}>
             {item.type === 'LWC' || item.type === 'HWWS' ? (
               <DeviceStatusIcon deviceData={deviceData} type={deviceType} />
             ) : null}

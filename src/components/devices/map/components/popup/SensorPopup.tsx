@@ -34,23 +34,32 @@ export const SensorPopup: React.FC<SensorPopupProps> = ({ telemetryItem, childre
         <Grid size={{ xs: 6 }}>
           <b>{t('pages.dashboards.sensorData.imageTimestamp')}:</b>
         </Grid>
-        <Grid size={{ xs: 6 }}>{image.time}</Grid>
+        <Grid size={{ xs: 6 }}>{image.time || '-'}</Grid>
 
-        <Grid
-          size={{ xs: 12 }}
-          sx={{
-            display: { xs: 'none', sm: 'initial' },
-            justifyContent: 'center',
-            margin: '10px 0',
-          }}
-        >
-          <img
-            id="awareImage"
-            style={{ width: '300px', height: '169px', display: 'block', margin: '0 auto' }}
-            alt={telemetryItem.label || telemetryItem.name}
-            src={image.url}
-          />
-        </Grid>
+        {image.time ? (
+          <Grid
+            size={{ xs: 12 }}
+            sx={{
+              display: { xs: 'none', sm: 'initial' },
+              justifyContent: 'center',
+              margin: '10px 0',
+            }}
+          >
+            <img
+              id="awareImage"
+              style={{ width: '300px', height: '169px', display: 'block', margin: '0 auto' }}
+              alt={telemetryItem.label || telemetryItem.name}
+              src={image.url}
+            />
+          </Grid>
+        ) : (
+          <>
+            <Grid size={{ xs: 6 }}>
+              <b>{t('pages.dashboards.sensorData.image')}:</b>
+            </Grid>
+            <Grid size={{ xs: 6 }}>{t('pages.dashboards.sensorData.noImageAvailable')}</Grid>
+          </>
+        )}
 
         <Grid size={{ xs: 6 }}>
           <b>{t('pages.dashboards.sensorData.riseRateIndicator')}:</b>
