@@ -26,7 +26,7 @@ interface DeviceMapProps {
 
 const DeviceMapContainer = (props: DeviceMapProps) => {
   return (
-    <MapContainer data={props.data} isLoading={props.isLoading}>
+    <MapContainer data={props.data} isLoading={props.isLoading} zoom={2}>
       <DeviceMap {...props} />
     </MapContainer>
   );
@@ -41,25 +41,25 @@ const DeviceMap: React.FC<DeviceMapProps> = ({
 }) => {
   const map = useMap();
   const { mapNavigation } = useMapNavigation();
-  const initialized = useRef(false);
   const markersRef = useRef<ReturnType<typeof L.markerClusterGroup.layerSupport> | null>(null);
   const viewRestoredRef = useRef(false);
 
-  // Create cluster group with dynamic iconCreateFunction
-  const getMarkerClusterGroup = useCallback(() => {
-    if (!markersRef.current) {
-      markersRef.current = L.markerClusterGroup.layerSupport({
-        singleAddRemoveBufferDuration: 0,
-        iconCreateFunction: (cluster) =>
-          createComparisonClusterMarker(cluster, selectedDeviceId, comparisonDeviceIds ?? []),
-        maxClusterRadius: 80,
-        spiderfyOnMaxZoom: true,
-        showCoverageOnHover: false,
-        zoomToBoundsOnClick: true,
-      });
-    }
-    return markersRef.current;
-  }, []);
+  // Create marker cluster group once and add to the map
+  useEffect(() => {
+    if (!map || markersRef.current) return;
+
+    markersRef.current = L.markerClusterGroup.layerSupport({
+      singleAddRemoveBufferDuration: 0,
+      iconCreateFunction: (cluster) =>
+        createComparisonClusterMarker(cluster, selectedDeviceId, comparisonDeviceIds ?? []),
+      maxClusterRadius: 80,
+      spiderfyOnMaxZoom: true,
+      showCoverageOnHover: false,
+      zoomToBoundsOnClick: true,
+    });
+
+    markersRef.current.addTo(map);
+  }, [map, selectedDeviceId, comparisonDeviceIds]);
 
   // Update cluster icons when comparison devices change
   useEffect(() => {
@@ -120,37 +120,15 @@ const DeviceMap: React.FC<DeviceMapProps> = ({
     }
 
     // Fallback: fit all devices if no selected device or it lacks GPS
-    const validCoords = data
-      .map((item) => [Number(item.lat), Number(item.lon)] as [number, number])
-      .filter(([lat, lon]) => !isNaN(lat) && !isNaN(lon));
+    // const validCoords = data
+    //   .map((item) => [Number(item.lat), Number(item.lon)] as [number, number])
+    //   .filter(([lat, lon]) => !isNaN(lat) && !isNaN(lon));
 
-    if (validCoords.length > 0) {
-      const bounds = L.latLngBounds(validCoords);
-      map.fitBounds(bounds);
-    }
+    // if (validCoords.length > 0) {
+    //   const bounds = L.latLngBounds(validCoords);
+    //   map.fitBounds(bounds);
+    // }
   }, [data, map, selectedDeviceId]);
-
-  useEffect(() => {
-    // plugin Leaflet.MarkerCluster.LayerSupport
-    // to support layers inside marker clusters
-    if (map && !initialized.current) {
-      initialized.current = true;
-      const groups: L.LayerGroup[] = [];
-      map.eachLayer((layer: unknown) => {
-        if (layer instanceof L.LayerGroup) {
-          groups.push(layer);
-        }
-      });
-
-      const markers = getMarkerClusterGroup();
-      markers.addTo(map);
-      markers.checkIn(groups);
-
-      groups.forEach((group) => {
-        group.addTo(map);
-      });
-    }
-  }, [map, getMarkerClusterGroup]);
 
   // Group data by type for LayersControl
   const groupedData = useMemo(() => {
@@ -192,7 +170,14 @@ const DeviceMap: React.FC<DeviceMapProps> = ({
       <LayersControl position="topright" collapsed={false}>
         {groupedData.map(([type, items]) => (
           <LayersControl.Overlay key={type} name={type} checked={true}>
-            <LayerGroup>
+            <LayerGroup
+              ref={(group) => {
+                if (group && markersRef.current) {
+                  // Register this LayerGroup with the marker cluster support layer
+                  markersRef.current.checkIn(group as unknown as L.LayerGroup);
+                }
+              }}
+            >
               {items.map((item) => {
                 // Get correct comparison index from comparisonDeviceIds array
                 const comparisonIndex = comparisonDeviceIds?.indexOf(item.id) ?? -1;

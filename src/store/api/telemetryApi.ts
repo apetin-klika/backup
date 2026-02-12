@@ -3,71 +3,57 @@ import type {
   LatestTelemetryForDeviceParams,
   LatestTelemetryForDevices,
   LatestTelemetryForDevicesParams,
-  TelemetryForDevice,
   TimeseriesTelemetry,
   DeviceAttribute,
   GetAttributesParams,
 } from '../../types/telemetry';
 import { baseApi } from './baseApi';
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   getDataTimestamp,
   getDeviceMetricsFromTimeseries,
+  getDeviceSnapshot,
   type DeviceSnapshot,
 } from '../../components/devices/map/utils';
 import { devicesApi, useGetDeviceByIdQuery } from './devicesApi';
 import mockTimeseries from './mockTimeseries';
 import { usePrevious } from '../../hooks/usePrevious';
+import type { CustomerShortInfo } from './customersApi';
+
+const DASHBOARD_PAGE_SIZE = 4; // TODO: should be changed to a bigger value for production, added small value for testing pagination in UI
 
 export const telemetryApi = baseApi.injectEndpoints({
   endpoints: (builder) => ({
-    getLatestTelemetryForDevices: builder.query<LatestTelemetryForDevices['data'], LatestTelemetryForDevicesParams>({
-      queryFn: async (_arg, _queryApi, _extraOptions, fetchWithBQ) => {
-        let page = 1;
-        let telemetry: TelemetryForDevice[] = [];
+    getLatestTelemetryForDevices: builder.query<LatestTelemetryForDevices, LatestTelemetryForDevicesParams>({
+      query: (_arg) => {
+        const searchParams = new URLSearchParams();
 
-        const getTelemetryForDevices = async () => {
-          const searchParams = new URLSearchParams();
-          const pageSize = 100;
+        if (_arg.pageSize) {
+          searchParams.append('limit', _arg.pageSize.toString() || '100');
+        }
 
-          searchParams.append('page', page.toString());
-          searchParams.append('limit', pageSize.toString());
+        if (_arg.page) {
+          searchParams.append('page', _arg.page.toString());
+        }
 
-          if (_arg.keys && _arg.keys.length > 0) {
-            searchParams.append('keys', _arg.keys.join(','));
-          }
+        if (_arg.keys && _arg.keys.length > 0) {
+          searchParams.append('keys', _arg.keys.join(','));
+        }
 
-          if (_arg.customerIds && _arg.customerIds.length > 0) {
-            searchParams.append('customerIds', _arg.customerIds.join(','));
-          }
+        if (_arg.customerIds && _arg.customerIds.length > 0) {
+          searchParams.append('customerIds', _arg.customerIds.join(','));
+        }
 
-          if (_arg.deviceProfileId) {
-            searchParams.append('deviceProfileId', _arg.deviceProfileId);
-          }
-          if (_arg.deviceTypes) {
-            searchParams.append('deviceType', _arg.deviceTypes.join(','));
-          }
-          const result = await fetchWithBQ(`/plugins/telemetry/latest?${searchParams.toString()}`);
-
-          if (result.error) {
-            throw result.error;
-          }
-
-          const data = result.data as LatestTelemetryForDevices;
-          telemetry = telemetry.concat(data.data);
-
-          if (data && data.hasNext) {
-            page += 1;
-            return getTelemetryForDevices();
-          }
-
-          return telemetry;
-        };
-
-        const result = await getTelemetryForDevices();
+        if (_arg.deviceProfileId) {
+          searchParams.append('deviceProfileId', _arg.deviceProfileId);
+        }
+        if (_arg.deviceTypes) {
+          searchParams.append('deviceType', _arg.deviceTypes.join(','));
+        }
 
         return {
-          data: result,
+          url: `/plugins/telemetry/latest?${searchParams.toString()}`,
+          method: 'GET',
         };
       },
     }),
@@ -183,7 +169,7 @@ export const telemetryApi = baseApi.injectEndpoints({
     }),
     saveDeviceAttributes: builder.mutation<
       { attributes: DeviceAttribute[] },
-      { deviceId: string; scope: 'SERVER_SCOPE' | 'SHARED_SCOPE' | 'CLIENT_SCOPE'; attributes: Record<string, any> }
+      { deviceId: string; scope: 'SERVER_SCOPE' | 'SHARED_SCOPE' | 'CLIENT_SCOPE'; attributes: Record<string, unknown> }
     >({
       query: ({ deviceId, scope, attributes }) => ({
         url: `/plugins/telemetry/${deviceId}/${scope}`,
@@ -263,6 +249,59 @@ export const useGetDeviceSnapshot = (deviceId: string | undefined, keys?: string
   return {
     data: deviceSnapshot,
     isLoading,
+  };
+};
+
+interface UseGetDeviceSnapshotsParams {
+  skip?: boolean;
+  deviceProfileId?: string;
+  deviceType?: string[];
+  assignedCustomers?: CustomerShortInfo[];
+}
+
+export const useGetDeviceSnapshots = ({
+  skip,
+  deviceProfileId,
+  deviceType,
+  assignedCustomers,
+}: UseGetDeviceSnapshotsParams) => {
+  const [page, setPage] = useState<number>(1);
+  const [data, setData] = useState<DeviceSnapshot[] | undefined>(undefined);
+  const [fetchTelemetryForDevices, { data: telemetryData }] = telemetryApi.useLazyGetLatestTelemetryForDevicesQuery();
+
+  const [telemetryDataLoading, setTelemetryDataLoading] = useState(false);
+
+  const assignedCustomerIds = useMemo(() => assignedCustomers?.map((c) => c.id) ?? [], [assignedCustomers]);
+
+  useEffect(() => {
+    if (skip) return;
+    setTelemetryDataLoading(true);
+    fetchTelemetryForDevices(
+      {
+        page,
+        pageSize: DASHBOARD_PAGE_SIZE,
+        deviceProfileId,
+        deviceTypes: deviceType,
+        customerIds: assignedCustomerIds,
+      },
+      true,
+    );
+  }, [assignedCustomerIds, deviceProfileId, deviceType, fetchTelemetryForDevices, page, skip]);
+
+  useEffect(() => {
+    if (telemetryData) {
+      setData((prev) => [...(prev || []), ...(telemetryData?.data || []).map(getDeviceSnapshot)]);
+      if (telemetryData.hasNext) {
+        setPage((prev) => prev + 1);
+      } else {
+        setTelemetryDataLoading(false);
+      }
+    }
+  }, [telemetryData]);
+
+  return {
+    data,
+    isLoading: telemetryDataLoading,
   };
 };
 

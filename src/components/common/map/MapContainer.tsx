@@ -1,7 +1,6 @@
 import React, { memo, useState } from 'react';
-import { CircularProgress, Typography, IconButton, Box } from '@mui/material';
+import { CircularProgress, IconButton, Box } from '@mui/material';
 import { Fullscreen, FullscreenExit } from '@mui/icons-material';
-import { useTranslation } from 'react-i18next';
 import { MapContainer as LeafletMapContainer, ScaleControl } from 'react-leaflet';
 import { BaseMap } from './BaseMap';
 import Control from './Control';
@@ -10,11 +9,11 @@ interface MapContainerProps<T> {
   data: T[];
   isLoading?: boolean;
   children: React.ReactNode;
+  zoom?: number;
 }
 
 export const MapContainer: React.FC<MapContainerProps<unknown>> = memo((props) => {
-  const { data, isLoading = false, children } = props;
-  const { t } = useTranslation();
+  const { isLoading = false, children, zoom } = props;
   const [isFullscreen, setIsFullscreen] = useState(false);
 
   const toggleFullscreen = () => {
@@ -35,42 +34,55 @@ export const MapContainer: React.FC<MapContainerProps<unknown>> = memo((props) =
         backgroundColor: 'white',
       }}
     >
-      {isLoading ? (
-        <CircularProgress />
-      ) : data.length > 0 ? (
-        <>
-          <LeafletMapContainer
-            center={[51.505, -0.09]}
-            zoom={13}
-            style={{ height: '100%', width: '100%' }}
-            scrollWheelZoom={false}
-            doubleClickZoom={true}
-          >
-            <Control prepend position="topright">
-              <IconButton
-                onClick={toggleFullscreen}
+      <LeafletMapContainer
+        center={[51.505, -0.09]}
+        zoom={zoom || 13}
+        style={{ height: '100%', width: '100%' }}
+        scrollWheelZoom={false}
+        doubleClickZoom={true}
+      >
+        <Control position="topleft">
+          {isLoading && (
+            <Box
+              sx={{
+                border: '2px solid rgba(0, 0, 0, 0.2)',
+                background: '#fff',
+                backgroundClip: 'padding-box',
+                borderRadius: '5px',
+              }}
+            >
+              <Box
                 sx={{
-                  // position: 'absolute',
-                  // top: 10,
-                  // right: 10,
-                  // zIndex: 1000,
-                  backgroundColor: 'white',
-                  '&:hover': {
-                    backgroundColor: 'rgba(255, 255, 255, 0.9)',
-                  },
-                  boxShadow: 2,
+                  width: 30,
+                  height: 30,
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
                 }}
               >
-                {isFullscreen ? <FullscreenExit /> : <Fullscreen />}
-              </IconButton>
-            </Control>
-            <BaseMap isFullscreen={isFullscreen}>{children}</BaseMap>
-            <ScaleControl position="bottomright" />
-          </LeafletMapContainer>
-        </>
-      ) : (
-        <Typography color="error">{t('pages.dashboards.noTelemetryData')}</Typography>
-      )}
+                <CircularProgress size={18} />
+              </Box>
+            </Box>
+          )}
+        </Control>
+
+        <Control prepend position="topright">
+          <IconButton
+            onClick={toggleFullscreen}
+            sx={{
+              backgroundColor: 'white',
+              '&:hover': {
+                backgroundColor: 'rgba(255, 255, 255, 0.9)',
+              },
+              boxShadow: 2,
+            }}
+          >
+            {isFullscreen ? <FullscreenExit /> : <Fullscreen />}
+          </IconButton>
+        </Control>
+        <BaseMap isFullscreen={isFullscreen}>{children}</BaseMap>
+        <ScaleControl position="bottomright" />
+      </LeafletMapContainer>
     </Box>
   );
 });

@@ -817,6 +817,7 @@
       "noDashboardsFound": "No dashboards found",
       "noDashboardFound": "Dashboard not found",
       "noTelemetryData": "No telemetry data available",
+      "noDevices": "Dashboard does not have attached devices at the moment. Add devices first.",
       "deviceNoGpsData": "This device has no GPS coordinates in its telemetry and cannot be displayed on the map.",
       "mapScrollHint": "Click map to enable zoom",
       "deleteSelectedDashboards": "Delete Selected Dashboards",

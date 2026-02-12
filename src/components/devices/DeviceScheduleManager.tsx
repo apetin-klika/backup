@@ -18,11 +18,17 @@ import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
 
 interface DeviceScheduleManagerProps {
   snapshots: DeviceSnapshot[];
+  telemetryDataLoading?: boolean;
   deviceProfileId?: string;
   customerIds?: string[];
 }
 
-const DeviceScheduleManager = ({ snapshots, deviceProfileId, customerIds }: DeviceScheduleManagerProps) => {
+const DeviceScheduleManager = ({
+  snapshots,
+  telemetryDataLoading = false,
+  deviceProfileId,
+  customerIds,
+}: DeviceScheduleManagerProps) => {
   const [devices, setDevices] = useState<DeviceWithSchedule[]>([]);
   const [saveInProgress, setSaveInProgress] = useState(false);
 
@@ -65,6 +71,8 @@ const DeviceScheduleManager = ({ snapshots, deviceProfileId, customerIds }: Devi
   const { getDeviceImageScheduleColumnLabel } = useTableColumnLabels();
 
   const { data: devicesData, isLoading: devicesLoading } = useGetDevicesQuery({ deviceProfileId, customerIds });
+
+  const isLoading = devicesLoading || telemetryDataLoading;
 
   const [updateDevice] = useUpdateDeviceMutation();
 
@@ -198,7 +206,7 @@ const DeviceScheduleManager = ({ snapshots, deviceProfileId, customerIds }: Devi
               getItemId={(device) => device.id}
               renderCell={renderDeviceImageScheduleCell}
               showActions={false}
-              isLoading={devicesLoading}
+              isLoading={isLoading}
               isError={false}
               noDataText={t('pages.devices.noDevicesFound')}
               rowHover={false}

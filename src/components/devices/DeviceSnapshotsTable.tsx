@@ -12,9 +12,10 @@ import { openLinkInNewTab } from '../../utils/mouseEvent';
 
 interface DeviceSnapshotsTableProps {
   data: DeviceSnapshot[];
+  isLoading?: boolean;
 }
 
-export const DeviceSnapshotsTable: React.FC<DeviceSnapshotsTableProps> = ({ data }) => {
+export const DeviceSnapshotsTable: React.FC<DeviceSnapshotsTableProps> = ({ data, isLoading = false }) => {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const { id: dashboardId } = useParams<{ id: string }>();
@@ -25,14 +26,14 @@ export const DeviceSnapshotsTable: React.FC<DeviceSnapshotsTableProps> = ({ data
 
   const filteredDevices = useMemo(
     () =>
-      data.filter((d) => {
+      data?.filter((d) => {
         const term = searchTerm.toLowerCase();
         return (
           d.label?.toLowerCase().includes(term) ||
           d.name?.toLowerCase().includes(term) ||
           d.type?.toLowerCase().includes(term)
         );
-      }),
+      }) || [],
     [data, searchTerm],
   );
 
@@ -95,7 +96,7 @@ export const DeviceSnapshotsTable: React.FC<DeviceSnapshotsTableProps> = ({ data
             getItemId={(device) => device.id}
             renderCell={renderCell}
             showActions={false}
-            isLoading={false}
+            isLoading={isLoading}
             isError={false}
             noDataText={t('pages.devices.noDevicesFound')}
             onRowClick={handleRowClick}
