@@ -14,9 +14,14 @@ export const DeviceComparisonSelector: React.FC<DeviceComparisonSelectorProps> =
   const { t } = useTranslation();
   const { primaryDeviceId, comparisonDeviceIds, addComparisonDevice, removeComparisonDevice, clearComparisonDevices, canAddMoreDevices, maxComparisonDevices } = useDeviceComparison();
 
-  // Filter out the primary device from selection options
+  // Indicator device types that should not be available for comparison
+  const INDICATOR_DEVICE_TYPES = ['HWWS', 'LWC'];
+
+  // Filter out the primary device and indicator devices from selection options
   const selectableDevices = useMemo(
-    () => availableDevices.filter((device) => device.id !== primaryDeviceId),
+    () => availableDevices.filter(
+      (device) => device.id !== primaryDeviceId && !INDICATOR_DEVICE_TYPES.includes(device.type)
+    ),
     [availableDevices, primaryDeviceId],
   );
 
