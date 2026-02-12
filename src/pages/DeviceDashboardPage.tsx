@@ -1,15 +1,14 @@
-import React, { useEffect, useMemo } from 'react';
+import React, { useMemo } from 'react';
 import { Box, Paper, Grid, Alert } from '@mui/material';
 import { useTranslation } from 'react-i18next';
 import DeviceMap from '../components/devices/map/DeviceMap';
-import { useLazyGetLatestTelemetryForDevicesQuery } from '../store/api/telemetryApi';
+import { useGetDeviceSnapshots } from '../store/api/telemetryApi';
 import { SensorDataContainer } from '../components/dashboards/SensorDataContainer';
 import { SignalStrength } from '../components/dashboards/SignalStrengthWidget';
 import { CurrentTimeWidget } from '../components/dashboards/CurrentTimeWidget';
 import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
 import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
 import { DeviceSensorCharts } from '../components/dashboards/charts/DeviceSensorCharts';
-import { getDeviceSnapshot } from '../components/devices/map/utils';
 import {
   DeviceComparisonProvider,
   useDeviceComparison,
@@ -24,14 +23,17 @@ const DeviceDashboardPageContent: React.FC<DeviceDashboardPageProps> = ({ device
   const { comparisonDeviceIds, setComparisonDevices, canAddMoreDevices } = useDeviceComparison();
 
   // Fetch all devices from the dashboard
-  const [fetchTelemetryForDevices, { data: telemetryData, isLoading }] = useLazyGetLatestTelemetryForDevicesQuery({});
-
-  const availableDevices = useMemo(() => telemetryData?.map(getDeviceSnapshot) || [], [telemetryData]);
+  const { data: deviceSnapshots, isLoading } = useGetDeviceSnapshots({
+    skip: !dashboard,
+    deviceProfileId: dashboard?.config?.filters.deviceProfileId,
+    deviceType: dashboard?.config?.filters.deviceType,
+    assignedCustomers: dashboard?.assignedCustomers,
+  });
 
   // Find the current device snapshot based on deviceId from URL
   const currentDeviceSnapshot = useMemo(
-    () => availableDevices.find((availableDevice) => availableDevice.id === device.id),
-    [availableDevices, device.id],
+    () => deviceSnapshots?.find((availableDevice) => availableDevice.id === device.id),
+    [deviceSnapshots, device.id],
   );
 
   // Check if current device has valid GPS coordinates
@@ -41,19 +43,6 @@ const DeviceDashboardPageContent: React.FC<DeviceDashboardPageProps> = ({ device
     const lon = Number(currentDeviceSnapshot.lon);
     return !isNaN(lat) && !isNaN(lon);
   }, [currentDeviceSnapshot]);
-
-  useEffect(() => {
-    if (dashboard) {
-      fetchTelemetryForDevices(
-        {
-          deviceProfileId: dashboard?.config?.filters.deviceProfileId,
-          deviceTypes: dashboard?.config?.filters.deviceType,
-          customerIds: dashboard?.assignedCustomers?.map((c) => c.id),
-        },
-        false,
-      );
-    }
-  }, [dashboard, fetchTelemetryForDevices]);
 
   return (
     <LocalizationProvider dateAdapter={AdapterDayjs}>
@@ -74,7 +63,7 @@ const DeviceDashboardPageContent: React.FC<DeviceDashboardPageProps> = ({ device
           )}
           <Box sx={{ height: { xs: '280px', md: '420px', xl: '500px' }, width: '100%' }}>
             <DeviceMap
-              data={availableDevices}
+              data={deviceSnapshots || []}
               isLoading={isLoading}
               selectedDeviceId={device.id}
               comparisonDeviceIds={comparisonDeviceIds}
@@ -83,7 +72,7 @@ const DeviceDashboardPageContent: React.FC<DeviceDashboardPageProps> = ({ device
             />
           </Box>
         </Paper>
-        <DeviceSensorCharts deviceId={device.id} snapshot={currentDeviceSnapshot} availableDevices={availableDevices} />
+        <DeviceSensorCharts deviceId={device.id} snapshot={currentDeviceSnapshot} availableDevices={deviceSnapshots} />
         <Paper variant="outlined" sx={{ p: { xs: 0, sm: 2 } }}>
           <SensorDataContainer snapshot={currentDeviceSnapshot} loading={isLoading} />
         </Paper>
