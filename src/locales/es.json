@@ -1322,6 +1322,11 @@
       }
     },
     "errors": {
+      "403": {
+        "title": "No Autorizado",
+        "message": "No tienes permiso para acceder a esta página.",
+        "link": "Ir a la Página de Inicio"
+      },
       "404": {
         "title": "404 - Página No Encontrada",
         "message": "La página que estás buscando no existe o ha sido movida.",

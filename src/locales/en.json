@@ -1323,8 +1323,13 @@
       }
     },
     "errors": {
+      "403": {
+        "title": "Unauthorized",
+        "message": "You do not have permission to access this page.",
+        "link": "Go to Home Page"
+      },
       "404": {
-        "title": "404 - Page Not Found",
+        "title": "Page Not Found",
         "message": "The page you are looking for does not exist or has been moved.",
         "link": "Go to Home Page"
       }
