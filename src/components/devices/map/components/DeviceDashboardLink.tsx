@@ -2,7 +2,6 @@ import { Link } from '@mui/material';
 import { type MouseEvent, useCallback, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useParams } from 'react-router-dom';
-import { useMapNavigation } from '../useMapNavigation';
 import { openLinkInNewTab } from '../../../../utils/mouseEvent';
 
 interface DeviceDashboardLinkProps {
@@ -13,7 +12,6 @@ interface DeviceDashboardLinkProps {
 export const DeviceDashboardLink = ({ deviceType, deviceId }: DeviceDashboardLinkProps) => {
   const { t } = useTranslation();
   const { id: dashboardId, deviceId: routeDeviceId } = useParams<{ id: string; deviceId: string }>();
-  const { updateMapNavigation } = useMapNavigation();
   const navigate = useNavigate();
 
   const linkProps = useMemo(() => {
@@ -40,12 +38,10 @@ export const DeviceDashboardLink = ({ deviceType, deviceId }: DeviceDashboardLin
     (event: MouseEvent<HTMLAnchorElement>) => {
       if (!openLinkInNewTab(event)) {
         event.preventDefault();
-        updateMapNavigation();
-
         navigate(linkProps.link);
       }
     },
-    [updateMapNavigation, navigate, linkProps.link],
+    [navigate, linkProps.link],
   );
 
   if (routeDeviceId && deviceId === routeDeviceId) {

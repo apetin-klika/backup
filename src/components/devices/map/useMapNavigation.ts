@@ -1,60 +1,95 @@
-import { useCallback, useMemo } from 'react';
+import { useCallback, useEffect, useMemo } from 'react';
 import { useMap } from 'react-leaflet';
-import { useSearchParams } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
 
-export const useMapNavigation = () => {
-  const map = useMap();
-  const [searchParams] = useSearchParams();
+const MAP_NAVIGATION_STORAGE_KEY = 'mapNavigation';
 
-  const currentMapNavigation = useMemo(() => {
-    const zoom = searchParams.get('zoom');
-    const north = searchParams.get('north');
-    const south = searchParams.get('south');
-    const east = searchParams.get('east');
-    const west = searchParams.get('west');
+interface MapNavigationState {
+  zoom: number;
+  bounds: {
+    north: number;
+    south: number;
+    east: number;
+    west: number;
+  };
+}
 
-    if (!zoom || !north || !south || !east || !west) return null;
+const getStoredMapNavigation = (dashboardId: string): MapNavigationState | null => {
+  try {
+    const stored = localStorage.getItem(`${MAP_NAVIGATION_STORAGE_KEY}_${dashboardId}`);
+    if (!stored) return null;
 
-    const parsedZoom = parseFloat(zoom);
-    const parsedNorth = parseFloat(decodeURIComponent(north));
-    const parsedSouth = parseFloat(decodeURIComponent(south));
-    const parsedEast = parseFloat(decodeURIComponent(east));
-    const parsedWest = parseFloat(decodeURIComponent(west));
+    const parsed = JSON.parse(stored) as MapNavigationState;
+    const { zoom, bounds } = parsed;
 
     if (
-      [parsedZoom, parsedNorth, parsedSouth, parsedEast, parsedWest].some(
-        (v) => typeof v !== 'number' || Number.isNaN(v),
-      )
+      typeof zoom !== 'number' ||
+      Number.isNaN(zoom) ||
+      !bounds ||
+      [bounds.north, bounds.south, bounds.east, bounds.west].some((v) => typeof v !== 'number' || Number.isNaN(v))
     ) {
       return null;
     }
 
-    return {
-      zoom: parsedZoom,
-      bounds: {
-        north: parsedNorth,
-        south: parsedSouth,
-        east: parsedEast,
-        west: parsedWest,
-      },
-    };
-  }, [searchParams]);
+    return parsed;
+  } catch {
+    return null;
+  }
+};
+
+const saveMapNavigation = (state: MapNavigationState, dashboardId: string): void => {
+  localStorage.setItem(`${MAP_NAVIGATION_STORAGE_KEY}_${dashboardId}`, JSON.stringify(state));
+};
+
+export const clearMapNavigation = (): void => {
+  for (let i = 0; i < window.localStorage.length; i++) {
+    const key = window.localStorage.key(i);
+    if (key && key.startsWith(MAP_NAVIGATION_STORAGE_KEY)) {
+      window.localStorage.removeItem(key);
+    }
+  }
+};
+
+export const useMapNavigation = () => {
+  const map = useMap();
+  const { id: dashboardId, deviceId } = useParams<{ id: string; deviceId?: string }>();
+
+  const currentMapNavigation = useMemo(() => (dashboardId ? getStoredMapNavigation(dashboardId) : null), [dashboardId]);
 
   const updateMapNavigation = useCallback(() => {
-    if (map) {
+    if (map && dashboardId && !deviceId) {
       const zoom = map.getZoom();
       const bounds = map.getBounds();
 
-      const newUrl = new URL(window.location.href);
-      newUrl.searchParams.set('zoom', zoom.toString());
-      newUrl.searchParams.set('north', encodeURIComponent(JSON.stringify(bounds.getNorth())));
-      newUrl.searchParams.set('south', encodeURIComponent(JSON.stringify(bounds.getSouth())));
-      newUrl.searchParams.set('east', encodeURIComponent(JSON.stringify(bounds.getEast())));
-      newUrl.searchParams.set('west', encodeURIComponent(JSON.stringify(bounds.getWest())));
-
-      window.history.replaceState(null, '', newUrl.toString());
+      saveMapNavigation(
+        {
+          zoom,
+          bounds: {
+            north: bounds.getNorth(),
+            south: bounds.getSouth(),
+            east: bounds.getEast(),
+            west: bounds.getWest(),
+          },
+        },
+        dashboardId,
+      );
     }
-  }, [map]);
+  }, [map, dashboardId, deviceId]);
+
+  // Auto-save map navigation state on zoom/move changes
+  useEffect(() => {
+    if (!map) return;
+
+    const handleMapChange = () => {
+      updateMapNavigation();
+    };
+
+    map.on('moveend', handleMapChange);
+
+    return () => {
+      map.off('moveend', handleMapChange);
+    };
+  }, [map, updateMapNavigation]);
 
   return { mapNavigation: currentMapNavigation, updateMapNavigation };
 };
