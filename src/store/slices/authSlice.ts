@@ -1,7 +1,6 @@
 import { createSlice, createAsyncThunk } from '@reduxjs/toolkit';
 import { AuthService } from '../../services/authService';
 import type { AuthState, LoginCredentials } from '../../types/auth';
-import { clearMapNavigation } from '../../components/devices/map/useMapNavigation';
 
 // Initial state
 const initialState: AuthState = {
@@ -65,7 +64,6 @@ export const changePassword = createAsyncThunk(
 );
 
 export const logout = createAsyncThunk('auth/logout', async () => {
-  clearMapNavigation(); // Clear map navigation state on logout
   await AuthService.logout();
 });
 
