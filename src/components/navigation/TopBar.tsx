@@ -13,10 +13,7 @@ import {
   SvgIcon,
 } from '@mui/material';
 import type { SvgIconProps } from '@mui/material';
-import {
-  Menu as MenuIcon,
-  Home as HomeIcon,
-} from '@mui/icons-material';
+import { Menu as MenuIcon, Home as HomeIcon } from '@mui/icons-material';
 import { useTranslation } from 'react-i18next';
 import { useLocation, Link as RouterLink } from 'react-router-dom';
 import { ProfileModal } from '../profile/ProfileModal';
@@ -36,7 +33,14 @@ const DockLeftIcon = (props: SvgIconProps) => (
     {/* Sidebar divider */}
     <line x1="9" y1="3" x2="9" y2="21" stroke="currentColor" strokeWidth="1.5" />
     {/* Left arrow */}
-    <path d="M16 8L12 12L16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+    <path
+      d="M16 8L12 12L16 16"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
   </SvgIcon>
 );
 
@@ -47,7 +51,14 @@ const DockRightIcon = (props: SvgIconProps) => (
     {/* Sidebar divider */}
     <line x1="9" y1="3" x2="9" y2="21" stroke="currentColor" strokeWidth="1.5" />
     {/* Right arrow */}
-    <path d="M12 8L16 12L12 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+    <path
+      d="M12 8L16 12L12 16"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
   </SvgIcon>
 );
 
@@ -119,6 +130,15 @@ const TopBarComponent: React.FC<TopBarProps> = ({ onMenuClick, drawerCollapsed =
     });
   };
 
+  const addSearchParamsToPath = (path: string, params?: Record<string, string>): string => {
+    if (!params) return path;
+
+    const paramsString = Object.entries(params)
+      .map(([key, value]) => `${encodeURIComponent(key)}=${encodeURIComponent(value)}`)
+      .join('&');
+    return path + '?' + paramsString;
+  };
+
   // Generate breadcrumbs based on current path
   const generateBreadcrumbs = (): BreadcrumbItem[] => {
     const pathSegments = location.pathname.split('/').filter(Boolean);
@@ -143,7 +163,7 @@ const TopBarComponent: React.FC<TopBarProps> = ({ onMenuClick, drawerCollapsed =
             // Use the entity name from context
             breadcrumbs.push({
               label: entity.name,
-              path: isValidRoute(currentPath) ? currentPath : undefined,
+              path: isValidRoute(currentPath) ? addSearchParamsToPath(currentPath, entity.params) : undefined,
             });
           } else {
             // Fallback: just show the full entityId
@@ -159,7 +179,7 @@ const TopBarComponent: React.FC<TopBarProps> = ({ onMenuClick, drawerCollapsed =
 
           breadcrumbs.push({
             label,
-            path: isValidRoute(currentPath) ? currentPath : undefined,
+            path: isValidRoute(currentPath) ? addSearchParamsToPath(currentPath, entity?.params) : undefined,
           });
         }
       }
@@ -202,13 +222,7 @@ const TopBarComponent: React.FC<TopBarProps> = ({ onMenuClick, drawerCollapsed =
           edge="start"
           sx={{ flexShrink: 0 }}
         >
-          {isMobile ? (
-            <MenuIcon />
-          ) : drawerCollapsed ? (
-            <DockRightIcon />
-          ) : (
-            <DockLeftIcon />
-          )}
+          {isMobile ? <MenuIcon /> : drawerCollapsed ? <DockRightIcon /> : <DockLeftIcon />}
         </IconButton>
 
         {/* Logo */}
@@ -218,18 +232,18 @@ const TopBarComponent: React.FC<TopBarProps> = ({ onMenuClick, drawerCollapsed =
 
         {/* Breadcrumbs */}
         {/* Hide in Mobile view */}
-          <Box
-            sx={{
-              flex: '1 1 0%',
-              display: 'flex',
-              alignItems: 'center',
-              minWidth: 0,
-              overflow: 'hidden',
-              ml: 8,
-              mr: 2,
-            }}
-          >
-        {!isMobile && (
+        <Box
+          sx={{
+            flex: '1 1 0%',
+            display: 'flex',
+            alignItems: 'center',
+            minWidth: 0,
+            overflow: 'hidden',
+            ml: 8,
+            mr: 2,
+          }}
+        >
+          {!isMobile && (
             <Breadcrumbs
               aria-label="breadcrumb"
               sx={{
@@ -293,8 +307,8 @@ const TopBarComponent: React.FC<TopBarProps> = ({ onMenuClick, drawerCollapsed =
                 );
               })}
             </Breadcrumbs>
-        )}
-          </Box>
+          )}
+        </Box>
 
         {/* Right side actions */}
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexShrink: 0 }}>

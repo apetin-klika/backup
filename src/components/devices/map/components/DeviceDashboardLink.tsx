@@ -13,7 +13,7 @@ interface DeviceDashboardLinkProps {
 export const DeviceDashboardLink = ({ deviceType, deviceId }: DeviceDashboardLinkProps) => {
   const { t } = useTranslation();
   const { id: dashboardId, deviceId: routeDeviceId } = useParams<{ id: string; deviceId: string }>();
-  const { updateMapNavigation } = useMapNavigation();
+  const { getMapNavigationSearchParams } = useMapNavigation();
   const navigate = useNavigate();
 
   const linkProps = useMemo(() => {
@@ -40,12 +40,12 @@ export const DeviceDashboardLink = ({ deviceType, deviceId }: DeviceDashboardLin
     (event: MouseEvent<HTMLAnchorElement>) => {
       if (!openLinkInNewTab(event)) {
         event.preventDefault();
-        updateMapNavigation();
-
-        navigate(linkProps.link);
+        const params = getMapNavigationSearchParams();
+        const linkWithParams = `${linkProps.link}${params}`;
+        navigate(linkWithParams);
       }
     },
-    [updateMapNavigation, navigate, linkProps.link],
+    [navigate, linkProps.link, getMapNavigationSearchParams],
   );
 
   if (routeDeviceId && deviceId === routeDeviceId) {

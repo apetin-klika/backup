@@ -5,6 +5,7 @@ export interface EntityInfo {
   id: string;
   name: string;
   type: 'dashboard' | 'customer' | 'device' | 'tenant';
+  params?: Record<string, string>;
 }
 
 interface BreadcrumbContextType {
@@ -21,15 +22,15 @@ export const BreadcrumbProvider: React.FC<{ children: ReactNode }> = ({ children
 
   const setEntity = useCallback((entity: EntityInfo, enabled: boolean = true) => {
     if (!enabled) return;
-    
-    setEntities(prev => {
-      const filtered = prev.filter(e => e.id !== entity.id);
+
+    setEntities((prev) => {
+      const filtered = prev.filter((e) => e.id !== entity.id);
       return [...filtered, entity];
     });
   }, []);
 
   const removeEntity = useCallback((id: string) => {
-    setEntities(prev => prev.filter(e => e.id !== id));
+    setEntities((prev) => prev.filter((e) => e.id !== id));
   }, []);
 
   const clearEntities = useCallback(() => {

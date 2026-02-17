@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useBreadcrumb } from '../contexts/BreadcrumbContext';
-import { useParams } from 'react-router-dom';
+import { useParams, useSearchParams } from 'react-router-dom';
 import { useGetDashboardByIdQuery } from '../store/api/dashboardsApi';
 import { useGetDeviceSnapshot } from '../store/api/telemetryApi';
 import { useGetDeviceByIdQuery } from '../store/api/devicesApi';
@@ -32,6 +32,7 @@ const dashboardPageComponentMap = (deviceType?: DeviceType) => {
 };
 
 export const BaseDeviceDashboardPage: React.FC = () => {
+  const [searchParams] = useSearchParams();
   const { id: dashboardId, deviceId } = useParams<{ id: string; deviceId: string }>();
   const breadcrumbContext = useBreadcrumb();
 
@@ -55,10 +56,20 @@ export const BaseDeviceDashboardPage: React.FC = () => {
 
   useEffect(() => {
     if (dashboard && dashboardId && breadcrumbContext) {
+      let params: Record<string, string> | undefined = undefined;
+      if (searchParams.get('zoom') && searchParams.get('lat') && searchParams.get('lng')) {
+        params = {
+          zoom: searchParams.get('zoom') as string,
+          lat: searchParams.get('lat') as string,
+          lng: searchParams.get('lng') as string,
+        };
+      }
+
       breadcrumbContext.setEntity({
         id: dashboardId,
         name: dashboard.title,
         type: 'dashboard',
+        params,
       });
     }
 
@@ -67,7 +78,7 @@ export const BaseDeviceDashboardPage: React.FC = () => {
         breadcrumbContext.removeEntity(dashboardId);
       }
     };
-  }, [dashboard, dashboardId]);
+  }, [dashboard, dashboardId, searchParams]);
 
   useEffect(() => {
     if (deviceSnapshot && deviceId && breadcrumbContext) {

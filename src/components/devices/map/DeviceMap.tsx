@@ -80,19 +80,10 @@ const DeviceMap: React.FC<DeviceMapProps> = ({
     // If a device is explicitly selected, prefer focusing that device over restoring last view
     if (selectedDeviceId) return;
 
-    if (!mapNavigation) return;
+    if (!mapNavigation || viewRestoredRef.current) return;
 
-    const { zoom, bounds } = mapNavigation;
-    const { north: parsedNorth, south: parsedSouth, east: parsedEast, west: parsedWest } = bounds;
-    const leafletBounds = L.latLngBounds([parsedSouth, parsedWest], [parsedNorth, parsedEast]);
-
-    if (typeof zoom === 'number' && !Number.isNaN(zoom)) {
-      map.fitBounds(leafletBounds);
-      map.setZoom(zoom);
-    } else {
-      map.fitBounds(leafletBounds);
-    }
-
+    const { zoom, center } = mapNavigation;
+    map.setView([center.lat, center.lng], zoom);
     viewRestoredRef.current = true;
   }, [mapNavigation, map, selectedDeviceId]);
 
@@ -102,7 +93,7 @@ const DeviceMap: React.FC<DeviceMapProps> = ({
 
     // If we've already restored a saved view and no device is explicitly selected,
     // keep user's last view
-    if (viewRestoredRef.current && !selectedDeviceId) {
+    if (!selectedDeviceId) {
       return;
     }
 
