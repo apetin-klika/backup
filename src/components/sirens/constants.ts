@@ -36,8 +36,14 @@ export type SirenBits =
 
 export const AMPLIFIER_ZONE_BITS = 6;
 
-export const isSirenBitActive = (sirenTelemetry: DeviceSnapshot, bitName: string): boolean => {
-  return sirenTelemetry[bitName] === 'true' || sirenTelemetry[bitName] === '1';
+/**
+ * For Siren status bits the Node.js script implementation done by Sam for production Thingsboard dashboard assuumes that "false" is "ok state" and should be "green", and "true" is "not ok state" and should be "grey". This function follows that logic to determine if a bit is active or not.
+ * @param sirenTelemetry 
+ * @param bitName 
+ * @returns 
+ */
+export const isSirenBitGreenOrOk = (sirenTelemetry: DeviceSnapshot, bitName: string): boolean => {
+  return sirenTelemetry[bitName] === 'false' || sirenTelemetry[bitName] === '0';
 };
 
 export const compareSirensTelemetry = (prev: DeviceSnapshot | undefined, curr: DeviceSnapshot | undefined): boolean => {
