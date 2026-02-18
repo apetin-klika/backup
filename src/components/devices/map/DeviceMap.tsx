@@ -14,6 +14,7 @@ import { L } from '../../../utils/leafletConfig';
 import { createComparisonClusterMarker } from './createComparisonClusterMarker';
 import { MapContainer } from '../../common';
 import { useMapNavigation, type MapNavigation } from './useMapNavigation';
+import { useTranslation } from 'react-i18next';
 import { DeviceConnectionLines } from './DeviceConnectionLines';
 
 interface DeviceMapProps {
@@ -42,6 +43,7 @@ const DeviceMap: React.FC<DeviceMapProps> = ({
   onMapNavigationChange,
   canAddMoreDevices,
 }) => {
+  const { t, i18n } = useTranslation();
   const map = useMap();
   const { mapNavigation } = useMapNavigation({
     onChange: onMapNavigationChange,
@@ -162,8 +164,12 @@ const DeviceMap: React.FC<DeviceMapProps> = ({
 
   return (
     <>
-      <DeviceConnectionLines data={data} />
-      <LayersControl position="topright" collapsed={false}>
+      <LayersControl key={i18n.language} position="topright" collapsed={false}>
+        <LayersControl.Overlay name={t('pages.dashboards.connections')} checked={true}>
+          <LayerGroup>
+            <DeviceConnectionLines data={data} />
+          </LayerGroup>
+        </LayersControl.Overlay>
         {Array.from(groupedData.entries()).map(([type, items]) => (
           <LayersControl.Overlay key={type} name={type} checked={true}>
             <LayerGroup
