@@ -862,6 +862,7 @@
       "clearComparison": "Clear",
       "comparisonActive": "Comparing {{count}} devices",
       "noDevicesAvailable": "No devices available for comparison",
+      "connections": "Connections",
       "deviceImageSchedules": {
         "name": "Device Name",
         "imei": "IMEI",
