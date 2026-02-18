@@ -48,10 +48,11 @@ const DeviceMap: React.FC<DeviceMapProps> = ({
   });
   const markersRef = useRef<ReturnType<typeof L.markerClusterGroup.layerSupport> | null>(null);
   const viewRestoredRef = useRef(false);
+  const groupsAddedRef = useRef<L.LayerGroup[]>([]);
 
   // Create marker cluster group once and add to the map
   useEffect(() => {
-    if (!map || markersRef.current) return;
+    if (!map || markersRef.current || groupsAddedRef.current.length === 0) return;
 
     markersRef.current = L.markerClusterGroup.layerSupport({
       singleAddRemoveBufferDuration: 0,
@@ -64,6 +65,11 @@ const DeviceMap: React.FC<DeviceMapProps> = ({
     });
 
     markersRef.current.addTo(map);
+
+    // Add existing groups to cluster layer
+    groupsAddedRef.current.forEach((group) => {
+      markersRef.current?.addLayer(group);
+    });
   }, [map, selectedDeviceId, comparisonDeviceIds]);
 
   // Update cluster icons when comparison devices change
@@ -114,38 +120,7 @@ const DeviceMap: React.FC<DeviceMapProps> = ({
         }
       }
     }
-
-    // Fallback: fit all devices if no selected device or it lacks GPS
-    // const validCoords = data
-    //   .map((item) => [Number(item.lat), Number(item.lon)] as [number, number])
-    //   .filter(([lat, lon]) => !isNaN(lat) && !isNaN(lon));
-
-    // if (validCoords.length > 0) {
-    //   const bounds = L.latLngBounds(validCoords);
-    //   map.fitBounds(bounds);
-    // }
   }, [data, map, selectedDeviceId]);
-
-  // Group data by type for LayersControl
-  const groupedData = useMemo(() => {
-    const groups = data.reduce(
-      (acc, item) => {
-        const lat = Number(item.lat);
-        const lon = Number(item.lon);
-        if (isNaN(lat) || isNaN(lon)) {
-          return acc;
-        }
-        if (!acc[item.type]) {
-          acc[item.type] = [];
-        }
-        acc[item.type].push(item);
-        return acc;
-      },
-      {} as Record<string, DeviceSnapshot[]>,
-    );
-
-    return Object.entries(groups).sort((a, b) => a[0].localeCompare(b[0]));
-  }, [data]);
 
   const handleComparisonToggle = useCallback(
     (telemetryItem: DeviceSnapshot) => {
@@ -161,17 +136,41 @@ const DeviceMap: React.FC<DeviceMapProps> = ({
     [selectedDeviceId, comparisonDeviceIds, onComparisonDeviceToggle, canAddMoreDevices],
   );
 
+  const groupedData = useMemo(() => {
+    const groups = data.reduce(
+      (acc, item) => {
+        const lat = Number(item.lat);
+        const lon = Number(item.lon);
+        if (isNaN(lat) || isNaN(lon)) {
+          return acc;
+        }
+        if (!acc.has(item.type)) {
+          acc.set(item.type, []);
+        }
+        acc.get(item.type)?.push(item);
+        return acc;
+      },
+      new Map<string, DeviceSnapshot[]>([
+        ['LWC', []],
+        ['HWWS', []],
+        ['AWARE', []],
+        ['ALERT2', []],
+      ]),
+    );
+    return groups;
+  }, [data]);
+
   return (
     <>
       <DeviceConnectionLines data={data} />
       <LayersControl position="topright" collapsed={false}>
-        {groupedData.map(([type, items]) => (
+        {Array.from(groupedData.entries()).map(([type, items]) => (
           <LayersControl.Overlay key={type} name={type} checked={true}>
             <LayerGroup
               ref={(group) => {
-                if (group && markersRef.current) {
-                  // Register this LayerGroup with the marker cluster support layer
-                  markersRef.current.checkIn(group as unknown as L.LayerGroup);
+                if (group && !map.hasLayer(group)) {
+                  console.log('Adding group to map and cluster layer:', type);
+                  groupsAddedRef.current.push(group as unknown as L.LayerGroup);
                 }
               }}
             >
