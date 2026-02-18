@@ -2,7 +2,28 @@ import { useCallback, useEffect, useMemo } from 'react';
 import { useMap } from 'react-leaflet';
 import { useSearchParams } from 'react-router-dom';
 
-export const useMapNavigation = () => {
+export interface MapNavigation {
+  zoom: number;
+  center: {
+    lat: number;
+    lng: number;
+  };
+}
+
+interface UseMapNavigationOptions {
+  onChange?: (navigation: MapNavigation) => void;
+}
+
+export const createMapNavigationParamString = (navigation: MapNavigation) => {
+  const params = new URLSearchParams();
+  params.set('zoom', navigation.zoom.toString());
+  params.set('lat', navigation.center.lat.toString());
+  params.set('lng', navigation.center.lng.toString());
+
+  return `?${params.toString()}`;
+};
+
+export const useMapNavigation = ({ onChange }: UseMapNavigationOptions) => {
   const map = useMap();
   const [searchParams] = useSearchParams();
 
@@ -39,19 +60,6 @@ export const useMapNavigation = () => {
     };
   }, [map]);
 
-  const getMapNavigationSearchParams = useCallback(() => {
-    const currentNavigation = getCurrentMapNavigation();
-    if (!currentNavigation) return '';
-
-    const { zoom, center } = currentNavigation;
-    const params = new URLSearchParams();
-    params.set('zoom', zoom.toString());
-    params.set('lat', center.lat.toString());
-    params.set('lng', center.lng.toString());
-
-    return `?${params.toString()}`;
-  }, [getCurrentMapNavigation]);
-
   const updateMapNavigation = useCallback(() => {
     if (map) {
       const zoom = map.getZoom();
@@ -62,9 +70,19 @@ export const useMapNavigation = () => {
       newUrl.searchParams.set('lat', center.lat.toString());
       newUrl.searchParams.set('lng', center.lng.toString());
 
+      if (onChange) {
+        onChange({
+          zoom,
+          center: {
+            lat: center.lat,
+            lng: center.lng,
+          },
+        });
+      }
+
       window.history.replaceState(null, '', newUrl.toString());
     }
-  }, [map]);
+  }, [map, onChange]);
 
   useEffect(() => {
     if (!map) return;
@@ -84,6 +102,5 @@ export const useMapNavigation = () => {
     mapNavigation: currentMapNavigationFromUrl,
     updateMapNavigation,
     getCurrentMapNavigation,
-    getMapNavigationSearchParams,
   };
 };

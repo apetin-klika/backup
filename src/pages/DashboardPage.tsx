@@ -10,6 +10,7 @@ import { useBreadcrumb } from '../contexts/BreadcrumbContext';
 import { TabPanel } from '../components/common';
 import DeviceScheduleManager from '../components/devices/DeviceScheduleManager';
 import { useRoleUtils } from '../hooks/useRole';
+import type { MapNavigation } from '../components/devices/map/useMapNavigation';
 
 const DashboardDetailsPage: React.FC = () => {
   const { t } = useTranslation();
@@ -20,6 +21,8 @@ const DashboardDetailsPage: React.FC = () => {
   const { data: dashboard, isLoading: dashboardLoading } = useGetDashboardByIdQuery(id!);
 
   const [value, setValue] = useState(0);
+
+  const mapNavigationRef = React.useRef<MapNavigation | null>(null);
 
   const handleTabChange = useCallback((_event: React.SyntheticEvent, newValue: number) => {
     setValue(newValue);
@@ -47,6 +50,10 @@ const DashboardDetailsPage: React.FC = () => {
       }
     };
   }, [dashboard?.title, id]);
+
+  const handleUpdateMapNavigation = useCallback((navigation: MapNavigation) => {
+    mapNavigationRef.current = navigation;
+  }, []);
 
   const noTelemetryData = !telemetryDataLoading && deviceSnapshots?.length === 0;
   const hasTelemetryData = deviceSnapshots && deviceSnapshots.length > 0;
@@ -87,11 +94,19 @@ const DashboardDetailsPage: React.FC = () => {
                   <Grid container spacing={2} sx={{ height: { xs: 'auto', sm: '100%' } }}>
                     <Grid size={{ xs: 12, lg: 7 }}>
                       <Box sx={{ height: { xs: '280px', sm: '400px', lg: '100%' }, width: '100%' }}>
-                        <DeviceMap data={deviceSnapshots} isLoading={telemetryDataLoading} />
+                        <DeviceMap
+                          data={deviceSnapshots}
+                          isLoading={telemetryDataLoading}
+                          onMapNavigationChange={handleUpdateMapNavigation}
+                        />
                       </Box>
                     </Grid>
                     <Grid size={{ xs: 12, lg: 5 }}>
-                      <DeviceSnapshotsTable data={deviceSnapshots} isLoading={telemetryDataLoading} />
+                      <DeviceSnapshotsTable
+                        data={deviceSnapshots}
+                        isLoading={telemetryDataLoading}
+                        mapNavigationRef={mapNavigationRef}
+                      />
                     </Grid>
                   </Grid>
                 </TabPanel>

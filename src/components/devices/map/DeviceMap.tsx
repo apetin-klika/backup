@@ -13,7 +13,7 @@ import {
 import { L } from '../../../utils/leafletConfig';
 import { createComparisonClusterMarker } from './createComparisonClusterMarker';
 import { MapContainer } from '../../common';
-import { useMapNavigation } from './useMapNavigation';
+import { useMapNavigation, type MapNavigation } from './useMapNavigation';
 import { DeviceConnectionLines } from './DeviceConnectionLines';
 
 interface DeviceMapProps {
@@ -22,6 +22,7 @@ interface DeviceMapProps {
   selectedDeviceId?: string;
   comparisonDeviceIds?: string[];
   onComparisonDeviceToggle?: (deviceIds: string[]) => void;
+  onMapNavigationChange?: (navigation: MapNavigation) => void;
   canAddMoreDevices?: boolean;
 }
 
@@ -38,10 +39,13 @@ const DeviceMap: React.FC<DeviceMapProps> = ({
   selectedDeviceId,
   comparisonDeviceIds,
   onComparisonDeviceToggle,
+  onMapNavigationChange,
   canAddMoreDevices,
 }) => {
   const map = useMap();
-  const { mapNavigation } = useMapNavigation();
+  const { mapNavigation } = useMapNavigation({
+    onChange: onMapNavigationChange,
+  });
   const markersRef = useRef<ReturnType<typeof L.markerClusterGroup.layerSupport> | null>(null);
   const viewRestoredRef = useRef(false);
 

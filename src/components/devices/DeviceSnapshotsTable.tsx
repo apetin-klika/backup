@@ -9,13 +9,19 @@ import { createTelemetryCellRenderer } from '../common/DataTable/cellRenderers';
 import { DataTablePagination } from '../common/DataTable/DataTablePagination';
 import type { ColumnDefinition } from '../common/DataTable/types';
 import { openLinkInNewTab } from '../../utils/mouseEvent';
+import { createMapNavigationParamString, type MapNavigation } from './map/useMapNavigation';
 
 interface DeviceSnapshotsTableProps {
   data: DeviceSnapshot[];
   isLoading?: boolean;
+  mapNavigationRef?: React.RefObject<MapNavigation | null>;
 }
 
-export const DeviceSnapshotsTable: React.FC<DeviceSnapshotsTableProps> = ({ data, isLoading = false }) => {
+export const DeviceSnapshotsTable: React.FC<DeviceSnapshotsTableProps> = ({
+  data,
+  isLoading = false,
+  mapNavigationRef,
+}) => {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const { id: dashboardId } = useParams<{ id: string }>();
@@ -64,11 +70,12 @@ export const DeviceSnapshotsTable: React.FC<DeviceSnapshotsTableProps> = ({ data
           window.open(`/dashboards/${dashboardId}/devices/${snapshot.id}`);
         } else {
           _event.preventDefault();
-          navigate(`/dashboards/${dashboardId}/devices/${snapshot.id}`);
+          const paramString = mapNavigationRef?.current ? createMapNavigationParamString(mapNavigationRef.current) : '';
+          navigate(`/dashboards/${dashboardId}/devices/${snapshot.id}${paramString}`);
         }
       }
     },
-    [dashboardId, navigate],
+    [dashboardId, navigate, mapNavigationRef],
   );
 
   return (
