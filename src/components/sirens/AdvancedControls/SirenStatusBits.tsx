@@ -1,6 +1,6 @@
 import { Paper, Typography, Grid, Box, CircularProgress } from '@mui/material';
 import { useTranslation } from 'react-i18next';
-import { isSirenBitActive } from '../constants';
+import { isSirenBitGreenOrOk } from '../constants';
 import type { DeviceSnapshot } from '../../devices/map/utils';
 
 interface SirenStatusBitsProps {
@@ -78,14 +78,14 @@ export const SirenStatusBits: React.FC<SirenStatusBitsProps> = ({ sirenTelemetry
                     width: 10,
                     height: 10,
                     borderRadius: '50%',
-                    bgcolor: sirenTelemetry && isSirenBitActive(sirenTelemetry, key) ? '#4caf50' : '#e0e0e0',
+                    bgcolor: sirenTelemetry && isSirenBitGreenOrOk(sirenTelemetry, key) ? '#4caf50' : '#e0e0e0',
                     flexShrink: 0,
                   }}
                 />
                 <Typography
                   variant="caption"
                   sx={{
-                    color: sirenTelemetry && isSirenBitActive(sirenTelemetry, key) ? 'text.primary' : 'text.secondary',
+                    color: sirenTelemetry && isSirenBitGreenOrOk(sirenTelemetry, key) ? 'text.primary' : 'text.secondary',
                     fontSize: '0.75rem',
                     lineHeight: 1.2,
                   }}
