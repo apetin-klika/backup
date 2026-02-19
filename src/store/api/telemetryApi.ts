@@ -20,7 +20,7 @@ import mockTimeseries from './mockTimeseries';
 import { usePrevious } from '../../hooks/usePrevious';
 import type { CustomerShortInfo } from './customersApi';
 
-const DASHBOARD_PAGE_SIZE = 4; // TODO: should be changed to a bigger value for production, added small value for testing pagination in UI
+const DASHBOARD_PAGE_SIZE = 100;
 
 export const telemetryApi = baseApi.injectEndpoints({
   endpoints: (builder) => ({
