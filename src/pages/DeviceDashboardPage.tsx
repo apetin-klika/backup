@@ -69,6 +69,7 @@ const DeviceDashboardPageContent: React.FC<DeviceDashboardPageProps> = ({ device
               comparisonDeviceIds={comparisonDeviceIds}
               onComparisonDeviceToggle={setComparisonDevices}
               canAddMoreDevices={canAddMoreDevices}
+              deviceTypes={dashboard?.config?.filters.deviceType}
             />
           </Box>
         </Paper>

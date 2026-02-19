@@ -25,6 +25,7 @@ interface DeviceMapProps {
   onComparisonDeviceToggle?: (deviceIds: string[]) => void;
   onMapNavigationChange?: (navigation: MapNavigation) => void;
   canAddMoreDevices?: boolean;
+  deviceTypes?: string[];
 }
 
 const DeviceMapContainer = (props: DeviceMapProps) => {
@@ -42,6 +43,7 @@ const DeviceMap: React.FC<DeviceMapProps> = ({
   onComparisonDeviceToggle,
   onMapNavigationChange,
   canAddMoreDevices,
+  deviceTypes,
 }) => {
   const { t, i18n } = useTranslation();
   const map = useMap();
@@ -152,15 +154,10 @@ const DeviceMap: React.FC<DeviceMapProps> = ({
         acc.get(item.type)?.push(item);
         return acc;
       },
-      new Map<string, DeviceSnapshot[]>([
-        ['LWC', []],
-        ['HWWS', []],
-        ['AWARE', []],
-        ['ALERT2', []],
-      ]),
+      new Map<string, DeviceSnapshot[]>(deviceTypes?.map((type) => [type, []]) ?? []),
     );
     return groups;
-  }, [data]);
+  }, [data, deviceTypes]);
 
   return (
     <>

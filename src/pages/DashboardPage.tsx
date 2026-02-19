@@ -98,6 +98,7 @@ const DashboardDetailsPage: React.FC = () => {
                           data={deviceSnapshots}
                           isLoading={telemetryDataLoading}
                           onMapNavigationChange={handleUpdateMapNavigation}
+                          deviceTypes={dashboard?.config?.filters.deviceType}
                         />
                       </Box>
                     </Grid>
