@@ -53,7 +53,7 @@ export class GithubOidcStack extends Stack {
                 Stack.of(this).formatArn({
                   service: 'secretsmanager',
                   resource: 'secret',
-                  resourceName: 'aware*',
+                  resourceName: 'dev/aware',
                   arnFormat: ArnFormat.COLON_RESOURCE_NAME,
                 }),
               ],

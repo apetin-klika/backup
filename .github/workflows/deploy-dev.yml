@@ -36,23 +36,36 @@ jobs:
           role-to-assume: ${{ env.ROLE_TO_ASSUME }}
           aws-region: ${{ env.AWS_REGION }}
 
-      - name: Get credentials from AWS Secrets Manager
-        id: esri-secret
+      - name: Get environment variables from AWS Secrets Manager
         uses: aws-actions/aws-secretsmanager-get-secrets@v2
         with:
           secret-ids: |
-            ,aware-credentials
+            SECRETS,dev/aware
           parse-json-secrets: true
 
-      - name: Write ESRI API key into .env.dev
+      - name: Merge secrets
         run: |
           set -e
-          if [ -z "${DEV_ESRI_API_KEY}" ]; then
-            echo "DEV_ESRI_API_KEY was not set by aws-secretsmanager-get-secrets"
-            exit 1
+
+          # Extract keys from existing .env.dev (excluding comments and empty lines)
+          existing_keys=""
+          if [ -f .env.dev ]; then
+            existing_keys=$(grep -v '^#' .env.dev | grep -v '^[[:space:]]*$' | cut -d'=' -f1 | xargs)
           fi
 
-          echo -e "\nVITE_ESRI_API_KEY=${DEV_ESRI_API_KEY}" >> .env.dev
+          # Get all SECRETS_* environment variables and append if not in .env.dev
+          env | grep '^SECRETS_' | while IFS='=' read -r full_key value; do
+            # Remove SECRETS_ prefix to get the actual variable name
+            var_name="${full_key#SECRETS_}"
+
+            # Check if this variable already exists in .env.dev
+            if echo "$existing_keys" | grep -qw "$var_name"; then
+              echo "Skipped $var_name (exists in .env.dev)"
+            else
+              echo "${var_name}=${value}" >> .env.dev
+              echo "Added $var_name from secret"
+            fi
+          done
 
       - name: Deploy CDK stack
         run: npm run deploy-dev
