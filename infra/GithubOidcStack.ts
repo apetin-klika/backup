@@ -107,5 +107,11 @@ export class GithubOidcStack extends Stack {
       description: 'Arn for AWS IAM role with Github oidc auth',
       exportName: 'GithubActionOidcIamProdRoleArn',
     });
+
+    new CfnOutput(this, 'GithubOpenIdConnectProviderArn', {
+      value: githubProvider.openIdConnectProviderArn,
+      description: 'Arn for AWS IAM OpenID Connect Provider for Github Actions',
+      exportName: 'GithubOpenIdConnectProviderArn',
+    });
   }
 }
