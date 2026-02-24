@@ -5,7 +5,7 @@ on:
     branches: [stage]
 
 env:
-  ROLE_TO_ASSUME: 'arn:aws:iam::388054503136:role/githubActionsDeployRole'
+  ROLE_TO_ASSUME: 'arn:aws:iam::388054503136:role/githubActionsDeployDevRole'
   AWS_REGION: 'us-west-2'
   NODE_VERSION: '20'
 
