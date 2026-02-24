@@ -1,6 +1,7 @@
 import type { Middleware } from '@reduxjs/toolkit';
 import { baseApi } from '../api/baseApi';
 import { logout, clearApiCache, checkAuth, login, confirmNewPassword } from '../slices/authSlice';
+import { wsManager } from '../../services/websocketManager';
 
 /**
  * Middleware that clears RTK Query cache when user logs out or when explicitly requested
@@ -17,6 +18,8 @@ export const authCacheMiddleware: Middleware = (store) => (next) => (action) => 
   if (logout.fulfilled.match(action) || clearApiCache.match(action) || checkAuth.rejected.match(action)) {
     // Clear the entire RTK Query cache to prevent data leakage
     store.dispatch(baseApi.util.resetApiState());
+    // Disconnect WebSocket to prevent stale connections
+    wsManager.disconnect();
   }
 
   // Check if a different user has logged in or confirmed new password

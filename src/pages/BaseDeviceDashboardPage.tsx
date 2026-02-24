@@ -10,6 +10,7 @@ import { SirenDashboardPage } from './SirenDashboardPage';
 import { CrossingLightsDashboardPage } from './CrossingLightsDashboardPage';
 import { DeviceDashboardPage } from './DeviceDashboardPage';
 import type { DeviceType } from '../types/device';
+import { useWsConnected } from '../hooks/useWsConnected';
 
 export interface BaseDeviceDashboardPageProps {
   device: Device;
@@ -31,12 +32,23 @@ const dashboardPageComponentMap = (deviceType?: DeviceType) => {
   }
 };
 
+const REST_ONLY_POLLING_INTERVAL = 4000;
+const WS_CONNECTED_POLLING_INTERVAL = 5 * 60 * 1000; // 5 minutes
+
 export const BaseDeviceDashboardPage: React.FC = () => {
   const [searchParams] = useSearchParams();
   const { id: dashboardId, deviceId } = useParams<{ id: string; deviceId: string }>();
   const breadcrumbContext = useBreadcrumb();
 
-  const [pollingInterval, setPollingInterval] = useState(4000);
+  const wsConnected = useWsConnected();
+  const [pollingInterval, setPollingInterval] = useState(
+    wsConnected ? WS_CONNECTED_POLLING_INTERVAL : REST_ONLY_POLLING_INTERVAL,
+  );
+
+  // Adjust base polling interval when WS connection status changes
+  useEffect(() => {
+    setPollingInterval(wsConnected ? WS_CONNECTED_POLLING_INTERVAL : REST_ONLY_POLLING_INTERVAL);
+  }, [wsConnected]);
 
   const { data: dashboard } = useGetDashboardByIdQuery(dashboardId!);
 

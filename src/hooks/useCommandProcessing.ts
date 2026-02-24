@@ -3,6 +3,7 @@ import { usePrevious } from './usePrevious';
 import type { DeviceSnapshot } from '../components/devices/map/utils';
 import { compareSirensTelemetry } from '../components/sirens/constants';
 import { compareLightsTelemetry } from '../components/lights/constants';
+import { wsManager } from '../services/websocketManager';
 
 interface UseCommandProcessingProps {
   deviceSnapshot: DeviceSnapshot | undefined;
@@ -12,6 +13,7 @@ interface UseCommandProcessingProps {
 const TIMEOUT_TO_RESET_POLLING_INTERVAL = 15 * 1000;
 const POLLING_INTERVAL_PROCESSING_COMMAND = 1000;
 const DEFAULT_POLLING_INTERVAL = 5000;
+const WS_CONNECTED_POLLING_INTERVAL = 5 * 60 * 1000; // 5 minutes
 
 const compareTelemetry = (prev: DeviceSnapshot | undefined, next: DeviceSnapshot | undefined): boolean => {
   if (!prev || !next) {
@@ -35,13 +37,13 @@ export const useCommandProcessing = ({ deviceSnapshot, updatePollingInterval }: 
   const previousSnapshot = usePrevious<DeviceSnapshot | undefined>(deviceSnapshot);
 
   const handleFinishedCommandProcessing = useCallback(() => {
-    updatePollingInterval(DEFAULT_POLLING_INTERVAL);
+    updatePollingInterval(wsManager.isConnected ? WS_CONNECTED_POLLING_INTERVAL : DEFAULT_POLLING_INTERVAL);
     setCommandInProgress(false);
     clearTimeout(commandProcessingTimerRef.current!);
   }, [updatePollingInterval]);
 
   const handleSendCommand = useCallback(() => {
-    updatePollingInterval(POLLING_INTERVAL_PROCESSING_COMMAND);
+    updatePollingInterval(wsManager.isConnected ? WS_CONNECTED_POLLING_INTERVAL : POLLING_INTERVAL_PROCESSING_COMMAND);
     setCommandInProgress(true);
 
     commandProcessingTimerRef.current = setTimeout(() => {

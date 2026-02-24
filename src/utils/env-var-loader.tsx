@@ -4,6 +4,7 @@ type EnvVars = {
   userPoolWebClientId: string;
   apiEndpoint: string;
   imageUrl: string;
+  wsEndpoint?: string;
   esriApiKey?: string;
   debugMode?: boolean; // Just an example of "optional env var"
 };
@@ -17,6 +18,7 @@ const requiredEnvVars = {
 } as const;
 
 const optionalEnvVars = {
+  wsEndpoint: import.meta.env.VITE_WS_ENDPOINT,
   esriApiKey: import.meta.env.VITE_ESRI_API_KEY,
   debugMode: import.meta.env.VITE_DEBUG_MODE === 'true',
 } as const;

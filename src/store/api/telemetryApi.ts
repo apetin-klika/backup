@@ -19,6 +19,8 @@ import { devicesApi, useGetDeviceByIdQuery } from './devicesApi';
 import mockTimeseries from './mockTimeseries';
 import { usePrevious } from '../../hooks/usePrevious';
 import type { CustomerShortInfo } from './customersApi';
+import { wsManager } from '../../services/websocketManager';
+import type { TelemetryPushMessage, ServerMessage } from '../../types/websocket';
 
 const DASHBOARD_PAGE_SIZE = 100;
 
@@ -88,6 +90,52 @@ export const telemetryApi = baseApi.injectEndpoints({
         }
       },
       providesTags: (_result, _error, arg) => [{ type: 'LatestDeviceTelemetry', id: arg.deviceId }],
+
+      // WebSocket streaming: update cached telemetry when real-time data arrives
+      async onCacheEntryAdded(arg, { updateCachedData, cacheDataLoaded, cacheEntryRemoved }) {
+        if (!arg.deviceId) return;
+
+        let unsubscribeHandler: (() => void) | null = null;
+
+        try {
+          // Wait for the initial REST query to complete before attaching WS updates
+          await cacheDataLoaded;
+
+          // Connect WebSocket and subscribe to this device
+          await wsManager.connect();
+          wsManager.subscribe([arg.deviceId]);
+
+          // Listen for telemetry pushes and merge into the cached data
+          unsubscribeHandler = wsManager.on('telemetry', (msg: ServerMessage) => {
+            const telemetryMsg = msg as TelemetryPushMessage;
+            if (telemetryMsg.deviceId !== arg.deviceId) return;
+
+            updateCachedData((draft) => {
+              // Merge incoming metrics into the existing DeviceTimeseries[] cache
+              for (const [key, value] of Object.entries(telemetryMsg.data)) {
+                const existing = draft.find((item) => item.key === key);
+                if (existing) {
+                  existing.value = value != null ? String(value) : null;
+                  existing.ts = telemetryMsg.timestamp;
+                } else {
+                  draft.push({
+                    key,
+                    value: value != null ? String(value) : null,
+                    ts: telemetryMsg.timestamp,
+                  });
+                }
+              }
+            });
+          });
+        } catch {
+          // If WS connection fails, REST polling is still active as fallback
+        }
+
+        // Cleanup when this cache entry is removed (component unmounted)
+        await cacheEntryRemoved;
+        if (unsubscribeHandler) unsubscribeHandler();
+        if (arg.deviceId) wsManager.unsubscribe([arg.deviceId]);
+      },
     }),
     getTimeseriesForDevice: builder.query<Record<string, TimeseriesTelemetry[]>, LatestTelemetryForDeviceParams>({
       query: ({ deviceId, keys, startTs, endTs, limit }) => {
