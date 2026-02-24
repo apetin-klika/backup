@@ -1,4 +1,4 @@
-name: Deploy CDK Frontend Stack on Prod Environment
+name: (PROD) Deploy CDK Frontend Stack on Prod Environment
 
 on: workflow_dispatch
 

@@ -1,4 +1,4 @@
-name: Deploy CDK Frontend Stack on Dev Environment
+name: (DEV) Deploy CDK Frontend Stack on Dev Environment
 
 on:
   push:
