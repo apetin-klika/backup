@@ -201,6 +201,13 @@ export function canBeTrigger(type: string | null | undefined): boolean {
 }
 
 /**
+ * Check if device type can manage relations (both sensors and indicators)
+ */
+export function canManageRelations(type: string | null | undefined): boolean {
+  return canBeTrigger(type) || canHaveTriggers(type);
+}
+
+/**
  * Maximum number of trigger devices that can be associated
  */
 export const MAX_TRIGGER_DEVICES = 10;

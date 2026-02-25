@@ -275,7 +275,7 @@ export const DeviceDetailsModal: React.FC<DeviceDetailsModalProps> = ({
                   label={relation.name}
                   size="small"
                   variant="outlined"
-                  color={relation.type === 'HWWS' ? 'error' : 'warning'}
+                  color="primary"
                 />
               ))}
             </Box>

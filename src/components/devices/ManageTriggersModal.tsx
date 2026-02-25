@@ -32,7 +32,7 @@ import {
 } from '../../store/api';
 import { useNotification } from '../../hooks/useNotification';
 import type { Device } from '../../types/device';
-import { RELATION_TYPES, MAX_TRIGGER_DEVICES, canHaveTriggers } from '../../types/device';
+import { RELATION_TYPES, MAX_TRIGGER_DEVICES, canHaveTriggers, canBeTrigger } from '../../types/device';
 
 interface ManageTriggersModalProps {
   open: boolean;
@@ -52,9 +52,17 @@ export const ManageTriggersModal: React.FC<ManageTriggersModalProps> = ({
 
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedDeviceIds, setSelectedDeviceIds] = useState<Set<string>>(new Set());
-  // Map of target device ID -> sensor ID that already triggers it (excluding current device)
-  const [takenDevicesMap, setTakenDevicesMap] = useState<Map<string, string>>(new Map());
+  // Map of target device ID -> array of device names it's already linked to (excluding current device)
+  const [linkedDevicesMap, setLinkedDevicesMap] = useState<Map<string, string[]>>(new Map());
+  // Map of target device ID -> total relation count excluding current device (for limit enforcement)
+  const [targetRelationCountMap, setTargetRelationCountMap] = useState<Map<string, number>>(new Map());
   const [loadingRelations, setLoadingRelations] = useState(false);
+
+  // Determine mode based on device type
+  const isSensorMode = canBeTrigger(device?.type); // AWARE device — selects Indicators to TRIGGER
+
+  // The relation type used when saving
+  const saveRelationType = isSensorMode ? RELATION_TYPES.TRIGGERS : RELATION_TYPES.TRIGGERED_BY;
 
   // Check if device is unassigned (no customer) - relations not allowed for unassigned devices
   const isUnassignedDevice = !device?.customerId;
@@ -81,16 +89,16 @@ export const ManageTriggersModal: React.FC<ManageTriggersModalProps> = ({
   const [saveRelations, { isLoading: saving }] = useSaveDeviceRelationsMutation();
   const [deleteRelations, { isLoading: deleting }] = useDeleteDeviceRelationsMutation();
 
-  // Filter to only show target devices (HWWS/LWC) that can be triggered
+  // Filter to show appropriate target devices based on mode
+  // Sensor mode: show LWC/HWWS (Indicators); Indicator mode: show AWARE (Sensors)
   // Customer filtering is done by the API via customerId param
   const availableTargets = useMemo(() => {
     if (!allDevices || !device) return [];
-    return allDevices.filter(
-      (d) =>
-        canHaveTriggers(d.type) &&
-        d.id !== device.id
-    );
-  }, [allDevices, device]);
+    if (isSensorMode) {
+      return allDevices.filter((d) => canHaveTriggers(d.type) && d.id !== device.id);
+    }
+    return allDevices.filter((d) => canBeTrigger(d.type) && d.id !== device.id);
+  }, [allDevices, device, isSensorMode]);
 
   // Filter targets by search term
   const filteredTargets = useMemo(() => {
@@ -103,13 +111,14 @@ export const ManageTriggersModal: React.FC<ManageTriggersModalProps> = ({
     );
   }, [availableTargets, searchTerm]);
 
-  // Fetch relations for all target devices to check which are already taken
+  // Fetch relations for all target devices to show existing links (informational)
   useEffect(() => {
     const fetchAllTargetRelations = async () => {
       if (!open || !device || availableTargets.length === 0) return;
 
       setLoadingRelations(true);
-      const newTakenMap = new Map<string, string>();
+      const newLinkedMap = new Map<string, string[]>();
+      const newCountMap = new Map<string, number>();
 
       try {
         // Fetch relations for each target device in parallel
@@ -120,18 +129,33 @@ export const ManageTriggersModal: React.FC<ManageTriggersModalProps> = ({
           })
         );
 
-        // Build map of taken devices
+        // Build map of linked devices (informational) and track relation counts
         for (const { targetId, relations } of results) {
-          // Find if this target is triggered by another sensor (not the current device)
-          const triggeredBy = relations.find(
-            (r) => r.relationType === RELATION_TYPES.TRIGGERED_BY && r.id !== device.id
-          );
-          if (triggeredBy) {
-            newTakenMap.set(targetId, triggeredBy.name);
+          // Count total relations for this target excluding the current device
+          const otherRelationsCount = relations.filter((r) => r.id !== device.id).length;
+          newCountMap.set(targetId, otherRelationsCount);
+
+          if (isSensorMode) {
+            // For each Indicator target, find other Sensors that already trigger it
+            const otherSensors = relations
+              .filter((r) => r.relationType === RELATION_TYPES.TRIGGERED_BY && r.id !== device.id)
+              .map((r) => r.name);
+            if (otherSensors.length > 0) {
+              newLinkedMap.set(targetId, otherSensors);
+            }
+          } else {
+            // For each Sensor target, find Indicators it already triggers
+            const otherIndicators = relations
+              .filter((r) => r.relationType === RELATION_TYPES.TRIGGERS && r.id !== device.id)
+              .map((r) => r.name);
+            if (otherIndicators.length > 0) {
+              newLinkedMap.set(targetId, otherIndicators);
+            }
           }
         }
 
-        setTakenDevicesMap(newTakenMap);
+        setLinkedDevicesMap(newLinkedMap);
+        setTargetRelationCountMap(newCountMap);
       } catch (error) {
         console.error('Failed to fetch target device relations:', error);
       } finally {
@@ -140,34 +164,28 @@ export const ManageTriggersModal: React.FC<ManageTriggersModalProps> = ({
     };
 
     fetchAllTargetRelations();
-  }, [open, device, availableTargets, fetchDeviceRelations]);
+  }, [open, device, availableTargets, fetchDeviceRelations, isSensorMode]);
 
   // Initialize selected devices from current relations
   useEffect(() => {
     if (open && currentRelations) {
       const targetIds = currentRelations
-        .filter((r) => r.relationType === RELATION_TYPES.TRIGGERS)
+        .filter((r) => r.relationType === saveRelationType)
         .map((r) => r.id);
       setSelectedDeviceIds(new Set(targetIds));
     }
-  }, [open, currentRelations]);
+  }, [open, currentRelations, saveRelationType]);
 
   // Reset state when modal closes
   useEffect(() => {
     if (!open) {
       setSearchTerm('');
-      setTakenDevicesMap(new Map());
+      setLinkedDevicesMap(new Map());
+      setTargetRelationCountMap(new Map());
     }
   }, [open]);
 
   const handleToggleDevice = (deviceId: string) => {
-    // Check if device is taken by another sensor
-    if (takenDevicesMap.has(deviceId) && !selectedDeviceIds.has(deviceId)) {
-      const sensorName = takenDevicesMap.get(deviceId);
-      showError(t('pages.devices.triggers.alreadyTaken', { sensorName }));
-      return;
-    }
-
     setSelectedDeviceIds((prev) => {
       const newSet = new Set(prev);
       if (newSet.has(deviceId)) {
@@ -199,7 +217,7 @@ export const ManageTriggersModal: React.FC<ManageTriggersModalProps> = ({
       } else {
         const relations = Array.from(selectedDeviceIds).map((id) => ({
           id,
-          relationType: RELATION_TYPES.TRIGGERS,
+          relationType: saveRelationType,
         }));
 
         await saveRelations({
@@ -227,7 +245,7 @@ export const ManageTriggersModal: React.FC<ManageTriggersModalProps> = ({
     if (!currentRelations) return selectedDeviceIds.size > 0;
     const currentIds = new Set(
       currentRelations
-        .filter((r) => r.relationType === RELATION_TYPES.TRIGGERS)
+        .filter((r) => r.relationType === saveRelationType)
         .map((r) => r.id)
     );
     if (currentIds.size !== selectedDeviceIds.size) return true;
@@ -235,7 +253,7 @@ export const ManageTriggersModal: React.FC<ManageTriggersModalProps> = ({
       if (!currentIds.has(id)) return true;
     }
     return false;
-  }, [currentRelations, selectedDeviceIds]);
+  }, [currentRelations, selectedDeviceIds, saveRelationType]);
 
   if (!device) return null;
 
@@ -268,7 +286,9 @@ export const ManageTriggersModal: React.FC<ManageTriggersModalProps> = ({
       >
         <Box>
           <Typography variant="h6" component="span">
-            {t('pages.devices.triggers.title')}
+            {isSensorMode
+              ? t('pages.devices.triggers.title')
+              : t('pages.devices.triggers.titleIndicator')}
           </Typography>
           <Typography variant="body2" sx={{ mt: 0.5 }}>
             {device.label ? `${device.label} (${device.name})` : device.name}
@@ -295,9 +315,16 @@ export const ManageTriggersModal: React.FC<ManageTriggersModalProps> = ({
         ) : (
           <>
             <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
-              {t('pages.devices.triggers.descriptionInverted', {
-                deviceName: device.label || device.name,
-              })}
+              {isSensorMode
+                ? t('pages.devices.triggers.descriptionInverted', {
+                    deviceName: device.label || device.name,
+                  })
+                : t('pages.devices.triggers.description', {
+                    deviceType: device.type === 'HWWS'
+                      ? t('pages.devices.triggers.siren')
+                      : t('pages.devices.triggers.crossingLight'),
+                    deviceName: device.label || device.name,
+                  })}
             </Typography>
 
         {/* Selection count and limit */}
@@ -330,7 +357,9 @@ export const ManageTriggersModal: React.FC<ManageTriggersModalProps> = ({
         <TextField
           fullWidth
           size="small"
-          placeholder={t('pages.devices.triggers.searchPlaceholderTargets')}
+          placeholder={isSensorMode
+            ? t('pages.devices.triggers.searchPlaceholderTargets')
+            : t('pages.devices.triggers.searchPlaceholder')}
           value={searchTerm}
           onChange={(e) => setSearchTerm(e.target.value)}
           sx={{ mb: 2 }}
@@ -353,7 +382,9 @@ export const ManageTriggersModal: React.FC<ManageTriggersModalProps> = ({
         {/* No targets available */}
         {!isLoading && availableTargets.length === 0 && (
           <Alert severity="info" sx={{ mb: 2 }}>
-            {t('pages.devices.triggers.noTargetsAvailable')}
+            {isSensorMode
+              ? t('pages.devices.triggers.noTargetsAvailable')
+              : t('pages.devices.triggers.noSensorsAvailable')}
           </Alert>
         )}
 
@@ -378,20 +409,17 @@ export const ManageTriggersModal: React.FC<ManageTriggersModalProps> = ({
           >
             {filteredTargets.map((target) => {
               const isSelected = selectedDeviceIds.has(target.id);
-              const isTaken = takenDevicesMap.has(target.id);
-              const takenBySensorName = takenDevicesMap.get(target.id);
-              const isDisabled =
-                (!isSelected && selectedDeviceIds.size >= MAX_TRIGGER_DEVICES) || isTaken;
+              const linkedNames = linkedDevicesMap.get(target.id);
+              const hasLinks = !!linkedNames && linkedNames.length > 0;
+              const isAtRelationLimit = !isSelected && (targetRelationCountMap.get(target.id) ?? 0) >= MAX_TRIGGER_DEVICES;
+              const isDisabled = (!isSelected && selectedDeviceIds.size >= MAX_TRIGGER_DEVICES) || isAtRelationLimit;
 
-              const listItem = (
+              return (
                 <ListItem key={target.id} disablePadding>
                   <ListItemButton
                     onClick={() => handleToggleDevice(target.id)}
                     disabled={isDisabled}
                     dense
-                    sx={{
-                      opacity: isTaken ? 0.6 : 1,
-                    }}
                   >
                     <ListItemIcon sx={{ minWidth: 40 }}>
                       <Checkbox
@@ -406,15 +434,38 @@ export const ManageTriggersModal: React.FC<ManageTriggersModalProps> = ({
                       primary={
                         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
                           {target.label || target.name}
-                          {isTaken && (
-                            <Chip
-                              icon={<LinkIcon sx={{ fontSize: '0.75rem !important' }} />}
-                              label={t('pages.devices.triggers.takenBy', { sensorName: takenBySensorName })}
-                              size="small"
-                              color="warning"
-                              variant="outlined"
-                              sx={{ height: 20, fontSize: '0.65rem' }}
-                            />
+                          {isAtRelationLimit && (
+                            <Tooltip
+                              title={t('pages.devices.triggers.deviceAtLimit', { max: MAX_TRIGGER_DEVICES })}
+                              placement="top"
+                            >
+                              <Chip
+                                label={t('pages.devices.triggers.limitReached')}
+                                size="small"
+                                color="error"
+                                variant="outlined"
+                                sx={{ height: 20, fontSize: '0.65rem' }}
+                              />
+                            </Tooltip>
+                          )}
+                          {hasLinks && !isAtRelationLimit && (
+                            <Tooltip
+                              title={isSensorMode
+                                ? t('pages.devices.triggers.alsoTriggeredBy', { deviceNames: linkedNames.join(', ') })
+                                : t('pages.devices.triggers.alsoTriggers', { deviceNames: linkedNames.join(', ') })}
+                              placement="top"
+                            >
+                              <Chip
+                                icon={<LinkIcon sx={{ fontSize: '0.75rem !important' }} />}
+                                label={isSensorMode
+                                  ? t('pages.devices.triggers.linkedToSensors', { count: linkedNames.length })
+                                  : t('pages.devices.triggers.linkedToIndicators', { count: linkedNames.length })}
+                                size="small"
+                                color="info"
+                                variant="outlined"
+                                sx={{ height: 20, fontSize: '0.65rem' }}
+                              />
+                            </Tooltip>
                           )}
                         </Box>
                       }
@@ -430,7 +481,7 @@ export const ManageTriggersModal: React.FC<ManageTriggersModalProps> = ({
                             component="span"
                             label={target.type || 'Unknown'}
                             size="small"
-                            color={target.type === 'HWWS' ? 'error' : 'warning'}
+                            color={target.type === 'HWWS' ? 'error' : target.type === 'LWC' ? 'warning' : 'primary'}
                             variant="outlined"
                             sx={{ height: 18, fontSize: '0.7rem' }}
                           />
@@ -440,21 +491,6 @@ export const ManageTriggersModal: React.FC<ManageTriggersModalProps> = ({
                   </ListItemButton>
                 </ListItem>
               );
-
-              // Wrap in tooltip if taken
-              if (isTaken) {
-                return (
-                  <Tooltip
-                    key={target.id}
-                    title={t('pages.devices.triggers.takenTooltip', { sensorName: takenBySensorName })}
-                    placement="left"
-                  >
-                    <span>{listItem}</span>
-                  </Tooltip>
-                );
-              }
-
-              return listItem;
             })}
           </List>
         )}

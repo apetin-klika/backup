@@ -49,7 +49,7 @@ import {
   useLazyGetDeviceProfilesForDropdownQuery,
 } from '../store/api';
 import type { Device } from '../types/device';
-import { canBeTrigger } from '../types/device';
+import { canManageRelations } from '../types/device';
 import { useRoleUtils } from '../hooks/useRole';
 import { DataTablePagination } from '../components/common/DataTable/DataTablePagination';
 
@@ -981,8 +981,8 @@ export const DevicesPage: React.FC = () => {
                         </MenuItem>,
                       ]
                     : []),
-                  // Manage Triggers - only for Sensor devices (AWARE, ALERT2)
-                  ...(currentSelectedDevice && canBeTrigger(currentSelectedDevice.type)
+                  // Manage Triggers - for Sensor devices (AWARE) and Indicator devices (LWC/HWWS)
+                  ...(currentSelectedDevice && canManageRelations(currentSelectedDevice.type)
                     ? [
                         <MenuItem key="manageTriggers" onClick={handleManageTriggers}>
                           <LinkIcon fontSize="small" sx={{ mr: 1 }} />
