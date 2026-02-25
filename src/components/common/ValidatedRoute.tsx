@@ -1,6 +1,7 @@
+import { lazy } from 'react';
 import { useParams } from 'react-router-dom';
 import z from 'zod';
-import { NotFoundPage } from '../../pages/NotFoundPage';
+const NotFoundPage = lazy(() => import('../../pages/NotFoundPage').then((m) => ({ default: m.NotFoundPage })));
 
 const ParamsSchema = z.object({
   deviceId: z.uuid().optional(),

@@ -1,8 +1,8 @@
-import React from 'react';
+import React, { lazy } from 'react';
 import { useRole } from '../../hooks/useRole';
 import type { ReactNode } from 'react';
 import type { UserRole } from '../../types/auth';
-import { NoAccessPage } from '../../pages/NoAccessPage';
+const NoAccessPage = lazy(() => import('../../pages/NoAccessPage').then((m) => ({ default: m.NoAccessPage })));
 
 interface RoleProtectedRouteProps {
   children: ReactNode;
