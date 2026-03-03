@@ -11,21 +11,22 @@ import { CustomLine } from './components/CustomLine';
 import { CollapsibleLegend } from './components/CollapsibleLegend';
 import { CHART_COLOR_MAP, getDeviceComparisonColor } from '../../../utils/chartUtils';
 import { mergeMultiDeviceTimeseries } from './multiDeviceUtils';
+import { parseFloatMetric } from '../../../utils/parseFloatMetric';
 
-const TemperatureChartComponent: React.FC<SensorChartProps> = ({ 
-  data, 
-  isLoading, 
-  multiDeviceData, 
+const TemperatureChartComponent: React.FC<SensorChartProps> = ({
+  data,
+  isLoading,
+  multiDeviceData,
   deviceNames,
   initialActiveLines,
   onActiveLinesChange,
 }) => {
   const { t } = useTranslation();
-  
+
   // Determine if we're showing multi-device comparison
   const isMultiDevice = multiDeviceData && Object.keys(multiDeviceData).length > 1;
   const actualMultiDeviceData = isMultiDevice ? multiDeviceData : undefined;
-  
+
   // Build chart IDs dynamically based on whether we have multi-device data
   const chartIds = useMemo(() => {
     if (isMultiDevice && actualMultiDeviceData) {
@@ -39,7 +40,7 @@ const TemperatureChartComponent: React.FC<SensorChartProps> = ({
     }
     return ['temperatureCelcius', 'temperatureFahrenheit'];
   }, [isMultiDevice, actualMultiDeviceData]);
-  
+
   const { activeLines, handleLegendClick, renderColorfulLegendText } = useSensorChart({
     chartIds,
     initialActiveLines,
@@ -49,40 +50,42 @@ const TemperatureChartComponent: React.FC<SensorChartProps> = ({
   const temperatureData = useMemo(() => {
     // Multi-device mode - use optimized merge utility
     if (isMultiDevice && actualMultiDeviceData) {
-      return mergeMultiDeviceTimeseries(
-        actualMultiDeviceData,
-        ['h2oTemp'],
-        (_key, value, deviceId) => {
-          const tempC = parseFloat(value);
-          return {
-            [`${deviceId}_tempC`]: tempC,
-            [`${deviceId}_tempF`]: celsiusToFahrenheit(tempC),
-          };
-        }
-      );
+      return mergeMultiDeviceTimeseries(actualMultiDeviceData, ['h2oTemp'], (_key, value, deviceId) => {
+        const tempC = parseFloatMetric(value);
+        return {
+          [`${deviceId}_tempC`]: tempC,
+          [`${deviceId}_tempF`]: tempC != null ? celsiusToFahrenheit(tempC) : null,
+        };
+      });
     }
-    
+
     // Single device mode (backward compatibility)
     if (!data || !data['h2oTemp']) return [];
 
-    return data['h2oTemp'].map((d) => ({
-      timestamp: d.ts,
-      temperatureCelcius: d.value != null ? parseFloat(d.value) : null,
-      temperatureFahrenheit: d.value != null ? celsiusToFahrenheit(parseFloat(d.value)) : null,
-    }));
+    return data['h2oTemp'].map((d) => {
+      const parsedValue = parseFloatMetric(d.value);
+
+      return {
+        timestamp: d.ts,
+        temperatureCelcius: parsedValue,
+        temperatureFahrenheit: parsedValue != null ? celsiusToFahrenheit(parsedValue) : null,
+      };
+    });
   }, [data, isMultiDevice, actualMultiDeviceData]);
 
   // Memoize min/max calculations to prevent recalculation on legend clicks
   const tempMinMax = useMemo(() => {
     if (!temperatureData.length) return { min: 0, max: 100, minF: 32, maxF: 212 };
-    
+
     if (isMultiDevice && actualMultiDeviceData) {
-      let minC = Infinity, maxC = -Infinity;
-      let minF = Infinity, maxF = -Infinity;
+      let minC = Infinity,
+        maxC = -Infinity;
+      let minF = Infinity,
+        maxF = -Infinity;
       const deviceIds = Object.keys(actualMultiDeviceData);
-      
-      temperatureData.forEach((d: any) => {
-        deviceIds.forEach(id => {
+
+      temperatureData.forEach((d) => {
+        deviceIds.forEach((id) => {
           const valC = d[`${id}_tempC`];
           const valF = d[`${id}_tempF`];
           if (valC != null) {
@@ -95,18 +98,21 @@ const TemperatureChartComponent: React.FC<SensorChartProps> = ({
           }
         });
       });
-      
-      return { 
-        min: minC === Infinity ? 0 : minC, 
+
+      return {
+        min: minC === Infinity ? 0 : minC,
         max: maxC === -Infinity ? 100 : maxC,
         minF: minF === Infinity ? 32 : minF,
         maxF: maxF === -Infinity ? 212 : maxF,
       };
     }
-    
+
     // Single device mode
-    let minC = Infinity, maxC = -Infinity, minF = Infinity, maxF = -Infinity;
-    temperatureData.forEach((d: any) => {
+    let minC = Infinity,
+      maxC = -Infinity,
+      minF = Infinity,
+      maxF = -Infinity;
+    temperatureData.forEach((d) => {
       if (d.temperatureCelcius != null) {
         if (d.temperatureCelcius < minC) minC = d.temperatureCelcius;
         if (d.temperatureCelcius > maxC) maxC = d.temperatureCelcius;
@@ -116,7 +122,7 @@ const TemperatureChartComponent: React.FC<SensorChartProps> = ({
         if (d.temperatureFahrenheit > maxF) maxF = d.temperatureFahrenheit;
       }
     });
-    
+
     return {
       min: minC === Infinity ? 0 : minC,
       max: maxC === -Infinity ? 100 : maxC,
@@ -128,55 +134,61 @@ const TemperatureChartComponent: React.FC<SensorChartProps> = ({
   return (
     <ChartContainer isLoading={isLoading} title={t('pages.dashboards.temperature')}>
       <LineChart data={temperatureData} margin={{ bottom: 40 }} style={{ padding: '0.5rem' }}>
-        <CartesianGrid yAxisId={isMultiDevice ? 'celciusAxis' : (activeLines.has('temperatureFahrenheit') ? 'fahrenheitAxis' : 'celciusAxis')} />
-        
+        <CartesianGrid
+          yAxisId={
+            isMultiDevice ? 'celciusAxis' : activeLines.has('temperatureFahrenheit') ? 'fahrenheitAxis' : 'celciusAxis'
+          }
+        />
+
         {/* Multi-device mode: render lines for each device */}
-        {isMultiDevice && actualMultiDeviceData && Object.keys(actualMultiDeviceData).map((deviceId, index) => {
-          const deviceName = deviceNames?.[deviceId] || `Device ${index + 1}`;
-          const color = getDeviceComparisonColor(index);
-          const tempCKey = `${deviceId}_tempC`;
-          const tempFKey = `${deviceId}_tempF`;
-          
-          return (
-            <React.Fragment key={deviceId}>
-              {/* Celsius axis and line */}
-              <CustomYAxis
-                yAxisId="celciusAxis"
-                label={{ value: `${t('pages.dashboards.waterTemperature')} (°C)` }}
-                minValue={tempMinMax.min}
-                maxValue={tempMinMax.max}
-                orientation="right"
-                hide={!activeLines.has(tempCKey)}
-              />
-              <CustomLine
-                yAxisId="celciusAxis"
-                dataKey={tempCKey}
-                stroke={color}
-                name={`${deviceName} - °C`}
-                hide={!activeLines.has(tempCKey)}
-                isMultiDeviceMode={true}
-              />
-              
-              {/* Fahrenheit axis and line */}
-              <CustomYAxis
-                yAxisId="fahrenheitAxis"
-                label={{ value: `${t('pages.dashboards.waterTemperature')} (°F)` }}
-                minValue={tempMinMax.minF}
-                maxValue={tempMinMax.maxF}
-                hide={!activeLines.has(tempFKey)}
-              />
-              <CustomLine
-                yAxisId="fahrenheitAxis"
-                dataKey={tempFKey}
-                stroke={color}
-                name={`${deviceName} - °F`}
-                hide={!activeLines.has(tempFKey)}
-                isMultiDeviceMode={true}
-              />
-            </React.Fragment>
-          );
-        })}
-        
+        {isMultiDevice &&
+          actualMultiDeviceData &&
+          Object.keys(actualMultiDeviceData).map((deviceId, index) => {
+            const deviceName = deviceNames?.[deviceId] || `Device ${index + 1}`;
+            const color = getDeviceComparisonColor(index);
+            const tempCKey = `${deviceId}_tempC`;
+            const tempFKey = `${deviceId}_tempF`;
+
+            return (
+              <React.Fragment key={deviceId}>
+                {/* Celsius axis and line */}
+                <CustomYAxis
+                  yAxisId="celciusAxis"
+                  label={{ value: `${t('pages.dashboards.waterTemperature')} (°C)` }}
+                  minValue={tempMinMax.min}
+                  maxValue={tempMinMax.max}
+                  orientation="right"
+                  hide={!activeLines.has(tempCKey)}
+                />
+                <CustomLine
+                  yAxisId="celciusAxis"
+                  dataKey={tempCKey}
+                  stroke={color}
+                  name={`${deviceName} - °C`}
+                  hide={!activeLines.has(tempCKey)}
+                  isMultiDeviceMode={true}
+                />
+
+                {/* Fahrenheit axis and line */}
+                <CustomYAxis
+                  yAxisId="fahrenheitAxis"
+                  label={{ value: `${t('pages.dashboards.waterTemperature')} (°F)` }}
+                  minValue={tempMinMax.minF}
+                  maxValue={tempMinMax.maxF}
+                  hide={!activeLines.has(tempFKey)}
+                />
+                <CustomLine
+                  yAxisId="fahrenheitAxis"
+                  dataKey={tempFKey}
+                  stroke={color}
+                  name={`${deviceName} - °F`}
+                  hide={!activeLines.has(tempFKey)}
+                  isMultiDeviceMode={true}
+                />
+              </React.Fragment>
+            );
+          })}
+
         {/* Single device mode: original behavior */}
         {!isMultiDevice && (
           <>
@@ -222,13 +234,13 @@ const TemperatureChartComponent: React.FC<SensorChartProps> = ({
           }}
           formatter={(value: number, name: string) => {
             if (value == null) return [];
-            
+
             // Multi-device mode formatting
             if (isMultiDevice && name.includes('_temp')) {
               const unit = name.includes('_tempC') ? '°C' : '°F';
               return [`${value.toFixed(2)} ${unit}`, name.replace(/_temp[CF]$/, '')];
             }
-            
+
             // Single device mode formatting
             if (name === 'temperatureFahrenheit')
               return [`${value.toFixed(2)}`, `${t('pages.dashboards.waterTemperature')} (°F)`];

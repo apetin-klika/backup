@@ -14,6 +14,7 @@ import {
   useDeviceComparison,
 } from '../components/dashboards/charts/DeviceComparisonProvider';
 import type { BaseDeviceDashboardPageProps } from './BaseDeviceDashboardPage';
+import { parseFloatMetric } from '../utils/parseFloatMetric';
 
 type DeviceDashboardPageProps = BaseDeviceDashboardPageProps;
 
@@ -39,9 +40,9 @@ const DeviceDashboardPageContent: React.FC<DeviceDashboardPageProps> = ({ device
   // Check if current device has valid GPS coordinates
   const deviceHasGps = useMemo(() => {
     if (!currentDeviceSnapshot) return true; // Don't show warning while loading
-    const lat = Number(currentDeviceSnapshot.lat);
-    const lon = Number(currentDeviceSnapshot.lon);
-    return !isNaN(lat) && !isNaN(lon);
+    const lat = parseFloatMetric(currentDeviceSnapshot.lat);
+    const lon = parseFloatMetric(currentDeviceSnapshot.lon);
+    return lat != null && lon != null;
   }, [currentDeviceSnapshot]);
 
   return (

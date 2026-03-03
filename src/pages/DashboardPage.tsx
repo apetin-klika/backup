@@ -82,7 +82,7 @@ const DashboardDetailsPage: React.FC = () => {
           )}
 
           <Box sx={{ height: '100%', mt: 2, display: 'flex', flexDirection: 'column' }}>
-            {hasTelemetryData && (
+            {(hasTelemetryData || telemetryDataLoading) && (
               <>
                 <Box sx={{ borderBottom: 1, borderColor: 'divider' }}>
                   <Tabs value={value} onChange={handleTabChange}>
@@ -95,7 +95,7 @@ const DashboardDetailsPage: React.FC = () => {
                     <Grid size={{ xs: 12, lg: 7 }}>
                       <Box sx={{ height: { xs: '280px', sm: '400px', lg: '100%' }, width: '100%' }}>
                         <DeviceMap
-                          data={deviceSnapshots}
+                          data={deviceSnapshots || []}
                           isLoading={telemetryDataLoading}
                           onMapNavigationChange={handleUpdateMapNavigation}
                           deviceTypes={dashboard?.config?.filters.deviceType}
@@ -104,7 +104,7 @@ const DashboardDetailsPage: React.FC = () => {
                     </Grid>
                     <Grid size={{ xs: 12, lg: 5 }}>
                       <DeviceSnapshotsTable
-                        data={deviceSnapshots}
+                        data={deviceSnapshots || []}
                         isLoading={telemetryDataLoading}
                         mapNavigationRef={mapNavigationRef}
                       />

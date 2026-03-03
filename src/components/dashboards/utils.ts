@@ -1,19 +1,28 @@
 import { useTranslation } from 'react-i18next';
 import type { DeviceSnapshot } from '../devices/map/utils';
 import { envVarsLoader } from '../../utils/env-var-loader';
+import { parseFloatMetric } from '../../utils/parseFloatMetric';
 
 export function celsiusToFahrenheit(celsius: number) {
   return celsius * (9 / 5) + 32;
 }
 
-export function celsiusToFahrenheitString(celsius: number) {
-  const tempF = celsiusToFahrenheit(celsius);
-  return celsius + ' °C / ' + tempF.toFixed(1) + ' °F';
+export function celsiusToFahrenheitString(celsius: string) {
+  const celsiusValue = parseFloatMetric(celsius);
+  if (celsiusValue === null) {
+    return celsius;
+  }
+  const tempF = celsiusToFahrenheit(celsiusValue);
+  return celsiusValue + ' °C / ' + tempF.toFixed(1) + ' °F';
 }
 
-export function feetToMeters(feet: number) {
-  const meters = feet / 3.281;
-  return feet + ' ft / ' + meters.toFixed(1) + ' m';
+export function feetToMeters(feet: string) {
+  const feetValue = parseFloatMetric(feet);
+  if (feetValue === null) {
+    return feet;
+  }
+  const meters = feetValue / 3.281;
+  return feetValue + ' ft / ' + meters.toFixed(1) + ' m';
 }
 
 export function inchesToMm(inches: number) {
@@ -30,9 +39,13 @@ export function inchesToFeet(inches: number | string) {
   }
 }
 
-export function mbarToInhg(mbar: number) {
-  const inhg = mbar / 33.864;
-  return mbar + ' mbar / ' + inhg.toFixed(2) + ' inHg';
+export function mbarToInhg(mbar: string) {
+  const mbarValue = parseFloatMetric(mbar);
+  if (mbarValue === null) {
+    return mbar;
+  }
+  const inhg = mbarValue / 33.864;
+  return mbarValue + ' mbar / ' + inhg.toFixed(2) + ' inHg';
 }
 
 const mbToInchesFresh = 2.475;
@@ -79,13 +92,13 @@ export function startTime() {
       hour12: false,
       ...(timeZone && { timeZone }),
     };
-    
+
     const formatter = new Intl.DateTimeFormat(undefined, options);
     const parts = formatter.formatToParts(date);
-    
-    const datePart = `${parts.find(p => p.type === 'month')?.value}/${parts.find(p => p.type === 'day')?.value}/${parts.find(p => p.type === 'year')?.value}`;
-    const timePart = `${parts.find(p => p.type === 'hour')?.value}:${parts.find(p => p.type === 'minute')?.value}:${parts.find(p => p.type === 'second')?.value}`;
-    
+
+    const datePart = `${parts.find((p) => p.type === 'month')?.value}/${parts.find((p) => p.type === 'day')?.value}/${parts.find((p) => p.type === 'year')?.value}`;
+    const timePart = `${parts.find((p) => p.type === 'hour')?.value}:${parts.find((p) => p.type === 'minute')?.value}:${parts.find((p) => p.type === 'second')?.value}`;
+
     return `${datePart} ${timePart}`;
   };
 
@@ -159,7 +172,7 @@ export const useSensorDataLabels = () => {
           : t('common.notAvailable'),
         sdiData2: snapshot.soilTempSDI
           ? t('pages.dashboards.sensorData.soilTempSDI', {
-              value: celsiusToFahrenheitString(parseFloat(snapshot.soilTempSDI)),
+              value: celsiusToFahrenheitString(snapshot.soilTempSDI),
             })
           : t('common.notAvailable'),
       };
@@ -168,7 +181,11 @@ export const useSensorDataLabels = () => {
   };
 
   const getDepth1 = (snapshot: DeviceSnapshot) => {
-    const depth1 = snapshot.depth1 ? parseFloat(snapshot.depth1.toString()) : 0;
+    const depth1 = parseFloatMetric(snapshot.depth1);
+    if (depth1 === null) {
+      return t('common.notAvailable');
+    }
+
     const depthMm = inchesToMm(depth1);
     return inchesToFeet(depth1) + depthMm;
   };
@@ -204,9 +221,9 @@ export const useSensorDataLabels = () => {
   };
 
   const getSignalStrength = (value: string | null) => {
-    if (!value) return { label: t('common.notAvailable'), bars: 0 };
+    const rssi = parseFloatMetric(value);
+    if (rssi === null) return { label: t('common.notAvailable'), bars: 0 };
 
-    const rssi = parseFloat(value);
     let label = '';
     let bars = 0;
 
@@ -281,15 +298,12 @@ export const useSensorDataLabels = () => {
     }
   };
 
-  const formatFloatMetric = (value: string | number | null, fractionDigits = 2) => {
-    if (value === null || value === undefined || value === '') {
+  const formatFloatMetric = (value: string | null, fractionDigits = 2) => {
+    const formattedValue = parseFloatMetric(value);
+    if (formattedValue === null) {
       return t('common.notAvailable');
     }
-    const num = typeof value === 'string' ? parseFloat(value) : value;
-    if (isNaN(num)) {
-      return t('common.notAvailable');
-    }
-    return num.toFixed(fractionDigits);
+    return formattedValue.toFixed(fractionDigits);
   };
 
   return {

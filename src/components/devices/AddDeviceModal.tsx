@@ -10,7 +10,8 @@ import { FormTextField, FormSearchableSelectField, FormSection } from '../common
 import { transformForCreate } from '../../utils/formDataTransformer';
 import type { DeviceFormWithNetworkConfigData } from '../../hooks/useValidationSchemas';
 import { DEVICE_TYPES, requiresNetworkConfig, getDeviceCategory } from '../../types/device';
-import type { LWCDeviceConfiguration, HWWSDeviceConfiguration } from '../../types/device';
+import type { LWCDeviceConfiguration, HWWSDeviceConfiguration, NetworkConfig } from '../../types/device';
+import { parseFloatMetric } from '../../utils/parseFloatMetric';
 
 interface AddDeviceModalProps {
   open: boolean;
@@ -69,19 +70,20 @@ const AddDeviceModalComponent: React.FC<AddDeviceModalProps> = ({
         const needsNetworkConfig = requiresNetworkConfig(deviceType);
 
         // Transform form data for create - omit empty fields except required ones
-        const { ipAddress, primaryPort, fallbackIpAddress, failoverPort, gpsLatitude, gpsLongitude, ...baseData } = data;
+        const { ipAddress, primaryPort, fallbackIpAddress, failoverPort, gpsLatitude, gpsLongitude, ...baseData } =
+          data;
         const transformedBase = transformForCreate(baseData, ['name', 'type', 'deviceProfileId']);
-        
+
         // Build device data with proper typing for API
         const deviceData: SaveDeviceRequest = { ...transformedBase };
 
         // Build data field based on device type (network config only, GPS stored via telemetry)
         if (needsNetworkConfig && ipAddress && primaryPort) {
-          const baseNetworkConfig: Record<string, any> = {
+          const baseNetworkConfig: NetworkConfig = {
             primaryHost: ipAddress,
             primaryPort: parseInt(primaryPort, 10),
           };
-          
+
           // Add fallback config only if both fields are provided
           if (fallbackIpAddress && fallbackIpAddress.trim() !== '' && failoverPort && failoverPort.trim() !== '') {
             baseNetworkConfig.failoverHost = fallbackIpAddress;
@@ -110,16 +112,16 @@ const AddDeviceModalComponent: React.FC<AddDeviceModalProps> = ({
           await saveTelemetry({
             deviceId: createdDevice.id,
             telemetry: {
-              lat: parseFloat(gpsLatitude),
-              lon: parseFloat(gpsLongitude),
+              lat: parseFloatMetric(gpsLatitude),
+              lon: parseFloatMetric(gpsLongitude),
             },
           }).unwrap();
         }
-        
+
         showSuccess(t('pages.devices.deviceAdded', { name: deviceData.name }));
         handleClose();
         onSuccess?.();
-      } catch (error: any) {        
+      } catch (error: any) {
         if (error?.status === 400 && error?.data?.message) {
           showError(error.data.message);
         } else if (error?.status === 403) {
@@ -136,10 +138,7 @@ const AddDeviceModalComponent: React.FC<AddDeviceModalProps> = ({
   const fallbackIpAddress = watch('fallbackIpAddress');
 
   // Determine if the selected device type requires network config fields
-  const needsNetworkConfig = useMemo(() => 
-    requiresNetworkConfig(currentDeviceType),
-    [currentDeviceType]
-  );
+  const needsNetworkConfig = useMemo(() => requiresNetworkConfig(currentDeviceType), [currentDeviceType]);
 
   // Trigger validation on failoverPort when fallbackIpAddress changes
   // This ensures the error is visible immediately without user interaction
@@ -152,7 +151,7 @@ const AddDeviceModalComponent: React.FC<AddDeviceModalProps> = ({
   // Set default device profile when modal opens or profiles are loaded
   useEffect(() => {
     if (open && availableDeviceProfiles.length > 0 && !currentDeviceProfileId) {
-      const defaultProfile = availableDeviceProfiles.find(profile => profile.isDefault);
+      const defaultProfile = availableDeviceProfiles.find((profile) => profile.isDefault);
       if (defaultProfile) {
         setValue('deviceProfileId', defaultProfile.id);
       }
@@ -165,13 +164,13 @@ const AddDeviceModalComponent: React.FC<AddDeviceModalProps> = ({
   };
 
   // Prepare customer options
-  const customerOptions = availableCustomers.map(customer => ({
+  const customerOptions = availableCustomers.map((customer) => ({
     value: customer.id,
     label: customer.title || t('pages.devices.addDeviceForm.untitledCustomer'),
   }));
 
   // Prepare device profile options
-  const deviceProfileOptions = availableDeviceProfiles.map(profile => ({
+  const deviceProfileOptions = availableDeviceProfiles.map((profile) => ({
     value: profile.id,
     label: profile.name,
   }));
@@ -196,9 +195,7 @@ const AddDeviceModalComponent: React.FC<AddDeviceModalProps> = ({
       isLoading={isSaving || isSubmitting}
       minHeight="auto"
     >
-      <FormSection 
-        title={`${t('validation.required')} ${t('pages.devices.addDeviceForm.requiredInformation')}`}
-      >
+      <FormSection title={`${t('validation.required')} ${t('pages.devices.addDeviceForm.requiredInformation')}`}>
         <FormTextField
           name="name"
           label={t('pages.devices.name')}
@@ -206,14 +203,14 @@ const AddDeviceModalComponent: React.FC<AddDeviceModalProps> = ({
           required
           helperText={t('pages.devices.addDeviceForm.nameHelperText')}
         />
-        
+
         <FormTextField
           name="label"
           label={t('pages.devices.label')}
           control={control}
           helperText={t('pages.devices.addDeviceForm.descriptionHelperText')}
         />
-        
+
         <FormSearchableSelectField
           name="type"
           label={t('pages.devices.type')}
@@ -222,7 +219,7 @@ const AddDeviceModalComponent: React.FC<AddDeviceModalProps> = ({
           helperText={t('pages.devices.addDeviceForm.deviceTypeHelperText')}
           options={deviceTypeOptions}
         />
-        
+
         <FormSearchableSelectField
           name="deviceProfileId"
           label={t('common.deviceProfile')}
@@ -231,14 +228,11 @@ const AddDeviceModalComponent: React.FC<AddDeviceModalProps> = ({
           disabled={availableDeviceProfiles.length === 0}
           helperText={t('pages.devices.addDeviceForm.deviceProfileHelperText')}
           options={deviceProfileOptions}
-          emptyOptionLabel={""} // Empty string if no profiles available
+          emptyOptionLabel={''} // Empty string if no profiles available
         />
       </FormSection>
 
-      <FormSection 
-        title={t('pages.devices.addDeviceForm.assignment')} 
-        columns={1}
-      >
+      <FormSection title={t('pages.devices.addDeviceForm.assignment')} columns={1}>
         <FormSearchableSelectField
           name="customerId"
           label={t('pages.devices.customer')}
@@ -250,10 +244,7 @@ const AddDeviceModalComponent: React.FC<AddDeviceModalProps> = ({
       </FormSection>
 
       {needsNetworkConfig && (
-        <FormSection 
-          title={t('pages.devices.addDeviceForm.networkConfiguration')} 
-          columns={2}
-        >
+        <FormSection title={t('pages.devices.addDeviceForm.networkConfiguration')} columns={2}>
           <FormTextField
             name="ipAddress"
             label={t('pages.devices.addDeviceForm.ipAddress')}
@@ -262,7 +253,7 @@ const AddDeviceModalComponent: React.FC<AddDeviceModalProps> = ({
             placeholder="192.168.0.10"
             helperText={t('pages.devices.addDeviceForm.ipAddressHelperText')}
           />
-          
+
           <FormTextField
             name="primaryPort"
             label={t('pages.devices.addDeviceForm.primaryPort')}
@@ -271,7 +262,7 @@ const AddDeviceModalComponent: React.FC<AddDeviceModalProps> = ({
             placeholder="5000"
             helperText={t('pages.devices.addDeviceForm.primaryPortHelperText')}
           />
-          
+
           <FormTextField
             name="fallbackIpAddress"
             label={t('pages.devices.addDeviceForm.fallbackIpAddress')}
@@ -279,7 +270,7 @@ const AddDeviceModalComponent: React.FC<AddDeviceModalProps> = ({
             placeholder="192.168.0.11"
             helperText={t('pages.devices.addDeviceForm.fallbackIpAddressHelperText')}
           />
-          
+
           <FormTextField
             name="failoverPort"
             label={t('pages.devices.addDeviceForm.failoverPort')}
@@ -287,7 +278,7 @@ const AddDeviceModalComponent: React.FC<AddDeviceModalProps> = ({
             placeholder="5000"
             helperText={t('pages.devices.addDeviceForm.failoverPortHelperText')}
           />
-          
+
           <FormTextField
             name="gpsLatitude"
             label={t('pages.devices.addDeviceForm.gpsLatitude')}
@@ -296,7 +287,7 @@ const AddDeviceModalComponent: React.FC<AddDeviceModalProps> = ({
             placeholder="29.7604"
             helperText={t('pages.devices.addDeviceForm.gpsLatitudeHelperText')}
           />
-          
+
           <FormTextField
             name="gpsLongitude"
             label={t('pages.devices.addDeviceForm.gpsLongitude')}

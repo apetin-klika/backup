@@ -1,4 +1,5 @@
 import type { TimeseriesTelemetry } from '../../../types/telemetry';
+import { parseFloatMetric } from '../../../utils/parseFloatMetric';
 
 /**
  * Helper utilities for multi-device chart data transformation
@@ -18,11 +19,7 @@ const mergeCache = new Map<string, MultiDeviceDataPoint[]>();
 /**
  * Generate cache key from parameters
  */
-const getCacheKey = (
-  deviceIds: string[],
-  keys: string[],
-  dataSignature: string,
-): string => {
+const getCacheKey = (deviceIds: string[], keys: string[], dataSignature: string): string => {
   return `${deviceIds.sort().join(',')}|${keys.sort().join(',')}|${dataSignature}`;
 };
 
@@ -30,19 +27,22 @@ const getCacheKey = (
  * Generate data signature for cache validation
  */
 const getDataSignature = (multiDeviceData: Record<string, Record<string, TimeseriesTelemetry[]>>): string => {
-  const lengths = Object.keys(multiDeviceData).sort().map(deviceId => {
-    const deviceData = multiDeviceData[deviceId];
-    return Object.keys(deviceData).sort().map(key => 
-      `${key}:${deviceData[key]?.length || 0}`
-    ).join(',');
-  });
+  const lengths = Object.keys(multiDeviceData)
+    .sort()
+    .map((deviceId) => {
+      const deviceData = multiDeviceData[deviceId];
+      return Object.keys(deviceData)
+        .sort()
+        .map((key) => `${key}:${deviceData[key]?.length || 0}`)
+        .join(',');
+    });
   return lengths.join('|');
 };
 
 /**
  * Merge timeseries data from multiple devices into a single dataset
  * Uses caching to avoid recalculating when data hasn't changed
- * 
+ *
  * @param multiDeviceData - Map of deviceId to timeseries data
  * @param keys - Array of telemetry keys to extract
  * @param transformFn - Optional function to transform individual values
@@ -83,7 +83,7 @@ export const mergeMultiDeviceTimeseries = (
             const transformed = transformFn(key, point.value, deviceId);
             Object.assign(dataPoint, transformed);
           } else {
-            dataPoint[`${deviceId}_${key}`] = parseFloat(point.value);
+            dataPoint[`${deviceId}_${key}`] = parseFloatMetric(point.value);
           }
         }
       });
@@ -92,7 +92,7 @@ export const mergeMultiDeviceTimeseries = (
 
   // Convert to array and sort (sorting is expensive, so we cache the result)
   const result = Array.from(allData.values()).sort((a, b) => a.timestamp - b.timestamp);
-  
+
   // Cache the result (limit cache size to prevent memory leaks)
   if (mergeCache.size > 50) {
     // Clear oldest entries when cache gets too large

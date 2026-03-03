@@ -9,21 +9,22 @@ import { CustomYAxis } from './components/CustomYAxis';
 import { CustomLine } from './components/CustomLine';
 import { CollapsibleLegend } from './components/CollapsibleLegend';
 import { CHART_COLOR_MAP, getDeviceComparisonColor } from '../../../utils/chartUtils';
+import { parseFloatMetric } from '../../../utils/parseFloatMetric';
 
-export const DepthsChart: React.FC<SensorChartProps> = ({ 
-  data, 
-  isLoading, 
-  multiDeviceData, 
+export const DepthsChart: React.FC<SensorChartProps> = ({
+  data,
+  isLoading,
+  multiDeviceData,
   deviceNames,
   initialActiveLines,
   onActiveLinesChange,
 }) => {
   const { t } = useTranslation();
-  
+
   // Determine if we're showing multi-device comparison
   const isMultiDevice = multiDeviceData && Object.keys(multiDeviceData).length > 1;
   const actualMultiDeviceData = isMultiDevice ? multiDeviceData : undefined;
-  
+
   // Build chart IDs dynamically
   const chartIds = useMemo(() => {
     if (isMultiDevice && actualMultiDeviceData) {
@@ -35,7 +36,7 @@ export const DepthsChart: React.FC<SensorChartProps> = ({
     }
     return ['depth1', 'depthMm', 'anyAlert', 'msl'];
   }, [isMultiDevice, actualMultiDeviceData]);
-  
+
   const { activeLines, handleLegendClick, renderColorfulLegendText } = useSensorChart({
     chartIds,
     initialActiveLines,
@@ -45,30 +46,33 @@ export const DepthsChart: React.FC<SensorChartProps> = ({
   const depthsData = useMemo(() => {
     // Multi-device mode
     if (isMultiDevice && actualMultiDeviceData) {
-      const allData: Record<number, any> = {};
-      
+      const allData: Record<number, { timestamp: number } & Record<string, number | null>> = {};
+
       Object.entries(actualMultiDeviceData).forEach(([deviceId, deviceData]) => {
         // Process depth1
         (deviceData?.['depth1'] || []).forEach((point) => {
           if (!allData[point.ts]) {
             allData[point.ts] = { timestamp: point.ts };
           }
-          if (point.value != null) {
-            allData[point.ts][`${deviceId}_depth1`] = parseFloat(point.value);
-            allData[point.ts][`${deviceId}_depthMm`] = parseFloat(point.value) * 25.4;
+
+          const pointValue = parseFloatMetric(point.value);
+          if (pointValue != null) {
+            allData[point.ts][`${deviceId}_depth1`] = pointValue;
+            allData[point.ts][`${deviceId}_depthMm`] = pointValue * 25.4;
           }
         });
-        
+
         // Process NAVD88D1 (MSL)
         (deviceData?.['NAVD88D1'] || []).forEach((point) => {
           if (!allData[point.ts]) {
             allData[point.ts] = { timestamp: point.ts };
           }
-          if (point.value != null) {
-            allData[point.ts][`${deviceId}_msl`] = parseFloat(point.value) / 12;
+          const pointValue = parseFloatMetric(point.value);
+          if (pointValue != null) {
+            allData[point.ts][`${deviceId}_msl`] = pointValue / 12;
           }
         });
-        
+
         // Process depthInd (alert)
         (deviceData?.['depthInd'] || []).forEach((point) => {
           if (!allData[point.ts]) {
@@ -79,10 +83,10 @@ export const DepthsChart: React.FC<SensorChartProps> = ({
           }
         });
       });
-      
+
       return Object.values(allData).sort((a, b) => a.timestamp - b.timestamp);
     }
-    
+
     // Single device mode (original)
     if (!data) return [];
 
@@ -94,19 +98,20 @@ export const DepthsChart: React.FC<SensorChartProps> = ({
         type: 'alert',
       })),
     ].reduce((acc, curr) => {
+      const parsedValue = parseFloatMetric(curr.value);
       if (acc.has(curr.ts)) {
         acc.set(curr.ts, {
-          depth1: curr.type === 'depth1' && curr.value != null ? parseFloat(curr.value) : acc.get(curr.ts)?.depth1 ?? null,
+          depth1: curr.type === 'depth1' && parsedValue != null ? parsedValue : (acc.get(curr.ts)?.depth1 ?? null),
           depthMm:
-            curr.type === 'depth1' && curr.value != null ? parseFloat(curr.value) * 25.4 : acc.get(curr.ts)?.depthMm ?? null,
-          msl: curr.type === 'NAVD88D1' && curr.value != null ? parseFloat(curr.value) / 12 : acc.get(curr.ts)?.msl ?? null,
-          anyAlert: curr.type === 'alert' && curr.value === '1' ? 1 : acc.get(curr.ts)?.anyAlert ?? null,
+            curr.type === 'depth1' && parsedValue != null ? parsedValue * 25.4 : (acc.get(curr.ts)?.depthMm ?? null),
+          msl: curr.type === 'NAVD88D1' && parsedValue != null ? parsedValue / 12 : (acc.get(curr.ts)?.msl ?? null),
+          anyAlert: curr.type === 'alert' && curr.value === '1' ? 1 : (acc.get(curr.ts)?.anyAlert ?? null),
         });
       } else {
         acc.set(curr.ts, {
-          depth1: curr.type === 'depth1' && curr.value != null ? parseFloat(curr.value) : null,
-          depthMm: curr.type === 'depth1' && curr.value != null ? parseFloat(curr.value) * 25.4 : null,
-          msl: curr.type === 'NAVD88D1' && curr.value != null ? parseFloat(curr.value) / 12 : null,
+          depth1: curr.type === 'depth1' && parsedValue != null ? parsedValue : null,
+          depthMm: curr.type === 'depth1' && parsedValue != null ? parsedValue * 25.4 : null,
+          msl: curr.type === 'NAVD88D1' && parsedValue != null ? parsedValue / 12 : null,
           anyAlert: curr.type === 'alert' && curr.value === '1' ? 1 : null,
         });
       }
@@ -124,22 +129,36 @@ export const DepthsChart: React.FC<SensorChartProps> = ({
 
   // Memoize min/max calculations to prevent recalculation on legend clicks
   const depthsMinMax = useMemo(() => {
-    if (!depthsData.length) return { minDepth1: 0, maxDepth1: 100, minDepthMm: 0, maxDepthMm: 2540, minMsl: -10, maxMsl: 10, minAlert: 0, maxAlert: 1 };
-    
+    if (!depthsData.length)
+      return {
+        minDepth1: 0,
+        maxDepth1: 100,
+        minDepthMm: 0,
+        maxDepthMm: 2540,
+        minMsl: -10,
+        maxMsl: 10,
+        minAlert: 0,
+        maxAlert: 1,
+      };
+
     if (isMultiDevice && actualMultiDeviceData) {
-      let minDepth1 = Infinity, maxDepth1 = -Infinity;
-      let minDepthMm = Infinity, maxDepthMm = -Infinity;
-      let minMsl = Infinity, maxMsl = -Infinity;
-      let minAlert = Infinity, maxAlert = -Infinity;
+      let minDepth1 = Infinity,
+        maxDepth1 = -Infinity;
+      let minDepthMm = Infinity,
+        maxDepthMm = -Infinity;
+      let minMsl = Infinity,
+        maxMsl = -Infinity;
+      let minAlert = Infinity,
+        maxAlert = -Infinity;
       const deviceIds = Object.keys(actualMultiDeviceData);
-      
-      depthsData.forEach((d: any) => {
-        deviceIds.forEach(id => {
+
+      depthsData.forEach((d) => {
+        deviceIds.forEach((id) => {
           const depth1 = d[`${id}_depth1`];
           const depthMm = d[`${id}_depthMm`];
           const msl = d[`${id}_msl`];
           const alert = d[`${id}_anyAlert`];
-          
+
           if (depth1 != null) {
             if (depth1 < minDepth1) minDepth1 = depth1;
             if (depth1 > maxDepth1) maxDepth1 = depth1;
@@ -158,7 +177,7 @@ export const DepthsChart: React.FC<SensorChartProps> = ({
           }
         });
       });
-      
+
       return {
         minDepth1: minDepth1 === Infinity ? 0 : minDepth1,
         maxDepth1: maxDepth1 === -Infinity ? 100 : maxDepth1,
@@ -170,14 +189,18 @@ export const DepthsChart: React.FC<SensorChartProps> = ({
         maxAlert: maxAlert === -Infinity ? 1 : maxAlert,
       };
     }
-    
+
     // Single device mode
-    let minDepth1 = Infinity, maxDepth1 = -Infinity;
-    let minDepthMm = Infinity, maxDepthMm = -Infinity;
-    let minMsl = Infinity, maxMsl = -Infinity;
-    let minAlert = Infinity, maxAlert = -Infinity;
-    
-    depthsData.forEach((d: any) => {
+    let minDepth1 = Infinity,
+      maxDepth1 = -Infinity;
+    let minDepthMm = Infinity,
+      maxDepthMm = -Infinity;
+    let minMsl = Infinity,
+      maxMsl = -Infinity;
+    let minAlert = Infinity,
+      maxAlert = -Infinity;
+
+    depthsData.forEach((d) => {
       if (d.depth1 != null) {
         if (d.depth1 < minDepth1) minDepth1 = d.depth1;
         if (d.depth1 > maxDepth1) maxDepth1 = d.depth1;
@@ -195,7 +218,7 @@ export const DepthsChart: React.FC<SensorChartProps> = ({
         if (d.anyAlert > maxAlert) maxAlert = d.anyAlert;
       }
     });
-    
+
     return {
       minDepth1: minDepth1 === Infinity ? 0 : minDepth1,
       maxDepth1: maxDepth1 === -Infinity ? 100 : maxDepth1,
@@ -215,127 +238,129 @@ export const DepthsChart: React.FC<SensorChartProps> = ({
     >
       <LineChart data={depthsData} margin={{ bottom: 40 }} style={{ padding: '0.5rem' }}>
         {/* Multi-device mode: render depth lines for each device */}
-        {isMultiDevice && actualMultiDeviceData && Object.keys(actualMultiDeviceData).map((deviceId, index) => {
-          const deviceName = deviceNames?.[deviceId] || `Device ${index + 1}`;
-          const color = getDeviceComparisonColor(index);
-          const depth1Key = `${deviceId}_depth1`;
-          const depthMmKey = `${deviceId}_depthMm`;
-          const mslKey = `${deviceId}_msl`;
-          const anyAlertKey = `${deviceId}_anyAlert`;
-          
-          return (
-            <React.Fragment key={deviceId}>
-              <CartesianGrid yAxisId="depthAxis" />
-              {(() => {
-              const shouldRender = activeLines.has(depth1Key);
-              // console.log('CustomYAxis depthAxis:', {
-              //   shouldRender,
-              //   depth1Key,
-              //   activeLines: Array.from(activeLines),
-              //   minValue: depthsMinMax.minDepth1,
-              //   maxValue: depthsMinMax.maxDepth1,
-              // });
-              return shouldRender ? (
-                <CustomYAxis
-                yAxisId="depthAxis"
-                label={{ value: `${t('pages.dashboards.sensorData.depthReading')} (in)` }}
-                minValue={depthsMinMax.minDepth1}
-                maxValue={depthsMinMax.maxDepth1}
+        {isMultiDevice &&
+          actualMultiDeviceData &&
+          Object.keys(actualMultiDeviceData).map((deviceId, index) => {
+            const deviceName = deviceNames?.[deviceId] || `Device ${index + 1}`;
+            const color = getDeviceComparisonColor(index);
+            const depth1Key = `${deviceId}_depth1`;
+            const depthMmKey = `${deviceId}_depthMm`;
+            const mslKey = `${deviceId}_msl`;
+            const anyAlertKey = `${deviceId}_anyAlert`;
+
+            return (
+              <React.Fragment key={deviceId}>
+                <CartesianGrid yAxisId="depthAxis" />
+                {(() => {
+                  const shouldRender = activeLines.has(depth1Key);
+                  // console.log('CustomYAxis depthAxis:', {
+                  //   shouldRender,
+                  //   depth1Key,
+                  //   activeLines: Array.from(activeLines),
+                  //   minValue: depthsMinMax.minDepth1,
+                  //   maxValue: depthsMinMax.maxDepth1,
+                  // });
+                  return shouldRender ? (
+                    <CustomYAxis
+                      yAxisId="depthAxis"
+                      label={{ value: `${t('pages.dashboards.sensorData.depthReading')} (in)` }}
+                      minValue={depthsMinMax.minDepth1}
+                      maxValue={depthsMinMax.maxDepth1}
+                    />
+                  ) : null;
+                })()}
+                <CustomLine
+                  yAxisId="depthAxis"
+                  dataKey={depth1Key}
+                  stroke={color}
+                  name={`${deviceName} - Depth (in)`}
+                  hide={!activeLines.has(depth1Key)}
+                  isMultiDeviceMode={true}
                 />
-              ) : null;
-              })()}
-              <CustomLine 
-              yAxisId="depthAxis" 
-              dataKey={depth1Key} 
-              stroke={color} 
-              name={`${deviceName} - Depth (in)`}
-              hide={!activeLines.has(depth1Key)}
-              isMultiDeviceMode={true}
-              />
-              
-              <CartesianGrid yAxisId="depthMmAxis" />
-              {(() => {
-              const shouldRender = activeLines.has(depthMmKey);
-              // console.log('CustomYAxis depthMmAxis:', {
-              //   shouldRender,
-              //   depthMmKey,
-              //   activeLines: Array.from(activeLines),
-              //   minValue: depthsMinMax.minDepthMm,
-              //   maxValue: depthsMinMax.maxDepthMm,
-              // });
-              return shouldRender ? (
-                <CustomYAxis
-                yAxisId="depthMmAxis"
-                label={{ value: `${t('pages.dashboards.sensorData.depth')} (mm)` }}
-                minValue={depthsMinMax.minDepthMm}
-                maxValue={depthsMinMax.maxDepthMm}
+
+                <CartesianGrid yAxisId="depthMmAxis" />
+                {(() => {
+                  const shouldRender = activeLines.has(depthMmKey);
+                  // console.log('CustomYAxis depthMmAxis:', {
+                  //   shouldRender,
+                  //   depthMmKey,
+                  //   activeLines: Array.from(activeLines),
+                  //   minValue: depthsMinMax.minDepthMm,
+                  //   maxValue: depthsMinMax.maxDepthMm,
+                  // });
+                  return shouldRender ? (
+                    <CustomYAxis
+                      yAxisId="depthMmAxis"
+                      label={{ value: `${t('pages.dashboards.sensorData.depth')} (mm)` }}
+                      minValue={depthsMinMax.minDepthMm}
+                      maxValue={depthsMinMax.maxDepthMm}
+                    />
+                  ) : null;
+                })()}
+                <CustomLine
+                  yAxisId="depthMmAxis"
+                  dataKey={depthMmKey}
+                  stroke={color}
+                  strokeDasharray="5 5"
+                  name={`${deviceName} - Depth (mm)`}
+                  hide={!activeLines.has(depthMmKey)}
+                  isMultiDeviceMode={true}
                 />
-              ) : null;
-              })()}
-              <CustomLine 
-              yAxisId="depthMmAxis" 
-              dataKey={depthMmKey} 
-              stroke={color} 
-              strokeDasharray="5 5"
-              name={`${deviceName} - Depth (mm)`}
-              hide={!activeLines.has(depthMmKey)}
-              isMultiDeviceMode={true}
-              />
-              
-              <CartesianGrid yAxisId="mslAxis" />
-              {(() => {
-              const shouldRender = activeLines.has(mslKey);
-              // console.log('CustomYAxis mslAxis:', {
-              //   shouldRender,
-              //   mslKey,
-              //   activeLines: Array.from(activeLines),
-              //   minValue: depthsMinMax.minMsl,
-              //   maxValue: depthsMinMax.maxMsl,
-              // });
-              return shouldRender ? (
-                <CustomYAxis
-                yAxisId="mslAxis"
-                label={{ value: `MSL ${t('pages.dashboards.sensorData.depth')} (ft)` }}
-                minValue={depthsMinMax.minMsl}
-                maxValue={depthsMinMax.maxMsl}
-                orientation="right"
+
+                <CartesianGrid yAxisId="mslAxis" />
+                {(() => {
+                  const shouldRender = activeLines.has(mslKey);
+                  // console.log('CustomYAxis mslAxis:', {
+                  //   shouldRender,
+                  //   mslKey,
+                  //   activeLines: Array.from(activeLines),
+                  //   minValue: depthsMinMax.minMsl,
+                  //   maxValue: depthsMinMax.maxMsl,
+                  // });
+                  return shouldRender ? (
+                    <CustomYAxis
+                      yAxisId="mslAxis"
+                      label={{ value: `MSL ${t('pages.dashboards.sensorData.depth')} (ft)` }}
+                      minValue={depthsMinMax.minMsl}
+                      maxValue={depthsMinMax.maxMsl}
+                      orientation="right"
+                    />
+                  ) : null;
+                })()}
+                <CustomLine
+                  yAxisId="mslAxis"
+                  dataKey={mslKey}
+                  stroke={color}
+                  strokeOpacity={0.78}
+                  fillOpacity={0.78}
+                  name={`${deviceName} - MSL (ft)`}
+                  hide={!activeLines.has(mslKey)}
+                  isMultiDeviceMode={true}
                 />
-              ) : null;
-              })()}
-              <CustomLine 
-              yAxisId="mslAxis" 
-              dataKey={mslKey} 
-              stroke={color} 
-              strokeOpacity={0.78}
-              fillOpacity={0.78}
-              name={`${deviceName} - MSL (ft)`}
-              hide={!activeLines.has(mslKey)}
-              isMultiDeviceMode={true}
-              />
-              
-              <CartesianGrid yAxisId="alertAxis" />
-              <CustomYAxis
-              yAxisId="alertAxis"
-              label={{ value: t('pages.dashboards.sensorData.alertIndicator') }}
-              minValue={depthsMinMax.minAlert}
-              maxValue={depthsMinMax.maxAlert}
-              hide={true}
-              width={1}
-              orientation="right"
-              type="number"
-              />
-              <CustomLine 
-              yAxisId="alertAxis" 
-              dataKey={anyAlertKey} 
-              stroke={color} 
-              name={`${deviceName} - Alert`}
-              hide={!activeLines.has(anyAlertKey)}
-              isMultiDeviceMode={true}
-              />
-            </React.Fragment>
-          );
-        })}
-        
+
+                <CartesianGrid yAxisId="alertAxis" />
+                <CustomYAxis
+                  yAxisId="alertAxis"
+                  label={{ value: t('pages.dashboards.sensorData.alertIndicator') }}
+                  minValue={depthsMinMax.minAlert}
+                  maxValue={depthsMinMax.maxAlert}
+                  hide={true}
+                  width={1}
+                  orientation="right"
+                  type="number"
+                />
+                <CustomLine
+                  yAxisId="alertAxis"
+                  dataKey={anyAlertKey}
+                  stroke={color}
+                  name={`${deviceName} - Alert`}
+                  hide={!activeLines.has(anyAlertKey)}
+                  isMultiDeviceMode={true}
+                />
+              </React.Fragment>
+            );
+          })}
+
         {/* Single device mode: original behavior with all metrics */}
         {!isMultiDevice && (
           <>
@@ -348,7 +373,13 @@ export const DepthsChart: React.FC<SensorChartProps> = ({
                 maxValue={depthsMinMax.maxDepth1}
               />
             )}
-            <CustomLine yAxisId="depthAxis" dataKey="depth1" stroke={CHART_COLOR_MAP.depth} hide={!activeLines.has('depth1')} isMultiDeviceMode={false} />
+            <CustomLine
+              yAxisId="depthAxis"
+              dataKey="depth1"
+              stroke={CHART_COLOR_MAP.depth}
+              hide={!activeLines.has('depth1')}
+              isMultiDeviceMode={false}
+            />
 
             <CartesianGrid yAxisId="depthMmAxis" />
             {activeLines.has('depthMm') && (
@@ -359,7 +390,13 @@ export const DepthsChart: React.FC<SensorChartProps> = ({
                 maxValue={depthsMinMax.maxDepthMm}
               />
             )}
-            <CustomLine yAxisId="depthMmAxis" dataKey="depthMm" stroke={CHART_COLOR_MAP.depthMm} hide={!activeLines.has('depthMm')} isMultiDeviceMode={false} />
+            <CustomLine
+              yAxisId="depthMmAxis"
+              dataKey="depthMm"
+              stroke={CHART_COLOR_MAP.depthMm}
+              hide={!activeLines.has('depthMm')}
+              isMultiDeviceMode={false}
+            />
 
             <CartesianGrid yAxisId="mslAxis" />
             <CustomYAxis
@@ -391,7 +428,13 @@ export const DepthsChart: React.FC<SensorChartProps> = ({
               orientation="right"
               type="number"
             />
-            <CustomLine yAxisId={'alertAxis'} dataKey="anyAlert" stroke={CHART_COLOR_MAP.alert} hide={!activeLines.has('anyAlert')} isMultiDeviceMode={false} />
+            <CustomLine
+              yAxisId={'alertAxis'}
+              dataKey="anyAlert"
+              stroke={CHART_COLOR_MAP.alert}
+              hide={!activeLines.has('anyAlert')}
+              isMultiDeviceMode={false}
+            />
           </>
         )}
 
@@ -403,7 +446,7 @@ export const DepthsChart: React.FC<SensorChartProps> = ({
           }}
           formatter={(value: number, name: string) => {
             if (value == null) return [];
-            
+
             // Multi-device mode formatting
             if (isMultiDevice && name.includes('_depth1')) {
               return [`${value.toFixed(2)} in`, name.replace(/_depth1$/, '')];
@@ -417,7 +460,7 @@ export const DepthsChart: React.FC<SensorChartProps> = ({
             if (isMultiDevice && name.includes('_anyAlert')) {
               return [value === 1 ? t('common.yes') : t('common.no'), name.replace(/_anyAlert$/, '')];
             }
-            
+
             // Single device mode formatting
             if (name === 'msl') return [`${value.toFixed(2)} ft`, `MSL ${t('pages.dashboards.sensorData.depth')}`];
             if (name === 'depthMm') return [`${value.toFixed(2)} mm`, t('pages.dashboards.sensorData.depth')];

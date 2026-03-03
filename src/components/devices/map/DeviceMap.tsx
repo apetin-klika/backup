@@ -16,6 +16,7 @@ import { MapContainer } from '../../common';
 import { useMapNavigation, type MapNavigation } from './useMapNavigation';
 import { useTranslation } from 'react-i18next';
 import { DeviceConnectionLines } from './DeviceConnectionLines';
+import { parseFloatMetric } from '../../../utils/parseFloatMetric';
 
 interface DeviceMapProps {
   data: DeviceSnapshot[];
@@ -115,9 +116,9 @@ const DeviceMap: React.FC<DeviceMapProps> = ({
     if (selectedDeviceId) {
       const selectedDevice = data.find((d) => d.id === selectedDeviceId);
       if (selectedDevice) {
-        const lat = Number(selectedDevice.lat);
-        const lon = Number(selectedDevice.lon);
-        if (!isNaN(lat) && !isNaN(lon)) {
+        const lat = parseFloatMetric(selectedDevice.lat);
+        const lon = parseFloatMetric(selectedDevice.lon);
+        if (lat != null && lon != null) {
           // Zoom level 11 shows roughly ~30km view
           map.setView([lat, lon], 11);
           return;
@@ -143,9 +144,9 @@ const DeviceMap: React.FC<DeviceMapProps> = ({
   const groupedData = useMemo(() => {
     const groups = data.reduce(
       (acc, item) => {
-        const lat = Number(item.lat);
-        const lon = Number(item.lon);
-        if (isNaN(lat) || isNaN(lon)) {
+        const lat = parseFloatMetric(item.lat);
+        const lon = parseFloatMetric(item.lon);
+        if (lat == null || lon == null) {
           return acc;
         }
         if (!acc.has(item.type)) {

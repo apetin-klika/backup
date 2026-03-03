@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo } from 'react';
 import { useMap } from 'react-leaflet';
 import { useSearchParams } from 'react-router-dom';
+import { parseFloatMetric } from '../../../utils/parseFloatMetric';
 
 export interface MapNavigation {
   zoom: number;
@@ -32,21 +33,19 @@ export const useMapNavigation = ({ onChange }: UseMapNavigationOptions) => {
     const lat = searchParams.get('lat');
     const lng = searchParams.get('lng');
 
-    if (!zoom || !lat || !lng) return null;
+    const parsedZoom = parseFloatMetric(zoom);
+    const parsedLat = parseFloatMetric(lat);
+    const parsedLng = parseFloatMetric(lng);
 
-    const parsedZoom = parseFloat(zoom);
-    const parsedLat = parseFloat(decodeURIComponent(lat));
-    const parsedLng = parseFloat(decodeURIComponent(lng));
-
-    if ([parsedZoom, parsedLat, parsedLng].some((v) => typeof v !== 'number' || Number.isNaN(v))) {
+    if ([parsedZoom, parsedLat, parsedLng].some((v) => v === null)) {
       return null;
     }
 
     return {
-      zoom: parsedZoom,
+      zoom: parsedZoom as number,
       center: {
-        lat: parsedLat,
-        lng: parsedLng,
+        lat: parsedLat as number,
+        lng: parsedLng as number,
       },
     };
   }, [searchParams]);

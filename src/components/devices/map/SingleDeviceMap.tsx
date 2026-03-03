@@ -6,6 +6,7 @@ import { DeviceDashboardLink, DeviceMarker, DevicePopup, DeviceStatusIcon, Devic
 import { L } from '../../../utils/leafletConfig';
 import { MapContainer } from '../../common';
 import { type DeviceConfiguration } from '../../../types/device';
+import { parseFloatMetric } from '../../../utils/parseFloatMetric';
 
 interface SingleDeviceMapProps {
   item: DeviceSnapshot;
@@ -27,9 +28,9 @@ const SingleDeviceMap: React.FC<SingleDeviceMapProps> = ({ item, deviceData, dev
 
   useEffect(() => {
     if (item) {
-      const lat = Number(item.lat);
-      const lon = Number(item.lon);
-      if (!isNaN(lat) && !isNaN(lon)) {
+      const lat = parseFloatMetric(item.lat);
+      const lon = parseFloatMetric(item.lon);
+      if (lat != null && lon != null) {
         const bounds = L.latLngBounds([[lat, lon]]);
         map.fitBounds(bounds, { maxZoom: 10 });
       }

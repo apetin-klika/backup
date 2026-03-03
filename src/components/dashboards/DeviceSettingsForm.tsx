@@ -9,6 +9,7 @@ import { useSaveDeviceAttributesMutation } from '../../store/api';
 import { useSaveTelemetryForDeviceMutation } from '../../store/api/telemetryApi';
 import { useDeviceAttributes } from '../../hooks/useDeviceAttributes';
 import type { DeviceSnapshot } from '../devices/map/utils';
+import { parseFloatMetric } from '../../utils/parseFloatMetric';
 
 interface DeviceSettingsFormProps {
   deviceId: string;
@@ -47,9 +48,9 @@ export const DeviceSettingsForm: React.FC<DeviceSettingsFormProps> = ({ deviceId
       externalDevice: sharedAttributes.externalDevice === true || sharedAttributes.externalDevice === 'true',
       volConstant: sharedAttributes.volConstant?.toString() || '0.01',
       elevation: sharedAttributes.NAVD88?.toString() || '',
-      lat: snapshot?.lat ? Number(snapshot.lat) : undefined,
-      lon: snapshot?.lon ? Number(snapshot.lon) : undefined,
-      elev: snapshot?.elev ? Number(snapshot.elev) : undefined,
+      lat: parseFloatMetric(snapshot?.lat) || undefined,
+      lon: parseFloatMetric(snapshot?.lon) || undefined,
+      elev: parseFloatMetric(snapshot?.elev) || undefined,
     }),
     [sharedAttributes, snapshot],
   );
@@ -67,15 +68,19 @@ export const DeviceSettingsForm: React.FC<DeviceSettingsFormProps> = ({ deviceId
     onSubmit: async (data: DeviceSettingsFormData) => {
       try {
         // Save SHARED_SCOPE attributes (externalDevice, volConstant, elevation)
-        const sharedAttributesToSave: Record<string, any> = {
+        const sharedAttributesToSave: Record<string, unknown> = {
           externalDevice: data.externalDevice,
         };
 
         // Set volConstant to 0 if externalDevice is false, otherwise use the provided value
         if (!data.externalDevice) {
           sharedAttributesToSave.volConstant = 0;
-        } else if (data.volConstant && data.volConstant.trim() !== '') {
-          sharedAttributesToSave.volConstant = parseFloat(data.volConstant);
+        }
+
+        const volConstantValue = parseFloatMetric(data.volConstant);
+
+        if (volConstantValue !== null) {
+          sharedAttributesToSave.volConstant = volConstantValue;
         }
 
         // Add elevation (NAVD88) if provided
@@ -91,9 +96,9 @@ export const DeviceSettingsForm: React.FC<DeviceSettingsFormProps> = ({ deviceId
 
         // Save telemetry data (manual GPS: lat, lon, elev)
         const telemetryToSave: Record<string, number> = {};
-        if (data.lat !== undefined) telemetryToSave.lat = data.lat;
-        if (data.lon !== undefined) telemetryToSave.lon = data.lon;
-        if (data.elev !== undefined) telemetryToSave.elev = data.elev;
+        if (data.lat != undefined) telemetryToSave.lat = data.lat;
+        if (data.lon != undefined) telemetryToSave.lon = data.lon;
+        if (data.elev != undefined) telemetryToSave.elev = data.elev;
 
         if (Object.keys(telemetryToSave).length > 0) {
           await saveTelemetry({

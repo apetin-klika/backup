@@ -6,18 +6,19 @@ import type { DeviceFormWithNetworkConfigData } from '../../hooks/useValidationS
 import { BaseModal } from '../common/BaseModal';
 import { FormSection, FormTextField, FormSearchableSelectField } from '../common/FormField';
 import { transformForUpdate } from '../../utils/formDataTransformer';
-import type { Device } from '../../types/device';
+import type { Device, NetworkConfig } from '../../types/device';
 import type { UpdateDeviceRequest } from '../../store/api';
 import { useSaveTelemetryForDeviceMutation } from '../../store/api/telemetryApi';
-import { 
-  DEVICE_TYPES, 
-  requiresNetworkConfig, 
-  getDeviceCategory, 
-  isLWCDeviceConfiguration, 
-  isHWWSDeviceConfiguration 
+import {
+  DEVICE_TYPES,
+  requiresNetworkConfig,
+  getDeviceCategory,
+  isLWCDeviceConfiguration,
+  isHWWSDeviceConfiguration,
 } from '../../types/device';
 import type { LWCDeviceConfiguration, HWWSDeviceConfiguration } from '../../types/device';
 import type { DeviceSnapshot } from '../devices/map/utils';
+import { parseFloatMetric } from '../../utils/parseFloatMetric';
 
 interface EditDeviceModalProps {
   open: boolean;
@@ -29,14 +30,14 @@ interface EditDeviceModalProps {
   availableDeviceProfiles: Array<{ id: string; name: string }>;
 }
 
-const EditDeviceModalComponent: React.FC<EditDeviceModalProps> = ({ 
-  open, 
-  onClose, 
-  onSave, 
+const EditDeviceModalComponent: React.FC<EditDeviceModalProps> = ({
+  open,
+  onClose,
+  onSave,
   device,
   snapshot,
   availableCustomers,
-  availableDeviceProfiles
+  availableDeviceProfiles,
 }) => {
   const { t } = useTranslation();
   const { createDeviceFormSchema } = useValidationSchemas();
@@ -44,19 +45,22 @@ const EditDeviceModalComponent: React.FC<EditDeviceModalProps> = ({
 
   // Create schema - validates based on Device.type field directly
   const schema = useMemo(() => createDeviceFormSchema(), [createDeviceFormSchema]);
-  
+
   // Helper to extract network config from device.data (GPS comes from snapshot/telemetry)
-  const getNetworkConfigFromDevice = (device: Device | null, snapshot?: DeviceSnapshot): { 
-    ipAddress: string; 
+  const getNetworkConfigFromDevice = (
+    device: Device | null,
+    snapshot?: DeviceSnapshot,
+  ): {
+    ipAddress: string;
     primaryPort: string;
-    fallbackIpAddress: string; 
+    fallbackIpAddress: string;
     failoverPort: string;
-    gpsLatitude: string; 
+    gpsLatitude: string;
     gpsLongitude: string;
   } => {
     const data = device?.data;
     const type = device?.type ?? null;
-    
+
     // Network config from device.data
     let networkConfig = {
       ipAddress: '',
@@ -64,7 +68,7 @@ const EditDeviceModalComponent: React.FC<EditDeviceModalProps> = ({
       fallbackIpAddress: '',
       failoverPort: '',
     };
-    
+
     // For LWC/HWWS devices, extract network config if present
     // Check for network properties directly since the enabled flags might not exist yet
     const needsNetwork = requiresNetworkConfig(type);
@@ -77,7 +81,7 @@ const EditDeviceModalComponent: React.FC<EditDeviceModalProps> = ({
         failoverPort: networkData.failoverPort?.toString() || '',
       };
     }
-    
+
     // GPS from snapshot (telemetry) - same as AWARE/ALERT2 devices
     return {
       ...networkConfig,
@@ -88,7 +92,7 @@ const EditDeviceModalComponent: React.FC<EditDeviceModalProps> = ({
 
   const getDefaultValues = (device: Device | null, snapshot?: DeviceSnapshot): DeviceFormWithNetworkConfigData => {
     const networkConfig = getNetworkConfigFromDevice(device, snapshot);
-    
+
     if (!device) {
       return {
         name: '',
@@ -99,7 +103,7 @@ const EditDeviceModalComponent: React.FC<EditDeviceModalProps> = ({
         ...networkConfig,
       };
     }
-    
+
     return {
       name: device.name || '',
       label: device.label || '',
@@ -110,37 +114,46 @@ const EditDeviceModalComponent: React.FC<EditDeviceModalProps> = ({
     };
   };
 
-  const { control, formState: { isValid }, reset, onSubmit, trigger, setValue, watch, getValues } = useEntityForm<DeviceFormWithNetworkConfigData>({
+  const {
+    control,
+    formState: { isValid },
+    reset,
+    onSubmit,
+    trigger,
+    setValue,
+    watch,
+    getValues,
+  } = useEntityForm<DeviceFormWithNetworkConfigData>({
     schema,
     defaultValues: getDefaultValues(device, snapshot),
     onSubmit: async (data: DeviceFormWithNetworkConfigData) => {
       if (!device) return;
-      
+
       const deviceType = data.type;
       const deviceCategory = getDeviceCategory(deviceType);
       const needsNetworkConfig = requiresNetworkConfig(deviceType);
-      
+
       // Transform form data for update - empty fields become null
       const { ipAddress, primaryPort, fallbackIpAddress, failoverPort, gpsLatitude, gpsLongitude, ...baseData } = data;
       const transformedData = transformForUpdate(baseData, ['name', 'type', 'deviceProfileId']);
-      
+
       const deviceData: UpdateDeviceRequest = {
         id: device.id,
         name: data.name, // name is required
         ...transformedData,
       };
-      
+
       // Build data field based on device type (network config only, GPS stored via telemetry)
       if (needsNetworkConfig && ipAddress && primaryPort) {
         // Preserve existing enabled state from device.data
         const existingData = device.data;
         const existingDeviceType = device.type ?? null;
 
-        const baseNetworkConfig: Record<string, any> = {
+        const baseNetworkConfig: NetworkConfig = {
           primaryHost: ipAddress.trim(),
           primaryPort: parseInt(primaryPort.trim(), 10),
         };
-        
+
         // Add fallback config only if both fields are provided
         if (fallbackIpAddress && fallbackIpAddress.trim() !== '' && failoverPort && failoverPort.trim() !== '') {
           baseNetworkConfig.failoverHost = fallbackIpAddress.trim();
@@ -149,23 +162,27 @@ const EditDeviceModalComponent: React.FC<EditDeviceModalProps> = ({
 
         if (deviceCategory === 'siren') {
           // HWWS device type - preserve sirenEnabled state
-          const existingSirenEnabled = (existingData && isHWWSDeviceConfiguration(existingData, existingDeviceType)) 
-            ? existingData.sirenEnabled : false;
+          const existingSirenEnabled =
+            existingData && isHWWSDeviceConfiguration(existingData, existingDeviceType)
+              ? existingData.sirenEnabled
+              : false;
           deviceData.data = {
             ...baseNetworkConfig,
             sirenEnabled: existingSirenEnabled,
           } as HWWSDeviceConfiguration;
         } else if (deviceCategory === 'crossing-lights') {
           // LWC device type - preserve lightsEnabled state
-          const existingLightsEnabled = (existingData && isLWCDeviceConfiguration(existingData, existingDeviceType)) 
-            ? existingData.lightsEnabled : false;
+          const existingLightsEnabled =
+            existingData && isLWCDeviceConfiguration(existingData, existingDeviceType)
+              ? existingData.lightsEnabled
+              : false;
           deviceData.data = {
             ...baseNetworkConfig,
             lightsEnabled: existingLightsEnabled,
           } as LWCDeviceConfiguration;
         }
       }
-      
+
       onSave(deviceData);
 
       // Save GPS coordinates via telemetry for LWC/HWWS devices (same as AWARE/ALERT2)
@@ -173,8 +190,8 @@ const EditDeviceModalComponent: React.FC<EditDeviceModalProps> = ({
         await saveTelemetry({
           deviceId: device.id,
           telemetry: {
-            lat: parseFloat(gpsLatitude),
-            lon: parseFloat(gpsLongitude),
+            lat: parseFloatMetric(gpsLatitude),
+            lon: parseFloatMetric(gpsLongitude),
           },
         }).unwrap();
       }
@@ -188,10 +205,7 @@ const EditDeviceModalComponent: React.FC<EditDeviceModalProps> = ({
   const fallbackIpAddress = watch('fallbackIpAddress');
 
   // Determine if the selected device type requires network config fields
-  const needsNetworkConfig = useMemo(() => 
-    requiresNetworkConfig(currentDeviceType),
-    [currentDeviceType]
-  );
+  const needsNetworkConfig = useMemo(() => requiresNetworkConfig(currentDeviceType), [currentDeviceType]);
 
   // Trigger validation on failoverPort when fallbackIpAddress changes
   // This ensures the error is visible immediately without user interaction
@@ -205,14 +219,14 @@ const EditDeviceModalComponent: React.FC<EditDeviceModalProps> = ({
   useEffect(() => {
     if (device && open) {
       const formData = getDefaultValues(device, snapshot);
-      reset(formData, { 
+      reset(formData, {
         keepDefaultValues: false,
         keepDirty: false,
         keepErrors: false,
         keepTouched: false,
-        keepIsValid: false
+        keepIsValid: false,
       });
-      
+
       // Trigger validation after resetting to ensure form state is correct
       setTimeout(() => {
         trigger();
@@ -227,7 +241,7 @@ const EditDeviceModalComponent: React.FC<EditDeviceModalProps> = ({
       const networkConfig = getNetworkConfigFromDevice(device, snapshot);
       // Only set if current values are empty (to preserve user edits)
       const currentValues = getValues();
-      
+
       if (!currentValues.ipAddress && networkConfig.ipAddress) {
         setValue('ipAddress', networkConfig.ipAddress);
       }
@@ -251,7 +265,7 @@ const EditDeviceModalComponent: React.FC<EditDeviceModalProps> = ({
 
   // Set default device profile when availableDeviceProfiles changes (if no profile is set)
   useEffect(() => {
-    const defaultProfile = availableDeviceProfiles.find(profile => profile.name === 'Default');
+    const defaultProfile = availableDeviceProfiles.find((profile) => profile.name === 'Default');
     if (defaultProfile && !watch('deviceProfileId') && open && device) {
       setValue('deviceProfileId', defaultProfile.id);
     }
@@ -265,13 +279,13 @@ const EditDeviceModalComponent: React.FC<EditDeviceModalProps> = ({
   if (!device) return null;
 
   // Prepare customer options
-  const customerOptions = availableCustomers.map(customer => ({
+  const customerOptions = availableCustomers.map((customer) => ({
     value: customer.id,
     label: customer.title || t('pages.devices.addDeviceForm.untitledCustomer'),
   }));
 
   // Prepare device profile options
-  const deviceProfileOptions = availableDeviceProfiles.map(profile => ({
+  const deviceProfileOptions = availableDeviceProfiles.map((profile) => ({
     value: profile.id,
     label: profile.name,
   }));
@@ -296,9 +310,7 @@ const EditDeviceModalComponent: React.FC<EditDeviceModalProps> = ({
       confirmDisabled={!isValid || availableDeviceProfiles.length === 0}
       minHeight="auto"
     >
-      <FormSection 
-        title={`${t('validation.required')} ${t('pages.devices.addDeviceForm.requiredInformation')}`}
-      >
+      <FormSection title={`${t('validation.required')} ${t('pages.devices.addDeviceForm.requiredInformation')}`}>
         <FormTextField
           control={control}
           name="name"
@@ -306,14 +318,14 @@ const EditDeviceModalComponent: React.FC<EditDeviceModalProps> = ({
           helperText={t('pages.devices.addDeviceForm.nameHelperText')}
           required
         />
-        
+
         <FormTextField
           control={control}
           name="label"
           label={t('pages.devices.label')}
           helperText={t('pages.devices.addDeviceForm.descriptionHelperText')}
         />
-        
+
         <FormSearchableSelectField
           control={control}
           name="type"
@@ -322,7 +334,7 @@ const EditDeviceModalComponent: React.FC<EditDeviceModalProps> = ({
           options={deviceTypeOptions}
           required
         />
-        
+
         <FormSearchableSelectField
           control={control}
           name="deviceProfileId"
@@ -330,15 +342,12 @@ const EditDeviceModalComponent: React.FC<EditDeviceModalProps> = ({
           disabled={availableDeviceProfiles.length === 0}
           helperText={t('pages.devices.addDeviceForm.deviceProfileHelperText')}
           options={deviceProfileOptions}
-          emptyOptionLabel={""} // Empty string if no profiles available
+          emptyOptionLabel={''} // Empty string if no profiles available
           required
         />
       </FormSection>
 
-      <FormSection 
-        title={t('pages.devices.addDeviceForm.assignment')} 
-        columns={1}
-      >
+      <FormSection title={t('pages.devices.addDeviceForm.assignment')} columns={1}>
         <FormSearchableSelectField
           control={control}
           name="customerId"
@@ -350,10 +359,7 @@ const EditDeviceModalComponent: React.FC<EditDeviceModalProps> = ({
       </FormSection>
 
       {needsNetworkConfig && (
-        <FormSection 
-          title={t('pages.devices.addDeviceForm.networkConfiguration')} 
-          columns={2}
-        >
+        <FormSection title={t('pages.devices.addDeviceForm.networkConfiguration')} columns={2}>
           <FormTextField
             control={control}
             name="ipAddress"
@@ -362,7 +368,7 @@ const EditDeviceModalComponent: React.FC<EditDeviceModalProps> = ({
             placeholder="192.168.0.10"
             required
           />
-          
+
           <FormTextField
             control={control}
             name="primaryPort"
@@ -371,7 +377,7 @@ const EditDeviceModalComponent: React.FC<EditDeviceModalProps> = ({
             placeholder="5000"
             required
           />
-          
+
           <FormTextField
             control={control}
             name="fallbackIpAddress"
@@ -379,7 +385,7 @@ const EditDeviceModalComponent: React.FC<EditDeviceModalProps> = ({
             helperText={t('pages.devices.addDeviceForm.fallbackIpAddressHelperText')}
             placeholder="192.168.0.11"
           />
-          
+
           <FormTextField
             control={control}
             name="failoverPort"
@@ -387,7 +393,7 @@ const EditDeviceModalComponent: React.FC<EditDeviceModalProps> = ({
             helperText={t('pages.devices.addDeviceForm.failoverPortHelperText')}
             placeholder="5000"
           />
-          
+
           <FormTextField
             control={control}
             name="gpsLatitude"
@@ -396,7 +402,7 @@ const EditDeviceModalComponent: React.FC<EditDeviceModalProps> = ({
             placeholder="29.7604"
             required
           />
-          
+
           <FormTextField
             control={control}
             name="gpsLongitude"

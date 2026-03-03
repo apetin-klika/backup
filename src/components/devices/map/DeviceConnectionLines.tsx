@@ -3,6 +3,7 @@ import { Polyline } from 'react-leaflet';
 import { useLazyGetDeviceRelationsQuery } from '../../../store/api';
 import { canHaveTriggers, RELATION_TYPES } from '../../../types/device';
 import type { DeviceSnapshot } from './utils';
+import { parseFloatMetric } from '../../../utils/parseFloatMetric';
 
 interface DeviceConnectionLinesProps {
   data: DeviceSnapshot[];
@@ -36,9 +37,9 @@ export const DeviceConnectionLines: React.FC<DeviceConnectionLinesProps> = ({ da
   const deviceCoordsMap = useMemo(() => {
     const map = new Map<string, [number, number]>();
     data.forEach((device) => {
-      const lat = Number(device.lat);
-      const lon = Number(device.lon);
-      if (!isNaN(lat) && !isNaN(lon)) {
+      const lat = parseFloatMetric(device.lat);
+      const lon = parseFloatMetric(device.lon);
+      if (lat != null && lon != null) {
         map.set(device.id, [lat, lon]);
       }
     });
@@ -62,9 +63,7 @@ export const DeviceConnectionLines: React.FC<DeviceConnectionLinesProps> = ({ da
 
           try {
             const result = await fetchDeviceRelations(targetDevice.id).unwrap();
-            const triggeredByRelations = result.filter(
-              (r) => r.relationType === RELATION_TYPES.TRIGGERED_BY
-            );
+            const triggeredByRelations = result.filter((r) => r.relationType === RELATION_TYPES.TRIGGERED_BY);
 
             triggeredByRelations.forEach((relation) => {
               const sourceCoords = deviceCoordsMap.get(relation.id);
@@ -81,7 +80,7 @@ export const DeviceConnectionLines: React.FC<DeviceConnectionLinesProps> = ({ da
             // Silently ignore errors for individual device relation fetches
             console.warn(`Failed to fetch relations for device ${targetDevice.id}:`, error);
           }
-        })
+        }),
       );
 
       setConnectionLines(lines);

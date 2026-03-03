@@ -103,14 +103,14 @@ export const SensorData: React.FC<SensorDataProps> = ({ snapshot }) => {
                 <b>{t('pages.dashboards.sensorData.elevation')}:</b>
               </Grid>
               <Grid size={{ xs: 5 }} id="elev">
-                {snapshot.elev && feetToMeters(parseFloat(snapshot.elev))}
+                {snapshot.elev && feetToMeters(snapshot.elev)}
               </Grid>
 
               <Grid size={{ xs: 7 }}>
                 <b>{t('pages.dashboards.sensorData.barometricPressure')}:</b>
               </Grid>
               <Grid size={{ xs: 5 }} id="baro">
-                {snapshot.baro && mbarToInhg(parseFloat(snapshot.baro))} hPa
+                {snapshot.baro && mbarToInhg(snapshot.baro)} hPa
               </Grid>
 
               <Grid size={{ xs: 7 }}>
@@ -124,7 +124,7 @@ export const SensorData: React.FC<SensorDataProps> = ({ snapshot }) => {
                 <b>{t('pages.dashboards.sensorData.waterTemperature')}:</b>
               </Grid>
               <Grid size={{ xs: 5 }} id="h2oTemp">
-                {snapshot.h2oTemp && celsiusToFahrenheitString(parseFloat(snapshot.h2oTemp))}
+                {snapshot.h2oTemp && celsiusToFahrenheitString(snapshot.h2oTemp)}
               </Grid>
 
               <Grid size={{ xs: 7 }}>

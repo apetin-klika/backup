@@ -30,7 +30,7 @@ export type DeviceType = (typeof DEVICE_TYPES)[keyof typeof DEVICE_TYPES];
  * Note: GPS coordinates (lat, lon) are stored via telemetry API, not in device.data
  * Failover host/port are optional - only required if redundancy is needed
  */
-interface NetworkConfig {
+export interface NetworkConfig {
   primaryHost: string;
   primaryPort: number;
   failoverHost?: string;
@@ -76,19 +76,30 @@ export interface ALERT2DeviceConfiguration {
 /**
  * Union type for all device data configurations
  */
-export type DeviceConfiguration = LWCDeviceConfiguration | HWWSDeviceConfiguration | AWAREDeviceConfiguration | ALERT2DeviceConfiguration | null;
+export type DeviceConfiguration =
+  | LWCDeviceConfiguration
+  | HWWSDeviceConfiguration
+  | AWAREDeviceConfiguration
+  | ALERT2DeviceConfiguration
+  | null;
 
 /**
  * Type guard to check if device data is LWC type
  */
-export function isLWCDeviceConfiguration(data: DeviceConfiguration, type: string | null): data is LWCDeviceConfiguration {
+export function isLWCDeviceConfiguration(
+  data: DeviceConfiguration,
+  type: string | null,
+): data is LWCDeviceConfiguration {
   return type === DEVICE_TYPES.LWC && data !== null && 'lightsEnabled' in data;
 }
 
 /**
  * Type guard to check if device data is HWWS type
  */
-export function isHWWSDeviceConfiguration(data: DeviceConfiguration, type: string | null): data is HWWSDeviceConfiguration {
+export function isHWWSDeviceConfiguration(
+  data: DeviceConfiguration,
+  type: string | null,
+): data is HWWSDeviceConfiguration {
   return type === DEVICE_TYPES.HWWS && data !== null && 'sirenEnabled' in data;
 }
 

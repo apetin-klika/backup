@@ -7,6 +7,7 @@ import { isDeviceInRedState, type DeviceSnapshot } from '../utils';
 import type { DeviceType } from '../../../../types/device';
 import type { IconOptions } from 'leaflet';
 import { useMemo } from 'react';
+import { parseFloatMetric } from '../../../../utils/parseFloatMetric';
 
 const deviceIcon = {
   iconUrl: deviceIconUrl,
@@ -78,11 +79,11 @@ export const DeviceMarker = ({ item, isSelected, isComparison, comparisonIndex =
     return { markerIcon, zOffset };
   }, [item, isSelected, isComparison, comparisonIndex]);
 
-  const latitude = Number(item?.lat);
-  const longitude = Number(item?.lon);
+  const latitude = parseFloatMetric(item?.lat);
+  const longitude = parseFloatMetric(item?.lon);
 
   // Skip rendering if coordinates are invalid
-  if (isNaN(latitude) || isNaN(longitude)) {
+  if (latitude == null || longitude == null) {
     return null;
   }
 

@@ -10,20 +10,21 @@ import { CustomLine } from './components/CustomLine';
 import { CollapsibleLegend } from './components/CollapsibleLegend';
 import { CHART_COLOR_MAP, getDeviceComparisonColor } from '../../../utils/chartUtils';
 import { mergeMultiDeviceTimeseries } from './multiDeviceUtils';
+import { parseFloatMetric } from '../../../utils/parseFloatMetric';
 
-const BatteryVoltageSignalStrengthChartComponent: React.FC<SensorChartProps> = ({ 
-  data, 
-  isLoading, 
-  multiDeviceData, 
+const BatteryVoltageSignalStrengthChartComponent: React.FC<SensorChartProps> = ({
+  data,
+  isLoading,
+  multiDeviceData,
   deviceNames,
   initialActiveLines,
   onActiveLinesChange,
 }) => {
   const { t } = useTranslation();
-  
+
   const isMultiDevice = multiDeviceData && Object.keys(multiDeviceData).length > 1;
   const actualMultiDeviceData = isMultiDevice ? multiDeviceData : undefined;
-  
+
   const chartIds = useMemo(() => {
     if (isMultiDevice && actualMultiDeviceData) {
       const ids: string[] = [];
@@ -34,8 +35,8 @@ const BatteryVoltageSignalStrengthChartComponent: React.FC<SensorChartProps> = (
     }
     return ['batteryVoltage', 'signalStrength'];
   }, [isMultiDevice, actualMultiDeviceData]);
-  
-  const { activeLines, handleLegendClick, renderColorfulLegendText } = useSensorChart({ 
+
+  const { activeLines, handleLegendClick, renderColorfulLegendText } = useSensorChart({
     chartIds,
     initialActiveLines,
     onActiveLinesChange,
@@ -44,15 +45,11 @@ const BatteryVoltageSignalStrengthChartComponent: React.FC<SensorChartProps> = (
   const batteryVoltageData = useMemo(() => {
     // Multi-device mode - use optimized merge utility
     if (isMultiDevice && actualMultiDeviceData) {
-      return mergeMultiDeviceTimeseries(
-        actualMultiDeviceData,
-        ['battery', 'rssi'],
-        (key, value, deviceId) => ({
-          [`${deviceId}_${key}`]: parseFloat(value),
-        })
-      );
+      return mergeMultiDeviceTimeseries(actualMultiDeviceData, ['battery', 'rssi'], (key, value, deviceId) => ({
+        [`${deviceId}_${key}`]: parseFloatMetric(value),
+      }));
     }
-    
+
     // Single device mode (original)
     if (!data) return [];
 
@@ -60,17 +57,18 @@ const BatteryVoltageSignalStrengthChartComponent: React.FC<SensorChartProps> = (
       ...(data?.['battery'] || []).map((d) => ({ ...d, type: 'battery' })),
       ...(data?.['rssi'] || []).map((d) => ({ ...d, type: 'rssi' })),
     ].reduce((acc, curr) => {
+      const parsedValue = parseFloatMetric(curr.value);
       if (acc.has(curr.ts)) {
         acc.set(curr.ts, {
           batteryVoltage:
-            curr.type === 'battery' && curr.value != null ? parseFloat(curr.value) : acc.get(curr.ts)?.batteryVoltage ?? null,
+            curr.type === 'battery' && parsedValue != null ? parsedValue : (acc.get(curr.ts)?.batteryVoltage ?? null),
           signalStrength:
-            curr.type === 'rssi' && curr.value != null ? parseFloat(curr.value) : acc.get(curr.ts)?.signalStrength ?? null,
+            curr.type === 'rssi' && parsedValue != null ? parsedValue : (acc.get(curr.ts)?.signalStrength ?? null),
         });
       } else {
         acc.set(curr.ts, {
-          batteryVoltage: curr.type === 'battery' && curr.value != null ? parseFloat(curr.value) : null,
-          signalStrength: curr.type === 'rssi' && curr.value != null ? parseFloat(curr.value) : null,
+          batteryVoltage: curr.type === 'battery' && parsedValue != null ? parsedValue : null,
+          signalStrength: curr.type === 'rssi' && parsedValue != null ? parsedValue : null,
         });
       }
       return acc;
@@ -86,13 +84,16 @@ const BatteryVoltageSignalStrengthChartComponent: React.FC<SensorChartProps> = (
   // Memoize min/max calculations to prevent recalculation on legend clicks
   const batteryRssiMinMax = useMemo(() => {
     if (!batteryVoltageData.length) return { minBattery: 0, maxBattery: 100, minRssi: -120, maxRssi: 0 };
-    
+
     if (isMultiDevice && actualMultiDeviceData) {
-      let minBattery = Infinity, maxBattery = -Infinity, minRssi = Infinity, maxRssi = -Infinity;
+      let minBattery = Infinity,
+        maxBattery = -Infinity,
+        minRssi = Infinity,
+        maxRssi = -Infinity;
       const deviceIds = Object.keys(actualMultiDeviceData);
-      
-      batteryVoltageData.forEach((d: any) => {
-        deviceIds.forEach(id => {
+
+      batteryVoltageData.forEach((d) => {
+        deviceIds.forEach((id) => {
           const battery = d[`${id}_battery`];
           const rssi = d[`${id}_rssi`];
           if (battery != null) {
@@ -105,7 +106,7 @@ const BatteryVoltageSignalStrengthChartComponent: React.FC<SensorChartProps> = (
           }
         });
       });
-      
+
       return {
         minBattery: minBattery === Infinity ? 0 : minBattery,
         maxBattery: maxBattery === -Infinity ? 100 : maxBattery,
@@ -113,10 +114,13 @@ const BatteryVoltageSignalStrengthChartComponent: React.FC<SensorChartProps> = (
         maxRssi: maxRssi === -Infinity ? 0 : maxRssi,
       };
     }
-    
+
     // Single device mode
-    let minBattery = Infinity, maxBattery = -Infinity, minRssi = Infinity, maxRssi = -Infinity;
-    batteryVoltageData.forEach((d: any) => {
+    let minBattery = Infinity,
+      maxBattery = -Infinity,
+      minRssi = Infinity,
+      maxRssi = -Infinity;
+    batteryVoltageData.forEach((d) => {
       if (d.batteryVoltage != null) {
         if (d.batteryVoltage < minBattery) minBattery = d.batteryVoltage;
         if (d.batteryVoltage > maxBattery) maxBattery = d.batteryVoltage;
@@ -126,7 +130,7 @@ const BatteryVoltageSignalStrengthChartComponent: React.FC<SensorChartProps> = (
         if (d.signalStrength > maxRssi) maxRssi = d.signalStrength;
       }
     });
-    
+
     return {
       minBattery: minBattery === Infinity ? 0 : minBattery,
       maxBattery: maxBattery === -Infinity ? 100 : maxBattery,
@@ -139,54 +143,56 @@ const BatteryVoltageSignalStrengthChartComponent: React.FC<SensorChartProps> = (
     <ChartContainer isLoading={isLoading} title={t('pages.dashboards.sensorData.batteryVoltageSignalStrength')}>
       <LineChart data={batteryVoltageData} margin={{ bottom: 40, top: 5 }} style={{ padding: '0.5rem' }}>
         {/* Multi-device mode: render battery and signal strength lines for each device */}
-        {isMultiDevice && actualMultiDeviceData && Object.keys(actualMultiDeviceData).map((deviceId, index) => {
-          const deviceName = deviceNames?.[deviceId] || `Device ${index + 1}`;
-          const color = getDeviceComparisonColor(index);
-          const batteryKey = `${deviceId}_battery`;
-          const rssiKey = `${deviceId}_rssi`;
-          
-          return (
-            <React.Fragment key={deviceId}>
-              <CartesianGrid yAxisId="voltageAxis" />
-              <CustomYAxis
-                yAxisId="voltageAxis"
-                label={{ value: `${t('pages.dashboards.sensorData.batteryVoltage')} (Volts)` }}
-                minValue={batteryRssiMinMax.minBattery}
-                maxValue={batteryRssiMinMax.maxBattery}
-                hide={!activeLines.has(batteryKey)}
-              />
-              <CustomLine
-                yAxisId="voltageAxis"
-                dataKey={batteryKey}
-                stroke={color}
-                name={`${deviceName} - Battery (V)`}
-                hide={!activeLines.has(batteryKey)}
-                isMultiDeviceMode={true}
-              />
-              
-              <CartesianGrid yAxisId="signalAxis" />
-              <CustomYAxis
-                yAxisId="signalAxis"
-                label={{ value: `${t('pages.dashboards.sensorData.signalStrength')} (dB)` }}
-                minValue={batteryRssiMinMax.minRssi}
-                maxValue={batteryRssiMinMax.maxRssi}
-                allowDecimals={false}
-                orientation="right"
-                hide={!activeLines.has(rssiKey)}
-              />
-              <CustomLine
-                yAxisId="signalAxis"
-                dataKey={rssiKey}
-                opacity={0.7}
-                stroke={color}
-                name={`${deviceName} - Signal (dB)`}
-                hide={!activeLines.has(rssiKey)}
-                isMultiDeviceMode={true}
-              />
-            </React.Fragment>
-          );
-        })}
-        
+        {isMultiDevice &&
+          actualMultiDeviceData &&
+          Object.keys(actualMultiDeviceData).map((deviceId, index) => {
+            const deviceName = deviceNames?.[deviceId] || `Device ${index + 1}`;
+            const color = getDeviceComparisonColor(index);
+            const batteryKey = `${deviceId}_battery`;
+            const rssiKey = `${deviceId}_rssi`;
+
+            return (
+              <React.Fragment key={deviceId}>
+                <CartesianGrid yAxisId="voltageAxis" />
+                <CustomYAxis
+                  yAxisId="voltageAxis"
+                  label={{ value: `${t('pages.dashboards.sensorData.batteryVoltage')} (Volts)` }}
+                  minValue={batteryRssiMinMax.minBattery}
+                  maxValue={batteryRssiMinMax.maxBattery}
+                  hide={!activeLines.has(batteryKey)}
+                />
+                <CustomLine
+                  yAxisId="voltageAxis"
+                  dataKey={batteryKey}
+                  stroke={color}
+                  name={`${deviceName} - Battery (V)`}
+                  hide={!activeLines.has(batteryKey)}
+                  isMultiDeviceMode={true}
+                />
+
+                <CartesianGrid yAxisId="signalAxis" />
+                <CustomYAxis
+                  yAxisId="signalAxis"
+                  label={{ value: `${t('pages.dashboards.sensorData.signalStrength')} (dB)` }}
+                  minValue={batteryRssiMinMax.minRssi}
+                  maxValue={batteryRssiMinMax.maxRssi}
+                  allowDecimals={false}
+                  orientation="right"
+                  hide={!activeLines.has(rssiKey)}
+                />
+                <CustomLine
+                  yAxisId="signalAxis"
+                  dataKey={rssiKey}
+                  opacity={0.7}
+                  stroke={color}
+                  name={`${deviceName} - Signal (dB)`}
+                  hide={!activeLines.has(rssiKey)}
+                  isMultiDeviceMode={true}
+                />
+              </React.Fragment>
+            );
+          })}
+
         {/* Single device mode: original behavior */}
         {!isMultiDevice && (
           <>
@@ -234,7 +240,7 @@ const BatteryVoltageSignalStrengthChartComponent: React.FC<SensorChartProps> = (
           }}
           formatter={(value: number, name: string) => {
             if (value == null) return [];
-            
+
             // Multi-device mode formatting
             if (isMultiDevice && name.includes('_battery')) {
               return [`${value.toFixed(2)} V`, name.replace(/_battery$/, '')];
@@ -258,11 +264,14 @@ const BatteryVoltageSignalStrengthChartComponent: React.FC<SensorChartProps> = (
 };
 
 // Memoize the component to prevent unnecessary re-renders
-export const BatteryVoltageSignalStrengthChart = React.memo(BatteryVoltageSignalStrengthChartComponent, (prevProps, nextProps) => {
-  return (
-    prevProps.isLoading === nextProps.isLoading &&
-    prevProps.data === nextProps.data &&
-    prevProps.multiDeviceData === nextProps.multiDeviceData &&
-    prevProps.deviceNames === nextProps.deviceNames
-  );
-});
+export const BatteryVoltageSignalStrengthChart = React.memo(
+  BatteryVoltageSignalStrengthChartComponent,
+  (prevProps, nextProps) => {
+    return (
+      prevProps.isLoading === nextProps.isLoading &&
+      prevProps.data === nextProps.data &&
+      prevProps.multiDeviceData === nextProps.multiDeviceData &&
+      prevProps.deviceNames === nextProps.deviceNames
+    );
+  },
+);

@@ -98,9 +98,7 @@ export const SensorPopup: React.FC<SensorPopupProps> = ({ telemetryItem, childre
         <Grid size={{ xs: 6 }}>
           <b>{t('pages.dashboards.sensorData.waterTemp')}:</b>
         </Grid>
-        <Grid size={{ xs: 6 }}>
-          {telemetryItem.h2oTemp && celsiusToFahrenheitString(parseFloat(telemetryItem.h2oTemp))}
-        </Grid>
+        <Grid size={{ xs: 6 }}>{telemetryItem.h2oTemp && celsiusToFahrenheitString(telemetryItem.h2oTemp)}</Grid>
 
         <Grid size={{ xs: 6 }}>
           <b>{t('pages.dashboards.sensorData.battery')}:</b>

@@ -11,28 +11,29 @@ import { CustomLine } from './components/CustomLine';
 import { CollapsibleLegend } from './components/CollapsibleLegend';
 import { CHART_COLOR_MAP, getDeviceComparisonColor } from '../../../utils/chartUtils';
 import { mergeMultiDeviceTimeseries } from './multiDeviceUtils';
+import { parseFloatMetric } from '../../../utils/parseFloatMetric';
 
-const BarometricPressureChartComponent: React.FC<SensorChartProps> = ({ 
-  data, 
-  isLoading, 
-  multiDeviceData, 
+const BarometricPressureChartComponent: React.FC<SensorChartProps> = ({
+  data,
+  isLoading,
+  multiDeviceData,
   deviceNames,
   initialActiveLines,
   onActiveLinesChange,
 }) => {
   const { t } = useTranslation();
-  
+
   const isMultiDevice = multiDeviceData && Object.keys(multiDeviceData).length > 1;
   const actualMultiDeviceData = isMultiDevice ? multiDeviceData : undefined;
-  
+
   const chartIds = useMemo(() => {
     if (isMultiDevice && actualMultiDeviceData) {
-      return Object.keys(actualMultiDeviceData).map(deviceId => `${deviceId}_baro`);
+      return Object.keys(actualMultiDeviceData).map((deviceId) => `${deviceId}_baro`);
     }
     return ['pressure'];
   }, [isMultiDevice, actualMultiDeviceData]);
-  
-  const { activeLines, handleLegendClick, renderColorfulLegendText } = useSensorChart({ 
+
+  const { activeLines, handleLegendClick, renderColorfulLegendText } = useSensorChart({
     chartIds,
     initialActiveLines,
     onActiveLinesChange,
@@ -41,34 +42,31 @@ const BarometricPressureChartComponent: React.FC<SensorChartProps> = ({
   const pressureData = useMemo(() => {
     // Multi-device mode - use optimized merge utility
     if (isMultiDevice && actualMultiDeviceData) {
-      return mergeMultiDeviceTimeseries(
-        actualMultiDeviceData,
-        ['baro'],
-        (key, value, deviceId) => ({
-          [`${deviceId}_${key}`]: parseFloat(value),
-        })
-      );
+      return mergeMultiDeviceTimeseries(actualMultiDeviceData, ['baro'], (key, value, deviceId) => ({
+        [`${deviceId}_${key}`]: parseFloatMetric(value),
+      }));
     }
-    
+
     // Single device mode (original)
     if (!data || !data['baro']) return [];
 
     return data['baro'].map((d) => ({
       timestamp: d.ts,
-      pressure: d.value != null ? parseFloat(d.value) : null,
+      pressure: parseFloatMetric(d.value),
     }));
   }, [data, isMultiDevice, actualMultiDeviceData]);
 
   // Memoize min/max calculations to prevent recalculation on legend clicks
   const pressureMinMax = useMemo(() => {
     if (!pressureData.length) return { min: 900, max: 1100 };
-    
+
     if (isMultiDevice && actualMultiDeviceData) {
-      let min = Infinity, max = -Infinity;
+      let min = Infinity,
+        max = -Infinity;
       const deviceIds = Object.keys(actualMultiDeviceData);
-      
-      pressureData.forEach((d: any) => {
-        deviceIds.forEach(id => {
+
+      pressureData.forEach((d) => {
+        deviceIds.forEach((id) => {
           const val = d[`${id}_baro`];
           if (val != null) {
             if (val < min) min = val;
@@ -76,19 +74,20 @@ const BarometricPressureChartComponent: React.FC<SensorChartProps> = ({
           }
         });
       });
-      
+
       return { min: min === Infinity ? 900 : min, max: max === -Infinity ? 1100 : max };
     }
-    
+
     // Single device mode
-    let min = Infinity, max = -Infinity;
-    pressureData.forEach((d: any) => {
+    let min = Infinity,
+      max = -Infinity;
+    pressureData.forEach((d) => {
       if (d.pressure != null) {
         if (d.pressure < min) min = d.pressure;
         if (d.pressure > max) max = d.pressure;
       }
     });
-    
+
     return { min: min === Infinity ? 900 : min, max: max === -Infinity ? 1100 : max };
   }, [pressureData, isMultiDevice, actualMultiDeviceData]);
 
@@ -107,38 +106,38 @@ const BarometricPressureChartComponent: React.FC<SensorChartProps> = ({
           allowDecimals={true}
           minValue={pressureMinMax.min}
           maxValue={pressureMinMax.max}
-          
         />
-        
+
         {/* Multi-device mode: render pressure lines for each device */}
-        {isMultiDevice && deviceIds.map((deviceId, index) => {
-          const deviceName = deviceNames?.[deviceId] || `Device ${index + 1}`;
-          const color = getDeviceComparisonColor(index);
-          const baroKey = `${deviceId}_baro`;
-          
-          return (
-            <CustomLine 
-              key={deviceId}
-              yAxisId="pressureAxis"
-              dataKey={baroKey} 
-              stroke={color} 
-              name={`${deviceName} - Pressure`}
-              hide={!activeLines.has(baroKey)}
-              isMultiDeviceMode={true}
-            />
-          );
-        })}
-        
+        {isMultiDevice &&
+          deviceIds.map((deviceId, index) => {
+            const deviceName = deviceNames?.[deviceId] || `Device ${index + 1}`;
+            const color = getDeviceComparisonColor(index);
+            const baroKey = `${deviceId}_baro`;
+
+            return (
+              <CustomLine
+                key={deviceId}
+                yAxisId="pressureAxis"
+                dataKey={baroKey}
+                stroke={color}
+                name={`${deviceName} - Pressure`}
+                hide={!activeLines.has(baroKey)}
+                isMultiDeviceMode={true}
+              />
+            );
+          })}
+
         {/* Single device mode: original behavior */}
         {!isMultiDevice && (
-          <CustomLine 
+          <CustomLine
             yAxisId="pressureAxis"
-            dataKey="pressure" 
-            stroke={CHART_COLOR_MAP.barometricPressure} 
-            isMultiDeviceMode={false} 
+            dataKey="pressure"
+            stroke={CHART_COLOR_MAP.barometricPressure}
+            isMultiDeviceMode={false}
           />
         )}
-        
+
         <CommonChartComponents />
         <Tooltip
           labelFormatter={(_, payload) => {
@@ -147,12 +146,12 @@ const BarometricPressureChartComponent: React.FC<SensorChartProps> = ({
           }}
           formatter={(value: number, name: string) => {
             if (value == null) return [];
-            
+
             // Multi-device mode formatting
             if (isMultiDevice && name.includes('_baro')) {
               return [`${value} mbar`, name.replace(/_baro$/, '')];
             }
-            
+
             // Single device mode formatting
             return [`${value} mbar`, name];
           }}
