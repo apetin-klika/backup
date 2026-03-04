@@ -595,7 +595,11 @@
           "enabledRequiresConfig": "Siren can only be enabled when all host and port fields are set"
         },
         "commandSendError": "Failed to send siren command",
-        "commandSendSuccess": "Siren command sent successfully"
+        "commandSendSuccess": "Siren command sent successfully",
+        "commandSent": "Siren command sent, awaiting device response...",
+        "commandExecutedSuccess": "Siren command executed successfully",
+        "commandDeviceError": "Siren device error: {{error}}",
+        "commandNoResponse": "Siren command sent but no response received from device"
       },
       "crossingLights": {
         "editSettings": "Edit Crossing Lights Settings",
@@ -654,6 +658,11 @@
         },
         "commandSendError": "Failed to send crossing lights command",
         "commandSendSuccess": "Crossing lights command sent successfully",
+        "commandSent": "Command sent, awaiting device response...",
+        "commandExecutedSuccess": "Crossing lights command executed successfully",
+        "commandDeviceError": "Crossing lights device error: {{error}}",
+        "commandUnknownError": "Unknown error",
+        "commandNoResponse": "Command sent but no response received from device",
         "relayAlreadyInDesiredState": "The relay is already in desired state"
       },
       "triggers": {

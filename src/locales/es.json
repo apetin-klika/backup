@@ -595,7 +595,11 @@
           "enabledRequiresConfig": "La sirena solo puede habilitarse cuando todos los campos de host y puerto están configurados"
         },
         "commandSendError": "Error al enviar comando de sirena",
-        "commandSendSuccess": "Comando de sirena enviado con éxito"
+        "commandSendSuccess": "Comando de sirena enviado con éxito",
+        "commandSent": "Comando de sirena enviado, esperando respuesta del dispositivo...",
+        "commandExecutedSuccess": "Comando de sirena ejecutado con éxito",
+        "commandDeviceError": "Error del dispositivo de sirena: {{error}}",
+        "commandNoResponse": "Comando de sirena enviado pero no se recibió respuesta del dispositivo"
       },
       "crossingLights": {
         "editSettings": "Editar Configuración de Luces de Cruce",
@@ -654,6 +658,11 @@
         },
         "commandSendError": "Error al enviar comando de luces de cruce",
         "commandSendSuccess": "Comando de luces de cruce enviado con éxito",
+        "commandSent": "Comando enviado, esperando respuesta del dispositivo...",
+        "commandExecutedSuccess": "Comando de luces de cruce ejecutado con éxito",
+        "commandDeviceError": "Error del dispositivo de luces de cruce: {{error}}",
+        "commandUnknownError": "Error desconocido",
+        "commandNoResponse": "Comando enviado pero no se recibió respuesta del dispositivo",
         "relayAlreadyInDesiredState": "El relé ya está en el estado deseado"
       },
       "triggers": {

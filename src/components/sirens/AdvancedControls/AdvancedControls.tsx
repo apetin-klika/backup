@@ -33,7 +33,7 @@ export const SirenAdvancedControls: React.FC<SirenAdvancedControlsProps> = ({
   onSendCommand,
 }) => {
   const { t } = useTranslation();
-  const { showSuccess, showError } = useNotification();
+  const { showInfo, showError } = useNotification();
   const [sendCommand, { isLoading: commandInProgress }] = useSendCommandMutation();
   const { isTenantAdmin } = useRoleUtils();
 
@@ -45,7 +45,7 @@ export const SirenAdvancedControls: React.FC<SirenAdvancedControlsProps> = ({
 
       await sendCommand({ ...command, deviceId }).unwrap();
       onSendCommand();
-      showSuccess(t('pages.devices.siren.commandSendSuccess'));
+      showInfo(t('pages.devices.siren.commandSent'));
     } catch (error) {
       console.error('Error sending siren command:', error);
       showError(t('pages.devices.siren.commandSendError'));

@@ -34,7 +34,7 @@ export const LightsAdvancedControls: React.FC<LightsAdvancedControlsProps> = ({
   onSendCommand,
 }) => {
   const { t } = useTranslation();
-  const { showSuccess, showError } = useNotification();
+  const { showInfo, showError } = useNotification();
   const [sendCommand, { isLoading: commandInProgress }] = useSendCommandMutation();
   const { isTenantAdmin } = useRoleUtils();
 
@@ -44,7 +44,7 @@ export const LightsAdvancedControls: React.FC<LightsAdvancedControlsProps> = ({
       const command = buildLightsCommandPayload(commandType, relayNumber);
       await sendCommand({ ...command, deviceId }).unwrap();
       onSendCommand();
-      showSuccess(t('pages.devices.crossingLights.commandSendSuccess'));
+      showInfo(t('pages.devices.crossingLights.commandSent'));
     } catch (error) {
       if (isFetchBaseQueryError(error)) {
         const appError = error.data as AppError;
