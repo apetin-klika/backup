@@ -30,9 +30,9 @@ export const SensorDataContainer: React.FC<SensorDataContainerProps> = ({ snapsh
     <Box sx={{ width: '100%' }}>
       <Box sx={{ borderBottom: 1, borderColor: 'divider' }}>
         <Tabs value={value} onChange={handleTabChange}>
-          <Tab label={t('pages.dashboards.data')} />
-          {canAccessCommands && <Tab label={t('pages.dashboards.commands')} />}
-          {canAccessSettings && <Tab label={t('pages.dashboards.settings')} />}
+          <Tab label={t('pages.dashboards.data')} value={0} />
+          {canAccessCommands && <Tab label={t('pages.dashboards.commands')} value={1} />}
+          {canAccessSettings && <Tab label={t('pages.dashboards.settings')} value={2} />}
         </Tabs>
       </Box>
       <TabPanel value={value} index={0}>
