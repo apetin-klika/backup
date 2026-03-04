@@ -70,7 +70,11 @@ const DeviceScheduleManager = ({
 
   const { getDeviceImageScheduleColumnLabel } = useTableColumnLabels();
 
-  const { data: devicesData, isLoading: devicesLoading } = useGetDevicesQuery({ deviceProfileId, customerIds });
+  const { data: devicesData, isLoading: devicesLoading } = useGetDevicesQuery({
+    deviceProfileId,
+    customerIds,
+    type: 'AWARE',
+  });
 
   const isLoading = devicesLoading || telemetryDataLoading;
 

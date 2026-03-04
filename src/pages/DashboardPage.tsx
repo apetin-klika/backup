@@ -57,6 +57,7 @@ const DashboardDetailsPage: React.FC = () => {
 
   const noTelemetryData = !telemetryDataLoading && deviceSnapshots?.length === 0;
   const hasTelemetryData = deviceSnapshots && deviceSnapshots.length > 0;
+  const hasAccessToImageSchedule = !isCustomerUser() && dashboard?.config?.filters.deviceType.includes('AWARE');
 
   return (
     <Box sx={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
@@ -87,7 +88,7 @@ const DashboardDetailsPage: React.FC = () => {
                 <Box sx={{ borderBottom: 1, borderColor: 'divider' }}>
                   <Tabs value={value} onChange={handleTabChange}>
                     <Tab label={t('pages.dashboards.mapOverview')} />
-                    {!isCustomerUser() && <Tab label={t('pages.dashboards.imageSchedule')} />}
+                    {hasAccessToImageSchedule && <Tab label={t('pages.dashboards.imageSchedule')} />}
                   </Tabs>
                 </Box>
                 <TabPanel value={value} index={0} sx={{ height: '100%' }}>
@@ -111,13 +112,15 @@ const DashboardDetailsPage: React.FC = () => {
                     </Grid>
                   </Grid>
                 </TabPanel>
-                <TabPanel value={value} index={1} sx={{ height: '100%' }}>
-                  <DeviceScheduleManager
-                    snapshots={deviceSnapshots || []}
-                    deviceProfileId={dashboard?.config?.filters.deviceProfileId}
-                    customerIds={dashboard?.assignedCustomers?.map((c) => c.id)}
-                  />
-                </TabPanel>
+                {hasAccessToImageSchedule && (
+                  <TabPanel value={value} index={1} sx={{ height: '100%' }}>
+                    <DeviceScheduleManager
+                      snapshots={deviceSnapshots || []}
+                      deviceProfileId={dashboard?.config?.filters.deviceProfileId}
+                      customerIds={dashboard?.assignedCustomers?.map((c) => c.id)}
+                    />
+                  </TabPanel>
+                )}
               </>
             )}
           </Box>
