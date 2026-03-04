@@ -32,11 +32,22 @@ export const SirenDashboardPage: React.FC<SirenDashboardPageProps> = ({
   const [updateDevice, { isLoading: saveInProgress }] = useUpdateDeviceMutation();
 
   const [editSettingsModalOpen, setEditSettingsModalOpen] = useState(false);
-  const { showSuccess } = useNotification();
+  const { showSuccess, showError } = useNotification();
 
   const { handleSendCommand, commandInProgress } = useCommandProcessing({
     deviceSnapshot,
     updatePollingInterval,
+    onCommandProcessed: (snapshot) => {
+      const status = snapshot.sirenStatus ? String(snapshot.sirenStatus).toLowerCase() : '';
+      if (status === 'error' || status === 'connection timeout' || status === 'no connection') {
+        showError(t('pages.devices.siren.commandDeviceError', { error: snapshot.sirenStatus }));
+      } else {
+        showSuccess(t('pages.devices.siren.commandExecutedSuccess'));
+      }
+    },
+    onCommandTimeout: () => {
+      showError(t('pages.devices.siren.commandNoResponse'));
+    },
   });
 
   const handleEditSettingsClick = () => {

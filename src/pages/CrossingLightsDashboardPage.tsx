@@ -38,7 +38,7 @@ export const CrossingLightsDashboardPage: React.FC<CrossingLightsDashboardPagePr
   const [sendCommand, { isLoading: sendingCommand }] = useSendCommandMutation();
 
   const [editSettingsModalOpen, setEditSettingsModalOpen] = useState(false);
-  const { showSuccess, showError } = useNotification();
+  const { showSuccess, showError, showInfo } = useNotification();
 
   // Compute lights state from telemetry
   const areLightsOn = deviceSnapshot
@@ -49,6 +49,16 @@ export const CrossingLightsDashboardPage: React.FC<CrossingLightsDashboardPagePr
   const { handleSendCommand, commandInProgress } = useCommandProcessing({
     deviceSnapshot,
     updatePollingInterval,
+    onCommandProcessed: (snapshot) => {
+      if (snapshot.switchStatus === 'error' || (snapshot.lightError && String(snapshot.lightError).trim() !== '')) {
+        showError(t('pages.devices.crossingLights.commandDeviceError', { error: snapshot.lightError || t('pages.devices.crossingLights.commandUnknownError') }));
+      } else {
+        showSuccess(t('pages.devices.crossingLights.commandExecutedSuccess'));
+      }
+    },
+    onCommandTimeout: () => {
+      showError(t('pages.devices.crossingLights.commandNoResponse'));
+    },
   });
 
   const handleEditSettingsClick = () => {
@@ -61,7 +71,7 @@ export const CrossingLightsDashboardPage: React.FC<CrossingLightsDashboardPagePr
       const command = buildLightsCommandPayload(commandType);
       await sendCommand({ ...command, deviceId: device.id }).unwrap();
       handleSendCommand();
-      showSuccess(t('pages.devices.crossingLights.commandSendSuccess'));
+      showInfo(t('pages.devices.crossingLights.commandSent'));
     } catch (error) {
       if (isFetchBaseQueryError(error)) {
         const appError = error.data as AppError;
