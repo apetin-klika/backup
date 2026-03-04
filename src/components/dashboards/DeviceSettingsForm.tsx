@@ -14,6 +14,7 @@ import { parseFloatMetric } from '../../utils/parseFloatMetric';
 interface DeviceSettingsFormProps {
   deviceId: string;
   snapshot?: DeviceSnapshot;
+  deviceType: string | null;
 }
 
 interface DeviceSettingsFormData {
@@ -25,7 +26,7 @@ interface DeviceSettingsFormData {
   elev?: number;
 }
 
-export const DeviceSettingsForm: React.FC<DeviceSettingsFormProps> = ({ deviceId, snapshot }) => {
+export const DeviceSettingsForm: React.FC<DeviceSettingsFormProps> = ({ deviceId, snapshot, deviceType }) => {
   const { t } = useTranslation();
   const { showError, showSuccess } = useNotification();
   const { DeviceSettingsFormSchema } = useValidationSchemas();
@@ -146,6 +147,8 @@ export const DeviceSettingsForm: React.FC<DeviceSettingsFormProps> = ({ deviceId
     }
   }, [externalDevice, setValue]);
 
+  const isAlert2Device = deviceType === 'ALERT2';
+
   return (
     <Card
       component="form"
@@ -158,43 +161,47 @@ export const DeviceSettingsForm: React.FC<DeviceSettingsFormProps> = ({ deviceId
       }}
     >
       <CardContent>
-        <Typography variant="h6" gutterBottom>
-          {t('pages.dashboards.settingsForm.rainfallSettings')}
-        </Typography>
-        <Divider sx={{ mb: 3 }} />
+        {!isAlert2Device && (
+          <>
+            <Typography variant="h6" gutterBottom>
+              {t('pages.dashboards.settingsForm.rainfallSettings')}
+            </Typography>
+            <Divider sx={{ mb: 3 }} />
 
-        <FormSection columns={1}>
-          <FormSwitchField
-            name="externalDevice"
-            label={t('pages.dashboards.settingsForm.externalDevice')}
-            control={control}
-          />
-          <Typography variant="body2" color="text.secondary" sx={{ mt: -2, mb: 2, ml: 7 }}>
-            {t('pages.dashboards.settingsForm.externalDeviceHelperText')}
-          </Typography>
+            <FormSection columns={1}>
+              <FormSwitchField
+                name="externalDevice"
+                label={t('pages.dashboards.settingsForm.externalDevice')}
+                control={control}
+              />
+              <Typography variant="body2" color="text.secondary" sx={{ mt: -2, mb: 2, ml: 7 }}>
+                {t('pages.dashboards.settingsForm.externalDeviceHelperText')}
+              </Typography>
 
-          <FormTextField
-            name="volConstant"
-            label={t('pages.dashboards.settingsForm.volConstant')}
-            control={control}
-            type="number"
-          />
-        </FormSection>
+              <FormTextField
+                name="volConstant"
+                label={t('pages.dashboards.settingsForm.volConstant')}
+                control={control}
+                type="number"
+              />
+            </FormSection>
 
-        <Typography variant="h6" gutterBottom>
-          {t('pages.dashboards.settingsForm.elevationSettings')}
-        </Typography>
-        <Divider sx={{ mb: 3 }} />
+            <Typography variant="h6" gutterBottom>
+              {t('pages.dashboards.settingsForm.elevationSettings')}
+            </Typography>
+            <Divider sx={{ mb: 3 }} />
 
-        <FormSection columns={1}>
-          <FormTextField
-            name="elevation"
-            type="number"
-            label={t('pages.dashboards.settingsForm.elevation')}
-            control={control}
-            fullWidth
-          />
-        </FormSection>
+            <FormSection columns={1}>
+              <FormTextField
+                name="elevation"
+                type="number"
+                label={t('pages.dashboards.settingsForm.elevation')}
+                control={control}
+                fullWidth
+              />
+            </FormSection>
+          </>
+        )}
 
         <Typography variant="h6" gutterBottom>
           {t('pages.dashboards.settingsForm.manualGpsSettings')}

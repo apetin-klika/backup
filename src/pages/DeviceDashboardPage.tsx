@@ -76,7 +76,7 @@ const DeviceDashboardPageContent: React.FC<DeviceDashboardPageProps> = ({ device
         </Paper>
         <DeviceSensorCharts deviceId={device.id} snapshot={currentDeviceSnapshot} availableDevices={deviceSnapshots} />
         <Paper variant="outlined" sx={{ p: { xs: 0, sm: 2 } }}>
-          <SensorDataContainer snapshot={currentDeviceSnapshot} loading={isLoading} />
+          <SensorDataContainer snapshot={currentDeviceSnapshot} loading={isLoading} deviceType={device.type} />
         </Paper>
       </Box>
     </LocalizationProvider>
