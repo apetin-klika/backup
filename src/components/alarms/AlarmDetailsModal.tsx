@@ -6,6 +6,7 @@ import {
   useGetCustomerShortInfoQuery,
   useGetTenantByIdQuery,
 } from '../../store/api';
+import { useRole } from '../../hooks/useRole';
 import {
   BaseDetailsModal,
   ReadOnlyField,
@@ -25,18 +26,21 @@ export const AlarmDetailsModal: React.FC<AlarmDetailsModalProps> = ({
   alarm,
 }) => {
   const { t } = useTranslation();
+  const { canViewTenantData, canManageCustomers } = useRole();
 
   // Fetch related data for display names
   const { data: device, isLoading: deviceLoading } = useGetDeviceByIdQuery(alarm?.originatorId || '', {
     skip: !alarm?.originatorId,
   });
   
+  // Only fetch customer data for roles that have access (SYS_ADMIN, TENANT_ADMIN)
   const { data: customer, isLoading: customerLoading } = useGetCustomerShortInfoQuery(alarm?.customerId || '', {
-    skip: !alarm?.customerId,
+    skip: !alarm?.customerId || !canManageCustomers,
   });
   
+  // Only fetch tenant data for roles that have access (SYS_ADMIN, TENANT_ADMIN)
   const { data: tenant, isLoading: tenantLoading } = useGetTenantByIdQuery(alarm?.tenantId || '', {
-    skip: !alarm?.tenantId,
+    skip: !alarm?.tenantId || !canViewTenantData,
   });
 
   if (!alarm) return null;
@@ -56,6 +60,7 @@ export const AlarmDetailsModal: React.FC<AlarmDetailsModalProps> = ({
   };
 
   const getTenantDisplayName = () => {
+    if (!canViewTenantData) return t('common.notApplicable');
     if (tenantLoading) return t('common.loading');
     if (tenant?.title) return tenant.title;
     return alarm.tenantId;
@@ -161,16 +166,20 @@ export const AlarmDetailsModal: React.FC<AlarmDetailsModalProps> = ({
             value={getDeviceDisplayName()}
             variant="minimal"
           />
-          <ReadOnlyField
-            label={t('modals.alarmDetails.customer')}
-            value={getCustomerDisplayName()}
-            variant="minimal"
-          />
-          <ReadOnlyField
-            label={t('modals.alarmDetails.tenant')}
-            value={getTenantDisplayName()}
-            variant="minimal"
-          />
+          {canManageCustomers && (
+            <ReadOnlyField
+              label={t('modals.alarmDetails.customer')}
+              value={getCustomerDisplayName()}
+              variant="minimal"
+            />
+          )}
+          {canViewTenantData && (
+            <ReadOnlyField
+              label={t('modals.alarmDetails.tenant')}
+              value={getTenantDisplayName()}
+              variant="minimal"
+            />
+          )}
           <ReadOnlyField
             label={t('modals.alarmDetails.assignee')}
             value={alarm.assigneeId || t('common.notAssigned')}

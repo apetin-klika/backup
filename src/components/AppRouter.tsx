@@ -11,8 +11,8 @@ import { ValidatedRoute } from '../components/common/ValidatedRoute';
 const HomePage = lazy(() => import('../pages/HomePage').then((m) => ({ default: m.HomePage })));
 const TenantsPage = lazy(() => import('../pages/TenantsPage').then((m) => ({ default: m.TenantsPage })));
 const CustomersPage = lazy(() => import('../pages/CustomersPage').then((m) => ({ default: m.CustomersPage })));
-const CustomerAlarmsPage = lazy(() =>
-  import('../pages/CustomerAlarmsPage').then((m) => ({ default: m.CustomerAlarmsPage })),
+const AlarmPage = lazy(() =>
+  import('../pages/AlarmPage').then((m) => ({ default: m.AlarmPage })),
 );
 const DevicesPage = lazy(() => import('../pages/DevicesPage').then((m) => ({ default: m.DevicesPage })));
 const DeviceCommandsPage = lazy(() =>
@@ -72,7 +72,7 @@ export const AppRouter: React.FC = () => {
                   path="/alarms"
                   element={
                     <RoleProtectedRoute allowedRoles={['TENANT_ADMIN', 'CUSTOMER_MANAGER', 'CUSTOMER_USER']}>
-                      <CustomerAlarmsPage />
+                      <AlarmPage />
                     </RoleProtectedRoute>
                   }
                 />
