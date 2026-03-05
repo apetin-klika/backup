@@ -149,20 +149,10 @@ export const getNavigationItemsWithDeviceContext = (deviceId?: string): Navigati
   });
 };
 
-// Function to get navigation items with customer context
-export const getNavigationItemsWithCustomerContext = (customerId?: string): NavigationItem[] => {
-  return NAVIGATION_ITEMS;
-};
-
 // Function to extract device ID from current path
 export const extractDeviceIdFromPath = (pathname: string): string | null => {
   const deviceMatch = pathname.match(/^\/devices\/([^/]+)\/(commands|alarms|telemetry|attributes)$/);
   return deviceMatch ? deviceMatch[1] : null;
-};
-
-// Function to extract customer ID from current path
-export const extractCustomerIdFromPath = (pathname: string): string | null => {
-  return null;
 };
 
 // Function to check if we're in device context mode
@@ -170,7 +160,4 @@ export const isInDeviceContextMode = (pathname: string): boolean => {
   return /^\/devices\/[^/]+\/(commands|alarms|telemetry|attributes)$/.test(pathname);
 };
 
-// Function to check if we're in customer context mode
-export const isInCustomerContextMode = (pathname: string): boolean => {
-  return false;
-};
+

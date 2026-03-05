@@ -36,11 +36,8 @@ import {
   DRAWER_WIDTH,
   DRAWER_COLLAPSED_WIDTH,
   getNavigationItemsWithDeviceContext,
-  getNavigationItemsWithCustomerContext,
   extractDeviceIdFromPath,
-  extractCustomerIdFromPath,
   isInDeviceContextMode,
-  isInCustomerContextMode,
 } from '../../utils/navigationUtils';
 import { useRole } from '../../hooks/useRole';
 
@@ -99,10 +96,6 @@ const SidebarComponent: React.FC<SidebarProps> = ({ open, onClose, variant = 'pe
   const inDeviceContextMode = isInDeviceContextMode(location.pathname);
   const currentDeviceId = extractDeviceIdFromPath(location.pathname);
 
-  // Check if we're in customer context mode
-  const inCustomerContextMode = isInCustomerContextMode(location.pathname);
-  const currentCustomerId = extractCustomerIdFromPath(location.pathname);
-
   // Filter navigation items based on user role and context
   const getFilteredNavigationItems = () => {
     if (!role) return [];
@@ -113,8 +106,6 @@ const SidebarComponent: React.FC<SidebarProps> = ({ open, onClose, variant = 'pe
     let navigationItems = [];
     if (inDeviceContextMode && currentDeviceId) {
       navigationItems = getNavigationItemsWithDeviceContext(currentDeviceId);
-    } else if (inCustomerContextMode && currentCustomerId) {
-      navigationItems = getNavigationItemsWithCustomerContext(currentCustomerId);
     } else {
       navigationItems = getNavigationItemsWithDeviceContext(undefined);
     }
@@ -136,14 +127,6 @@ const SidebarComponent: React.FC<SidebarProps> = ({ open, onClose, variant = 'pe
               item.children = item.children.filter((child) => allowedItemIds.includes(child.id));
             } else {
               // Hide children when not in device context mode
-              item.children = [];
-            }
-          } else if (item.id === 'customers') {
-            // Only show customer children when in customer context mode
-            if (inCustomerContextMode) {
-              item.children = item.children.filter((child) => allowedItemIds.includes(child.id));
-            } else {
-              // Hide children when not in customer context mode
               item.children = [];
             }
           } else if (item.id === 'activityCenter') {
@@ -175,10 +158,6 @@ const SidebarComponent: React.FC<SidebarProps> = ({ open, onClose, variant = 'pe
     navigate('/devices');
   };
 
-  const handleExitCustomerContext = () => {
-    navigate('/customers');
-  };
-
   // Calculate effective drawer width
   const getEffectiveDrawerWidth = () => {
     return collapsed ? DRAWER_COLLAPSED_WIDTH : DRAWER_WIDTH;
@@ -191,7 +170,6 @@ const SidebarComponent: React.FC<SidebarProps> = ({ open, onClose, variant = 'pe
     const isActive = location.pathname === item.path;
     const hasChildren = item.children && item.children.length > 0;
     const isDevicesInContext = item.id === 'devices' && inDeviceContextMode;
-    const isCustomersInContext = item.id === 'customers' && inCustomerContextMode;
     const isActivityCenter = item.id === 'activityCenter';
     const isExpanded = isActivityCenter ? expandedItems.activityCenter : true;
 
@@ -290,28 +268,6 @@ const SidebarComponent: React.FC<SidebarProps> = ({ open, onClose, variant = 'pe
                   },
                 }}
                 title={t('common.exitDeviceMode')}
-              >
-                <CloseIcon fontSize="small" />
-              </IconButton>
-            )}
-            {/* Show close button for customers item when in customer context mode */}
-            {isCustomersInContext && !collapsed && (
-              <IconButton
-                size="small"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  e.preventDefault();
-                  handleExitCustomerContext();
-                }}
-                sx={{
-                  color: 'rgba(255, 255, 255, 0.7)',
-                  ml: 1,
-                  '&:hover': {
-                    color: 'white',
-                    backgroundColor: 'rgba(255, 255, 255, 0.1)',
-                  },
-                }}
-                title={t('common.exitCustomerMode')}
               >
                 <CloseIcon fontSize="small" />
               </IconButton>
