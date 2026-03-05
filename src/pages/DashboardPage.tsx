@@ -118,6 +118,7 @@ const DashboardDetailsPage: React.FC = () => {
                       snapshots={deviceSnapshots || []}
                       deviceProfileId={dashboard?.config?.filters.deviceProfileId}
                       customerIds={dashboard?.assignedCustomers?.map((c) => c.id)}
+                      telemetryDataLoading={telemetryDataLoading}
                     />
                   </TabPanel>
                 )}

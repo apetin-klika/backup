@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { DeviceSnapshot, DeviceWithSchedule } from './map/utils';
-import { useGetDevicesQuery, useUpdateDeviceMutation } from '../../store/api/devicesApi';
+import { useGetDevices, useUpdateDeviceMutation } from '../../store/api/devicesApi';
 import { Paper, TableContainer, Table, Zoom, Fab, CircularProgress } from '@mui/material';
 import { t } from 'i18next';
 import {
@@ -70,7 +70,7 @@ const DeviceScheduleManager = ({
 
   const { getDeviceImageScheduleColumnLabel } = useTableColumnLabels();
 
-  const { data: devicesData, isLoading: devicesLoading } = useGetDevicesQuery({
+  const { data: devicesData, isLoading: devicesLoading } = useGetDevices({
     deviceProfileId,
     customerIds,
     type: 'AWARE',
@@ -81,9 +81,9 @@ const DeviceScheduleManager = ({
   const [updateDevice] = useUpdateDeviceMutation();
 
   useEffect(() => {
-    if (devicesData?.devices && snapshots.length > 0) {
+    if (devicesData && snapshots.length > 0) {
       setDevices(
-        devicesData?.devices.map((d) => {
+        devicesData?.map((d) => {
           const snapshot = snapshots.find((s) => s.id === d.id);
           return {
             ...d,
@@ -98,7 +98,7 @@ const DeviceScheduleManager = ({
         }) || [],
       );
     }
-  }, [devicesData?.devices, snapshots]);
+  }, [devicesData, snapshots]);
 
   const filteredDevices = useMemo(() => {
     return devices.filter((d) => d.name?.toLowerCase().includes(searchTerm.toLowerCase()));

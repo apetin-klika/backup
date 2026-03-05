@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { baseApi } from './baseApi';
 import type {
   Device,
@@ -543,5 +543,55 @@ export const useDevicesWithCustomers = (params?: {
   return {
     ...devicesResult,
     data: devicesWithCustomers,
+  };
+};
+
+interface UseGetDevicesParams {
+  skip?: boolean;
+  deviceProfileId?: string;
+  type?: string;
+  customerIds?: string[];
+}
+
+const DEVICES_PAGE_SIZE = 10;
+
+export const useGetDevices = ({ skip, deviceProfileId, type, customerIds }: UseGetDevicesParams) => {
+  const [page, setPage] = useState<number>(1);
+  const [data, setData] = useState<Device[] | undefined>(undefined);
+  const [fetchDevices, { data: devicesData }] = devicesApi.useLazyGetDevicesQuery();
+
+  const [dataLoading, setDataLoading] = useState(false);
+
+  const assignedCustomerIds = useMemo(() => customerIds ?? [], [customerIds]);
+
+  useEffect(() => {
+    if (skip) return;
+    setDataLoading(true);
+    fetchDevices(
+      {
+        page,
+        limit: DEVICES_PAGE_SIZE,
+        deviceProfileId,
+        type,
+        customerIds: assignedCustomerIds,
+      },
+      true,
+    );
+  }, [assignedCustomerIds, deviceProfileId, type, fetchDevices, page, skip]);
+
+  useEffect(() => {
+    if (devicesData) {
+      setData((prev) => [...(prev || []), ...(devicesData?.devices || [])]);
+      if (devicesData.hasNext) {
+        setPage((prev) => prev + 1);
+      } else {
+        setDataLoading(false);
+      }
+    }
+  }, [devicesData]);
+
+  return {
+    data,
+    isLoading: dataLoading,
   };
 };
