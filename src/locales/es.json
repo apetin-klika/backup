@@ -362,8 +362,8 @@
       }
     },
     "customerAlarms": {
-      "title": "Alarmas de Cliente",
-      "subtitle": "Alarmas activas e históricas para cliente",
+      "title": "Alarmas",
+      "subtitle": "Alarmas activas e históricas",
       "invalidCustomer": "Cliente Inválido",
       "timestamp": "Marca de Tiempo",
       "startTime": "Hora de Inicio",
@@ -382,6 +382,7 @@
       "stillActive": "Aún Activo",
       "loadError": "Error al cargar alarmas del cliente",
       "noAlarmsFound": "No se encontraron alarmas",
+      "customer": "Cliente",
       "filters": "Filtros",
       "acknowledge": "Reconocer",
       "clearAlarm": "Limpiar Alarma",

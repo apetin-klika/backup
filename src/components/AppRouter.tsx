@@ -69,13 +69,11 @@ export const AppRouter: React.FC = () => {
                   }
                 />
                 <Route
-                  path="/customers/:customerId/alarms"
+                  path="/alarms"
                   element={
-                    <ValidatedRoute>
-                      <RoleProtectedRoute allowedRoles={['TENANT_ADMIN']}>
-                        <CustomerAlarmsPage />
-                      </RoleProtectedRoute>
-                    </ValidatedRoute>
+                    <RoleProtectedRoute allowedRoles={['TENANT_ADMIN', 'CUSTOMER_MANAGER', 'CUSTOMER_USER']}>
+                      <CustomerAlarmsPage />
+                    </RoleProtectedRoute>
                   }
                 />
                 <Route

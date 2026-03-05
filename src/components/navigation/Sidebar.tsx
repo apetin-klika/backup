@@ -1,4 +1,4 @@
-import React, { memo, useState } from 'react';
+import React, { memo, useState, useEffect } from 'react';
 import {
   Drawer,
   List,
@@ -32,6 +32,7 @@ import { useTranslation } from 'react-i18next';
 import { useNavigate, useLocation, Link as RouterLink } from 'react-router-dom';
 import {
   ROLE_NAVIGATION_ITEMS,
+  NAVIGATION_ITEMS,
   DRAWER_WIDTH,
   DRAWER_COLLAPSED_WIDTH,
   getNavigationItemsWithDeviceContext,
@@ -82,6 +83,17 @@ const SidebarComponent: React.FC<SidebarProps> = ({ open, onClose, variant = 'pe
   const [expandedItems, setExpandedItems] = useState<Record<string, boolean>>({
     activityCenter: false, // Activity Center is collapsed by default
   });
+
+  // Auto-expand Activity Center when navigating to a child page
+  useEffect(() => {
+    const activityCenterItem = NAVIGATION_ITEMS.find((item) => item.id === 'activityCenter');
+    if (activityCenterItem?.children) {
+      const isChildActive = activityCenterItem.children.some((child) => location.pathname === child.path);
+      if (isChildActive && !expandedItems.activityCenter) {
+        setExpandedItems((prev) => ({ ...prev, activityCenter: true }));
+      }
+    }
+  }, [location.pathname]);
 
   // Check if we're in device context mode
   const inDeviceContextMode = isInDeviceContextMode(location.pathname);

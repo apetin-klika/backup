@@ -22,14 +22,6 @@ export const NAVIGATION_ITEMS: NavigationItem[] = [
     label: 'common.customers',
     icon: 'Contacts',
     path: '/customers',
-    children: [
-      {
-        id: 'customerAlarms',
-        label: 'common.alarms',
-        icon: 'Notifications',
-        path: '/alarms',
-      },
-    ],
   },
   {
     id: 'users',
@@ -82,6 +74,12 @@ export const NAVIGATION_ITEMS: NavigationItem[] = [
     path: '#', // No actual path, just a toggle for children
     children: [
       {
+        id: 'customerAlarms',
+        label: 'common.alarms',
+        icon: 'Notifications',
+        path: '/alarms',
+      },
+      {
         id: 'alertSettings',
         label: 'common.alertSettings',
         icon: 'EditNotifications',
@@ -119,8 +117,8 @@ export const NAVIGATION_ITEMS: NavigationItem[] = [
 export const ROLE_NAVIGATION_ITEMS: Record<UserRole, string[]> = {
   SYS_ADMIN: ['home', 'tenants', 'users'],
   TENANT_ADMIN: ['home', 'customers', 'customerAlarms', 'users', 'dashboards', 'devices', 'deviceProfiles', 'commands', 'alarms', 'telemetry', 'attributes', 'activityCenter', 'alertSettings', 'exports', 'auditLogs', 'sites'],
-  CUSTOMER_MANAGER: ['home', 'dashboards', 'devices', 'commands', 'alarms', 'telemetry', 'attributes', 'activityCenter', 'alertSettings', 'exports', 'users', 'sites'],
-  CUSTOMER_USER: ['home', 'dashboards', 'devices', 'commands', 'alarms', 'telemetry', 'attributes', 'activityCenter', 'exports', 'sites'],
+  CUSTOMER_MANAGER: ['home', 'dashboards', 'devices', 'commands', 'alarms', 'telemetry', 'attributes', 'activityCenter', 'customerAlarms', 'alertSettings', 'exports', 'users', 'sites'],
+  CUSTOMER_USER: ['home', 'dashboards', 'devices', 'commands', 'alarms', 'telemetry', 'attributes', 'activityCenter', 'customerAlarms', 'exports', 'sites'],
 };
 
 // Function to get navigation items with device context
@@ -153,19 +151,7 @@ export const getNavigationItemsWithDeviceContext = (deviceId?: string): Navigati
 
 // Function to get navigation items with customer context
 export const getNavigationItemsWithCustomerContext = (customerId?: string): NavigationItem[] => {
-  return NAVIGATION_ITEMS.map(item => {
-    if (item.id === 'customers' && customerId && item.children) {
-      // In customer context mode, update children paths to include customerId
-      return {
-        ...item,
-        children: item.children.map(child => ({
-          ...child,
-          path: `/customers/${customerId}${child.path}`,
-        })),
-      };
-    }
-    return item;
-  });
+  return NAVIGATION_ITEMS;
 };
 
 // Function to extract device ID from current path
@@ -176,8 +162,7 @@ export const extractDeviceIdFromPath = (pathname: string): string | null => {
 
 // Function to extract customer ID from current path
 export const extractCustomerIdFromPath = (pathname: string): string | null => {
-  const customerMatch = pathname.match(/^\/customers\/([^/]+)\/(alarms)$/);
-  return customerMatch ? customerMatch[1] : null;
+  return null;
 };
 
 // Function to check if we're in device context mode
@@ -187,5 +172,5 @@ export const isInDeviceContextMode = (pathname: string): boolean => {
 
 // Function to check if we're in customer context mode
 export const isInCustomerContextMode = (pathname: string): boolean => {
-  return /^\/customers\/[^/]+\/(alarms)$/.test(pathname);
+  return false;
 };
