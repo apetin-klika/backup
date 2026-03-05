@@ -54,7 +54,7 @@ export const AlarmPage: React.FC = () => {
   const { t } = useTranslation();
   const [searchParams, setSearchParams] = useSearchParams();
   const { showSuccess, showError } = useNotification();
-  const { isTenantAdmin, isCustomerUser } = useRoleUtils();
+  const { isTenantAdmin } = useRoleUtils();
 
   // Read customerId from query string for TENANT_ADMIN customer filter
   const queryCustomerId = searchParams.get('customerId') || '';
@@ -285,8 +285,8 @@ export const AlarmPage: React.FC = () => {
 
   // #endregion Event handlers
 
-  // Can this user acknowledge/clear alarms? (TENANT_ADMIN and CUSTOMER_MANAGER only)
-  const canManageAlarms = !isCustomerUser();
+  // All roles (TENANT_ADMIN, CUSTOMER_MANAGER, CUSTOMER_USER) can acknowledge/clear alarms
+  const canManageAlarms = true;
 
   const formatTimestamp = useCallback(
     (timestamp: string) => {
