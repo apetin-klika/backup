@@ -362,8 +362,8 @@
       }
     },
     "customerAlarms": {
-      "title": "Customer Alarms",
-      "subtitle": "Active and historical alarms for customer",
+      "title": "Alarms",
+      "subtitle": "Active and historical alarms",
       "invalidCustomer": "Invalid Customer",
       "timestamp": "Timestamp",
       "startTime": "Start Time",
@@ -382,6 +382,7 @@
       "stillActive": "Still Active",
       "loadError": "Failed to load customer alarms",
       "noAlarmsFound": "No alarms found",
+      "customer": "Customer",
       "filters": "Filters",
       "acknowledge": "Acknowledge",
       "clearAlarm": "Clear Alarm",

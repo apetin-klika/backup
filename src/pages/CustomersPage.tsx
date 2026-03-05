@@ -335,7 +335,7 @@ export const CustomersPage: React.FC = () => {
 
   const handleShowAlarms = useCallback(() => {
     if (selectedRowId) {
-      navigate(`/customers/${selectedRowId}/alarms`);
+      navigate(`/alarms?customerId=${selectedRowId}`);
     }
     handleRowMenuClose();
   }, [selectedRowId, navigate, handleRowMenuClose]);

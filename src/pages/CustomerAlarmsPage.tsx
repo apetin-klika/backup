@@ -17,6 +17,7 @@ import {
   OutlinedInput,
   type SelectChangeEvent,
 } from '@mui/material';
+import { SearchableSelect } from '../components/common/SearchableSelect';
 import {
   Visibility as VisibilityIcon,
   CheckCircle as CheckCircleIcon,
@@ -24,13 +25,13 @@ import {
   FilterList as FilterIcon,
 } from '@mui/icons-material';
 import { useTranslation } from 'react-i18next';
-import { useParams } from 'react-router-dom';
-import { useGetAlarmsQuery, useGetCustomerShortInfoQuery, useGetDevicesForDropdownQuery, useAcknowledgeAlarmMutation, useClearAlarmMutation } from '../store/api';
+import { useSearchParams } from 'react-router-dom';
+import { useGetAlarmsQuery, useGetCustomersForDropdownQuery, useGetDevicesForDropdownQuery, useAcknowledgeAlarmMutation, useClearAlarmMutation } from '../store/api';
 import { ErrorBoundary } from '../components/common/ErrorBoundary';
 import { DataTablePagination } from '../components/common/DataTable/DataTablePagination';
 import { AlarmDetailsModal } from '../components/alarms/AlarmDetailsModal';
-import { useBreadcrumb } from '../contexts/BreadcrumbContext';
 import { useNotification } from '../hooks/useNotification';
+import { useRoleUtils } from '../hooks/useRole';
 import { DateRangeFilter, type DateRange } from '../components/common/DateRangeFilter';
 import {
   DataTableToolbar,
@@ -39,6 +40,7 @@ import {
   useTableColumnLabels,
   alarmColumns,
   createAlarmCellRenderer,
+  type ColumnDefinition,
 } from '../components/common/DataTable';
 import type { Alarm, AlarmSeverity, AlarmStatus } from '../types/alarm';
 
@@ -50,14 +52,12 @@ const STATUS_OPTIONS: AlarmStatus[] = ['ANY', 'ACTIVE', 'CLEARED', 'ACK', 'UNACK
 
 export const CustomerAlarmsPage: React.FC = () => {
   const { t } = useTranslation();
-  const { customerId } = useParams<{ customerId: string }>();
-  const breadcrumbContext = useBreadcrumb();
+  const [searchParams, setSearchParams] = useSearchParams();
   const { showSuccess, showError } = useNotification();
+  const { isTenantAdmin, isCustomerUser } = useRoleUtils();
 
-  // Fetch customer information for breadcrumb
-  const { data: customer } = useGetCustomerShortInfoQuery(customerId!, {
-    skip: !customerId,
-  });
+  // Read customerId from query string for TENANT_ADMIN customer filter
+  const queryCustomerId = searchParams.get('customerId') || '';
 
   const [selectedAlarm, setSelectedAlarm] = useState<Alarm | null>(null);
   const [modalOpen, setModalOpen] = useState(false);
@@ -69,6 +69,16 @@ export const CustomerAlarmsPage: React.FC = () => {
   const [rowMenuAnchor, setRowMenuAnchor] = useState<null | HTMLElement>(null);
   const [selectedRowId, setSelectedRowId] = useState<string | null>(null);
   
+  // Customer filter state (for TENANT_ADMIN)
+  const [customerFilter, setCustomerFilter] = useState(queryCustomerId);
+
+  // Sync customer filter from query string on mount
+  useEffect(() => {
+    if (queryCustomerId) {
+      setCustomerFilter(queryCustomerId);
+    }
+  }, [queryCustomerId]);
+
   // Filter state
   const [severityFilter, setSeverityFilter] = useState<AlarmSeverity[]>([]);
   const [statusFilter, setStatusFilter] = useState<AlarmStatus[]>([]);
@@ -83,23 +93,33 @@ export const CustomerAlarmsPage: React.FC = () => {
   // Mutations
   const [acknowledgeAlarm] = useAcknowledgeAlarmMutation();
   const [clearAlarm] = useClearAlarmMutation();
-  
-  // Set up breadcrumb for customer
-  useEffect(() => {
-    if (customer && customerId && breadcrumbContext) {
-      breadcrumbContext.setEntity({
-        id: customerId,
-        name: customer.title || 'Untitled Customer',
-        type: 'customer',
-      });
-    }
 
-    return () => {
-      if (customerId && breadcrumbContext) {
-        breadcrumbContext.removeEntity(customerId);
-      }
-    };
-  }, [customer?.title, customerId]);
+  // Fetch customers for dropdown (TENANT_ADMIN only)
+  const { data: allCustomers } = useGetCustomersForDropdownQuery(undefined, {
+    skip: !isTenantAdmin(),
+  });
+
+  // Customer filter options
+  const filterCustomerOptions = useMemo(() => {
+    return allCustomers || [];
+  }, [allCustomers]);
+
+  // Customer name map for the table column (TENANT_ADMIN only)
+  const customerNameMap = useMemo(() => {
+    const map = new Map<string, string>();
+    if (allCustomers) {
+      allCustomers.forEach((c) => map.set(c.id, c.title));
+    }
+    return map;
+  }, [allCustomers]);
+
+  // Determine customerIds for the API query
+  const activeCustomerIds = useMemo(() => {
+    if (isTenantAdmin() && customerFilter) {
+      return [customerFilter];
+    }
+    return undefined; // Backend filters by user's role/permissions
+  }, [isTenantAdmin, customerFilter]);
 
   const {
     data: alarmsData,
@@ -110,11 +130,9 @@ export const CustomerAlarmsPage: React.FC = () => {
     limit: rowsPerPage,
     severityList: severityFilter.length > 0 ? severityFilter : undefined,
     statusList: statusFilter.length > 0 ? statusFilter : undefined,
-    customerIds: customerId ? [customerId] : undefined,
+    customerIds: activeCustomerIds,
     startDate: dateRange.start.toISOString(),
     endDate: dateRange.end.toISOString(),
-  }, {
-    skip: !customerId, // Skip query if customerId is not available
   });
 
   // Extract alarms and pagination info from API response
@@ -134,19 +152,15 @@ export const CustomerAlarmsPage: React.FC = () => {
     const map = new Map<string, string>();
     
     if (allDevices) {
-      // Filter devices that match our originatorIds and create the map
       originatorIds.forEach(originatorId => {
         const device = allDevices.find(d => d.id === originatorId);
         if (device) {
-          // Use device name
           map.set(originatorId, device.name);
         } else {
-          // Device not found, use fallback
           map.set(originatorId, '—');
         }
       });
     } else {
-      // Devices not loaded yet, use fallback for all
       originatorIds.forEach(originatorId => {
         map.set(originatorId, '—');
       });
@@ -161,7 +175,7 @@ export const CustomerAlarmsPage: React.FC = () => {
   // Reset pagination when filters change
   useEffect(() => {
     setPage(0);
-  }, [severityFilter, statusFilter, dateRange]);
+  }, [severityFilter, statusFilter, dateRange, customerFilter]);
 
   // #region Event handlers
 
@@ -173,7 +187,6 @@ export const CustomerAlarmsPage: React.FC = () => {
     const newRowsPerPage = parseInt(event.target.value, 10);
     setRowsPerPage(newRowsPerPage);
     setPage(0);
-    // Save to localStorage
     localStorage.setItem('customerAlarmsPage-rowsPerPage', newRowsPerPage.toString());
   }, []);
 
@@ -242,14 +255,26 @@ export const CustomerAlarmsPage: React.FC = () => {
     setStatusFilter(typeof value === 'string' ? value.split(',') as AlarmStatus[] : value as AlarmStatus[]);
   }, []);
 
-  const handleClearFilters = useCallback(() => {
+  const handleClearAllFilters = useCallback(() => {
     setSeverityFilter([]);
     setStatusFilter([]);
-  }, []);
+    setCustomerFilter('');
+    setSearchParams({});
+  }, [setSearchParams]);
 
   const handleDateRangeChange = useCallback((newDateRange: DateRange) => {
     setDateRange(newDateRange);
   }, []);
+
+  const handleCustomerFilterChange = useCallback((value: string) => {
+    setCustomerFilter(value);
+    // Update query string
+    if (value) {
+      setSearchParams({ customerId: value });
+    } else {
+      setSearchParams({});
+    }
+  }, [setSearchParams]);
 
   const handleRowClick = useCallback(
     (_event: React.MouseEvent<unknown>, alarm: Alarm) => {
@@ -259,6 +284,9 @@ export const CustomerAlarmsPage: React.FC = () => {
   );
 
   // #endregion Event handlers
+
+  // Can this user acknowledge/clear alarms? (TENANT_ADMIN and CUSTOMER_MANAGER only)
+  const canManageAlarms = !isCustomerUser();
 
   const formatTimestamp = useCallback(
     (timestamp: string) => {
@@ -274,26 +302,47 @@ export const CustomerAlarmsPage: React.FC = () => {
     [t],
   );
 
-  const showCheckbox = false; // Alarms are read-only for selection, actions are done via menu
+  const showCheckbox = false;
+
+  // Extend alarm columns with customerName for TENANT_ADMIN
+  const columns = useMemo(() => {
+    if (!isTenantAdmin()) return alarmColumns;
+    // Insert customerName after originator
+    const idx = alarmColumns.findIndex((c) => c.id === 'originator');
+    const insertAt = idx >= 0 ? idx + 1 : alarmColumns.length;
+    return [
+      ...alarmColumns.slice(0, insertAt),
+      { id: 'customerName' as keyof Alarm, numeric: false, disablePadding: false },
+      ...alarmColumns.slice(insertAt),
+    ];
+  }, [isTenantAdmin]);
 
   const { getAlarmColumnLabel } = useTableColumnLabels();
-  const renderAlarmCell = createAlarmCellRenderer(formatTimestamp, t, originatorDeviceMap);
+
+  // Wrap column label getter to handle the extra customerName column
+  const getColumnLabel = useCallback(
+    (columnId: string): string => {
+      if (columnId === 'customerName') return t('pages.customerAlarms.customer');
+      return getAlarmColumnLabel(columnId);
+    },
+    [getAlarmColumnLabel, t],
+  );
+
+  const baseRenderCell = createAlarmCellRenderer(formatTimestamp, t, originatorDeviceMap);
+
+  // Wrap cell renderer to handle the extra customerName column
+  const renderAlarmCell = useCallback(
+    (item: Alarm, column: ColumnDefinition<Alarm>): React.ReactNode => {
+      if (column.id === 'customerName') {
+        return customerNameMap.get(item.customerId) || t('common.unknown');
+      }
+      return baseRenderCell(item, column);
+    },
+    [baseRenderCell, customerNameMap, t],
+  );
 
   // Get selected alarm from the list for menu actions
   const selectedAlarmForMenu = selectedRowId ? alarms.find(a => a.id === selectedRowId) : null;
-
-  // If customerId is not available, show error
-  if (!customerId) {
-    return (
-      <ErrorBoundary>
-        <Box>
-          <Typography variant="h4" component="h1" gutterBottom sx={{ fontWeight: 500, color: 'error.main' }}>
-            {t('pages.customerAlarms.invalidCustomer')}
-          </Typography>
-        </Box>
-      </ErrorBoundary>
-    );
-  }
 
   return (
     <ErrorBoundary>
@@ -319,7 +368,17 @@ export const CustomerAlarmsPage: React.FC = () => {
             {t('pages.customerAlarms.filters')}
           </Typography>
           
-          <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: 'repeat(2, 1fr) auto' }, gap: 2, alignItems: 'end' }}>
+          <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: isTenantAdmin() ? 'repeat(3, 1fr) auto' : 'repeat(2, 1fr) auto' }, gap: 2, alignItems: 'end' }}>
+            {isTenantAdmin() && (
+              <SearchableSelect
+                options={filterCustomerOptions.map(c => ({ id: c.id, label: c.title }))}
+                value={customerFilter ? (filterCustomerOptions.find(c => c.id === customerFilter) ? { id: customerFilter, label: filterCustomerOptions.find(c => c.id === customerFilter)!.title } : null) : null}
+                onChange={(newValue) => handleCustomerFilterChange(newValue?.id || '')}
+                label={t('common.filterByCustomer')}
+                placeholder={t('common.allCustomers')}
+                variant="compact"
+              />
+            )}
             <FormControl size="small">
               <InputLabel>{t('pages.customerAlarms.severity')}</InputLabel>
               <Select<string[]>
@@ -368,8 +427,8 @@ export const CustomerAlarmsPage: React.FC = () => {
 
             <Button
               variant="outlined"
-              onClick={handleClearFilters}
-              disabled={severityFilter.length === 0 && statusFilter.length === 0}
+              onClick={handleClearAllFilters}
+              disabled={severityFilter.length === 0 && statusFilter.length === 0 && customerFilter === ''}
               sx={{ height: '40px' }}
             >
               {t('common.clearFilters')}
@@ -381,26 +440,26 @@ export const CustomerAlarmsPage: React.FC = () => {
           <DataTableToolbar
             searchPlaceholder=""
             searchTerm=""
-            onSearchChange={() => {}} // No search functionality for customer alarms
+            onSearchChange={() => {}}
             numSelected={0}
-            showAddButton={false} // No add button for alarms
-            showSearch={false} // Hide search input
+            showAddButton={false}
+            showSearch={false}
           />
 
           <TableContainer>
             <Table sx={{ minWidth: 750 }} aria-labelledby="tableTitle" size="small">
               <DataTableHead
-                columns={alarmColumns}
+                columns={columns}
                 showCheckbox={showCheckbox}
                 numSelected={0}
                 rowCount={paginatedAlarms.length}
                 showActions={true}
                 actionsLabel={t('common.actions')}
-                getColumnLabel={getAlarmColumnLabel}
+                getColumnLabel={getColumnLabel}
               />
               <DataTableBody
                 data={paginatedAlarms}
-                columns={alarmColumns}
+                columns={columns}
                 showCheckbox={showCheckbox}
                 selected={[]}
                 onRowClick={handleRowClick}
@@ -413,7 +472,7 @@ export const CustomerAlarmsPage: React.FC = () => {
                 loadingText={t('common.loading')}
                 errorText={t('pages.customerAlarms.loadError')}
                 noDataText={t('pages.customerAlarms.noAlarmsFound')}
-                totalColumns={alarmColumns.length + (showCheckbox ? 1 : 0) + 1} // +1 for actions
+                totalColumns={columns.length + (showCheckbox ? 1 : 0) + 1}
               />
             </Table>
           </TableContainer>
@@ -435,7 +494,7 @@ export const CustomerAlarmsPage: React.FC = () => {
             </ListItemIcon>
             <ListItemText primary={t('common.viewDetails')} />
           </MenuItem>
-          {selectedAlarmForMenu && !selectedAlarmForMenu.acknowledged && (
+          {canManageAlarms && selectedAlarmForMenu && !selectedAlarmForMenu.acknowledged && (
             <MenuItem onClick={handleAcknowledgeAlarm}>
               <ListItemIcon>
                 <CheckCircleIcon fontSize="small" />
@@ -443,7 +502,7 @@ export const CustomerAlarmsPage: React.FC = () => {
               <ListItemText primary={t('pages.customerAlarms.acknowledge')} />
             </MenuItem>
           )}
-          {selectedAlarmForMenu && !selectedAlarmForMenu.cleared && (
+          {canManageAlarms && selectedAlarmForMenu && !selectedAlarmForMenu.cleared && (
             <MenuItem onClick={handleClearAlarm}>
               <ListItemIcon>
                 <ClearIcon fontSize="small" />
