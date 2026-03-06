@@ -22,8 +22,21 @@
   />
   <meta
     name="viewport"
-    content="width=device-width, initial-scale=1.0"
+    content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
   />
+  <script>
+    // Scale down UI using viewport meta tag, but only if the screen width is below a certain threshold (for mobile devices).
+    // Important to prevent mobile browsers from applying their autoscaling behavior when filling inputs (user-scalable=no).
+    (function () {
+      var SCALE = 0.78;
+      var MOBILE_MAX = 600;
+      var w = window.screen.width;
+      if (w > 0 && w < MOBILE_MAX) {
+        var vp = document.querySelector('meta[name="viewport"]');
+        if (vp) vp.content = 'width=' + Math.round(w / SCALE) + ', maximum-scale=1.0, user-scalable=no';
+      }
+    })();
+  </script>
   <title>Aware</title>
 </head>
 

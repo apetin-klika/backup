@@ -19,6 +19,12 @@ body {
   min-height: 100vh;
 }
 
+@media (max-width: 600px) {
+  html {
+    font-size: 93.75%; /* reduce base font size to ~ 15px for mobile devices */
+  }
+}
+
 #root {
   min-height: 100vh;
   display: flex;
