@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { DeviceSnapshot, DeviceWithSchedule } from './map/utils';
-import { useGetDevices, useUpdateDeviceMutation } from '../../store/api/devicesApi';
+import { useGetDevicesQuery, useUpdateDeviceMutation } from '../../store/api/devicesApi';
 import { Paper, TableContainer, Table, Zoom, Fab, CircularProgress } from '@mui/material';
 import { t } from 'i18next';
 import {
@@ -36,6 +36,20 @@ const DeviceScheduleManager = ({
   const tableContainerRef = useRef<HTMLDivElement>(null);
   const [fabPosition, setFabPosition] = useState({ left: 0, width: 0 });
   const [toolbarInView, setToolbarInView] = useState(true);
+  // Pagination and search state
+  const [page, setPage] = useState(0);
+  const [rowsPerPage, setRowsPerPage] = useState(10);
+  const [searchTerm, setSearchTerm] = useState('');
+  const [debouncedSearchTerm, setDebouncedSearchTerm] = useState('');
+
+  // Debounce search term to avoid too many API calls
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedSearchTerm(searchTerm);
+    }, 300);
+
+    return () => clearTimeout(timer);
+  }, [searchTerm]);
 
   useEffect(() => {
     const observer = new window.IntersectionObserver(([entry]) => setToolbarInView(entry.isIntersecting), {
@@ -63,27 +77,35 @@ const DeviceScheduleManager = ({
     };
   }, []);
 
-  // Pagination and search state
-  const [page, setPage] = useState(0);
-  const [rowsPerPage, setRowsPerPage] = useState(10);
-  const [searchTerm, setSearchTerm] = useState('');
-
   const { getDeviceImageScheduleColumnLabel } = useTableColumnLabels();
 
-  const { data: devicesData, isLoading: devicesLoading } = useGetDevices({
+  const {
+    data: devicesData,
+    error: devicesError,
+    isLoading: devicesLoading,
+  } = useGetDevicesQuery({
+    page: page + 1, // API uses 1-based pagination
+    limit: rowsPerPage,
+    type: 'AWARE',
     deviceProfileId,
     customerIds,
-    type: 'AWARE',
+    textSearch: debouncedSearchTerm || undefined,
   });
+
+  const totalElements = devicesData?.totalElements || 0;
 
   const isLoading = devicesLoading || telemetryDataLoading;
 
   const [updateDevice] = useUpdateDeviceMutation();
 
   useEffect(() => {
-    if (devicesData && snapshots.length > 0) {
+    setPage(0);
+  }, [debouncedSearchTerm]);
+
+  useEffect(() => {
+    if (devicesData?.devices && snapshots.length > 0) {
       setDevices(
-        devicesData?.map((d) => {
+        devicesData.devices.map((d) => {
           const snapshot = snapshots.find((s) => s.id === d.id);
           return {
             ...d,
@@ -98,15 +120,7 @@ const DeviceScheduleManager = ({
         }) || [],
       );
     }
-  }, [devicesData, snapshots]);
-
-  const filteredDevices = useMemo(() => {
-    return devices.filter((d) => d.name?.toLowerCase().includes(searchTerm.toLowerCase()));
-  }, [searchTerm, devices]);
-
-  const paginatedDevices = useMemo(() => {
-    return filteredDevices.slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage);
-  }, [filteredDevices, page, rowsPerPage]);
+  }, [devicesData?.devices, snapshots]);
 
   const handleChangePage = (_: unknown, newPage: number) => setPage(newPage);
   const handleChangeRowsPerPage = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -198,20 +212,20 @@ const DeviceScheduleManager = ({
           <Table style={{ width: '100%' }} size="small">
             <DataTableHead<DeviceWithSchedule>
               columns={deviceImageScheduleColumns}
-              rowCount={paginatedDevices.length}
+              rowCount={devices.length}
               showCheckbox={false}
               showActions={false}
               getColumnLabel={getDeviceImageScheduleColumnLabel}
             />
             <DataTableBody<DeviceWithSchedule>
-              data={paginatedDevices}
+              data={devices}
               columns={deviceImageScheduleColumns}
               showCheckbox={false}
               getItemId={(device) => device.id}
               renderCell={renderDeviceImageScheduleCell}
               showActions={false}
               isLoading={isLoading}
-              isError={false}
+              isError={!!devicesError}
               noDataText={t('pages.devices.noDevicesFound')}
               rowHover={false}
             />
@@ -220,7 +234,7 @@ const DeviceScheduleManager = ({
         <DataTablePagination
           rowsPerPageOptions={[5, 10, 25]}
           component="div"
-          count={filteredDevices.length}
+          count={totalElements}
           rowsPerPage={rowsPerPage}
           page={page}
           onPageChange={handleChangePage}
