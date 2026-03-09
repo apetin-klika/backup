@@ -1054,6 +1054,18 @@
         "saltwaterAdjustment": "Saltwater Adjustment",
         "enabled": "Enabled",
         "disabled": "Disabled",
+        "disable": "Disable",
+        "currentValues": {
+          "current": "Current: {{value}}",
+          "currentDisabled": "Current: Disabled",
+          "enabled": "Enabled",
+          "disabled": "Disabled",
+          "auto": "Auto",
+          "fast": "Fast",
+          "slow": "Slow",
+          "lowRes": "Low resolution (320x240)",
+          "highRes": "High resolution (640x480)"
+        },
         "validation": {
           "invalidFlashFloodThreshold": "Invalid Flash Flood Threshold",
           "invalidDropRateThreshold": "Invalid Drop Rate Threshold",
@@ -1089,7 +1101,13 @@
           "reportingModeFast": "fast",
           "reportingModeSlow": "slow",
           "calibrationTypeLps": "Lower Pressure Sensor",
-          "calibrationTypeWlr": "Water Level Radar"
+          "calibrationTypeWlr": "Water Level Radar",
+          "flashFloodThresholdDisabled": "Disable flash flood threshold detection",
+          "dropRateThresholdDisabled": "Disable drop rate threshold detection",
+          "depthHoldoffDisabled": "Disable depth detection holdoff",
+          "depth1LevelDisabled": "Disable depth alert level 1",
+          "depth2LevelDisabled": "Disable depth alert level 2",
+          "depth3LevelDisabled": "Disable depth alert level 3"
         }
       }
     },

@@ -9,6 +9,7 @@ import {
   Divider,
   FormControlLabel,
   Switch,
+  Checkbox,
   Chip,
   Alert,
   Accordion,
@@ -61,6 +62,12 @@ export const CommandForm: React.FC<CommandFormProps> = ({ deviceId, snapshot, on
     dropRateImaging: z.string().optional(),
     highResolutionImaging: z.string().optional(),
     saltwaterAdjustment: z.string().optional(),
+    disableFlashFloodThreshold: z.boolean().default(false),
+    disableDropRateThreshold: z.boolean().default(false),
+    disableDepth1Level: z.boolean().default(false),
+    disableDepth2Level: z.boolean().default(false),
+    disableDepth3Level: z.boolean().default(false),
+    disableDepthHoldoff: z.boolean().default(false),
   });
 
   type CommandFormData = z.infer<typeof commandValidationSchema>;
@@ -88,11 +95,18 @@ export const CommandForm: React.FC<CommandFormProps> = ({ deviceId, snapshot, on
     dropRateImaging: '',
     highResolutionImaging: '',
     saltwaterAdjustment: '',
+    disableFlashFloodThreshold: false,
+    disableDropRateThreshold: false,
+    disableDepth1Level: false,
+    disableDepth2Level: false,
+    disableDepth3Level: false,
+    disableDepthHoldoff: false,
   };
 
   const {
     control,
     watch,
+    setValue,
     formState: { isSubmitting, isValid },
     onSubmit,
     reset,
@@ -131,6 +145,131 @@ export const CommandForm: React.FC<CommandFormProps> = ({ deviceId, snapshot, on
 
   const watchedValues = watch();
 
+  const getCurrentValueText = useCallback((fieldName: string): string | undefined => {
+    if (!snapshot) return undefined;
+
+    const cv = (value: string) => t('pages.dashboards.commandForm.currentValues.current', { value });
+    const cvDisabled = t('pages.dashboards.commandForm.currentValues.currentDisabled');
+    const enabledLabel = t('pages.dashboards.commandForm.currentValues.enabled');
+    const disabledLabel = t('pages.dashboards.commandForm.currentValues.disabled');
+
+    switch (fieldName) {
+      case 'reportingMode': {
+        const val = snapshot.mode;
+        if (val == null) return undefined;
+        const labels: Record<string, string> = {
+          '0': t('pages.dashboards.commandForm.currentValues.auto'),
+          '1': t('pages.dashboards.commandForm.currentValues.fast'),
+          '2': t('pages.dashboards.commandForm.currentValues.slow'),
+        };
+        return cv(`${labels[val] || val} (${val})`);
+      }
+      case 'samplingPeriod': {
+        const val = snapshot.samp;
+        if (val == null) return undefined;
+        const labels: Record<string, string> = { '0': '30s', '1': '60s' };
+        return cv(`${labels[val] || val} (${val})`);
+      }
+      case 'flashFloodThreshold': {
+        const val = snapshot.ffThreshold;
+        if (val == null) return undefined;
+        return cv(`${val} in/s`);
+      }
+      case 'dropRateThreshold': {
+        const val = snapshot.dropThresh;
+        if (val == null) return undefined;
+        return cv(`${val} in/s`);
+      }
+      case 'depth1Level': {
+        const val = snapshot.depthDet1;
+        if (val == null) return undefined;
+        if (val === '255') return cvDisabled;
+        return cv(`${val} inches`);
+      }
+      case 'depth2Level': {
+        const val = snapshot.depthDet2;
+        if (val == null) return undefined;
+        if (val === '255') return cvDisabled;
+        return cv(`${val} inches`);
+      }
+      case 'depth3Level': {
+        const val = snapshot.depthDet3;
+        if (val == null) return undefined;
+        if (val === '255') return cvDisabled;
+        return cv(`${val} inches`);
+      }
+      case 'depthHoldoff': {
+        const val = snapshot.depthHoldHours;
+        if (val == null) return undefined;
+        if (val === '0') return cvDisabled;
+        return cv(`${val} hours`);
+      }
+      case 'imageHoldoffStart': {
+        const val = snapshot.imgHoldStart;
+        if (val == null) return undefined;
+        return cv(`${val} UTC`);
+      }
+      case 'imageHoldoffEnd': {
+        const val = snapshot.imgHoldEnd;
+        if (val == null) return undefined;
+        return cv(`${val} UTC`);
+      }
+      case 'ipAddress': {
+        const val = snapshot.ipAddress;
+        if (val == null) return undefined;
+        return cv(val);
+      }
+      case 'ipPort': {
+        const val = snapshot.port;
+        if (val == null) return undefined;
+        return cv(val);
+      }
+      case 'calibrationType': {
+        const val = snapshot.calType;
+        if (val == null) return undefined;
+        const labels: Record<string, string> = { '0': 'LPS', '1': 'WLR' };
+        return cv(`${labels[val] || val} (${val})`);
+      }
+      case 'calibrationValue': {
+        const val = snapshot.calibration;
+        if (val == null) return undefined;
+        return cv(val);
+      }
+      case 'depthDetectionImaging': {
+        const val = snapshot.dDetImgEnable;
+        if (val == null) return undefined;
+        return cv(`${val === '1' ? enabledLabel : disabledLabel} (${val})`);
+      }
+      case 'flashFloodImaging': {
+        const val = snapshot.ffImgEnable;
+        if (val == null) return undefined;
+        return cv(`${val === '1' ? enabledLabel : disabledLabel} (${val})`);
+      }
+      case 'dropRateImaging': {
+        const val = snapshot.dRateImgEnable;
+        if (val == null) return undefined;
+        return cv(`${val === '1' ? enabledLabel : disabledLabel} (${val})`);
+      }
+      case 'highResolutionImaging': {
+        const val = snapshot.hResImgEnable;
+        if (val == null) return undefined;
+        const labels: Record<string, string> = {
+          '0': t('pages.dashboards.commandForm.currentValues.lowRes'),
+          '1': t('pages.dashboards.commandForm.currentValues.highRes'),
+          '2': t('pages.dashboards.commandForm.currentValues.highRes'),
+        };
+        return cv(`${labels[val] || val} (${val})`);
+      }
+      case 'saltwaterAdjustment': {
+        const val = snapshot.saltwater;
+        if (val == null) return undefined;
+        return cv(`${val === '1' ? enabledLabel : disabledLabel} (${val})`);
+      }
+      default:
+        return undefined;
+    }
+  }, [snapshot, t]);
+
   const buildCommandArray = useCallback((data: CommandFormData): string[] => {
     const commands: string[] = [];
 
@@ -146,11 +285,15 @@ export const CommandForm: React.FC<CommandFormProps> = ({ deviceId, snapshot, on
       commands.push(`S:${data.samplingPeriod}`);
     }
 
-    if (data.flashFloodThreshold && data.flashFloodThreshold !== '') {
+    if (data.disableFlashFloodThreshold) {
+      commands.push('F:255');
+    } else if (data.flashFloodThreshold && data.flashFloodThreshold !== '') {
       commands.push(`F:${data.flashFloodThreshold}`);
     }
 
-    if (data.dropRateThreshold && data.dropRateThreshold !== '') {
+    if (data.disableDropRateThreshold) {
+      commands.push('DR:255');
+    } else if (data.dropRateThreshold && data.dropRateThreshold !== '') {
       commands.push(`DR:${data.dropRateThreshold}`);
     }
 
@@ -158,19 +301,27 @@ export const CommandForm: React.FC<CommandFormProps> = ({ deviceId, snapshot, on
       commands.push(`IM:${data.imageHoldoffStart}:${data.imageHoldoffEnd}`);
     }
 
-    if (data.depthHoldoff && data.depthHoldoff !== '') {
+    if (data.disableDepthHoldoff) {
+      commands.push('DD:255');
+    } else if (data.depthHoldoff && data.depthHoldoff !== '') {
       commands.push(`DD:${data.depthHoldoff}`);
     }
 
-    if (data.depth1Level && data.depth1Level !== '') {
+    if (data.disableDepth1Level) {
+      commands.push('D1:255');
+    } else if (data.depth1Level && data.depth1Level !== '') {
       commands.push(`D1:${data.depth1Level}`);
     }
 
-    if (data.depth2Level && data.depth2Level !== '') {
+    if (data.disableDepth2Level) {
+      commands.push('D2:255');
+    } else if (data.depth2Level && data.depth2Level !== '') {
       commands.push(`D2:${data.depth2Level}`);
     }
 
-    if (data.depth3Level && data.depth3Level !== '') {
+    if (data.disableDepth3Level) {
+      commands.push('D3:255');
+    } else if (data.depth3Level && data.depth3Level !== '') {
       commands.push(`D3:${data.depth3Level}`);
     }
 
@@ -236,12 +387,18 @@ export const CommandForm: React.FC<CommandFormProps> = ({ deviceId, snapshot, on
         });
       }
       case 'F':
-        return t('pages.dashboards.commandForm.commandDescriptions.flashFloodThreshold', { 
-          value: values[0] 
+        if (values[0] === '255') {
+          return t('pages.dashboards.commandForm.commandDescriptions.flashFloodThresholdDisabled');
+        }
+        return t('pages.dashboards.commandForm.commandDescriptions.flashFloodThreshold', {
+          value: values[0]
         });
       case 'DR':
-        return t('pages.dashboards.commandForm.commandDescriptions.dropRateThreshold', { 
-          value: values[0] 
+        if (values[0] === '255') {
+          return t('pages.dashboards.commandForm.commandDescriptions.dropRateThresholdDisabled');
+        }
+        return t('pages.dashboards.commandForm.commandDescriptions.dropRateThreshold', {
+          value: values[0]
         });
       case 'IM':
         return t('pages.dashboards.commandForm.commandDescriptions.imageHoldoff', { 
@@ -249,20 +406,32 @@ export const CommandForm: React.FC<CommandFormProps> = ({ deviceId, snapshot, on
           end: values[1] 
         });
       case 'DD':
-        return t('pages.dashboards.commandForm.commandDescriptions.depthHoldoff', { 
-          value: values[0] 
+        if (values[0] === '255') {
+          return t('pages.dashboards.commandForm.commandDescriptions.depthHoldoffDisabled');
+        }
+        return t('pages.dashboards.commandForm.commandDescriptions.depthHoldoff', {
+          value: values[0]
         });
       case 'D1':
-        return t('pages.dashboards.commandForm.commandDescriptions.depth1Level', { 
-          value: values[0] 
+        if (values[0] === '255') {
+          return t('pages.dashboards.commandForm.commandDescriptions.depth1LevelDisabled');
+        }
+        return t('pages.dashboards.commandForm.commandDescriptions.depth1Level', {
+          value: values[0]
         });
       case 'D2':
-        return t('pages.dashboards.commandForm.commandDescriptions.depth2Level', { 
-          value: values[0] 
+        if (values[0] === '255') {
+          return t('pages.dashboards.commandForm.commandDescriptions.depth2LevelDisabled');
+        }
+        return t('pages.dashboards.commandForm.commandDescriptions.depth2Level', {
+          value: values[0]
         });
       case 'D3':
-        return t('pages.dashboards.commandForm.commandDescriptions.depth3Level', { 
-          value: values[0] 
+        if (values[0] === '255') {
+          return t('pages.dashboards.commandForm.commandDescriptions.depth3LevelDisabled');
+        }
+        return t('pages.dashboards.commandForm.commandDescriptions.depth3Level', {
+          value: values[0]
         });
       case 'IP':
         return t('pages.dashboards.commandForm.commandDescriptions.ipAddress', { 
@@ -373,6 +542,7 @@ export const CommandForm: React.FC<CommandFormProps> = ({ deviceId, snapshot, on
                     label={t('pages.dashboards.commandForm.reportingMode.label')}
                     control={control}
                     options={reportingModeOptions}
+                    helperText={getCurrentValueText('reportingMode')}
                   />
 
                   <FormSelectField
@@ -380,6 +550,7 @@ export const CommandForm: React.FC<CommandFormProps> = ({ deviceId, snapshot, on
                     label={t('pages.dashboards.commandForm.samplingPeriod.label')}
                     control={control}
                     options={samplingPeriodOptions}
+                    helperText={getCurrentValueText('samplingPeriod')}
                   />
                 </FormSection>
                 <FormSection columns={1}>
@@ -430,40 +601,170 @@ export const CommandForm: React.FC<CommandFormProps> = ({ deviceId, snapshot, on
               </AccordionSummary>
               <AccordionDetails>
                 <FormSection columns={2}>
-                  <FormTextField
-                    name="flashFloodThreshold"
-                    label={t('pages.dashboards.commandForm.flashFloodThreshold')}
-                    control={control}
-                    placeholder="0.07"
-                  />
+                  <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 1 }}>
+                    <Box sx={{ flex: 1 }}>
+                      <FormTextField
+                        name="flashFloodThreshold"
+                        label={t('pages.dashboards.commandForm.flashFloodThreshold')}
+                        control={control}
+                        placeholder="0.07"
+                        disabled={watchedValues.disableFlashFloodThreshold}
+                        helperText={getCurrentValueText('flashFloodThreshold')}
+                      />
+                    </Box>
+                    <Controller
+                      name="disableFlashFloodThreshold"
+                      control={control}
+                      render={({ field }) => (
+                        <FormControlLabel
+                          control={
+                            <Checkbox
+                              checked={field.value}
+                              onChange={(e) => {
+                                field.onChange(e.target.checked);
+                                if (e.target.checked) setValue('flashFloodThreshold', '');
+                              }}
+                              size="small"
+                            />
+                          }
+                          label={t('pages.dashboards.commandForm.disable')}
+                          sx={{ mt: 1, whiteSpace: 'nowrap' }}
+                        />
+                      )}
+                    />
+                  </Box>
 
-                  <FormTextField
-                    name="dropRateThreshold"
-                    label={t('pages.dashboards.commandForm.dropRateThreshold')}
-                    control={control}
-                    placeholder="0.07"
-                  />
+                  <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 1 }}>
+                    <Box sx={{ flex: 1 }}>
+                      <FormTextField
+                        name="dropRateThreshold"
+                        label={t('pages.dashboards.commandForm.dropRateThreshold')}
+                        control={control}
+                        placeholder="0.07"
+                        disabled={watchedValues.disableDropRateThreshold}
+                        helperText={getCurrentValueText('dropRateThreshold')}
+                      />
+                    </Box>
+                    <Controller
+                      name="disableDropRateThreshold"
+                      control={control}
+                      render={({ field }) => (
+                        <FormControlLabel
+                          control={
+                            <Checkbox
+                              checked={field.value}
+                              onChange={(e) => {
+                                field.onChange(e.target.checked);
+                                if (e.target.checked) setValue('dropRateThreshold', '');
+                              }}
+                              size="small"
+                            />
+                          }
+                          label={t('pages.dashboards.commandForm.disable')}
+                          sx={{ mt: 1, whiteSpace: 'nowrap' }}
+                        />
+                      )}
+                    />
+                  </Box>
 
-                  <FormTextField
-                    name="depth1Level"
-                    label={t('pages.dashboards.commandForm.depth1Level')}
-                    control={control}
-                    placeholder="028"
-                  />
+                  <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 1 }}>
+                    <Box sx={{ flex: 1 }}>
+                      <FormTextField
+                        name="depth1Level"
+                        label={t('pages.dashboards.commandForm.depth1Level')}
+                        control={control}
+                        placeholder="028"
+                        disabled={watchedValues.disableDepth1Level}
+                        helperText={getCurrentValueText('depth1Level')}
+                      />
+                    </Box>
+                    <Controller
+                      name="disableDepth1Level"
+                      control={control}
+                      render={({ field }) => (
+                        <FormControlLabel
+                          control={
+                            <Checkbox
+                              checked={field.value}
+                              onChange={(e) => {
+                                field.onChange(e.target.checked);
+                                if (e.target.checked) setValue('depth1Level', '');
+                              }}
+                              size="small"
+                            />
+                          }
+                          label={t('pages.dashboards.commandForm.disable')}
+                          sx={{ mt: 1, whiteSpace: 'nowrap' }}
+                        />
+                      )}
+                    />
+                  </Box>
 
-                  <FormTextField
-                    name="depth2Level"
-                    label={t('pages.dashboards.commandForm.depth2Level')}
-                    control={control}
-                    placeholder="125"
-                  />
+                  <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 1 }}>
+                    <Box sx={{ flex: 1 }}>
+                      <FormTextField
+                        name="depth2Level"
+                        label={t('pages.dashboards.commandForm.depth2Level')}
+                        control={control}
+                        placeholder="125"
+                        disabled={watchedValues.disableDepth2Level}
+                        helperText={getCurrentValueText('depth2Level')}
+                      />
+                    </Box>
+                    <Controller
+                      name="disableDepth2Level"
+                      control={control}
+                      render={({ field }) => (
+                        <FormControlLabel
+                          control={
+                            <Checkbox
+                              checked={field.value}
+                              onChange={(e) => {
+                                field.onChange(e.target.checked);
+                                if (e.target.checked) setValue('depth2Level', '');
+                              }}
+                              size="small"
+                            />
+                          }
+                          label={t('pages.dashboards.commandForm.disable')}
+                          sx={{ mt: 1, whiteSpace: 'nowrap' }}
+                        />
+                      )}
+                    />
+                  </Box>
 
-                  <FormTextField
-                    name="depth3Level"
-                    label={t('pages.dashboards.commandForm.depth3Level')}
-                    control={control}
-                    placeholder="189"
-                  />
+                  <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 1 }}>
+                    <Box sx={{ flex: 1 }}>
+                      <FormTextField
+                        name="depth3Level"
+                        label={t('pages.dashboards.commandForm.depth3Level')}
+                        control={control}
+                        placeholder="189"
+                        disabled={watchedValues.disableDepth3Level}
+                        helperText={getCurrentValueText('depth3Level')}
+                      />
+                    </Box>
+                    <Controller
+                      name="disableDepth3Level"
+                      control={control}
+                      render={({ field }) => (
+                        <FormControlLabel
+                          control={
+                            <Checkbox
+                              checked={field.value}
+                              onChange={(e) => {
+                                field.onChange(e.target.checked);
+                                if (e.target.checked) setValue('depth3Level', '');
+                              }}
+                              size="small"
+                            />
+                          }
+                          label={t('pages.dashboards.commandForm.disable')}
+                          sx={{ mt: 1, whiteSpace: 'nowrap' }}
+                        />
+                      )}
+                    />
+                  </Box>
                 </FormSection>
               </AccordionDetails>
             </Accordion>
@@ -474,12 +775,13 @@ export const CommandForm: React.FC<CommandFormProps> = ({ deviceId, snapshot, on
                 <Typography variant="subtitle1">{t('pages.dashboards.commandForm.timingSettings')}</Typography>
               </AccordionSummary>
               <AccordionDetails>
-                <FormSection columns={3}>
+                <FormSection columns={2}>
                   <FormTextField
                     name="imageHoldoffStart"
                     label={t('pages.dashboards.commandForm.imageHoldoffStart')}
                     control={control}
                     placeholder="21"
+                    helperText={getCurrentValueText('imageHoldoffStart')}
                   />
 
                   <FormTextField
@@ -487,14 +789,41 @@ export const CommandForm: React.FC<CommandFormProps> = ({ deviceId, snapshot, on
                     label={t('pages.dashboards.commandForm.imageHoldoffEnd')}
                     control={control}
                     placeholder="05"
+                    helperText={getCurrentValueText('imageHoldoffEnd')}
                   />
 
-                  <FormTextField
-                    name="depthHoldoff"
-                    label={t('pages.dashboards.commandForm.depthHoldoff')}
-                    control={control}
-                    placeholder="08"
-                  />
+                  <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 1 }}>
+                    <Box sx={{ flex: 1 }}>
+                      <FormTextField
+                        name="depthHoldoff"
+                        label={t('pages.dashboards.commandForm.depthHoldoff')}
+                        control={control}
+                        placeholder="08"
+                        disabled={watchedValues.disableDepthHoldoff}
+                        helperText={getCurrentValueText('depthHoldoff')}
+                      />
+                    </Box>
+                    <Controller
+                      name="disableDepthHoldoff"
+                      control={control}
+                      render={({ field }) => (
+                        <FormControlLabel
+                          control={
+                            <Checkbox
+                              checked={field.value}
+                              onChange={(e) => {
+                                field.onChange(e.target.checked);
+                                if (e.target.checked) setValue('depthHoldoff', '');
+                              }}
+                              size="small"
+                            />
+                          }
+                          label={t('pages.dashboards.commandForm.disable')}
+                          sx={{ mt: 1, whiteSpace: 'nowrap' }}
+                        />
+                      )}
+                    />
+                  </Box>
                 </FormSection>
               </AccordionDetails>
             </Accordion>
@@ -511,6 +840,7 @@ export const CommandForm: React.FC<CommandFormProps> = ({ deviceId, snapshot, on
                     label={t('pages.dashboards.commandForm.ipAddress')}
                     control={control}
                     placeholder="018.236.054.102"
+                    helperText={getCurrentValueText('ipAddress')}
                   />
 
                   <FormTextField
@@ -518,6 +848,7 @@ export const CommandForm: React.FC<CommandFormProps> = ({ deviceId, snapshot, on
                     label={t('pages.dashboards.commandForm.ipPort')}
                     control={control}
                     placeholder="08888"
+                    helperText={getCurrentValueText('ipPort')}
                   />
                 </FormSection>
               </AccordionDetails>
@@ -535,6 +866,7 @@ export const CommandForm: React.FC<CommandFormProps> = ({ deviceId, snapshot, on
                     label={t('pages.dashboards.commandForm.calibrationType.label')}
                     control={control}
                     options={calibrationTypeOptions}
+                    helperText={getCurrentValueText('calibrationType')}
                   />
 
                   <FormTextField
@@ -542,6 +874,7 @@ export const CommandForm: React.FC<CommandFormProps> = ({ deviceId, snapshot, on
                     label={t('pages.dashboards.commandForm.calibrationValue')}
                     control={control}
                     placeholder="1.39"
+                    helperText={getCurrentValueText('calibrationValue')}
                   />
 
                   <FormSelectField
@@ -549,6 +882,7 @@ export const CommandForm: React.FC<CommandFormProps> = ({ deviceId, snapshot, on
                     label={t('pages.dashboards.commandForm.saltwaterAdjustment')}
                     control={control}
                     options={binaryOptions}
+                    helperText={getCurrentValueText('saltwaterAdjustment')}
                   />
                 </FormSection>
               </AccordionDetails>
@@ -566,6 +900,7 @@ export const CommandForm: React.FC<CommandFormProps> = ({ deviceId, snapshot, on
                     label={t('pages.dashboards.commandForm.depthDetectionImaging')}
                     control={control}
                     options={binaryOptions}
+                    helperText={getCurrentValueText('depthDetectionImaging')}
                   />
 
                   <FormSelectField
@@ -573,6 +908,7 @@ export const CommandForm: React.FC<CommandFormProps> = ({ deviceId, snapshot, on
                     label={t('pages.dashboards.commandForm.flashFloodImaging')}
                     control={control}
                     options={binaryOptions}
+                    helperText={getCurrentValueText('flashFloodImaging')}
                   />
 
                   <FormSelectField
@@ -580,6 +916,7 @@ export const CommandForm: React.FC<CommandFormProps> = ({ deviceId, snapshot, on
                     label={t('pages.dashboards.commandForm.dropRateImaging')}
                     control={control}
                     options={binaryOptions}
+                    helperText={getCurrentValueText('dropRateImaging')}
                   />
 
                   <FormSelectField
@@ -587,6 +924,7 @@ export const CommandForm: React.FC<CommandFormProps> = ({ deviceId, snapshot, on
                     label={t('pages.dashboards.commandForm.highResolutionImaging')}
                     control={control}
                     options={binaryOptions}
+                    helperText={getCurrentValueText('highResolutionImaging')}
                   />
                 </FormSection>
               </AccordionDetails>
