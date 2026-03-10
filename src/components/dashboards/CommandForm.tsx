@@ -228,7 +228,10 @@ export const CommandForm: React.FC<CommandFormProps> = ({ deviceId, snapshot, on
       case 'calibrationType': {
         const val = snapshot.calType;
         if (val == null) return undefined;
-        const labels: Record<string, string> = { '0': t('pages.dashboards.commandForm.currentValues.lps'), '1': t('pages.dashboards.commandForm.currentValues.wlr') };
+        const labels: Record<string, string> = {
+          '0': t('pages.dashboards.commandForm.currentValues.lps'),
+          '1': t('pages.dashboards.commandForm.currentValues.wlr')
+        };
         return cv(`${labels[val] || val} (${val})`);
       }
       case 'calibrationValue': {

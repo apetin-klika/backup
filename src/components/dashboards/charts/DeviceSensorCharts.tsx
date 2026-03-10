@@ -56,6 +56,7 @@ const DeviceSensorChartsContent = ({ deviceId, snapshot, availableDevices = [] }
   // URL state management for shareable chart configurations
   const { getActiveLinesFromUrl, updateActiveLinesInUrl } = useChartUrlParams({
     dateRange,
+    selectedPreset,
     comparisonDeviceIds,
     onDateRangeChange: (start, end) => {
       setDateRange({ start, end });
@@ -66,6 +67,12 @@ const DeviceSensorChartsContent = ({ deviceId, snapshot, availableDevices = [] }
         start: dayjs(start),
         end: dayjs(end),
       });
+    },
+    onPresetChange: (preset) => {
+      setSelectedPreset(preset as ChartPreset);
+      setDateRange(getDateRangePresets(preset));
+      setShowCustomRange(false);
+      setPendingCustomRange(null);
     },
     onComparisonDevicesChange: setComparisonDevices,
   });

@@ -3,8 +3,10 @@ import { useSearchParams } from 'react-router-dom';
 
 interface UseChartUrlParamsProps {
   dateRange: { start: Date; end: Date };
+  selectedPreset: string;
   comparisonDeviceIds: string[];
   onDateRangeChange?: (start: Date, end: Date) => void;
+  onPresetChange?: (preset: string) => void;
   onComparisonDevicesChange?: (deviceIds: string[]) => void;
 }
 
@@ -14,8 +16,10 @@ interface ChartActiveLines {
 
 export const useChartUrlParams = ({
   dateRange,
+  selectedPreset,
   comparisonDeviceIds,
   onDateRangeChange,
+  onPresetChange,
   onComparisonDevicesChange,
 }: UseChartUrlParamsProps) => {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -27,12 +31,16 @@ export const useChartUrlParams = ({
     if (!isInitialMount.current) return;
     isInitialMount.current = false;
 
+    const presetParam = searchParams.get('preset');
     const startParam = searchParams.get('start');
     const endParam = searchParams.get('end');
     const compareParam = searchParams.get('compare');
 
-    // Restore date range
-    if (startParam && endParam && onDateRangeChange) {
+    // Restore preset (relative date range) if present
+    if (presetParam && onPresetChange) {
+      onPresetChange(presetParam);
+    } else if (startParam && endParam && onDateRangeChange) {
+      // Restore absolute date range
       const start = new Date(parseInt(startParam, 10));
       const end = new Date(parseInt(endParam, 10));
       if (!isNaN(start.getTime()) && !isNaN(end.getTime())) {
@@ -54,10 +62,17 @@ export const useChartUrlParams = ({
     if (isInitialMount.current) return;
 
     const params = new URLSearchParams(searchParams);
-    
-    // Sync date range
-    params.set('start', dateRange.start.getTime().toString());
-    params.set('end', dateRange.end.getTime().toString());
+
+    // Sync date range: use preset param for relative ranges, start/end for absolute
+    if (selectedPreset) {
+      params.set('preset', selectedPreset);
+      params.delete('start');
+      params.delete('end');
+    } else {
+      params.delete('preset');
+      params.set('start', dateRange.start.getTime().toString());
+      params.set('end', dateRange.end.getTime().toString());
+    }
 
     // Sync comparison devices
     if (comparisonDeviceIds.length > 0) {
@@ -77,7 +92,7 @@ export const useChartUrlParams = ({
       lastSyncedParams.current = newParamsString;
       setSearchParams(params, { replace: true });
     }
-  }, [dateRange, comparisonDeviceIds, searchParams, setSearchParams]);
+  }, [dateRange, selectedPreset, comparisonDeviceIds, searchParams, setSearchParams]);
 
   // Parse active lines from URL
   const getActiveLinesFromUrl = useCallback((chartId: string): string[] | undefined => {
