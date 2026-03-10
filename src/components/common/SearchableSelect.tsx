@@ -53,7 +53,7 @@ interface SearchableSelectProps<
   sx?: AutocompleteProps<T, Multiple, DisableClearable, FreeSolo>['sx'];
   fullWidth?: boolean;
   error?: boolean;
-  helperText?: string;
+  helperText?: React.ReactNode;
   variant?: 'default' | 'compact';
   multiple?: AutocompleteProps<T, Multiple, DisableClearable, FreeSolo>['multiple'];
 }

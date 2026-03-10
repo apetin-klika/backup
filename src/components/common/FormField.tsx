@@ -25,7 +25,7 @@ interface BaseFieldProps {
   label: string;
   control: Control<any>;
   error?: boolean;
-  helperText?: string;
+  helperText?: React.ReactNode;
   required?: boolean;
   disabled?: boolean;
   fullWidth?: boolean;

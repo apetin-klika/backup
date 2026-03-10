@@ -145,11 +145,12 @@ export const CommandForm: React.FC<CommandFormProps> = ({ deviceId, snapshot, on
 
   const watchedValues = watch();
 
-  const getCurrentValueText = useCallback((fieldName: string): string | undefined => {
+  const getCurrentValueText = useCallback((fieldName: string): React.ReactNode | undefined => {
     if (!snapshot) return undefined;
 
-    const cv = (value: string) => t('pages.dashboards.commandForm.currentValues.current', { value });
-    const cvDisabled = t('pages.dashboards.commandForm.currentValues.currentDisabled');
+    const cvLabel = t('pages.dashboards.commandForm.currentValues.current', { value: '' }).replace(/\s*$/, ' ');
+    const cv = (value: string): React.ReactNode => <>{cvLabel}<strong>{value}</strong></>;
+    const cvDisabled: React.ReactNode = <>{cvLabel}<strong>{t('pages.dashboards.commandForm.currentValues.disabled')}</strong></>;
     const enabledLabel = t('pages.dashboards.commandForm.currentValues.enabled');
     const disabledLabel = t('pages.dashboards.commandForm.currentValues.disabled');
 
@@ -227,7 +228,7 @@ export const CommandForm: React.FC<CommandFormProps> = ({ deviceId, snapshot, on
       case 'calibrationType': {
         const val = snapshot.calType;
         if (val == null) return undefined;
-        const labels: Record<string, string> = { '0': 'LPS', '1': 'WLR' };
+        const labels: Record<string, string> = { '0': t('pages.dashboards.commandForm.currentValues.lps'), '1': t('pages.dashboards.commandForm.currentValues.wlr') };
         return cv(`${labels[val] || val} (${val})`);
       }
       case 'calibrationValue': {
@@ -515,7 +516,7 @@ export const CommandForm: React.FC<CommandFormProps> = ({ deviceId, snapshot, on
   ];
 
   return (
-    <Card>
+    <Card sx={{ '& .MuiFormHelperText-root': { fontSize: '0.95rem' } }}>
       <CardContent>
         <Typography variant="h6" gutterBottom>
           {t('pages.dashboards.commandForm.title')}
@@ -828,32 +829,6 @@ export const CommandForm: React.FC<CommandFormProps> = ({ deviceId, snapshot, on
               </AccordionDetails>
             </Accordion>
 
-            {/* Network Settings */}
-            <Accordion>
-              <AccordionSummary expandIcon={<ExpandMoreIcon />}>
-                <Typography variant="subtitle1">{t('pages.dashboards.commandForm.networkSettings')}</Typography>
-              </AccordionSummary>
-              <AccordionDetails>
-                <FormSection columns={2}>
-                  <FormTextField
-                    name="ipAddress"
-                    label={t('pages.dashboards.commandForm.ipAddress')}
-                    control={control}
-                    placeholder="018.236.054.102"
-                    helperText={getCurrentValueText('ipAddress')}
-                  />
-
-                  <FormTextField
-                    name="ipPort"
-                    label={t('pages.dashboards.commandForm.ipPort')}
-                    control={control}
-                    placeholder="08888"
-                    helperText={getCurrentValueText('ipPort')}
-                  />
-                </FormSection>
-              </AccordionDetails>
-            </Accordion>
-
             {/* Calibration Settings */}
             <Accordion>
               <AccordionSummary expandIcon={<ExpandMoreIcon />}>
@@ -925,6 +900,32 @@ export const CommandForm: React.FC<CommandFormProps> = ({ deviceId, snapshot, on
                     control={control}
                     options={binaryOptions}
                     helperText={getCurrentValueText('highResolutionImaging')}
+                  />
+                </FormSection>
+              </AccordionDetails>
+            </Accordion>
+
+            {/* Network Settings */}
+            <Accordion>
+              <AccordionSummary expandIcon={<ExpandMoreIcon />}>
+                <Typography variant="subtitle1">{t('pages.dashboards.commandForm.networkSettings')}</Typography>
+              </AccordionSummary>
+              <AccordionDetails>
+                <FormSection columns={2}>
+                  <FormTextField
+                    name="ipAddress"
+                    label={t('pages.dashboards.commandForm.ipAddress')}
+                    control={control}
+                    placeholder="018.236.054.102"
+                    helperText={getCurrentValueText('ipAddress')}
+                  />
+
+                  <FormTextField
+                    name="ipPort"
+                    label={t('pages.dashboards.commandForm.ipPort')}
+                    control={control}
+                    placeholder="08888"
+                    helperText={getCurrentValueText('ipPort')}
                   />
                 </FormSection>
               </AccordionDetails>

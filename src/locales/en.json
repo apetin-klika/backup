@@ -1019,15 +1019,15 @@
         "missingDeviceInfo": "Device IMEI or Node ID is missing. Commands may not work correctly.",
         "reportingMode": {
           "label": "Reporting Mode",
-          "auto": "Auto reporting mode (0)",
-          "fast": "Fast reporting mode (1)",
-          "slow": "Slow reporting mode (2)"
+          "auto": "Auto reporting mode",
+          "fast": "Fast reporting mode",
+          "slow": "Slow reporting mode"
         },
         "requestImage": "Request Image",
         "samplingPeriod": {
           "label": "Sampling Period",
-          "30s": "30 seconds (4)",
-          "60s": "60 seconds (5)"
+          "30s": "30 seconds",
+          "60s": "60 seconds"
         },
         "flashFloodThreshold": "Flash Flood Threshold (in/s)",
         "dropRateThreshold": "Drop Rate Threshold (in/s)",
@@ -1041,8 +1041,8 @@
         "ipPort": "IP Port",
         "calibrationType": {
           "label": "Calibration Type",
-          "lps": "Lower Pressure Sensor (0)",
-          "wlr": "Water Level Radar (1)"
+          "lps": "Lower Pressure Sensor",
+          "wlr": "Water Level Radar"
         },
         "calibrationValue": "Calibration Value",
         "rebootUnit": "Reboot Unit",
@@ -1064,7 +1064,9 @@
           "fast": "Fast",
           "slow": "Slow",
           "lowRes": "Low resolution (320x240)",
-          "highRes": "High resolution (640x480)"
+          "highRes": "High resolution (640x480)",
+          "lps": "Lower Pressure Sensor",
+          "wlr": "Water Level Radar"
         },
         "validation": {
           "invalidFlashFloodThreshold": "Invalid Flash Flood Threshold",

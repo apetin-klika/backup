@@ -1018,15 +1018,15 @@
         "missingDeviceInfo": "Falta el IMEI o ID del Nodo del dispositivo. Los comandos pueden no funcionar correctamente.",
         "reportingMode": {
           "label": "Modo de Reporte",
-          "auto": "Modo de reporte automático (0)",
-          "fast": "Modo de reporte rápido (1)",
-          "slow": "Modo de reporte lento (2)"
+          "auto": "Modo de reporte automático",
+          "fast": "Modo de reporte rápido",
+          "slow": "Modo de reporte lento"
         },
         "requestImage": "Solicitar Imagen",
         "samplingPeriod": {
           "label": "Período de Muestreo",
-          "30s": "30 segundos (4)",
-          "60s": "60 segundos (5)"
+          "30s": "30 segundos",
+          "60s": "60 segundos"
         },
         "flashFloodThreshold": "Umbral de Inundación Repentina (pul/s)",
         "dropRateThreshold": "Umbral de Tasa de Caída (pul/s)",
@@ -1040,8 +1040,8 @@
         "ipPort": "Puerto IP",
         "calibrationType": {
           "label": "Tipo de Calibración",
-          "lps": "Sensor de Presión Inferior (0)",
-          "wlr": "Radar de Nivel de Agua (1)"
+          "lps": "Sensor de Presión Inferior",
+          "wlr": "Radar de Nivel de Agua"
         },
         "calibrationValue": "Valor de Calibración",
         "rebootUnit": "Reiniciar Unidad",
@@ -1053,6 +1053,20 @@
         "saltwaterAdjustment": "Ajuste de Agua Salada",
         "enabled": "Habilitado",
         "disabled": "Deshabilitado",
+        "disable": "Deshabilitar",
+        "currentValues": {
+          "current": "Actual: {{value}}",
+          "currentDisabled": "Actual: Deshabilitado",
+          "enabled": "Habilitado",
+          "disabled": "Deshabilitado",
+          "auto": "Automático",
+          "fast": "Rápido",
+          "slow": "Lento",
+          "lowRes": "Baja resolución (320x240)",
+          "highRes": "Alta resolución (640x480)",
+          "lps": "Sensor de Presión Inferior",
+          "wlr": "Radar de Nivel de Agua"
+        },
         "validation": {
           "invalidFlashFloodThreshold": "Umbral de Inundación Repentina Inválido",
           "invalidDropRateThreshold": "Umbral de Tasa de Caída Inválido",
@@ -1088,7 +1102,13 @@
           "reportingModeFast": "rápido",
           "reportingModeSlow": "lento",
           "calibrationTypeLps": "Sensor de Presión Inferior",
-          "calibrationTypeWlr": "Radar de Nivel de Agua"
+          "calibrationTypeWlr": "Radar de Nivel de Agua",
+          "flashFloodThresholdDisabled": "Deshabilitar detección de umbral de inundación repentina",
+          "dropRateThresholdDisabled": "Deshabilitar detección de umbral de tasa de caída",
+          "depthHoldoffDisabled": "Deshabilitar suspensión de detección de profundidad",
+          "depth1LevelDisabled": "Deshabilitar nivel de alerta de profundidad 1",
+          "depth2LevelDisabled": "Deshabilitar nivel de alerta de profundidad 2",
+          "depth3LevelDisabled": "Deshabilitar nivel de alerta de profundidad 3"
         }
       }
     },
