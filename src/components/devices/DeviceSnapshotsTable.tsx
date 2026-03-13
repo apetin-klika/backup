@@ -10,6 +10,7 @@ import { DataTablePagination } from '../common/DataTable/DataTablePagination';
 import type { ColumnDefinition } from '../common/DataTable/types';
 import { openLinkInNewTab } from '../../utils/mouseEvent';
 import { createMapNavigationParamString, type MapNavigation } from './map/useMapNavigation';
+import { parseFloatMetric } from '../../utils/parseFloatMetric';
 
 interface DeviceSnapshotsTableProps {
   data: DeviceSnapshot[];
@@ -54,7 +55,30 @@ export const DeviceSnapshotsTable: React.FC<DeviceSnapshotsTableProps> = ({
     setPage(0);
   };
 
-  const renderDeviceSnapshotCell = useMemo(() => createTelemetryCellRenderer(t), [t]);
+  const handleLocateDeviceClick = useCallback(
+    (snapshot: DeviceSnapshot) => {
+      const lat = parseFloatMetric(snapshot.lat);
+      const lon = parseFloatMetric(snapshot.lon);
+      const zoom = 18;
+
+      if (lat == null || lon == null) {
+        return;
+      }
+
+      const params = new URLSearchParams();
+      params.set('lat', lat.toString());
+      params.set('lng', lon.toString());
+      params.set('zoom', zoom.toString());
+
+      navigate(`/dashboards/${dashboardId}?${params.toString()}`);
+    },
+    [navigate, dashboardId],
+  );
+
+  const renderDeviceSnapshotCell = useMemo(
+    () => createTelemetryCellRenderer(t, handleLocateDeviceClick),
+    [t, handleLocateDeviceClick],
+  );
 
   const renderCell = useCallback(
     (snapshot: DeviceSnapshot, column: ColumnDefinition<DeviceSnapshot>) => {
