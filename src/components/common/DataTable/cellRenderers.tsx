@@ -650,7 +650,6 @@ export const createExportJobCellRenderer = (
 
 // Site cell renderers
 import type { Site } from '../../../types/site';
-import path from 'path';
 
 export const createSiteCellRenderer = (
   formatTimestamp: (timestamp: any) => string,
