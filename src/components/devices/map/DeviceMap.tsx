@@ -220,7 +220,14 @@ const DeviceMap: React.FC<DeviceMapProps> = ({
                     isComparison={comparisonIndex !== -1}
                     comparisonIndex={comparisonIndex}
                   >
-                    <Tooltip direction="top" className="device-label" offset={[0, -10]} opacity={1} interactive>
+                    <Tooltip
+                      direction="top"
+                      className="device-label"
+                      offset={[0, -2]}
+                      opacity={1}
+                      interactive
+                      permanent={true}
+                    >
                       <DeviceTooltip name={item.label || item.name} isSelected={selectedDeviceId === item.id}>
                         {item.type === 'LWC' || item.type === 'HWWS' ? (
                           <DeviceStatusIcon deviceData={item.deviceData} type={item.type} />

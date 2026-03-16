@@ -420,6 +420,7 @@
       "selected": "selected",
       "name": "Name",
       "label": "Label",
+      "location": "Location",
       "additionalInfo": "Additional Info",
       "type": "Type",
       "profile": "Device Profile Name",

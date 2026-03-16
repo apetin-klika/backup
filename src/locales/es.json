@@ -420,6 +420,7 @@
       "selected": "seleccionados",
       "name": "Nombre",
       "label": "Etiqueta",
+      "location": "Ubicación",
       "additionalInfo": "Información Adicional",
       "type": "Tipo",
       "profile": "Nombre del Perfil de Dispositivo",

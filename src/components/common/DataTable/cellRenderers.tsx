@@ -206,26 +206,25 @@ export const createTelemetryCellRenderer = (
 ) => {
   return (item: DeviceSnapshot, column: ColumnDefinition<DeviceSnapshot>): React.ReactNode => {
     switch (column.id) {
-      case 'name': {
-        const name = item.name || item.label || '—';
-
-        if (!item.lat || !item.lon) {
-          return name;
-        }
-
+      case 'name':
+        return item.label || item.name || '—';
+      case 'location': {
         const handleClick = (ev: React.MouseEvent<HTMLAnchorElement, MouseEvent>) => {
           ev.stopPropagation();
           handleLocateDeviceClick(item);
         };
 
-        return (
-          <Tooltip placement="top" title={t('pages.devices.locateDevice', { defaultValue: 'Locate Device' })}>
-            <Link onClick={handleClick} sx={{ display: 'inline-flex' }}>
-              {name}
-              <LocationIcon fontSize="small" sx={{ fontSize: '1rem', ml: 0.5 }} />
-            </Link>
-          </Tooltip>
-        );
+        if (item.lat && item.lon) {
+          return (
+            <Tooltip placement="top" title={t('pages.devices.locateDevice', { defaultValue: 'Locate Device' })}>
+              <Link onClick={handleClick}>
+                <LocationIcon fontSize="small" sx={{ fontSize: '1rem', ml: 0.5 }} />
+              </Link>
+            </Tooltip>
+          );
+        }
+
+        return '';
       }
       case 'type':
         return item.type || '—';
