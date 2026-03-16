@@ -11,22 +11,22 @@ import { parseFloatMetric } from '../../../../utils/parseFloatMetric';
 
 const deviceIcon = {
   iconUrl: deviceIconUrl,
-  iconSize: [33, 50] as [number, number],
+  iconSize: [20, 30] as [number, number],
 };
 
 const sirenIcon = {
   iconUrl: sirenIconUrl,
-  iconSize: [33, 40] as [number, number],
+  iconSize: [17, 20] as [number, number],
 };
 
 const lightsIcon = {
   iconUrl: lightsIconUrl,
-  iconSize: [33, 40] as [number, number],
+  iconSize: [15, 18] as [number, number],
 };
 
 const selectedDeviceIcon = {
   iconUrl: deviceIconUrl,
-  iconSize: [33, 50] as [number, number],
+  iconSize: [20, 30] as [number, number],
   className: 'selected-device-icon',
 };
 

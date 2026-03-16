@@ -51,8 +51,8 @@ const DeviceMap: React.FC<DeviceMapProps> = ({
   const { mapNavigation } = useMapNavigation({
     onChange: onMapNavigationChange,
   });
+  console.log('DeviceMap render', { mapNavigation });
   const markersRef = useRef<ReturnType<typeof L.markerClusterGroup.layerSupport> | null>(null);
-  const viewRestoredRef = useRef(false);
   const groupsAddedRef = useRef<L.LayerGroup[]>([]);
 
   // Create marker cluster group once and add to the map
@@ -63,7 +63,7 @@ const DeviceMap: React.FC<DeviceMapProps> = ({
       singleAddRemoveBufferDuration: 0,
       iconCreateFunction: (cluster) =>
         createComparisonClusterMarker(cluster, selectedDeviceId, comparisonDeviceIds ?? []),
-      maxClusterRadius: 80,
+      maxClusterRadius: 10,
       spiderfyOnMaxZoom: true,
       showCoverageOnHover: false,
       zoomToBoundsOnClick: true,
@@ -77,9 +77,27 @@ const DeviceMap: React.FC<DeviceMapProps> = ({
     });
   }, [map, selectedDeviceId, comparisonDeviceIds]);
 
+  // useEffect(() => {
+  //   if (!map || !markersRef.current || groupsAddedRef.current.length === 0) return;
+
+  //   if (enableClustering) {
+  //     markersRef.current.addTo(map);
+  //     // Add groups to cluster layer
+  //     groupsAddedRef.current.forEach((group) => {
+  //       markersRef.current?.addLayer(group);
+  //     });
+  //   } else {
+  //     // Remove groups from cluster layer
+  //     groupsAddedRef.current.forEach((group) => {
+  //       markersRef.current?.checkOut(group);
+  //       group.addTo(map);
+  //     });
+  //   }
+  // }, [enableClustering, map]);
+
   // Update cluster icons when comparison devices change
   useEffect(() => {
-    if (markersRef.current) {
+    if (markersRef.current && selectedDeviceId) {
       // Update the iconCreateFunction with new values
       (markersRef.current.options as L.MarkerClusterGroupOptions).iconCreateFunction = (cluster: L.MarkerCluster) =>
         createComparisonClusterMarker(cluster, selectedDeviceId, comparisonDeviceIds ?? []);
@@ -95,11 +113,10 @@ const DeviceMap: React.FC<DeviceMapProps> = ({
     // If a device is explicitly selected, prefer focusing that device over restoring last view
     if (selectedDeviceId) return;
 
-    if (!mapNavigation || viewRestoredRef.current) return;
+    if (!mapNavigation) return;
 
     const { zoom, center } = mapNavigation;
     map.setView([center.lat, center.lng], zoom);
-    viewRestoredRef.current = true;
   }, [mapNavigation, map, selectedDeviceId]);
 
   // Focus on selected device with fixed zoom, or fit all devices if none selected
@@ -126,6 +143,20 @@ const DeviceMap: React.FC<DeviceMapProps> = ({
       }
     }
   }, [data, map, selectedDeviceId]);
+
+  useEffect(() => {
+    if (!map) return;
+
+    if (!selectedDeviceId && !mapNavigation) {
+      const bounds = data
+        .filter((d) => parseFloatMetric(d.lat) != null && parseFloatMetric(d.lon) != null)
+        .map((d) => [parseFloatMetric(d.lat), parseFloatMetric(d.lon)]) as [number, number][];
+
+      if (bounds.length > 0) {
+        map.fitBounds(L.latLngBounds(bounds));
+      }
+    }
+  }, [map, data, selectedDeviceId, mapNavigation]);
 
   const handleComparisonToggle = useCallback(
     (telemetryItem: DeviceSnapshot) => {
@@ -173,7 +204,6 @@ const DeviceMap: React.FC<DeviceMapProps> = ({
             <LayerGroup
               ref={(group) => {
                 if (group && !map.hasLayer(group)) {
-                  console.log('Adding group to map and cluster layer:', type);
                   groupsAddedRef.current.push(group as unknown as L.LayerGroup);
                 }
               }}
@@ -181,6 +211,7 @@ const DeviceMap: React.FC<DeviceMapProps> = ({
               {items.map((item) => {
                 // Get correct comparison index from comparisonDeviceIds array
                 const comparisonIndex = comparisonDeviceIds?.indexOf(item.id) ?? -1;
+
                 return (
                   <DeviceMarker
                     key={item.id}
@@ -192,10 +223,10 @@ const DeviceMap: React.FC<DeviceMapProps> = ({
                     <Tooltip
                       direction="top"
                       className="device-label"
-                      offset={[0, -10]}
+                      offset={[0, -2]}
                       opacity={1}
-                      permanent
                       interactive
+                      permanent={true}
                     >
                       <DeviceTooltip name={item.label || item.name} isSelected={selectedDeviceId === item.id}>
                         {item.type === 'LWC' || item.type === 'HWWS' ? (

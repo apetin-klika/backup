@@ -208,6 +208,8 @@ export function useTableColumnLabels() {
     switch (columnId) {
       case 'name':
         return t('pages.devices.label');
+      case 'location':
+        return '';
       case 'camera':
         return t('pages.dashboards.hasCamera');
       case 'timestamp':
@@ -464,6 +466,7 @@ export const tenantColumns: ColumnDefinition<Tenant>[] = [
 
 export const deviceTelemetryColumns: ColumnDefinition<DeviceSnapshot>[] = [
   { id: 'name', numeric: false, disablePadding: false },
+  { id: 'location', numeric: false, disablePadding: false },
   { id: 'type', numeric: false, disablePadding: false },
   { id: 'status', numeric: false, disablePadding: false },
   { id: 'camera', numeric: false, disablePadding: false },

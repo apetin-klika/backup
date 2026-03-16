@@ -1,6 +1,6 @@
 import React from 'react';
-import { Box, Typography, Chip, IconButton, Checkbox, Tooltip } from '@mui/material';
-import { Download as DownloadIcon } from '@mui/icons-material';
+import { Box, Typography, Chip, IconButton, Checkbox, Tooltip, Link } from '@mui/material';
+import { Download as DownloadIcon, MyLocation as LocationIcon } from '@mui/icons-material';
 import type { ColumnDefinition } from './types';
 import type { Device } from '../../../types/device';
 import type { Customer } from '../../../types/customer';
@@ -200,11 +200,32 @@ function checkCameraAvailable(item: DeviceSnapshot) {
   return false;
 }
 
-export const createTelemetryCellRenderer = (t: (key: string) => string) => {
+export const createTelemetryCellRenderer = (
+  t: TFunction<'translation', undefined>,
+  handleLocateDeviceClick: (snapshot: DeviceSnapshot) => void,
+) => {
   return (item: DeviceSnapshot, column: ColumnDefinition<DeviceSnapshot>): React.ReactNode => {
     switch (column.id) {
       case 'name':
         return item.label || item.name || '—';
+      case 'location': {
+        const handleClick = (ev: React.MouseEvent<HTMLAnchorElement, MouseEvent>) => {
+          ev.stopPropagation();
+          handleLocateDeviceClick(item);
+        };
+
+        if (item.lat && item.lon) {
+          return (
+            <Tooltip placement="top" title={t('pages.devices.locateDevice', { defaultValue: 'Locate Device' })}>
+              <Link onClick={handleClick}>
+                <LocationIcon fontSize="small" sx={{ fontSize: '1rem', ml: 0.5 }} />
+              </Link>
+            </Tooltip>
+          );
+        }
+
+        return '';
+      }
       case 'type':
         return item.type || '—';
       case 'status':
@@ -478,8 +499,8 @@ export const createAlarmCellRenderer = (
             ? t('pages.deviceAlarms.clearedAck')
             : t('pages.deviceAlarms.cleared')
           : item.acknowledged
-          ? t('pages.deviceAlarms.activeAck')
-          : t('pages.deviceAlarms.active');
+            ? t('pages.deviceAlarms.activeAck')
+            : t('pages.deviceAlarms.active');
 
         const statusColor = item.cleared ? 'success' : item.acknowledged ? 'info' : 'error';
 
@@ -629,6 +650,7 @@ export const createExportJobCellRenderer = (
 
 // Site cell renderers
 import type { Site } from '../../../types/site';
+import path from 'path';
 
 export const createSiteCellRenderer = (
   formatTimestamp: (timestamp: any) => string,
