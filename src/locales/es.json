@@ -421,6 +421,7 @@
       "name": "Nombre",
       "label": "Etiqueta",
       "location": "Ubicación",
+      "locateDevice": "Localizar Dispositivo",
       "additionalInfo": "Información Adicional",
       "type": "Tipo",
       "profile": "Nombre del Perfil de Dispositivo",

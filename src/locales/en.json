@@ -421,6 +421,7 @@
       "name": "Name",
       "label": "Label",
       "location": "Location",
+      "locateDevice": "Locate Device",
       "additionalInfo": "Additional Info",
       "type": "Type",
       "profile": "Device Profile Name",

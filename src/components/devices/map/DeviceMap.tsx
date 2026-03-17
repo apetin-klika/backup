@@ -223,7 +223,7 @@ const DeviceMap: React.FC<DeviceMapProps> = ({
                     <Tooltip
                       direction="top"
                       className="device-label"
-                      offset={[0, -2]}
+                      offset={[0, -10]}
                       opacity={1}
                       interactive
                       permanent={true}

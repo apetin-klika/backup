@@ -216,7 +216,7 @@ export const createTelemetryCellRenderer = (
 
         if (item.lat && item.lon) {
           return (
-            <Tooltip placement="top" title={t('pages.devices.locateDevice', { defaultValue: 'Locate Device' })}>
+            <Tooltip placement="top" title={t('pages.devices.locateDevice')}>
               <Link onClick={handleClick}>
                 <LocationIcon fontSize="small" sx={{ fontSize: '1rem', ml: 0.5 }} />
               </Link>
