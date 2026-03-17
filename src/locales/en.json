@@ -1198,7 +1198,8 @@
         "device": "Device",
         "device_profile": "Device Profile",
         "user": "User"
-      }
+      },
+      "ipAddress": "IP Address"
     },
     "deviceCommands": {
       "title": "Device Command Log",

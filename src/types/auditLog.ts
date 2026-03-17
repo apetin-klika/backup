@@ -12,6 +12,7 @@ export interface AuditLog {
   tenantId: string | null;
   userId: string | null;
   userName: string | null;
+  ipAddress: string | null;
 }
 
 // Entity types for filtering audit logs

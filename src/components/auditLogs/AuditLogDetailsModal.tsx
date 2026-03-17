@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { BaseModal } from '../common/BaseModal';
 import type { AuditLog } from '../../types/auditLog';
 import { ReadOnlyField } from '../common';
+import { useRoleUtils } from '../../hooks/useRole';
 
 interface AuditLogDetailsModalProps {
   open: boolean;
@@ -13,6 +14,7 @@ interface AuditLogDetailsModalProps {
 
 export const AuditLogDetailsModal: React.FC<AuditLogDetailsModalProps> = ({ open, onClose, auditLog }) => {
   const { t } = useTranslation();
+  const { isTenantAdmin } = useRoleUtils();
 
   if (!auditLog) {
     return null;
@@ -26,7 +28,7 @@ export const AuditLogDetailsModal: React.FC<AuditLogDetailsModalProps> = ({ open
     }
   };
 
-  const formatDetails = (actionData: any) => {
+  const formatDetails = (actionData: unknown) => {
     if (!actionData) {
       return t('pages.auditLogs.noActionData');
     }
@@ -76,6 +78,16 @@ export const AuditLogDetailsModal: React.FC<AuditLogDetailsModalProps> = ({ open
           variant="minimal"
         />
       </GridLayout>
+
+      {isTenantAdmin() && (
+        <GridLayout spacing={2}>
+          <ReadOnlyField
+            label={t('pages.auditLogs.ipAddress')}
+            value={auditLog.ipAddress || t('common.notAvailable')}
+            variant="minimal"
+          />
+        </GridLayout>
+      )}
 
       {/* Action Failure Details */}
       {auditLog.actionFailureDetails && (

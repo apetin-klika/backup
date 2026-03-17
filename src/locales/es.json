@@ -1197,7 +1197,8 @@
         "device": "Dispositivo",
         "device_profile": "Perfil de Dispositivo",
         "user": "Usuario"
-      }
+      },
+      "ipAddress": "Dirección IP"
     },
     "deviceCommands": {
       "title": "Registro de comandos del dispositivo",
