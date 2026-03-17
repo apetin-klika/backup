@@ -1196,7 +1196,8 @@
         "dashboard": "Panel",
         "device": "Dispositivo",
         "device_profile": "Perfil de Dispositivo",
-        "user": "Usuario"
+        "user": "Usuario",
+        "command": "Comando"
       },
       "ipAddress": "Dirección IP"
     },

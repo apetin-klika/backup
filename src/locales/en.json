@@ -1197,7 +1197,8 @@
         "dashboard": "Dashboard",
         "device": "Device",
         "device_profile": "Device Profile",
-        "user": "User"
+        "user": "User",
+        "command": "Command"
       },
       "ipAddress": "IP Address"
     },

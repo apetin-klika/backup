@@ -43,6 +43,7 @@ const ENTITY_TYPE_OPTIONS: AuditLogEntityType[] = [
   'DEVICE',
   'DEVICE_PROFILE',
   'USER',
+  'COMMAND',
 ];
 
 export const AuditLogsPage: React.FC = () => {
@@ -58,10 +59,10 @@ export const AuditLogsPage: React.FC = () => {
   const [debouncedSearchTerm, setDebouncedSearchTerm] = useState('');
   const [rowMenuAnchor, setRowMenuAnchor] = useState<null | HTMLElement>(null);
   const [selectedRowId, setSelectedRowId] = useState<string | null>(null);
-  
+
   // Filter state
   const [entityTypeFilter, setEntityTypeFilter] = useState<AuditLogEntityType[]>([]);
-  
+
   // Date range state
   const [dateRange, setDateRange] = useState<DateRange>(() => {
     const end = new Date();
@@ -220,8 +221,10 @@ export const AuditLogsPage: React.FC = () => {
               <FilterIcon />
               {t('pages.auditLogs.filters')}
             </Typography>
-            
-            <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '1fr auto' }, gap: 2, alignItems: 'end' }}>
+
+            <Box
+              sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '1fr auto' }, gap: 2, alignItems: 'end' }}
+            >
               <FormControl size="small" fullWidth>
                 <InputLabel>{t('pages.auditLogs.entityTypeFilter')}</InputLabel>
                 <Select<AuditLogEntityType[]>
@@ -232,10 +235,10 @@ export const AuditLogsPage: React.FC = () => {
                   renderValue={(selected) => (
                     <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5 }}>
                       {(selected as AuditLogEntityType[]).map((value) => (
-                        <Chip 
-                          key={value} 
-                          label={t(`pages.auditLogs.entityTypeOption.${value.toLowerCase()}`)} 
-                          size="small" 
+                        <Chip
+                          key={value}
+                          label={t(`pages.auditLogs.entityTypeOption.${value.toLowerCase()}`)}
+                          size="small"
                         />
                       ))}
                     </Box>
@@ -319,11 +322,7 @@ export const AuditLogsPage: React.FC = () => {
             </MenuItem>
           </Menu>
 
-          <AuditLogDetailsModal
-            open={modalOpen}
-            onClose={handleModalClose}
-            auditLog={selectedAuditLog}
-          />
+          <AuditLogDetailsModal open={modalOpen} onClose={handleModalClose} auditLog={selectedAuditLog} />
         </Box>
       </LocalizationProvider>
     </ErrorBoundary>
