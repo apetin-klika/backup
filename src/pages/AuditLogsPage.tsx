@@ -38,12 +38,12 @@ import type { AuditLog, AuditLogEntityType } from '../types/auditLog';
 // TODO: UPDATE BACKEND TO SUPPORT MULTIPLE ENTITY TYPES
 const ENTITY_TYPE_OPTIONS: AuditLogEntityType[] = [
   'ALARM',
+  'COMMAND',
   'CUSTOMER',
   'DASHBOARD',
   'DEVICE',
   'DEVICE_PROFILE',
   'USER',
-  'COMMAND',
 ];
 
 export const AuditLogsPage: React.FC = () => {
