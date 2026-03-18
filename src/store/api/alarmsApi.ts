@@ -1,10 +1,5 @@
 import { baseApi } from './baseApi';
-import type { 
-  Alarm, 
-  AlarmsResponse, 
-  GetAlarmsParams, 
-  GetEntityAlarmsParams 
-} from '../../types/alarm';
+import type { Alarm, AlarmsResponse, GetAlarmsParams, GetEntityAlarmsParams } from '../../types/alarm';
 
 // Alarms API endpoints
 export const alarmsApi = baseApi.injectEndpoints({
@@ -46,7 +41,13 @@ export const alarmsApi = baseApi.injectEndpoints({
 
         return `/alarms?${searchParams.toString()}`;
       },
-      providesTags: ['Alarm'],
+      providesTags: (_result) =>
+        _result
+          ? [
+              ..._result.alarms.map(({ id }) => ({ type: 'Alarm' as const, id })),
+              { type: 'Alarm' as const, id: 'LIST' },
+            ]
+          : [{ type: 'Alarm' as const, id: 'LIST' }],
       transformResponse: (response: AlarmsResponse) => {
         return {
           alarms: response.data,
@@ -114,9 +115,7 @@ export const alarmsApi = baseApi.injectEndpoints({
     // Get single alarm by ID
     getAlarm: builder.query<Alarm, string>({
       query: (alarmId) => `/alarm/${alarmId}`,
-      providesTags: (_result, _error, alarmId) => [
-        { type: 'Alarm' as const, id: alarmId },
-      ],
+      providesTags: (_result, _error, alarmId) => [{ type: 'Alarm' as const, id: alarmId }],
     }),
 
     // Acknowledge alarm
