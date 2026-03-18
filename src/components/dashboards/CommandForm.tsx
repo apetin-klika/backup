@@ -174,11 +174,13 @@ export const CommandForm: React.FC<CommandFormProps> = ({ deviceId, snapshot, on
       case 'flashFloodThreshold': {
         const val = snapshot.ffThreshold;
         if (val == null) return undefined;
+        if (snapshot.ffEnable === '0') return cvDisabled;
         return cv(`${val} in/s`);
       }
       case 'dropRateThreshold': {
         const val = snapshot.dropThresh;
         if (val == null) return undefined;
+        if (snapshot.dRenable === '0') return cvDisabled;
         return cv(`${val} in/s`);
       }
       case 'depth1Level': {
