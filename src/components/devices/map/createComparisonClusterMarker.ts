@@ -1,6 +1,8 @@
 import type { MarkerCluster } from 'leaflet';
 import L from 'leaflet';
 import { DEVICE_COMPARISON_COLORS } from '../../../utils/chartUtils';
+import { isLWCDeviceConfiguration, isHWWSDeviceConfiguration } from '../../../types/device';
+import { type ClusterCategory } from './utils';
 
 const getFontSize = (total: number): 12 | 14 | 16 | 18 => {
   if (total >= 1000) return 18;
@@ -62,10 +64,11 @@ export const createComparisonClusterMarker = (
   // Build a map of device categories:
   // 0 = primary device
   // 1-N = comparison devices (by index in comparisonDeviceIds)
-  // -1 = unselected devices
   const categoryCounts: Record<number, number> = {};
+  const unselectedDeviceMarkers: L.Marker[] = [];
+  const markers = cluster.getAllChildMarkers();
 
-  cluster.getAllChildMarkers().forEach((marker) => {
+  markers.forEach((marker) => {
     const deviceId = marker.options.deviceId || '';
 
     if (deviceId === selectedDeviceId) {
@@ -77,43 +80,63 @@ export const createComparisonClusterMarker = (
         const categoryIndex = comparisonIndex + 1;
         categoryCounts[categoryIndex] = (categoryCounts[categoryIndex] || 0) + 1;
       } else {
-        // Unselected device
-        categoryCounts[-1] = (categoryCounts[-1] || 0) + 1;
+        unselectedDeviceMarkers.push(marker);
       }
     }
   });
 
-  // Sort categories: primary first, then comparisons in order, then unselected
+  // Sort categories: primary first, then comparisons in order
   const sortedCategories = Object.keys(categoryCounts)
     .map(Number)
     .sort((a, b) => {
-      if (a === -1) return 1; // Unselected last
-      if (b === -1) return -1;
       return a - b; // Primary (0) first, then comparisons (1, 2, 3, 4)
     });
 
-  const totalDevices = Object.values(categoryCounts).reduce((sum, count) => sum + count, 0);
+  let categoriesToDonut: ClusterCategory[] = sortedCategories.map((categoryIndex) => ({
+    count: categoryCounts[categoryIndex],
+    color: DEVICE_COMPARISON_COLORS[categoryIndex],
+  }));
 
-  const offsets: number[] = [];
-  const counts: number[] = [];
-  const colors: string[] = [];
+  const unselectedCategoryName = 'unselected';
 
-  let runningTotal = 0;
-  sortedCategories.forEach((categoryIndex) => {
-    const count = categoryCounts[categoryIndex];
-    offsets.push(runningTotal);
-    counts.push(count);
-    runningTotal += count;
+  const specificCategoriesMap = unselectedDeviceMarkers.reduce((acc, marker) => {
+    const deviceSnapshot = marker.options.deviceSnapshot;
+    const deviceData = deviceSnapshot?.deviceData;
 
-    // Get color for this category
-    if (categoryIndex === -1) {
-      // Unselected devices - gray
-      colors.push('#686868');
-    } else {
-      // Selected or comparison device - use comparison color
-      colors.push(DEVICE_COMPARISON_COLORS[categoryIndex]);
+    if (!deviceSnapshot || !deviceData) {
+      if (!acc[unselectedCategoryName]) acc[unselectedCategoryName] = { color: '#686868', count: 0 };
+
+      acc[unselectedCategoryName].count++;
+
+      return acc;
     }
-  });
+
+    // TODO since lightsEnabled and sirenEnabled could be silently removed from DeviceSnapshot need to review DeviceSnapshot type, try to move extension of DeviceMetrics type to a separate property
+    if (
+      isLWCDeviceConfiguration(deviceData, deviceSnapshot.type) && deviceSnapshot.lightsEnabled ||
+      isHWWSDeviceConfiguration(deviceData, deviceSnapshot.type) && deviceSnapshot.sirenEnabled
+    ) {
+      if (!acc.onWarningCount) acc.onWarningCount = { color: '#ff0000', count: 0 };
+
+      acc.onWarningCount.count++;
+    } else {
+      if (!acc[unselectedCategoryName]) acc[unselectedCategoryName] = { color: '#686868', count: 0 };
+
+      acc[unselectedCategoryName].count++;
+    }
+
+    return acc;
+  }, {} as Record<string, ClusterCategory>);
+
+  categoriesToDonut = categoriesToDonut
+    .concat(
+      Object.keys(specificCategoriesMap)
+        .filter(key => key !== unselectedCategoryName)
+        .map(key => specificCategoriesMap[key])
+      )
+    .concat(specificCategoriesMap[unselectedCategoryName] ? [specificCategoriesMap[unselectedCategoryName]] : []);
+
+  const totalDevices = markers.length;
 
   const fontSize = getFontSize(totalDevices);
   const r = getR(totalDevices);
@@ -123,12 +146,14 @@ export const createComparisonClusterMarker = (
   let html = `<div><svg width="${w}" height="${w}" viewbox="0 0 ${w} ${w}" text-anchor="middle" style="font: bold ${fontSize}px sans-serif; display: block">`;
 
   // Only show stroke separators when there are multiple colors
-  const showStroke = counts.length > 1;
+  const showStroke = categoriesToDonut.length > 1;
 
   // Draw donut segments
-  for (let i = 0; i < counts.length; i++) {
-    html += donutSegment(offsets[i] / totalDevices, (offsets[i] + counts[i]) / totalDevices, r, r0, colors[i], showStroke);
-  }
+  let offset = 0;
+  categoriesToDonut.forEach(category => {
+    html += donutSegment(offset / totalDevices, (offset + category.count) / totalDevices, r, r0, category.color, showStroke);
+    offset += category.count;
+  });
 
   // Draw white center circle and count text
   html += `<circle cx="${r}" cy="${r}" r="${r0}" fill="#fff" />

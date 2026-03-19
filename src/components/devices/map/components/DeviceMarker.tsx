@@ -88,7 +88,13 @@ export const DeviceMarker = ({ item, isSelected, isComparison, comparisonIndex =
   }
 
   return (
-    <Marker position={[latitude, longitude]} icon={markerIcon} zIndexOffset={zOffset} deviceId={item.id}>
+    <Marker
+      position={[latitude, longitude]}
+      icon={markerIcon}
+      zIndexOffset={zOffset}
+      deviceId={item.id}
+      deviceSnapshot={item}
+    >
       {children}
     </Marker>
   );

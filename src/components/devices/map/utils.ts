@@ -35,6 +35,10 @@ export interface DeviceWithSchedule {
   imgHoldEnd?: string | null;
   schedule: DeviceImageSchedule['schedule'];
 }
+export interface ClusterCategory {
+  color: string;
+  count: number;
+}
 
 export const getDeviceSnapshot = (data: TelemetryForDevice): DeviceSnapshot => {
   const unpacked = unpackTelemetry(data.telemetry);
