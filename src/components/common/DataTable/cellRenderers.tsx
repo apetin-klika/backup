@@ -208,6 +208,8 @@ export const createTelemetryCellRenderer = (
     switch (column.id) {
       case 'name':
         return item.label || item.name || '—';
+      case 'deviceName':
+        return item.name || '—';
       case 'location': {
         const handleClick = (ev: React.MouseEvent<HTMLAnchorElement, MouseEvent>) => {
           ev.stopPropagation();
