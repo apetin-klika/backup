@@ -1190,6 +1190,7 @@
       "customRangeActive": "Custom Date Range",
       "filters": "Filters",
       "entityTypeFilter": "Entity Type",
+      "actionTypeFilter": "Action Type",
       "allEntityTypes": "All Entity Types",
       "entityTypeOption": {
         "alarm": "Alarm",
@@ -1199,6 +1200,22 @@
         "device_profile": "Device Profile",
         "user": "User",
         "command": "Command"
+      },
+      "actionTypeOption": {
+        "added": "Added",
+        "updated": "Updated",
+        "deleted": "Deleted",
+        "attributes_deleted": "Attributes Deleted",
+        "attributes_updated": "Attributes Updated",
+        "assigned_to_customer": "Assigned to Customer",
+        "unassigned_from_customer": "Unassigned from Customer",
+        "relation_added": "Relation Added",
+        "relation_removed": "Relation Removed",
+        "command_sent": "Command Sent",
+        "alarm_acknowledged": "Alarm Acknowledged",
+        "alarm_cleared": "Alarm Cleared",
+        "alarm_triggered": "Alarm Triggered",
+        "login": "Login"
       },
       "ipAddress": "IP Address"
     },

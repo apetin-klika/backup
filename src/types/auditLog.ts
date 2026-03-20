@@ -18,6 +18,22 @@ export interface AuditLog {
 // Entity types for filtering audit logs
 export type AuditLogEntityType = 'ALARM' | 'CUSTOMER' | 'DASHBOARD' | 'DEVICE' | 'DEVICE_PROFILE' | 'USER' | 'COMMAND';
 
+export type AuditLogActionType =
+  | 'ADDED'
+  | 'UPDATED'
+  | 'DELETED'
+  | 'ATTRIBUTES_UPDATED'
+  | 'ATTRIBUTES_DELETED'
+  | 'RELATION_ADDED'
+  | 'RELATION_REMOVED'
+  | 'COMMAND_SENT'
+  | 'ASSIGNED_TO_CUSTOMER'
+  | 'UNASSIGNED_FROM_CUSTOMER'
+  | 'ALARM_CLEARED'
+  | 'ALARM_ACKNOWLEDGED'
+  | 'ALARM_TRIGGERED'
+  | 'LOGIN';
+
 // Parameters for fetching audit logs
 export interface GetAuditLogsParams {
   page?: number;

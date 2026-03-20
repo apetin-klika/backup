@@ -33,7 +33,7 @@ import {
   auditLogColumns,
   createAuditLogCellRenderer,
 } from '../components/common/DataTable';
-import type { AuditLog, AuditLogEntityType } from '../types/auditLog';
+import type { AuditLog, AuditLogActionType, AuditLogEntityType } from '../types/auditLog';
 
 // TODO: UPDATE BACKEND TO SUPPORT MULTIPLE ENTITY TYPES
 const ENTITY_TYPE_OPTIONS: AuditLogEntityType[] = [
@@ -44,6 +44,23 @@ const ENTITY_TYPE_OPTIONS: AuditLogEntityType[] = [
   'DEVICE',
   'DEVICE_PROFILE',
   'USER',
+];
+
+const ACTION_TYPE_OPTIONS: AuditLogActionType[] = [
+  'ADDED',
+  'ALARM_ACKNOWLEDGED',
+  'ALARM_CLEARED',
+  'ALARM_TRIGGERED',
+  'ATTRIBUTES_DELETED',
+  'ATTRIBUTES_UPDATED',
+  'ASSIGNED_TO_CUSTOMER',
+  'COMMAND_SENT',
+  'DELETED',
+  'LOGIN',
+  'RELATION_ADDED',
+  'RELATION_REMOVED',
+  'UNASSIGNED_FROM_CUSTOMER',
+  'UPDATED',
 ];
 
 export const AuditLogsPage: React.FC = () => {
@@ -62,6 +79,8 @@ export const AuditLogsPage: React.FC = () => {
 
   // Filter state
   const [entityTypeFilter, setEntityTypeFilter] = useState<AuditLogEntityType[]>([]);
+
+  const [actionTypeFilter, setActionTypeFilter] = useState<AuditLogActionType[]>([]);
 
   // Date range state
   const [dateRange, setDateRange] = useState<DateRange>(() => {
@@ -82,7 +101,7 @@ export const AuditLogsPage: React.FC = () => {
   // Reset search when filters change to avoid confusion
   useEffect(() => {
     setPage(0);
-  }, [debouncedSearchTerm, entityTypeFilter]);
+  }, [debouncedSearchTerm, entityTypeFilter, actionTypeFilter]);
 
   const {
     data: auditLogsData,
@@ -95,6 +114,7 @@ export const AuditLogsPage: React.FC = () => {
     startDate: dateRange.start.toISOString(),
     endDate: dateRange.end.toISOString(),
     entityType: entityTypeFilter.length > 0 ? entityTypeFilter : undefined,
+    actionTypes: actionTypeFilter.length > 0 ? actionTypeFilter : undefined,
   });
 
   // Extract audit logs and pagination info from API response
@@ -167,8 +187,15 @@ export const AuditLogsPage: React.FC = () => {
     setPage(0);
   }, []);
 
+  const handleActionTypeFilterChange = useCallback((event: any) => {
+    const value = event.target.value;
+    setActionTypeFilter(typeof value === 'string' ? value.split(',') : value);
+    setPage(0);
+  }, []);
+
   const handleClearFilters = useCallback(() => {
     setEntityTypeFilter([]);
+    setActionTypeFilter([]);
     setPage(0);
   }, []);
 
@@ -223,7 +250,12 @@ export const AuditLogsPage: React.FC = () => {
             </Typography>
 
             <Box
-              sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '1fr auto' }, gap: 2, alignItems: 'end' }}
+              sx={{
+                display: 'grid',
+                gridTemplateColumns: { xs: '1fr 1fr', md: '1fr 1fr auto' },
+                gap: 2,
+                alignItems: 'end',
+              }}
             >
               <FormControl size="small" fullWidth>
                 <InputLabel>{t('pages.auditLogs.entityTypeFilter')}</InputLabel>
@@ -252,10 +284,37 @@ export const AuditLogsPage: React.FC = () => {
                 </Select>
               </FormControl>
 
+              <FormControl size="small" fullWidth>
+                <InputLabel>{t('pages.auditLogs.actionTypeFilter')}</InputLabel>
+                <Select<AuditLogActionType[]>
+                  multiple
+                  value={actionTypeFilter}
+                  onChange={handleActionTypeFilterChange}
+                  input={<OutlinedInput label={t('pages.auditLogs.actionTypeFilter')} />}
+                  renderValue={(selected) => (
+                    <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5 }}>
+                      {(selected as AuditLogActionType[]).map((value) => (
+                        <Chip
+                          key={value}
+                          label={t(`pages.auditLogs.actionTypeOption.${value.toLowerCase()}`)}
+                          size="small"
+                        />
+                      ))}
+                    </Box>
+                  )}
+                >
+                  {ACTION_TYPE_OPTIONS.map((actionType) => (
+                    <MenuItem key={actionType} value={actionType}>
+                      {t(`pages.auditLogs.actionTypeOption.${actionType.toLowerCase()}`)}
+                    </MenuItem>
+                  ))}
+                </Select>
+              </FormControl>
+
               <Button
                 variant="outlined"
                 onClick={handleClearFilters}
-                disabled={entityTypeFilter.length === 0}
+                disabled={entityTypeFilter.length === 0 && actionTypeFilter.length === 0}
                 sx={{ height: '40px' }}
               >
                 {t('common.clearFilters')}

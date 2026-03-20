@@ -1189,6 +1189,7 @@
       "customRangeActive": "Rango de Fechas Personalizado",
       "filters": "Filtros",
       "entityTypeFilter": "Tipo de Entidad",
+      "actionTypeFilter": "Tipo de Acción",
       "allEntityTypes": "Todos los Tipos de Entidad",
       "entityTypeOption": {
         "alarm": "Alarma",
@@ -1198,6 +1199,22 @@
         "device_profile": "Perfil de Dispositivo",
         "user": "Usuario",
         "command": "Comando"
+      },
+      "actionTypeOption": {
+        "added": "Agregado",
+        "updated": "Actualizado",
+        "deleted": "Eliminado",
+        "attributes_deleted": "Atributos Eliminados",
+        "attributes_updated": "Atributos Actualizados",
+        "assigned_to_customer": "Asignado al Cliente",
+        "unassigned_from_customer": "Desasignado del Cliente",
+        "relation_added": "Relación Agregada",
+        "relation_removed": "Relación Eliminada",
+        "command_sent": "Comando Enviado",
+        "alarm_acknowledged": "Alarma Reconocida",
+        "alarm_cleared": "Alarma Limpiada",
+        "alarm_triggered": "Alarma Activada",
+        "login": "Inicio de Sesión"
       },
       "ipAddress": "Dirección IP"
     },
