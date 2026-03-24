@@ -96,6 +96,8 @@ export {
   useSendDeviceCommandMutation,
   useGetDeviceCommandsQuery,
   useLazyGetDeviceCommandsQuery,
+  useGetCommandsQuery,
+  useLazyGetCommandsQuery,
 } from './deviceCommandsApi';
 export {
   telemetryApi,

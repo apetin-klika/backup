@@ -185,6 +185,30 @@ export function useTableColumnLabels() {
     }
   };
 
+  /**
+   * Get label for command log table columns (network-level)
+   */
+  const getCommandLogColumnLabel = (columnId: string): string => {
+    switch (columnId) {
+      case 'createdTime':
+        return t('pages.commandLog.timestamp');
+      case 'deviceName':
+        return t('pages.commandLog.deviceName');
+      case 'deviceLabel':
+        return t('pages.commandLog.deviceLabel');
+      case 'deviceType':
+        return t('pages.commandLog.deviceType');
+      case 'command':
+        return t('pages.commandLog.command');
+      case 'issuer':
+        return t('pages.commandLog.issuer');
+      case 'customerName':
+        return t('pages.commandLog.customer');
+      default:
+        return columnId;
+    }
+  };
+
   const getDashboardColumnLabel = (columnId: string): string => {
     switch (columnId) {
       case 'title':
@@ -374,6 +398,7 @@ export function useTableColumnLabels() {
     getDeviceProfileColumnLabel,
     getAuditLogColumnLabel,
     getDeviceCommandColumnLabel,
+    getCommandLogColumnLabel,
     getDashboardColumnLabel,
     getDeviceSnapshotsColumnLabel,
     getDeviceLatestTelemetryColumnLabel,
@@ -503,6 +528,16 @@ export const auditLogColumns: ColumnDefinition<AuditLog>[] = [
 export const deviceCommandColumns: ColumnDefinition<DeviceCommand>[] = [
   { id: 'createdTime', numeric: false, disablePadding: false },
   { id: 'type', numeric: false, disablePadding: false },
+  { id: 'command', numeric: false, disablePadding: false },
+  { id: 'issuer', numeric: false, disablePadding: false },
+];
+
+// Command Log columns (network-level, includes device info)
+export const commandLogColumns: ColumnDefinition<DeviceCommand>[] = [
+  { id: 'createdTime', numeric: false, disablePadding: false },
+  { id: 'deviceName' as keyof DeviceCommand, numeric: false, disablePadding: false },
+  { id: 'deviceLabel' as keyof DeviceCommand, numeric: false, disablePadding: false },
+  { id: 'deviceType' as keyof DeviceCommand, numeric: false, disablePadding: false },
   { id: 'command', numeric: false, disablePadding: false },
   { id: 'issuer', numeric: false, disablePadding: false },
 ];

@@ -26,6 +26,7 @@ import { Controller } from 'react-hook-form';
 import { z } from 'zod';
 import type { DeviceSnapshot } from '../devices/map/utils';
 import { useSendDeviceCommandMutation } from '../../store/api';
+import { getHumanReadableCommand } from '../../types/deviceCommand';
 
 interface CommandFormProps {
   deviceId: string;
@@ -369,129 +370,6 @@ export const CommandForm: React.FC<CommandFormProps> = ({ deviceId, snapshot, on
 
     return commands;
   }, []);
-
-  const getHumanReadableCommand = useCallback((command: string): string => {
-    const [cmd, ...values] = command.split(':');
-    
-    switch (cmd) {
-      case 'M': {
-        const modeMap: Record<string, string> = {
-          '0': t('pages.dashboards.commandForm.commandDescriptions.reportingModeAuto'),
-          '1': t('pages.dashboards.commandForm.commandDescriptions.reportingModeFast'),
-          '2': t('pages.dashboards.commandForm.commandDescriptions.reportingModeSlow'),
-        };
-        return t('pages.dashboards.commandForm.commandDescriptions.reportingMode', { 
-          value: modeMap[values[0]] || values[0] 
-        });
-      }
-      case 'I':
-        return t('pages.dashboards.commandForm.commandDescriptions.requestImage');
-      case 'S': {
-        const periodValue = values[0] === '4' ? '30' : values[0] === '5' ? '60' : values[0];
-        return t('pages.dashboards.commandForm.commandDescriptions.samplingPeriod', { 
-          value: periodValue 
-        });
-      }
-      case 'F':
-        if (values[0] === '255') {
-          return t('pages.dashboards.commandForm.commandDescriptions.flashFloodThresholdDisabled');
-        }
-        return t('pages.dashboards.commandForm.commandDescriptions.flashFloodThreshold', {
-          value: values[0]
-        });
-      case 'DR':
-        if (values[0] === '255') {
-          return t('pages.dashboards.commandForm.commandDescriptions.dropRateThresholdDisabled');
-        }
-        return t('pages.dashboards.commandForm.commandDescriptions.dropRateThreshold', {
-          value: values[0]
-        });
-      case 'IM':
-        return t('pages.dashboards.commandForm.commandDescriptions.imageHoldoff', { 
-          start: values[0], 
-          end: values[1] 
-        });
-      case 'DD':
-        if (values[0] === '255') {
-          return t('pages.dashboards.commandForm.commandDescriptions.depthHoldoffDisabled');
-        }
-        return t('pages.dashboards.commandForm.commandDescriptions.depthHoldoff', {
-          value: values[0]
-        });
-      case 'D1':
-        if (values[0] === '255') {
-          return t('pages.dashboards.commandForm.commandDescriptions.depth1LevelDisabled');
-        }
-        return t('pages.dashboards.commandForm.commandDescriptions.depth1Level', {
-          value: values[0]
-        });
-      case 'D2':
-        if (values[0] === '255') {
-          return t('pages.dashboards.commandForm.commandDescriptions.depth2LevelDisabled');
-        }
-        return t('pages.dashboards.commandForm.commandDescriptions.depth2Level', {
-          value: values[0]
-        });
-      case 'D3':
-        if (values[0] === '255') {
-          return t('pages.dashboards.commandForm.commandDescriptions.depth3LevelDisabled');
-        }
-        return t('pages.dashboards.commandForm.commandDescriptions.depth3Level', {
-          value: values[0]
-        });
-      case 'IP':
-        return t('pages.dashboards.commandForm.commandDescriptions.ipAddress', { 
-          address: values[0], 
-          port: values[1] 
-        });
-      case 'O': {
-        const typeMap: Record<string, string> = {
-          '0': t('pages.dashboards.commandForm.commandDescriptions.calibrationTypeLps'),
-          '1': t('pages.dashboards.commandForm.commandDescriptions.calibrationTypeWlr'),
-        };
-        return t('pages.dashboards.commandForm.commandDescriptions.calibration', { 
-          type: typeMap[values[0]] || values[0], 
-          value: values[1] 
-        });
-      }
-      case 'R':
-        return t('pages.dashboards.commandForm.commandDescriptions.rebootUnit');
-      case 'G':
-        return t('pages.dashboards.commandForm.commandDescriptions.gpsResync');
-      case 'DDI': {
-        const value = values[0] === '1' 
-          ? t('pages.dashboards.commandForm.commandDescriptions.enabledValue')
-          : t('pages.dashboards.commandForm.commandDescriptions.disabledValue');
-        return t('pages.dashboards.commandForm.commandDescriptions.depthDetectionImaging', { value });
-      }
-      case 'FFI': {
-        const value = values[0] === '1'
-          ? t('pages.dashboards.commandForm.commandDescriptions.enabledValue')
-          : t('pages.dashboards.commandForm.commandDescriptions.disabledValue');
-        return t('pages.dashboards.commandForm.commandDescriptions.flashFloodImaging', { value });
-      }
-      case 'DRI': {
-        const value = values[0] === '1'
-          ? t('pages.dashboards.commandForm.commandDescriptions.enabledValue')
-          : t('pages.dashboards.commandForm.commandDescriptions.disabledValue');
-        return t('pages.dashboards.commandForm.commandDescriptions.dropRateImaging', { value });
-      }
-      case 'HRI': {
-        const value = values[0] === '1'
-          ? t('pages.dashboards.commandForm.commandDescriptions.enabledValue')
-          : t('pages.dashboards.commandForm.commandDescriptions.disabledValue');
-        return t('pages.dashboards.commandForm.commandDescriptions.highResolutionImaging', { value });
-      }
-      case 'SW': {
-        const value = values[0] === '1'
-          ? t('pages.dashboards.commandForm.commandDescriptions.enabledValue')
-          : t('pages.dashboards.commandForm.commandDescriptions.disabledValue');
-        return t('pages.dashboards.commandForm.commandDescriptions.saltwaterAdjustment', { value });
-      }
-      default:
-        return command;
-    }
-  }, [t]);
 
   const previewCommands = useMemo(() => buildCommandArray(watchedValues), [watchedValues]);
 
@@ -964,7 +842,7 @@ export const CommandForm: React.FC<CommandFormProps> = ({ deviceId, snapshot, on
                         />
                         <Box sx={{ flex: 1 }}>
                           <Typography variant="body2" sx={{ fontWeight: 500 }}>
-                            {getHumanReadableCommand(command)}
+                            {getHumanReadableCommand(command, t)}
                           </Typography>
                           <Typography variant="caption" color="text.secondary" sx={{ fontFamily: 'monospace' }}>
                             {command}

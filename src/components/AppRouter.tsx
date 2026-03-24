@@ -14,6 +14,9 @@ const CustomersPage = lazy(() => import('../pages/CustomersPage').then((m) => ({
 const AlarmPage = lazy(() =>
   import('../pages/AlarmPage').then((m) => ({ default: m.AlarmPage })),
 );
+const CommandLogPage = lazy(() =>
+  import('../pages/CommandLogPage').then((m) => ({ default: m.CommandLogPage })),
+);
 const DevicesPage = lazy(() => import('../pages/DevicesPage').then((m) => ({ default: m.DevicesPage })));
 const DeviceCommandsPage = lazy(() =>
   import('../pages/DeviceCommandsPage').then((m) => ({ default: m.DeviceCommandsPage })),
@@ -73,6 +76,14 @@ export const AppRouter: React.FC = () => {
                   element={
                     <RoleProtectedRoute allowedRoles={['TENANT_ADMIN', 'CUSTOMER_MANAGER', 'CUSTOMER_USER']}>
                       <AlarmPage />
+                    </RoleProtectedRoute>
+                  }
+                />
+                <Route
+                  path="/command-log"
+                  element={
+                    <RoleProtectedRoute allowedRoles={['TENANT_ADMIN', 'CUSTOMER_MANAGER', 'CUSTOMER_USER']}>
+                      <CommandLogPage />
                     </RoleProtectedRoute>
                   }
                 />

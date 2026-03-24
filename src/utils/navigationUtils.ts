@@ -80,6 +80,12 @@ export const NAVIGATION_ITEMS: NavigationItem[] = [
         path: '/alarms',
       },
       {
+        id: 'commandLog',
+        label: 'common.commandLog',
+        icon: 'Terminal',
+        path: '/command-log',
+      },
+      {
         id: 'alertSettings',
         label: 'common.alertSettings',
         icon: 'EditNotifications',
@@ -116,9 +122,9 @@ export const NAVIGATION_ITEMS: NavigationItem[] = [
 // Role-based navigation mapping
 export const ROLE_NAVIGATION_ITEMS: Record<UserRole, string[]> = {
   SYS_ADMIN: ['home', 'tenants', 'users'],
-  TENANT_ADMIN: ['home', 'customers', 'customerAlarms', 'users', 'dashboards', 'devices', 'deviceProfiles', 'commands', 'alarms', 'telemetry', 'attributes', 'activityCenter', 'alertSettings', 'exports', 'auditLogs', 'sites'],
-  CUSTOMER_MANAGER: ['home', 'dashboards', 'devices', 'commands', 'alarms', 'telemetry', 'attributes', 'activityCenter', 'customerAlarms', 'alertSettings', 'exports', 'users', 'sites'],
-  CUSTOMER_USER: ['home', 'dashboards', 'devices', 'commands', 'alarms', 'telemetry', 'attributes', 'activityCenter', 'customerAlarms', 'exports', 'sites'],
+  TENANT_ADMIN: ['home', 'customers', 'customerAlarms', 'commandLog', 'users', 'dashboards', 'devices', 'deviceProfiles', 'commands', 'alarms', 'telemetry', 'attributes', 'activityCenter', 'alertSettings', 'exports', 'auditLogs', 'sites'],
+  CUSTOMER_MANAGER: ['home', 'dashboards', 'devices', 'commands', 'alarms', 'telemetry', 'attributes', 'activityCenter', 'customerAlarms', 'commandLog', 'alertSettings', 'exports', 'users', 'sites'],
+  CUSTOMER_USER: ['home', 'dashboards', 'devices', 'commands', 'alarms', 'telemetry', 'attributes', 'activityCenter', 'customerAlarms', 'commandLog', 'exports', 'sites'],
 };
 
 // Function to get navigation items with device context

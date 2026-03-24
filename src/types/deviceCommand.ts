@@ -118,6 +118,100 @@ function formatRelayParams(params: Record<string, boolean>): string {
   return entries.map(([key, value]) => `${key}=${value ? 'ON' : 'OFF'}`).join(', ');
 }
 
+// Translates a single legacy command code (e.g. "M:2") to a human-readable string.
+// Falls back to the raw code when the prefix is unrecognised.
+export function getHumanReadableCommand(
+  command: string,
+  t: (key: string, options?: Record<string, string>) => string,
+): string {
+  const [cmd, ...values] = command.split(':');
+  const prefix = 'pages.dashboards.commandForm.commandDescriptions';
+
+  switch (cmd) {
+    case 'M': {
+      const modeMap: Record<string, string> = {
+        '0': t(`${prefix}.reportingModeAuto`),
+        '1': t(`${prefix}.reportingModeFast`),
+        '2': t(`${prefix}.reportingModeSlow`),
+      };
+      return t(`${prefix}.reportingMode`, { value: modeMap[values[0]] || values[0] });
+    }
+    case 'I':
+      return t(`${prefix}.requestImage`);
+    case 'S': {
+      const periodValue = values[0] === '4' ? '30' : values[0] === '5' ? '60' : values[0];
+      return t(`${prefix}.samplingPeriod`, { value: periodValue });
+    }
+    case 'F':
+      if (values[0] === '255') return t(`${prefix}.flashFloodThresholdDisabled`);
+      return t(`${prefix}.flashFloodThreshold`, { value: values[0] });
+    case 'DR':
+      if (values[0] === '255') return t(`${prefix}.dropRateThresholdDisabled`);
+      return t(`${prefix}.dropRateThreshold`, { value: values[0] });
+    case 'IM':
+      return t(`${prefix}.imageHoldoff`, { start: values[0], end: values[1] });
+    case 'DD':
+      if (values[0] === '255') return t(`${prefix}.depthHoldoffDisabled`);
+      return t(`${prefix}.depthHoldoff`, { value: values[0] });
+    case 'D1':
+      if (values[0] === '255') return t(`${prefix}.depth1LevelDisabled`);
+      return t(`${prefix}.depth1Level`, { value: values[0] });
+    case 'D2':
+      if (values[0] === '255') return t(`${prefix}.depth2LevelDisabled`);
+      return t(`${prefix}.depth2Level`, { value: values[0] });
+    case 'D3':
+      if (values[0] === '255') return t(`${prefix}.depth3LevelDisabled`);
+      return t(`${prefix}.depth3Level`, { value: values[0] });
+    case 'IP':
+      return t(`${prefix}.ipAddress`, { address: values[0], port: values[1] });
+    case 'O': {
+      const typeMap: Record<string, string> = {
+        '0': t(`${prefix}.calibrationTypeLps`),
+        '1': t(`${prefix}.calibrationTypeWlr`),
+      };
+      return t(`${prefix}.calibration`, { type: typeMap[values[0]] || values[0], value: values[1] });
+    }
+    case 'R':
+      return t(`${prefix}.rebootUnit`);
+    case 'G':
+      return t(`${prefix}.gpsResync`);
+    case 'DDI': {
+      const v = values[0] === '1' ? t(`${prefix}.enabledValue`) : t(`${prefix}.disabledValue`);
+      return t(`${prefix}.depthDetectionImaging`, { value: v });
+    }
+    case 'FFI': {
+      const v = values[0] === '1' ? t(`${prefix}.enabledValue`) : t(`${prefix}.disabledValue`);
+      return t(`${prefix}.flashFloodImaging`, { value: v });
+    }
+    case 'DRI': {
+      const v = values[0] === '1' ? t(`${prefix}.enabledValue`) : t(`${prefix}.disabledValue`);
+      return t(`${prefix}.dropRateImaging`, { value: v });
+    }
+    case 'HRI': {
+      const v = values[0] === '1' ? t(`${prefix}.enabledValue`) : t(`${prefix}.disabledValue`);
+      return t(`${prefix}.highResolutionImaging`, { value: v });
+    }
+    case 'SW': {
+      const v = values[0] === '1' ? t(`${prefix}.enabledValue`) : t(`${prefix}.disabledValue`);
+      return t(`${prefix}.saltwaterAdjustment`, { value: v });
+    }
+    default:
+      return command;
+  }
+}
+
+// Returns a human-readable version of the full command data as an array of strings.
+// For legacy commands each code is translated; other types fall back to the raw display string.
+export function getHumanReadableCommandString(
+  command: DeviceCommandData,
+  t: (key: string, options?: Record<string, string>) => string,
+): string[] {
+  if (isLegacyCommand(command)) {
+    return command.params.command.map((c) => getHumanReadableCommand(c, t));
+  }
+  return [getCommandDisplayString(command)];
+}
+
 // Helper to extract display command string
 export function getCommandDisplayString(command: DeviceCommandData): string {
   if (isLegacyCommand(command)) {
@@ -171,4 +265,12 @@ export interface GetDeviceCommandsParams {
   limit?: number;
   startDate?: string;
   endDate?: string;
+}
+
+export interface GetCommandsParams {
+  page?: number;
+  limit?: number;
+  startDate?: string;
+  endDate?: string;
+  customerId?: string;
 }

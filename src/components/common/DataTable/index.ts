@@ -13,6 +13,7 @@ export {
   deviceProfileColumns,
   auditLogColumns,
   deviceCommandColumns,
+  commandLogColumns,
   deviceTelemetryColumns,
   deviceLatestTelemetryColumns,
   deviceAttributesColumns,

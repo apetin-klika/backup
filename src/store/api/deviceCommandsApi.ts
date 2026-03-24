@@ -1,5 +1,5 @@
 import { baseApi } from './baseApi';
-import type { DeviceCommand, DeviceCommandsResponse, GetDeviceCommandsParams } from '../../types/deviceCommand';
+import type { DeviceCommand, DeviceCommandsResponse, GetDeviceCommandsParams, GetCommandsParams } from '../../types/deviceCommand';
 
 // Request interface for sending commands
 export interface SendDeviceCommandRequest {
@@ -67,6 +67,52 @@ export const deviceCommandsApi = baseApi.injectEndpoints({
         return response;
       },
     }),
+
+    // Get all commands across all accessible devices (network-level)
+    getCommands: builder.query<
+      { deviceCommands: DeviceCommand[]; totalElements: number; totalPages: number; hasNext: boolean },
+      GetCommandsParams
+    >({
+      query: (params) => {
+        const searchParams = new URLSearchParams();
+
+        const page = params.page ?? 1;
+        const limit = params.limit ?? 10;
+
+        searchParams.append('page', page.toString());
+        searchParams.append('limit', limit.toString());
+
+        if (params.startDate) {
+          searchParams.append('startDate', params.startDate);
+        }
+        if (params.endDate) {
+          searchParams.append('endDate', params.endDate);
+        }
+        if (params.customerId) {
+          searchParams.append('customerId', params.customerId);
+        }
+
+        return `/command?${searchParams.toString()}`;
+      },
+      providesTags: (_result) =>
+        _result
+          ? [
+              ..._result.deviceCommands.map(({ id }) => ({ type: 'DeviceCommand' as const, id })),
+              { type: 'DeviceCommand' as const, id: 'LIST' },
+            ]
+          : [{ type: 'DeviceCommand' as const, id: 'LIST' }],
+      transformResponse: (response: DeviceCommandsResponse) => {
+        return {
+          deviceCommands: response.data,
+          totalElements: response.totalElements,
+          totalPages: response.totalPages,
+          hasNext: response.hasNext,
+        };
+      },
+      transformErrorResponse: (response: { status: number; data?: unknown }) => {
+        return response;
+      },
+    }),
   }),
   overrideExisting: false,
 });
@@ -76,4 +122,6 @@ export const {
   useSendDeviceCommandMutation,
   useGetDeviceCommandsQuery,
   useLazyGetDeviceCommandsQuery,
+  useGetCommandsQuery,
+  useLazyGetCommandsQuery,
 } = deviceCommandsApi;

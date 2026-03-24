@@ -38,6 +38,7 @@
     "viewAlertSettings": "Alert Settings",
     "alertSettings": "Alert Settings",
     "activityCenter": "Activity Center",
+    "commandLog": "Command Log",
     "exports": "Exports",
     "submit": "Submit",
     "confirm": "Confirm",
@@ -1218,6 +1219,29 @@
         "login": "Login"
       },
       "ipAddress": "IP Address"
+    },
+    "commandLog": {
+      "title": "Command Log",
+      "subtitle": "Historical command log for all accessible devices",
+      "timestamp": "Timestamp",
+      "deviceName": "Device Name",
+      "deviceLabel": "Label",
+      "deviceType": "Type",
+      "command": "Command",
+      "issuer": "Issuer",
+      "customer": "Customer",
+      "filters": "Filters",
+      "loadError": "Failed to load commands",
+      "noCommandsFound": "No commands found",
+      "searchCommands": "Search commands...",
+      "dateRange": "Date Range",
+      "startDate": "Start Date",
+      "endDate": "End Date",
+      "last24Hours": "Last 24 Hours",
+      "last7Days": "Last 7 Days",
+      "last30Days": "Last 30 Days",
+      "customRange": "Custom Range",
+      "customRangeActive": "Custom Date Range"
     },
     "deviceCommands": {
       "title": "Device Command Log",
