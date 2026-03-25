@@ -33,6 +33,8 @@ export interface GetAlarmsParams {
   statusList?: AlarmStatus[];
   severityList?: AlarmSeverity[];
   typeList?: string[];
+  deviceNameText?: string;
+  deviceLabelText?: string;
   customerIds?: string[];
   startDate?: string;
   endDate?: string;

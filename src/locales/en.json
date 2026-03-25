@@ -98,6 +98,8 @@
     "updatedTime": "Updated Time",
     "open": "Open",
     "filterByCustomer": "Filter by Customer",
+    "filterByName": "Filter by Name",
+    "filterByLabel": "Filter by Label",
     "allCustomers": "All Customers",
     "filterByDeviceType": "Filter by Device Type",
     "allDeviceTypes": "All Device Types",

@@ -10,6 +10,8 @@ import {
   ListItemIcon,
   ListItemText,
   Button,
+  TextField,
+  InputAdornment,
 } from '@mui/material';
 import { SearchableSelect } from '../components/common/SearchableSelect';
 import { MultiSelectFilter } from '../components/common/MultiSelectFilter';
@@ -18,6 +20,7 @@ import {
   CheckCircle as CheckCircleIcon,
   Clear as ClearIcon,
   FilterList as FilterIcon,
+  Search as SearchIcon,
 } from '@mui/icons-material';
 import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router-dom';
@@ -75,6 +78,8 @@ export const AlarmPage: React.FC = () => {
   }, [queryCustomerId]);
 
   // Filter state
+  const [deviceNameFilter, setDeviceNameFilter] = useState('');
+  const [deviceLabelFilter, setDeviceLabelFilter] = useState('');
   const [severityFilter, setSeverityFilter] = useState<AlarmSeverity[]>([]);
   const [statusFilter, setStatusFilter] = useState<AlarmStatus[]>([]);
   
@@ -116,6 +121,8 @@ export const AlarmPage: React.FC = () => {
     limit: rowsPerPage,
     severityList: severityFilter.length > 0 ? severityFilter : undefined,
     statusList: statusFilter.length > 0 ? statusFilter : undefined,
+    deviceNameText: deviceNameFilter.trim() || undefined,
+    deviceLabelText: deviceLabelFilter.trim() || undefined,
     customerIds: activeCustomerIds,
     startDate: dateRange.start.toISOString(),
     endDate: dateRange.end.toISOString(),
@@ -144,7 +151,7 @@ export const AlarmPage: React.FC = () => {
   // Reset pagination when filters change
   useEffect(() => {
     setPage(0);
-  }, [severityFilter, statusFilter, dateRange, customerFilter]);
+  }, [severityFilter, statusFilter, dateRange, customerFilter, deviceNameFilter, deviceLabelFilter]);
 
   // #region Event handlers
 
@@ -223,6 +230,8 @@ export const AlarmPage: React.FC = () => {
   }, []);
 
   const handleClearAllFilters = useCallback(() => {
+    setDeviceNameFilter('');
+    setDeviceLabelFilter('');
     setSeverityFilter([]);
     setStatusFilter([]);
     setCustomerFilter('');
@@ -305,7 +314,17 @@ export const AlarmPage: React.FC = () => {
             {t('pages.customerAlarms.filters')}
           </Typography>
           
-          <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: isTenantAdmin() ? 'repeat(3, 1fr) auto' : 'repeat(2, 1fr) auto' }, gap: 2, alignItems: 'end' }}>
+          <Box
+            sx={{
+              display: 'grid',
+              gridTemplateColumns: {
+                xs: '1fr',
+                md: isTenantAdmin() ? 'repeat(5, minmax(0, 1fr)) auto' : 'repeat(4, minmax(0, 1fr)) auto',
+              },
+              gap: 2,
+              alignItems: 'end',
+            }}
+          >
             {isTenantAdmin() && (
               <SearchableSelect
                 options={filterCustomerOptions.map(c => ({ id: c.id, label: c.title }))}
@@ -316,6 +335,38 @@ export const AlarmPage: React.FC = () => {
                 variant="compact"
               />
             )}
+
+            <TextField
+              size="small"
+              placeholder={t('common.filterByName')}
+              value={deviceNameFilter}
+              onChange={(e) => setDeviceNameFilter(e.target.value)}
+              slotProps={{
+                input: {
+                  startAdornment: (
+                    <InputAdornment position="start">
+                      <SearchIcon fontSize="small" />
+                    </InputAdornment>
+                  ),
+                },
+              }}
+            />
+
+            <TextField
+              size="small"
+              placeholder={t('common.filterByLabel')}
+              value={deviceLabelFilter}
+              onChange={(e) => setDeviceLabelFilter(e.target.value)}
+              slotProps={{
+                input: {
+                  startAdornment: (
+                    <InputAdornment position="start">
+                      <SearchIcon fontSize="small" />
+                    </InputAdornment>
+                  ),
+                },
+              }}
+            />
             <MultiSelectFilter
               label={t('pages.customerAlarms.severity')}
               value={severityFilter}
@@ -334,7 +385,13 @@ export const AlarmPage: React.FC = () => {
             <Button
               variant="outlined"
               onClick={handleClearAllFilters}
-              disabled={severityFilter.length === 0 && statusFilter.length === 0 && customerFilter === ''}
+              disabled={
+                severityFilter.length === 0
+                && statusFilter.length === 0
+                && customerFilter === ''
+                && deviceNameFilter.trim() === ''
+                && deviceLabelFilter.trim() === ''
+              }
               sx={{ height: '40px' }}
             >
               {t('common.clearFilters')}

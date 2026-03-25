@@ -29,6 +29,12 @@ export const alarmsApi = baseApi.injectEndpoints({
         if (params.typeList && params.typeList.length > 0) {
           searchParams.append('typeList', params.typeList.join(','));
         }
+        if (params.deviceNameText) {
+          searchParams.append('deviceNameText', params.deviceNameText);
+        }
+        if (params.deviceLabelText) {
+          searchParams.append('deviceLabelText', params.deviceLabelText);
+        }
         if (params.customerIds && params.customerIds.length > 0) {
           searchParams.append('customerIds', params.customerIds.join(','));
         }
