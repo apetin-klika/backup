@@ -299,9 +299,9 @@ export function useTableColumnLabels() {
       case 'ackTs':
         return t('pages.deviceAlarms.ackTime');
       case 'type':
-        return t('pages.deviceAlarms.type');
+        return t('pages.deviceAlarms.alarm');
       case 'originator':
-        return t('pages.deviceAlarms.originator');
+        return t('pages.deviceAlarms.name');
       case 'severity':
         return t('pages.deviceAlarms.severity');
       case 'status':
@@ -310,6 +310,10 @@ export function useTableColumnLabels() {
         return t('pages.deviceAlarms.acknowledged');
       case 'cleared':
         return t('pages.deviceAlarms.cleared');
+      case 'label':
+        return t('pages.deviceAlarms.label');
+      case 'deviceType':
+        return t('pages.deviceAlarms.deviceType');
       default:
         return columnId;
     }
@@ -619,6 +623,8 @@ export const alarmColumns: ColumnDefinition<Alarm>[] = [
   { id: 'createdTime', numeric: false, disablePadding: false },
   { id: 'type', numeric: false, disablePadding: false },
   { id: 'originator', numeric: false, disablePadding: false },
+  { id: 'label', numeric: false, disablePadding: false },
+  { id: 'deviceType', numeric: false, disablePadding: false },
   { id: 'severity', numeric: false, disablePadding: false },
   { id: 'status', numeric: false, disablePadding: false },
   { id: 'startTs', numeric: false, disablePadding: false },

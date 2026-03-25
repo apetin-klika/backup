@@ -13,6 +13,7 @@ import { getHumanReadableCommandString, getCommandIssuer } from '../../../types/
 import type { Alarm } from '../../../types/alarm';
 import type { DeviceSnapshot, DeviceWithSchedule } from '../../devices/map/utils';
 import type { ExportJob } from '../../../store/api/exportJobApi';
+import type { DeviceDropdownItem } from '../../../store/api/devicesApi';
 import type { TFunction } from 'i18next';
 import { getUnitTime } from '../../dashboards/utils';
 import { JsonCell } from '../JsonCell';
@@ -449,7 +450,7 @@ export const createDeviceAttributesCellRenderer = (
 export const createAlarmCellRenderer = (
   formatTimestamp: (timestamp: string) => string,
   t: (key: string) => string,
-  deviceMap?: Map<string, string>, // originatorId -> device label
+  deviceMap?: Map<string, DeviceDropdownItem | null>, // originatorId -> device
 ) => {
   return (item: Alarm, column: ColumnDefinition<Alarm>): React.ReactNode => {
     const getSeverityColor = (severity: string) => {
@@ -476,6 +477,10 @@ export const createAlarmCellRenderer = (
         return item.endTs ? formatTimestamp(item.endTs) : t('pages.deviceAlarms.active');
       case 'ackTs':
         return item.ackTs ? formatTimestamp(item.ackTs) : '—';
+      case 'label':
+        return deviceMap?.get(item.originatorId)?.label || '—';
+      case 'deviceType':
+        return deviceMap?.get(item.originatorId)?.type || '—';
       case 'type':
         return (
           <Box>
@@ -485,7 +490,7 @@ export const createAlarmCellRenderer = (
           </Box>
         );
       case 'originator':
-        const deviceLabel = deviceMap?.get(item.originatorId) || '—';
+        const deviceLabel = deviceMap?.get(item.originatorId)?.name || '—';
         return (
           <Box>
             <Typography variant="body2" sx={{ fontWeight: 500 }}>

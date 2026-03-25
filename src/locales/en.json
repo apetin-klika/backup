@@ -1266,6 +1266,8 @@
     },
     "deviceAlarms": {
       "title": "Device Alarms",
+      "name": "Name",
+      "label": "Label",
       "subtitle": "Active and historical alarms for device",
       "invalidDevice": "Invalid Device",
       "timestamp": "Timestamp",
@@ -1273,6 +1275,8 @@
       "endTime": "End Time",
       "ackTime": "Acknowledged",
       "type": "Type",
+      "deviceType": "Device Type",
+      "alarm": "Alarm",
       "originator": "Originator",
       "severity": "Severity",
       "status": "Status",

@@ -1265,6 +1265,8 @@
     },
     "deviceAlarms": {
       "title": "Alarmas del Dispositivo",
+      "name": "Nombre",
+      "label": "Etiqueta",
       "subtitle": "Alarmas activas e históricas para dispositivo",
       "invalidDevice": "Dispositivo Inválido",
       "timestamp": "Marca de Tiempo",
@@ -1272,6 +1274,8 @@
       "endTime": "Hora de Fin",
       "ackTime": "Reconocido",
       "type": "Tipo",
+      "deviceType": "Tipo de Dispositivo",
+      "alarm": "Alarma",
       "originator": "Originador",
       "severity": "Severidad",
       "status": "Estado",
