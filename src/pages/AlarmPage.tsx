@@ -80,8 +80,20 @@ export const AlarmPage: React.FC = () => {
   // Filter state
   const [deviceNameFilter, setDeviceNameFilter] = useState('');
   const [deviceLabelFilter, setDeviceLabelFilter] = useState('');
+  const [debouncedDeviceNameFilter, setDebouncedDeviceNameFilter] = useState('');
+  const [debouncedDeviceLabelFilter, setDebouncedDeviceLabelFilter] = useState('');
   const [severityFilter, setSeverityFilter] = useState<AlarmSeverity[]>([]);
   const [statusFilter, setStatusFilter] = useState<AlarmStatus[]>([]);
+
+  // Debounce text filters
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedDeviceNameFilter(deviceNameFilter);
+      setDebouncedDeviceLabelFilter(deviceLabelFilter);
+    }, 300);
+
+    return () => clearTimeout(timer);
+  }, [deviceNameFilter, deviceLabelFilter]);
   
   // Date range state
   const [dateRange, setDateRange] = useState<DateRange>(() => {
@@ -121,8 +133,8 @@ export const AlarmPage: React.FC = () => {
     limit: rowsPerPage,
     severityList: severityFilter.length > 0 ? severityFilter : undefined,
     statusList: statusFilter.length > 0 ? statusFilter : undefined,
-    deviceNameText: deviceNameFilter.trim() || undefined,
-    deviceLabelText: deviceLabelFilter.trim() || undefined,
+    deviceNameText: debouncedDeviceNameFilter.trim() || undefined,
+    deviceLabelText: debouncedDeviceLabelFilter.trim() || undefined,
     customerIds: activeCustomerIds,
     startDate: dateRange.start.toISOString(),
     endDate: dateRange.end.toISOString(),
@@ -151,7 +163,7 @@ export const AlarmPage: React.FC = () => {
   // Reset pagination when filters change
   useEffect(() => {
     setPage(0);
-  }, [severityFilter, statusFilter, dateRange, customerFilter, deviceNameFilter, deviceLabelFilter]);
+  }, [severityFilter, statusFilter, dateRange, customerFilter, debouncedDeviceNameFilter, debouncedDeviceLabelFilter]);
 
   // #region Event handlers
 
@@ -232,6 +244,8 @@ export const AlarmPage: React.FC = () => {
   const handleClearAllFilters = useCallback(() => {
     setDeviceNameFilter('');
     setDeviceLabelFilter('');
+    setDebouncedDeviceNameFilter('');
+    setDebouncedDeviceLabelFilter('');
     setSeverityFilter([]);
     setStatusFilter([]);
     setCustomerFilter('');
