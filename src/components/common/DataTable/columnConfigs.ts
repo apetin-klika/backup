@@ -532,7 +532,7 @@ export const auditLogColumns: ColumnDefinition<AuditLog>[] = [
 export const deviceCommandColumns: ColumnDefinition<DeviceCommand>[] = [
   { id: 'createdTime', numeric: false, disablePadding: false },
   { id: 'type', numeric: false, disablePadding: false },
-  { id: 'command', numeric: false, disablePadding: false },
+  { id: 'command', numeric: false, disablePadding: false, cellStyle: { minWidth: '300px' } },
   { id: 'issuer', numeric: false, disablePadding: false },
 ];
 
@@ -542,7 +542,7 @@ export const commandLogColumns: ColumnDefinition<DeviceCommand>[] = [
   { id: 'deviceName' as keyof DeviceCommand, numeric: false, disablePadding: false },
   { id: 'deviceLabel' as keyof DeviceCommand, numeric: false, disablePadding: false },
   { id: 'deviceType' as keyof DeviceCommand, numeric: false, disablePadding: false },
-  { id: 'command', numeric: false, disablePadding: false },
+  { id: 'command', numeric: false, disablePadding: false, cellStyle: { minWidth: '300px' } },
   { id: 'issuer', numeric: false, disablePadding: false },
 ];
 
