@@ -363,6 +363,9 @@ export const AlarmPage: React.FC = () => {
                     </InputAdornment>
                   ),
                 },
+                htmlInput: {
+                  'aria-label': t('common.filterByName'),
+                },
               }}
             />
 
@@ -379,6 +382,9 @@ export const AlarmPage: React.FC = () => {
                     </InputAdornment>
                   ),
                 },
+                htmlInput: {
+                  'aria-label': t('common.filterByLabel'),
+                }
               }}
             />
             <MultiSelectFilter
