@@ -91,11 +91,8 @@ export const DeviceCommandsPage: React.FC = () => {
     skip: !deviceId, // Skip query if deviceId is not available
   });
 
-  // Extract device commands and sort newest first
-  const deviceCommands = useMemo(() => {
-    const data = deviceCommandsData?.deviceCommands || [];
-    return [...data].sort((a, b) => new Date(b.createdTime).getTime() - new Date(a.createdTime).getTime());
-  }, [deviceCommandsData?.deviceCommands]);
+  // Extract device commands (sorted newest-first by the backend)
+  const deviceCommands = useMemo(() => deviceCommandsData?.deviceCommands || [], [deviceCommandsData?.deviceCommands]);
   const totalElements = deviceCommandsData?.totalElements || 0;
 
   // Pagination is handled by the API, no need for client-side slicing

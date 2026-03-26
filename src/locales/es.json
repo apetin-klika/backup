@@ -96,6 +96,8 @@
     "clearFilters": "Limpiar Filtros",
     "filterByCustomer": "Filtrar por Cliente",
     "allCustomers": "Todos los Clientes",
+    "filterByDeviceType": "Filtrar por Tipo de Dispositivo",
+    "allDeviceTypes": "Todos los Tipos de Dispositivo",
     "selectCustomer": "Seleccionar Cliente",
     "filterByTenant": "Filtrar por Inquilino",
     "allTenants": "Todos los Inquilinos",

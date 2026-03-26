@@ -91,6 +91,12 @@ export const deviceCommandsApi = baseApi.injectEndpoints({
         if (params.customerId) {
           searchParams.append('customerId', params.customerId);
         }
+        if (params.textSearch) {
+          searchParams.append('textSearch', params.textSearch);
+        }
+        if (params.deviceType) {
+          searchParams.append('deviceType', params.deviceType);
+        }
 
         return `/command?${searchParams.toString()}`;
       },

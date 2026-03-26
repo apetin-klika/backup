@@ -273,4 +273,6 @@ export interface GetCommandsParams {
   startDate?: string;
   endDate?: string;
   customerId?: string;
+  textSearch?: string;
+  deviceType?: string;
 }

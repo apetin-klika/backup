@@ -10,6 +10,12 @@ import {
   ListItemIcon,
   ListItemText,
   Button,
+  Chip,
+  FormControl,
+  InputLabel,
+  Select,
+  OutlinedInput,
+  type SelectChangeEvent,
 } from '@mui/material';
 import {
   Visibility as VisibilityIcon,
@@ -34,7 +40,6 @@ import {
   type ColumnDefinition,
 } from '../components/common/DataTable';
 import type { DeviceCommand } from '../types/deviceCommand';
-import { getHumanReadableCommandString, getCommandIssuer } from '../types/deviceCommand';
 
 export const CommandLogPage: React.FC = () => {
   const { t } = useTranslation();
@@ -55,6 +60,20 @@ export const CommandLogPage: React.FC = () => {
   const [selectedRowId, setSelectedRowId] = useState<string | null>(null);
 
   const [searchTerm, setSearchTerm] = useState('');
+  const [debouncedSearchTerm, setDebouncedSearchTerm] = useState('');
+
+  // Debounce search term to avoid too many API calls
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedSearchTerm(searchTerm);
+    }, 300);
+
+    return () => clearTimeout(timer);
+  }, [searchTerm]);
+
+  // Device type filter options and state
+  const DEVICE_TYPE_OPTIONS = ['AWARE', 'ALERT2', 'LWC', 'HWWS'] as const;
+  const [deviceTypeFilter, setDeviceTypeFilter] = useState<string[]>([]);
 
   // Customer filter state (for TENANT_ADMIN)
   const [customerFilter, setCustomerFilter] = useState(queryCustomerId);
@@ -134,39 +153,18 @@ export const CommandLogPage: React.FC = () => {
     startDate: dateRange.start.toISOString(),
     endDate: dateRange.end.toISOString(),
     ...(isTenantAdmin() && customerFilter ? { customerId: customerFilter } : {}),
+    ...(debouncedSearchTerm.trim() ? { textSearch: debouncedSearchTerm.trim() } : {}),
+    ...(deviceTypeFilter.length ? { deviceType: deviceTypeFilter.join(',') } : {}),
   });
 
-  // Extract commands and sort newest first
-  const commands = useMemo(() => {
-    const data = commandsData?.deviceCommands || [];
-    return [...data].sort((a, b) => new Date(b.createdTime).getTime() - new Date(a.createdTime).getTime());
-  }, [commandsData?.deviceCommands]);
+  // Extract commands (sorted newest-first by the backend)
+  const commands = useMemo(() => commandsData?.deviceCommands || [], [commandsData?.deviceCommands]);
   const totalElements = commandsData?.totalElements || 0;
-
-  // Client-side search filtering (customer filtering is now server-side)
-  const filteredCommands = useMemo(() => {
-    if (!searchTerm.trim()) return commands;
-    const term = searchTerm.trim().toLowerCase();
-    return commands.filter((cmd) => {
-      const deviceName = deviceNameMap.get(cmd.deviceId) || '';
-      const deviceLabel = deviceLabelMap.get(cmd.deviceId) || '';
-      const deviceType = deviceTypeMap.get(cmd.deviceId) || '';
-      const commandStrs = getHumanReadableCommandString(cmd.command, t);
-      const issuer = getCommandIssuer(cmd) || '';
-      return (
-        deviceName.toLowerCase().includes(term) ||
-        deviceLabel.toLowerCase().includes(term) ||
-        deviceType.toLowerCase().includes(term) ||
-        commandStrs.some((s) => s.toLowerCase().includes(term)) ||
-        issuer.toLowerCase().includes(term)
-      );
-    });
-  }, [commands, searchTerm, deviceNameMap, deviceLabelMap, deviceTypeMap, t]);
 
   // Reset pagination when filters change
   useEffect(() => {
     setPage(0);
-  }, [dateRange, customerFilter, searchTerm]);
+  }, [dateRange, customerFilter, debouncedSearchTerm, deviceTypeFilter]);
 
   // #region Event handlers
 
@@ -204,13 +202,13 @@ export const CommandLogPage: React.FC = () => {
 
   const handleViewCommand = useCallback(() => {
     if (selectedRowId) {
-      const command = filteredCommands.find((c) => c.id === selectedRowId);
+      const command = commands.find((c) => c.id === selectedRowId);
       if (command) {
         handleCommandClick(command);
       }
     }
     handleRowMenuClose();
-  }, [selectedRowId, filteredCommands, handleCommandClick, handleRowMenuClose]);
+  }, [selectedRowId, commands, handleCommandClick, handleRowMenuClose]);
 
   const handleDateRangeChange = useCallback((newDateRange: DateRange) => {
     setDateRange(newDateRange);
@@ -230,8 +228,14 @@ export const CommandLogPage: React.FC = () => {
     setPage(0);
   }, []);
 
+  const handleDeviceTypeFilterChange = useCallback((event: SelectChangeEvent<string[]>) => {
+    const value = event.target.value;
+    setDeviceTypeFilter(typeof value === 'string' ? value.split(',') : value);
+  }, []);
+
   const handleClearAllFilters = useCallback(() => {
     setCustomerFilter('');
+    setDeviceTypeFilter([]);
     setSearchParams({});
   }, [setSearchParams]);
 
@@ -318,15 +322,15 @@ export const CommandLogPage: React.FC = () => {
           translationPrefix="pages.commandLog"
         />
 
-        {/* Customer Filter (TENANT_ADMIN only) */}
-        {isTenantAdmin() && (
-          <Paper sx={{ p: 3, mb: 2 }}>
-            <Typography variant="h6" sx={{ mb: 2, display: 'flex', alignItems: 'center', gap: 1 }}>
-              <FilterIcon />
-              {t('pages.commandLog.filters')}
-            </Typography>
+        {/* Filters */}
+        <Paper sx={{ p: 3, mb: 2 }}>
+          <Typography variant="h6" sx={{ mb: 2, display: 'flex', alignItems: 'center', gap: 1 }}>
+            <FilterIcon />
+            {t('pages.commandLog.filters')}
+          </Typography>
 
-            <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '1fr auto' }, gap: 2, alignItems: 'end' }}>
+          <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: isTenantAdmin() ? '1fr 1fr auto' : '1fr auto' }, gap: 2, alignItems: 'end' }}>
+            {isTenantAdmin() && (
               <SearchableSelect
                 options={filterCustomerOptions.map(c => ({ id: c.id, label: c.title }))}
                 value={customerFilter ? (filterCustomerOptions.find(c => c.id === customerFilter) ? { id: customerFilter, label: filterCustomerOptions.find(c => c.id === customerFilter)!.title } : null) : null}
@@ -335,17 +339,39 @@ export const CommandLogPage: React.FC = () => {
                 placeholder={t('common.allCustomers')}
                 variant="compact"
               />
-              <Button
-                variant="outlined"
-                onClick={handleClearAllFilters}
-                disabled={customerFilter === ''}
-                sx={{ height: '40px' }}
+            )}
+            <FormControl size="small">
+              <InputLabel>{t('common.filterByDeviceType')}</InputLabel>
+              <Select<string[]>
+                multiple
+                value={deviceTypeFilter}
+                onChange={handleDeviceTypeFilterChange}
+                input={<OutlinedInput label={t('common.filterByDeviceType')} />}
+                renderValue={(selected) => (
+                  <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5 }}>
+                    {(selected as string[]).map((value) => (
+                      <Chip key={value} label={t(`pages.devices.deviceTypes.${value.toLowerCase()}`)} size="small" />
+                    ))}
+                  </Box>
+                )}
               >
-                {t('common.clearFilters')}
-              </Button>
-            </Box>
-          </Paper>
-        )}
+                {DEVICE_TYPE_OPTIONS.map((type) => (
+                  <MenuItem key={type} value={type}>
+                    {t(`pages.devices.deviceTypes.${type.toLowerCase()}`)}
+                  </MenuItem>
+                ))}
+              </Select>
+            </FormControl>
+            <Button
+              variant="outlined"
+              onClick={handleClearAllFilters}
+              disabled={customerFilter === '' && deviceTypeFilter.length === 0}
+              sx={{ height: '40px' }}
+            >
+              {t('common.clearFilters')}
+            </Button>
+          </Box>
+        </Paper>
 
         <Paper sx={{ width: '100%', mb: 2 }}>
           <DataTableToolbar
@@ -363,13 +389,13 @@ export const CommandLogPage: React.FC = () => {
                 columns={columns}
                 showCheckbox={showCheckbox}
                 numSelected={0}
-                rowCount={filteredCommands.length}
+                rowCount={commands.length}
                 showActions={true}
                 actionsLabel={t('common.actions')}
                 getColumnLabel={getColumnLabel}
               />
               <DataTableBody
-                data={filteredCommands}
+                data={commands}
                 columns={columns}
                 showCheckbox={showCheckbox}
                 selected={[]}
@@ -390,7 +416,7 @@ export const CommandLogPage: React.FC = () => {
           <DataTablePagination
             rowsPerPageOptions={[5, 10, 25, 50, 100]}
             component="div"
-            count={searchTerm.trim() ? filteredCommands.length : totalElements}
+            count={totalElements}
             rowsPerPage={rowsPerPage}
             page={page}
             onPageChange={handleChangePage}

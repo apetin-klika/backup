@@ -99,6 +99,8 @@
     "open": "Open",
     "filterByCustomer": "Filter by Customer",
     "allCustomers": "All Customers",
+    "filterByDeviceType": "Filter by Device Type",
+    "allDeviceTypes": "All Device Types",
     "selectCustomer": "Select Customer",
     "filterByTenant": "Filter by Tenant",
     "allTenants": "All Tenants",
