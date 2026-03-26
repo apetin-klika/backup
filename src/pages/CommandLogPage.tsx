@@ -10,12 +10,6 @@ import {
   ListItemIcon,
   ListItemText,
   Button,
-  Chip,
-  FormControl,
-  InputLabel,
-  Select,
-  OutlinedInput,
-  type SelectChangeEvent,
 } from '@mui/material';
 import {
   Visibility as VisibilityIcon,
@@ -25,6 +19,7 @@ import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router-dom';
 import { useGetCommandsQuery, useGetCustomersForDropdownQuery, useGetDevicesForDropdownQuery } from '../store/api';
 import { SearchableSelect } from '../components/common/SearchableSelect';
+import { MultiSelectFilter } from '../components/common/MultiSelectFilter';
 import { ErrorBoundary } from '../components/common/ErrorBoundary';
 import { DataTablePagination } from '../components/common/DataTable/DataTablePagination';
 import { DeviceCommandDetailsModal } from '../components/deviceCommands/DeviceCommandDetailsModal';
@@ -228,9 +223,8 @@ export const CommandLogPage: React.FC = () => {
     setPage(0);
   }, []);
 
-  const handleDeviceTypeFilterChange = useCallback((event: SelectChangeEvent<string[]>) => {
-    const value = event.target.value;
-    setDeviceTypeFilter(typeof value === 'string' ? value.split(',') : value);
+  const handleDeviceTypeFilterChange = useCallback((value: string[]) => {
+    setDeviceTypeFilter(value);
   }, []);
 
   const handleClearAllFilters = useCallback(() => {
@@ -340,28 +334,13 @@ export const CommandLogPage: React.FC = () => {
                 variant="compact"
               />
             )}
-            <FormControl size="small">
-              <InputLabel>{t('common.filterByDeviceType')}</InputLabel>
-              <Select<string[]>
-                multiple
-                value={deviceTypeFilter}
-                onChange={handleDeviceTypeFilterChange}
-                input={<OutlinedInput label={t('common.filterByDeviceType')} />}
-                renderValue={(selected) => (
-                  <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5 }}>
-                    {(selected as string[]).map((value) => (
-                      <Chip key={value} label={t(`pages.devices.deviceTypes.${value.toLowerCase()}`)} size="small" />
-                    ))}
-                  </Box>
-                )}
-              >
-                {DEVICE_TYPE_OPTIONS.map((type) => (
-                  <MenuItem key={type} value={type}>
-                    {t(`pages.devices.deviceTypes.${type.toLowerCase()}`)}
-                  </MenuItem>
-                ))}
-              </Select>
-            </FormControl>
+            <MultiSelectFilter
+              label={t('common.filterByDeviceType')}
+              value={deviceTypeFilter}
+              options={DEVICE_TYPE_OPTIONS}
+              onChange={handleDeviceTypeFilterChange}
+              getOptionLabel={(type) => t(`pages.devices.deviceTypes.${type.toLowerCase()}`)}
+            />
             <Button
               variant="outlined"
               onClick={handleClearAllFilters}

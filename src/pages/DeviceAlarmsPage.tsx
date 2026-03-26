@@ -10,12 +10,6 @@ import {
   ListItemIcon,
   ListItemText,
   Button,
-  Chip,
-  FormControl,
-  InputLabel,
-  Select,
-  OutlinedInput,
-  type SelectChangeEvent,
 } from '@mui/material';
 import {
   Visibility as VisibilityIcon,
@@ -27,6 +21,7 @@ import { useTranslation } from 'react-i18next';
 import { useParams } from 'react-router-dom';
 import { useGetEntityAlarmsQuery, useGetDeviceByIdQuery, useGetDevicesForDropdownQuery, useAcknowledgeAlarmMutation, useClearAlarmMutation } from '../store/api';
 import { ErrorBoundary } from '../components/common/ErrorBoundary';
+import { MultiSelectFilter } from '../components/common/MultiSelectFilter';
 import { DataTablePagination } from '../components/common/DataTable/DataTablePagination';
 import { AlarmDetailsModal } from '../components/alarms/AlarmDetailsModal';
 import { useBreadcrumb } from '../contexts/BreadcrumbContext';
@@ -212,14 +207,12 @@ export const DeviceAlarmsPage: React.FC = () => {
     handleRowMenuClose();
   }, [selectedRowId, clearAlarm, showSuccess, showError, t, handleRowMenuClose]);
 
-  const handleSeverityFilterChange = useCallback((event: SelectChangeEvent<string[]>) => {
-    const value = event.target.value;
-    setSeverityFilter(typeof value === 'string' ? value.split(',') as AlarmSeverity[] : value as AlarmSeverity[]);
+  const handleSeverityFilterChange = useCallback((value: AlarmSeverity[]) => {
+    setSeverityFilter(value);
   }, []);
 
-  const handleStatusFilterChange = useCallback((event: SelectChangeEvent<string[]>) => {
-    const value = event.target.value;
-    setStatusFilter(typeof value === 'string' ? value.split(',') as AlarmStatus[] : value as AlarmStatus[]);
+  const handleStatusFilterChange = useCallback((value: AlarmStatus[]) => {
+    setStatusFilter(value);
   }, []);
 
   const handleClearFilters = useCallback(() => {
@@ -305,51 +298,20 @@ export const DeviceAlarmsPage: React.FC = () => {
           </Typography>
           
           <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: 'repeat(2, 1fr) auto' }, gap: 2, alignItems: 'end' }}>
-            <FormControl size="small">
-              <InputLabel>{t('pages.deviceAlarms.severity')}</InputLabel>
-              <Select<string[]>
-                multiple
-                value={severityFilter}
-                onChange={handleSeverityFilterChange}
-                input={<OutlinedInput label={t('pages.deviceAlarms.severity')} />}
-                renderValue={(selected) => (
-                  <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5 }}>
-                    {(selected as string[]).map((value) => (
-                      <Chip key={value} label={value} size="small" />
-                    ))}
-                  </Box>
-                )}
-              >
-                {SEVERITY_OPTIONS.map((severity) => (
-                  <MenuItem key={severity} value={severity}>
-                    {severity}
-                  </MenuItem>
-                ))}
-              </Select>
-            </FormControl>
+            <MultiSelectFilter
+              label={t('pages.deviceAlarms.severity')}
+              value={severityFilter}
+              options={SEVERITY_OPTIONS}
+              onChange={handleSeverityFilterChange as (value: string[]) => void}
+            />
 
-            <FormControl size="small">
-              <InputLabel>{t('pages.deviceAlarms.status')}</InputLabel>
-              <Select<string[]>
-                multiple
-                value={statusFilter}
-                onChange={handleStatusFilterChange}
-                input={<OutlinedInput label={t('pages.deviceAlarms.status')} />}
-                renderValue={(selected) => (
-                  <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5 }}>
-                    {(selected as string[]).map((value) => (
-                      <Chip key={value} label={t(`pages.deviceAlarms.statusOption.${value.toLowerCase()}`)} size="small" />
-                    ))}
-                  </Box>
-                )}
-              >
-                {STATUS_OPTIONS.map((status) => (
-                  <MenuItem key={status} value={status}>
-                    {t(`pages.deviceAlarms.statusOption.${status.toLowerCase()}`)}
-                  </MenuItem>
-                ))}
-              </Select>
-            </FormControl>
+            <MultiSelectFilter
+              label={t('pages.deviceAlarms.status')}
+              value={statusFilter}
+              options={STATUS_OPTIONS}
+              onChange={handleStatusFilterChange as (value: string[]) => void}
+              getOptionLabel={(status) => t(`pages.deviceAlarms.statusOption.${status.toLowerCase()}`)}
+            />
 
             <Button
               variant="outlined"

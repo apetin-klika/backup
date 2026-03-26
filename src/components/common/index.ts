@@ -32,6 +32,8 @@ export { Logo } from './Logo';
 
 export { InfoRow } from './InfoRow';
 
+export { MultiSelectFilter } from './MultiSelectFilter';
+
 export { MapContainer } from './map/MapContainer';
 
 export { ValidatedRoute } from './ValidatedRoute';

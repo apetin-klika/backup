@@ -10,14 +10,9 @@ import {
   ListItemIcon,
   ListItemText,
   Button,
-  Chip,
-  FormControl,
-  InputLabel,
-  Select,
-  OutlinedInput,
-  type SelectChangeEvent,
 } from '@mui/material';
 import { SearchableSelect } from '../components/common/SearchableSelect';
+import { MultiSelectFilter } from '../components/common/MultiSelectFilter';
 import {
   Visibility as VisibilityIcon,
   CheckCircle as CheckCircleIcon,
@@ -219,14 +214,12 @@ export const AlarmPage: React.FC = () => {
     handleRowMenuClose();
   }, [selectedRowId, clearAlarm, showSuccess, showError, t, handleRowMenuClose]);
 
-  const handleSeverityFilterChange = useCallback((event: SelectChangeEvent<string[]>) => {
-    const value = event.target.value;
-    setSeverityFilter(typeof value === 'string' ? value.split(',') as AlarmSeverity[] : value as AlarmSeverity[]);
+  const handleSeverityFilterChange = useCallback((value: AlarmSeverity[]) => {
+    setSeverityFilter(value);
   }, []);
 
-  const handleStatusFilterChange = useCallback((event: SelectChangeEvent<string[]>) => {
-    const value = event.target.value;
-    setStatusFilter(typeof value === 'string' ? value.split(',') as AlarmStatus[] : value as AlarmStatus[]);
+  const handleStatusFilterChange = useCallback((value: AlarmStatus[]) => {
+    setStatusFilter(value);
   }, []);
 
   const handleClearAllFilters = useCallback(() => {
@@ -323,51 +316,20 @@ export const AlarmPage: React.FC = () => {
                 variant="compact"
               />
             )}
-            <FormControl size="small">
-              <InputLabel>{t('pages.customerAlarms.severity')}</InputLabel>
-              <Select<string[]>
-                multiple
-                value={severityFilter}
-                onChange={handleSeverityFilterChange}
-                input={<OutlinedInput label={t('pages.customerAlarms.severity')} />}
-                renderValue={(selected) => (
-                  <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5 }}>
-                    {(selected as string[]).map((value) => (
-                      <Chip key={value} label={value} size="small" />
-                    ))}
-                  </Box>
-                )}
-              >
-                {SEVERITY_OPTIONS.map((severity) => (
-                  <MenuItem key={severity} value={severity}>
-                    {severity}
-                  </MenuItem>
-                ))}
-              </Select>
-            </FormControl>
+            <MultiSelectFilter
+              label={t('pages.customerAlarms.severity')}
+              value={severityFilter}
+              options={SEVERITY_OPTIONS}
+              onChange={handleSeverityFilterChange as (value: string[]) => void}
+            />
 
-            <FormControl size="small">
-              <InputLabel>{t('pages.customerAlarms.status')}</InputLabel>
-              <Select<string[]>
-                multiple
-                value={statusFilter}
-                onChange={handleStatusFilterChange}
-                input={<OutlinedInput label={t('pages.customerAlarms.status')} />}
-                renderValue={(selected) => (
-                  <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5 }}>
-                    {(selected as string[]).map((value) => (
-                      <Chip key={value} label={t(`pages.customerAlarms.statusOption.${value.toLowerCase()}`)} size="small" />
-                    ))}
-                  </Box>
-                )}
-              >
-                {STATUS_OPTIONS.map((status) => (
-                  <MenuItem key={status} value={status}>
-                    {t(`pages.customerAlarms.statusOption.${status.toLowerCase()}`)}
-                  </MenuItem>
-                ))}
-              </Select>
-            </FormControl>
+            <MultiSelectFilter
+              label={t('pages.customerAlarms.status')}
+              value={statusFilter}
+              options={STATUS_OPTIONS}
+              onChange={handleStatusFilterChange as (value: string[]) => void}
+              getOptionLabel={(status) => t(`pages.customerAlarms.statusOption.${status.toLowerCase()}`)}
+            />
 
             <Button
               variant="outlined"
