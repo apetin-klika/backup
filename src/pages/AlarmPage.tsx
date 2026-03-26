@@ -32,6 +32,7 @@ import { DataTablePagination } from '../components/common/DataTable/DataTablePag
 import { AlarmDetailsModal } from '../components/alarms/AlarmDetailsModal';
 import { useNotification } from '../hooks/useNotification';
 import { useRoleUtils } from '../hooks/useRole';
+import { getOriginatorDeviceMap } from '../utils/mappers';
 import { DateRangeFilter, type DateRange } from '../components/common/DateRangeFilter';
 import {
   DataTableToolbar,
@@ -40,7 +41,6 @@ import {
   useTableColumnLabels,
   alarmColumns,
   createAlarmCellRenderer,
-  type ColumnDefinition,
 } from '../components/common/DataTable';
 import type { Alarm, AlarmSeverity, AlarmStatus } from '../types/alarm';
 
@@ -104,15 +104,6 @@ export const AlarmPage: React.FC = () => {
     return allCustomers || [];
   }, [allCustomers]);
 
-  // Customer name map for the table column (TENANT_ADMIN only)
-  const customerNameMap = useMemo(() => {
-    const map = new Map<string, string>();
-    if (allCustomers) {
-      allCustomers.forEach((c) => map.set(c.id, c.title));
-    }
-    return map;
-  }, [allCustomers]);
-
   // Determine customerIds for the API query
   const activeCustomerIds = useMemo(() => {
     if (isTenantAdmin() && customerFilter) {
@@ -149,24 +140,7 @@ export const AlarmPage: React.FC = () => {
 
   // Create a map of originatorId -> device name for the alarms
   const originatorDeviceMap = useMemo(() => {
-    const map = new Map<string, string>();
-    
-    if (allDevices) {
-      originatorIds.forEach(originatorId => {
-        const device = allDevices.find(d => d.id === originatorId);
-        if (device) {
-          map.set(originatorId, device.name);
-        } else {
-          map.set(originatorId, '—');
-        }
-      });
-    } else {
-      originatorIds.forEach(originatorId => {
-        map.set(originatorId, '—');
-      });
-    }
-    
-    return map;
+    return getOriginatorDeviceMap(allDevices, originatorIds);
   }, [allDevices, originatorIds]);
 
   // Pagination is handled by the API, no need for client-side slicing
@@ -304,41 +278,11 @@ export const AlarmPage: React.FC = () => {
 
   const showCheckbox = false;
 
-  // Extend alarm columns with customerName for TENANT_ADMIN
-  const columns = useMemo(() => {
-    if (!isTenantAdmin()) return alarmColumns;
-    // Insert customerName after originator
-    const idx = alarmColumns.findIndex((c) => c.id === 'originator');
-    const insertAt = idx >= 0 ? idx + 1 : alarmColumns.length;
-    return [
-      ...alarmColumns.slice(0, insertAt),
-      { id: 'customerName' as keyof Alarm, numeric: false, disablePadding: false },
-      ...alarmColumns.slice(insertAt),
-    ];
-  }, [isTenantAdmin]);
-
   const { getAlarmColumnLabel } = useTableColumnLabels();
 
-  // Wrap column label getter to handle the extra customerName column
-  const getColumnLabel = useCallback(
-    (columnId: string): string => {
-      if (columnId === 'customerName') return t('pages.customerAlarms.customer');
-      return getAlarmColumnLabel(columnId);
-    },
-    [getAlarmColumnLabel, t],
-  );
-
-  const baseRenderCell = createAlarmCellRenderer(formatTimestamp, t, originatorDeviceMap);
-
-  // Wrap cell renderer to handle the extra customerName column
-  const renderAlarmCell = useCallback(
-    (item: Alarm, column: ColumnDefinition<Alarm>): React.ReactNode => {
-      if (column.id === 'customerName') {
-        return customerNameMap.get(item.customerId) || t('common.unknown');
-      }
-      return baseRenderCell(item, column);
-    },
-    [baseRenderCell, customerNameMap, t],
+  const renderAlarmCell = useMemo(
+    () => createAlarmCellRenderer(formatTimestamp, t, originatorDeviceMap),
+    [formatTimestamp, t, originatorDeviceMap],
   );
 
   // Get selected alarm from the list for menu actions
@@ -449,17 +393,17 @@ export const AlarmPage: React.FC = () => {
           <TableContainer>
             <Table sx={{ minWidth: 750 }} aria-labelledby="tableTitle" size="small">
               <DataTableHead
-                columns={columns}
+                columns={alarmColumns}
                 showCheckbox={showCheckbox}
                 numSelected={0}
                 rowCount={paginatedAlarms.length}
                 showActions={true}
                 actionsLabel={t('common.actions')}
-                getColumnLabel={getColumnLabel}
+                getColumnLabel={getAlarmColumnLabel}
               />
               <DataTableBody
                 data={paginatedAlarms}
-                columns={columns}
+                columns={alarmColumns}
                 showCheckbox={showCheckbox}
                 selected={[]}
                 onRowClick={handleRowClick}
@@ -472,7 +416,7 @@ export const AlarmPage: React.FC = () => {
                 loadingText={t('common.loading')}
                 errorText={t('pages.customerAlarms.loadError')}
                 noDataText={t('pages.customerAlarms.noAlarmsFound')}
-                totalColumns={columns.length + (showCheckbox ? 1 : 0) + 1}
+                totalColumns={alarmColumns.length + (showCheckbox ? 1 : 0) + 1}
               />
             </Table>
           </TableContainer>

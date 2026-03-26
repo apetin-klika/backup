@@ -41,6 +41,7 @@ import {
   createAlarmCellRenderer,
 } from '../components/common/DataTable';
 import type { Alarm, AlarmSeverity, AlarmStatus } from '../types/alarm';
+import { getOriginatorDeviceMap } from '../utils/mappers';
 
 // Severity options
 const SEVERITY_OPTIONS: AlarmSeverity[] = ['CRITICAL', 'MAJOR', 'MINOR', 'WARNING'];
@@ -130,30 +131,8 @@ export const DeviceAlarmsPage: React.FC = () => {
   // Fetch all devices for dropdown to get device names
   const { data: allDevices } = useGetDevicesForDropdownQuery();
 
-  // Create a map of originatorId -> device name for the alarms
   const originatorDeviceMap = useMemo(() => {
-    const map = new Map<string, string>();
-    
-    if (allDevices) {
-      // Filter devices that match our originatorIds and create the map
-      originatorIds.forEach(originatorId => {
-        const device = allDevices.find(d => d.id === originatorId);
-        if (device) {
-          // Use device name
-          map.set(originatorId, device.name);
-        } else {
-          // Device not found, use fallback
-          map.set(originatorId, '—');
-        }
-      });
-    } else {
-      // Devices not loaded yet, use fallback for all
-      originatorIds.forEach(originatorId => {
-        map.set(originatorId, '—');
-      });
-    }
-    
-    return map;
+    return getOriginatorDeviceMap(allDevices, originatorIds);
   }, [allDevices, originatorIds]);
 
   // Pagination is handled by the API, no need for client-side slicing
@@ -278,7 +257,12 @@ export const DeviceAlarmsPage: React.FC = () => {
   const showCheckbox = false; // Alarms are read-only for selection, actions are done via menu
 
   const { getAlarmColumnLabel } = useTableColumnLabels();
-  const renderAlarmCell = createAlarmCellRenderer(formatTimestamp, t, originatorDeviceMap);
+
+  const renderAlarmCell = useMemo(
+    () => createAlarmCellRenderer(formatTimestamp, t, originatorDeviceMap),
+    [formatTimestamp, t, originatorDeviceMap],
+  );
+  
 
   // Get selected alarm from the list for menu actions
   const selectedAlarmForMenu = selectedRowId ? alarms.find(a => a.id === selectedRowId) : null;
