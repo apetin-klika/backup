@@ -1,5 +1,5 @@
 import React from 'react';
-import { Dialog, DialogTitle, DialogContent, IconButton, Box } from '@mui/material';
+import { Dialog, DialogTitle, DialogContent, IconButton, Box, CircularProgress } from '@mui/material';
 import { Close as CloseIcon } from '@mui/icons-material';
 
 interface BaseDetailsModalProps {
@@ -11,6 +11,7 @@ interface BaseDetailsModalProps {
   fullWidth?: boolean;
   actions?: React.ReactNode;
   autoHeight?: boolean;
+  loading?: boolean;
 }
 
 // TODO: Remove and substitute with BaseModal
@@ -23,6 +24,7 @@ export const BaseDetailsModal: React.FC<BaseDetailsModalProps> = ({
   fullWidth = true,
   actions,
   autoHeight = false,
+  loading = false,
 }) => {
   return (
     <Dialog
@@ -67,7 +69,11 @@ export const BaseDetailsModal: React.FC<BaseDetailsModalProps> = ({
       </DialogTitle>
 
       <DialogContent sx={{ pt: 2 }}>
-        {children}
+        {loading ? (
+          <Box sx={{ display: 'flex', justifyContent: 'center', py: 2 }}>
+            <CircularProgress size={24} />
+          </Box>
+        ) : children}
       </DialogContent>
     </Dialog>
   );

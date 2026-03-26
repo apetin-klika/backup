@@ -10,6 +10,8 @@ import {
   ListItemIcon,
   ListItemText,
   Button,
+  List,
+  ListItemButton,
 } from '@mui/material';
 import { SearchableSelect } from '../components/common/SearchableSelect';
 import { MultiSelectFilter } from '../components/common/MultiSelectFilter';
@@ -18,13 +20,16 @@ import {
   CheckCircle as CheckCircleIcon,
   Clear as ClearIcon,
   FilterList as FilterIcon,
+  Dashboard as DashboardIcon,
 } from '@mui/icons-material';
 import { useTranslation } from 'react-i18next';
-import { useSearchParams } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useGetAlarmsQuery, useGetCustomersForDropdownQuery, useGetDevicesForDropdownQuery, useAcknowledgeAlarmMutation, useClearAlarmMutation, useBatchAlarmActionMutation } from '../store/api';
+import { useGetCustomerDashboardsQuery } from '../store/api/customersApi';
 import { ErrorBoundary } from '../components/common/ErrorBoundary';
 import { DataTablePagination } from '../components/common/DataTable/DataTablePagination';
 import { AlarmDetailsModal } from '../components/alarms/AlarmDetailsModal';
+import { BaseDetailsModal } from '../components/common/modals/BaseDetailsModal';
 import { useNotification } from '../hooks/useNotification';
 import { useRoleUtils } from '../hooks/useRole';
 import { getOriginatorDeviceMap } from '../utils/mappers';
@@ -61,6 +66,7 @@ const parseStatusListParam = (statusListParam: string | null): AlarmStatus[] => 
 
 export const AlarmPage: React.FC = () => {
   const { t } = useTranslation();
+  const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const { showSuccess, showError } = useNotification();
   const { isTenantAdmin } = useRoleUtils();
@@ -70,6 +76,8 @@ export const AlarmPage: React.FC = () => {
 
   const [selectedAlarm, setSelectedAlarm] = useState<Alarm | null>(null);
   const [modalOpen, setModalOpen] = useState(false);
+  const [dashboardDialogOpen, setDashboardDialogOpen] = useState(false);
+  const [selectedAlarmForDashboard, setSelectedAlarmForDashboard] = useState<Alarm | null>(null);
   const [page, setPage] = useState(0);
   const [rowsPerPage, setRowsPerPage] = useState(() => {
     const saved = localStorage.getItem('customerAlarmsPage-rowsPerPage');
@@ -166,6 +174,23 @@ export const AlarmPage: React.FC = () => {
   // Fetch all devices for dropdown to get device names
   const { data: allDevices } = useGetDevicesForDropdownQuery();
 
+  const {
+    data: customerDashboardsData,
+    isFetching: customerDashboardsLoading,
+    isError: customerDashboardsError,
+    // TODO ITMR-570 replace/adjust this query when BE solution for fetching dashboards by originatorId is implemented
+  } = useGetCustomerDashboardsQuery(
+    {
+      customerId: selectedAlarmForDashboard?.customerId ?? '',
+      // TODO ITMR-570 refactor pagination depending on BE solution
+      page: 1,
+      limit: 100,
+    },
+    {
+      skip: !dashboardDialogOpen || !selectedAlarmForDashboard?.customerId,
+    },
+  );
+
   // Create a map of originatorId -> device name for the alarms
   const originatorDeviceMap = useMemo(() => {
     return getOriginatorDeviceMap(allDevices, originatorIds);
@@ -178,6 +203,12 @@ export const AlarmPage: React.FC = () => {
   useEffect(() => {
     setPage(0);
   }, [severityFilter, statusFilter, dateRange, customerFilter]);
+
+  useEffect(() => {
+    if (dashboardDialogOpen && !customerDashboardsLoading && customerDashboardsError) {
+      showError(t('pages.customerAlarms.dashboardLoadError'));
+    }
+  }, [dashboardDialogOpen, customerDashboardsLoading, customerDashboardsError, showError, t]);
 
   // #region Event handlers
 
@@ -324,6 +355,34 @@ export const AlarmPage: React.FC = () => {
     void handleBatchAction('CLEAR_AND_ACKNOWLEDGE');
   }, [handleBatchAction]);
 
+  const handleOpenDashboardDialog = useCallback(() => {
+    if (selectedRowId) {
+      const alarm = alarms.find((a) => a.id === selectedRowId);
+      if (alarm) {
+        setSelectedAlarmForDashboard(alarm);
+        setDashboardDialogOpen(true);
+      }
+    }
+    handleRowMenuClose();
+  }, [selectedRowId, alarms, handleRowMenuClose]);
+
+  const handleCloseDashboardDialog = useCallback(() => {
+    setDashboardDialogOpen(false);
+    setSelectedAlarmForDashboard(null);
+  }, []);
+
+  const handleDashboardSelect = useCallback(
+    (dashboardId: string) => {
+      if (!selectedAlarmForDashboard) {
+        return;
+      }
+
+      navigate(`/dashboards/${dashboardId}/devices/${selectedAlarmForDashboard.originatorId}`);
+      handleCloseDashboardDialog();
+    },
+    [navigate, selectedAlarmForDashboard, handleCloseDashboardDialog],
+  );
+
   const handleSeverityFilterChange = useCallback((value: AlarmSeverity[]) => {
     setSeverityFilter(value);
   }, []);
@@ -426,6 +485,7 @@ export const AlarmPage: React.FC = () => {
 
   // Get selected alarm from the list for menu actions
   const selectedAlarmForMenu = selectedRowId ? alarms.find(a => a.id === selectedRowId) : null;
+  const customerDashboards = customerDashboardsData?.data ?? [];
 
   return (
     <ErrorBoundary>
@@ -583,7 +643,46 @@ export const AlarmPage: React.FC = () => {
               <ListItemText primary={t('pages.customerAlarms.clearAlarm')} />
             </MenuItem>
           )}
+          {selectedAlarmForMenu && (
+            <MenuItem onClick={handleOpenDashboardDialog}>
+              <ListItemIcon>
+                <DashboardIcon fontSize="small" />
+              </ListItemIcon>
+              <ListItemText primary={t('pages.customerAlarms.goToDevice')} />
+            </MenuItem>
+          )}
         </Menu>
+
+        {/* List of dashboards that contain the selected alarm's device */}
+        <BaseDetailsModal
+          open={dashboardDialogOpen}
+          onClose={handleCloseDashboardDialog}
+          title={t('pages.customerAlarms.selectDashboard')}
+          maxWidth="sm"
+          fullWidth
+          autoHeight
+          loading={customerDashboardsLoading}
+          actions={<Button onClick={handleCloseDashboardDialog}>{t('common.close')}</Button>}
+        >
+          {!customerDashboardsLoading && !customerDashboardsError && customerDashboards.length === 0 && (
+            <Typography color="text.secondary">{t('pages.dashboards.noDashboardsFound')}</Typography>
+          )}
+
+          {!customerDashboardsLoading && !customerDashboardsError && customerDashboards.length > 0 && (
+            <List disablePadding>
+              {customerDashboards.map((dashboard) => (
+                <React.Fragment key={dashboard.id}>
+                  <ListItemButton onClick={() => handleDashboardSelect(dashboard.id)}>
+                    <ListItemText
+                      primary={dashboard.title || t('pages.customerAlarms.untitledDashboard')}
+                      secondary={dashboard.description || undefined}
+                    />
+                  </ListItemButton>
+                </React.Fragment>
+              ))}
+            </List>
+          )}
+        </BaseDetailsModal>
 
         <AlarmDetailsModal
           open={modalOpen}

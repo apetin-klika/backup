@@ -403,6 +403,10 @@
       "clearError": "Failed to clear alarm",
       "clearAndAcknowledgeSuccess": "Alarms cleared and acknowledged successfully",
       "clearAndAcknowledgeError": "Failed to clear and acknowledge alarms",
+      "goToDevice": "Go To Device",
+      "selectDashboard": "Select Dashboard",
+      "dashboardLoadError": "Failed to load dashboards",
+      "untitledDashboard": "Untitled Dashboard",
       "deleteSuccess": "Alarm deleted successfully",
       "deleteError": "Failed to delete alarm",
       "statusOption": {
