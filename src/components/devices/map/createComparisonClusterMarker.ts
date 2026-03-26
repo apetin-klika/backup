@@ -1,8 +1,7 @@
 import type { MarkerCluster } from 'leaflet';
 import L from 'leaflet';
 import { DEVICE_COMPARISON_COLORS } from '../../../utils/chartUtils';
-import { isLWCDeviceConfiguration, isHWWSDeviceConfiguration } from '../../../types/device';
-import { type ClusterCategory } from './utils';
+import { type ClusterCategory, isDeviceInRedState } from './utils';
 
 const getFontSize = (total: number): 12 | 14 | 16 | 18 => {
   if (total >= 1000) return 18;
@@ -111,11 +110,7 @@ export const createComparisonClusterMarker = (
       return acc;
     }
 
-    // TODO since lightsEnabled and sirenEnabled could be silently removed from DeviceSnapshot need to review DeviceSnapshot type, try to move extension of DeviceMetrics type to a separate property
-    if (
-      isLWCDeviceConfiguration(deviceData, deviceSnapshot.type) && deviceSnapshot.lightsEnabled ||
-      isHWWSDeviceConfiguration(deviceData, deviceSnapshot.type) && deviceSnapshot.sirenEnabled
-    ) {
+    if (isDeviceInRedState(deviceSnapshot)) {
       if (!acc.onWarningCount) acc.onWarningCount = { color: '#ff0000', count: 0 };
 
       acc.onWarningCount.count++;
