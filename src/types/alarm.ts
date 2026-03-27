@@ -30,11 +30,10 @@ export interface AlarmsResponse {
 export interface GetAlarmsParams {
   page?: number;
   limit?: number;
+  textSearch?: string;
   statusList?: AlarmStatus[];
   severityList?: AlarmSeverity[];
   typeList?: string[];
-  deviceNameText?: string;
-  deviceLabelText?: string;
   customerIds?: string[];
   startDate?: string;
   endDate?: string;
