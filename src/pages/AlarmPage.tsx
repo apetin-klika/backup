@@ -10,8 +10,6 @@ import {
   ListItemIcon,
   ListItemText,
   Button,
-  TextField,
-  InputAdornment,
 } from '@mui/material';
 import { SearchableSelect } from '../components/common/SearchableSelect';
 import { MultiSelectFilter } from '../components/common/MultiSelectFilter';
@@ -20,7 +18,6 @@ import {
   CheckCircle as CheckCircleIcon,
   Clear as ClearIcon,
   FilterList as FilterIcon,
-  Search as SearchIcon,
 } from '@mui/icons-material';
 import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router-dom';
@@ -66,6 +63,8 @@ export const AlarmPage: React.FC = () => {
   });
   const [rowMenuAnchor, setRowMenuAnchor] = useState<null | HTMLElement>(null);
   const [selectedRowId, setSelectedRowId] = useState<string | null>(null);
+  const [searchTerm, setSearchTerm] = useState('');
+  const [debouncedSearchTerm, setDebouncedSearchTerm] = useState('');
   
   // Customer filter state (for TENANT_ADMIN)
   const [customerFilter, setCustomerFilter] = useState(queryCustomerId);
@@ -78,22 +77,17 @@ export const AlarmPage: React.FC = () => {
   }, [queryCustomerId]);
 
   // Filter state
-  const [deviceNameFilter, setDeviceNameFilter] = useState('');
-  const [deviceLabelFilter, setDeviceLabelFilter] = useState('');
-  const [debouncedDeviceNameFilter, setDebouncedDeviceNameFilter] = useState('');
-  const [debouncedDeviceLabelFilter, setDebouncedDeviceLabelFilter] = useState('');
   const [severityFilter, setSeverityFilter] = useState<AlarmSeverity[]>([]);
   const [statusFilter, setStatusFilter] = useState<AlarmStatus[]>([]);
 
-  // Debounce text filters
   useEffect(() => {
     const timer = setTimeout(() => {
-      setDebouncedDeviceNameFilter(deviceNameFilter);
-      setDebouncedDeviceLabelFilter(deviceLabelFilter);
+      setDebouncedSearchTerm(searchTerm);
+      setPage(0);
     }, 300);
 
     return () => clearTimeout(timer);
-  }, [deviceNameFilter, deviceLabelFilter]);
+  }, [searchTerm]);
   
   // Date range state
   const [dateRange, setDateRange] = useState<DateRange>(() => {
@@ -131,10 +125,9 @@ export const AlarmPage: React.FC = () => {
   } = useGetAlarmsQuery({
     page: page + 1, // API uses 1-based pagination
     limit: rowsPerPage,
+    textSearch: debouncedSearchTerm.trim() || undefined,
     severityList: severityFilter.length > 0 ? severityFilter : undefined,
     statusList: statusFilter.length > 0 ? statusFilter : undefined,
-    deviceNameText: debouncedDeviceNameFilter.trim() || undefined,
-    deviceLabelText: debouncedDeviceLabelFilter.trim() || undefined,
     customerIds: activeCustomerIds,
     startDate: dateRange.start.toISOString(),
     endDate: dateRange.end.toISOString(),
@@ -163,7 +156,7 @@ export const AlarmPage: React.FC = () => {
   // Reset pagination when filters change
   useEffect(() => {
     setPage(0);
-  }, [severityFilter, statusFilter, dateRange, customerFilter, debouncedDeviceNameFilter, debouncedDeviceLabelFilter]);
+  }, [severityFilter, statusFilter, dateRange, customerFilter]);
 
   // #region Event handlers
 
@@ -242,15 +235,15 @@ export const AlarmPage: React.FC = () => {
   }, []);
 
   const handleClearAllFilters = useCallback(() => {
-    setDeviceNameFilter('');
-    setDeviceLabelFilter('');
-    setDebouncedDeviceNameFilter('');
-    setDebouncedDeviceLabelFilter('');
     setSeverityFilter([]);
     setStatusFilter([]);
     setCustomerFilter('');
     setSearchParams({});
   }, [setSearchParams]);
+
+  const handleSearchChange = useCallback((value: string) => {
+    setSearchTerm(value);
+  }, []);
 
   const handleDateRangeChange = useCallback((newDateRange: DateRange) => {
     setDateRange(newDateRange);
@@ -333,7 +326,7 @@ export const AlarmPage: React.FC = () => {
               display: 'grid',
               gridTemplateColumns: {
                 xs: '1fr',
-                md: isTenantAdmin() ? 'repeat(5, minmax(0, 1fr)) auto' : 'repeat(4, minmax(0, 1fr)) auto',
+                md: isTenantAdmin() ? 'repeat(3, minmax(0, 1fr)) auto' : 'repeat(2, minmax(0, 1fr)) auto',
               },
               gap: 2,
               alignItems: 'end',
@@ -350,43 +343,6 @@ export const AlarmPage: React.FC = () => {
               />
             )}
 
-            <TextField
-              size="small"
-              placeholder={t('common.filterByName')}
-              value={deviceNameFilter}
-              onChange={(e) => setDeviceNameFilter(e.target.value)}
-              slotProps={{
-                input: {
-                  startAdornment: (
-                    <InputAdornment position="start">
-                      <SearchIcon fontSize="small" />
-                    </InputAdornment>
-                  ),
-                },
-                htmlInput: {
-                  'aria-label': t('common.filterByName'),
-                },
-              }}
-            />
-
-            <TextField
-              size="small"
-              placeholder={t('common.filterByLabel')}
-              value={deviceLabelFilter}
-              onChange={(e) => setDeviceLabelFilter(e.target.value)}
-              slotProps={{
-                input: {
-                  startAdornment: (
-                    <InputAdornment position="start">
-                      <SearchIcon fontSize="small" />
-                    </InputAdornment>
-                  ),
-                },
-                htmlInput: {
-                  'aria-label': t('common.filterByLabel'),
-                }
-              }}
-            />
             <MultiSelectFilter
               label={t('pages.customerAlarms.severity')}
               value={severityFilter}
@@ -409,8 +365,6 @@ export const AlarmPage: React.FC = () => {
                 severityFilter.length === 0
                 && statusFilter.length === 0
                 && customerFilter === ''
-                && deviceNameFilter.trim() === ''
-                && deviceLabelFilter.trim() === ''
               }
               sx={{ height: '40px' }}
             >
@@ -421,12 +375,12 @@ export const AlarmPage: React.FC = () => {
 
         <Paper sx={{ width: '100%', mb: 2 }}>
           <DataTableToolbar
-            searchPlaceholder=""
-            searchTerm=""
-            onSearchChange={() => {}}
+            searchPlaceholder={t('common.searchText')}
+            searchTerm={searchTerm}
+            onSearchChange={handleSearchChange}
             numSelected={0}
             showAddButton={false}
-            showSearch={false}
+            showSearch={true}
           />
 
           <TableContainer>
