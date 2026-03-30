@@ -21,7 +21,7 @@ import {
 } from '@mui/icons-material';
 import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router-dom';
-import { useGetAlarmsQuery, useGetCustomersForDropdownQuery, useGetDevicesForDropdownQuery, useAcknowledgeAlarmMutation, useClearAlarmMutation } from '../store/api';
+import { useGetAlarmsQuery, useGetCustomersForDropdownQuery, useGetDevicesForDropdownQuery, useAcknowledgeAlarmMutation, useClearAlarmMutation, useBatchAlarmActionMutation } from '../store/api';
 import { ErrorBoundary } from '../components/common/ErrorBoundary';
 import { DataTablePagination } from '../components/common/DataTable/DataTablePagination';
 import { AlarmDetailsModal } from '../components/alarms/AlarmDetailsModal';
@@ -37,7 +37,8 @@ import {
   alarmColumns,
   createAlarmCellRenderer,
 } from '../components/common/DataTable';
-import type { Alarm, AlarmSeverity, AlarmStatus } from '../types/alarm';
+import type { Alarm, AlarmSeverity, AlarmStatus, BatchAlarmAction } from '../types/alarm';
+import { createAlarmToolbarActions } from '../utils/alarmToolbarActions';
 
 // Severity options
 const SEVERITY_OPTIONS: AlarmSeverity[] = ['CRITICAL', 'MAJOR', 'MINOR', 'WARNING'];
@@ -63,6 +64,7 @@ export const AlarmPage: React.FC = () => {
   });
   const [rowMenuAnchor, setRowMenuAnchor] = useState<null | HTMLElement>(null);
   const [selectedRowId, setSelectedRowId] = useState<string | null>(null);
+  const [selected, setSelected] = useState<readonly string[]>([]);
   const [searchTerm, setSearchTerm] = useState('');
   const [debouncedSearchTerm, setDebouncedSearchTerm] = useState('');
   
@@ -99,6 +101,7 @@ export const AlarmPage: React.FC = () => {
   // Mutations
   const [acknowledgeAlarm] = useAcknowledgeAlarmMutation();
   const [clearAlarm] = useClearAlarmMutation();
+  const [batchAlarmAction] = useBatchAlarmActionMutation();
 
   // Fetch customers for dropdown (TENANT_ADMIN only)
   const { data: allCustomers } = useGetCustomersForDropdownQuery(undefined, {
@@ -171,6 +174,42 @@ export const AlarmPage: React.FC = () => {
     localStorage.setItem('customerAlarmsPage-rowsPerPage', newRowsPerPage.toString());
   }, []);
 
+  const handleSelectAllClick = useCallback(
+    (event: React.ChangeEvent<HTMLInputElement>) => {
+      if (event.target.checked) {
+        const newSelected = paginatedAlarms.map((alarm) => alarm.id);
+        setSelected(newSelected);
+        return;
+      }
+      setSelected([]);
+    },
+    [paginatedAlarms],
+  );
+
+  // TODO refactor:
+  // consider to move checkbox click handler to DataTableBody, for example onSelectedChange/onRowSelectedChange.
+  // OR maybe move selected state and all necessary logic to DataTable level.
+  // In case of moving it to DataTable, refactor other components
+  const handleCheckboxClick = useCallback(
+    (_event: React.MouseEvent<unknown>, id: string) => {
+      const selectedIndex = selected.indexOf(id);
+      let newSelected: readonly string[] = [];
+
+      if (selectedIndex === -1) {
+        newSelected = newSelected.concat(selected, id);
+      } else if (selectedIndex === 0) {
+        newSelected = newSelected.concat(selected.slice(1));
+      } else if (selectedIndex === selected.length - 1) {
+        newSelected = newSelected.concat(selected.slice(0, -1));
+      } else if (selectedIndex > 0) {
+        newSelected = newSelected.concat(selected.slice(0, selectedIndex), selected.slice(selectedIndex + 1));
+      }
+
+      setSelected(newSelected);
+    },
+    [selected],
+  );
+
   const handleAlarmClick = useCallback((alarm: Alarm) => {
     setSelectedAlarm(alarm);
     setModalOpen(true);
@@ -207,7 +246,7 @@ export const AlarmPage: React.FC = () => {
       try {
         await acknowledgeAlarm(selectedRowId).unwrap();
         showSuccess(t('pages.customerAlarms.acknowledgeSuccess'));
-      } catch (error) {
+      } catch {
         showError(t('pages.customerAlarms.acknowledgeError'));
       }
     }
@@ -219,12 +258,53 @@ export const AlarmPage: React.FC = () => {
       try {
         await clearAlarm(selectedRowId).unwrap();
         showSuccess(t('pages.customerAlarms.clearSuccess'));
-      } catch (error) {
+      } catch {
         showError(t('pages.customerAlarms.clearError'));
       }
     }
     handleRowMenuClose();
   }, [selectedRowId, clearAlarm, showSuccess, showError, t, handleRowMenuClose]);
+
+  const handleBatchAction = useCallback(
+    async (action: BatchAlarmAction) => {
+      if (selected.length === 0) return;
+
+      try {
+        await batchAlarmAction({ ids: Array.from(selected), action }).unwrap();
+
+        if (action === 'ACKNOWLEDGE') {
+          showSuccess(t('pages.customerAlarms.acknowledgeSuccess'));
+        } else if (action === 'CLEAR') {
+          showSuccess(t('pages.customerAlarms.clearSuccess'));
+        } else if (action === 'CLEAR_AND_ACKNOWLEDGE') {
+          showSuccess(t('pages.customerAlarms.clearAndAcknowledgeSuccess'));
+        }
+
+        setSelected([]);
+      } catch {
+        if (action === 'ACKNOWLEDGE') {
+          showError(t('pages.customerAlarms.acknowledgeError'));
+        } else if (action === 'CLEAR') {
+          showError(t('pages.customerAlarms.clearError'));
+        } else if (action === 'CLEAR_AND_ACKNOWLEDGE') {
+          showError(t('pages.customerAlarms.clearAndAcknowledgeError'));
+        }
+      }
+    },
+    [selected, batchAlarmAction, showSuccess, showError, t],
+  );
+
+  const handleBatchAcknowledge = useCallback(() => {
+    void handleBatchAction('ACKNOWLEDGE');
+  }, [handleBatchAction]);
+
+  const handleBatchClear = useCallback(() => {
+    void handleBatchAction('CLEAR');
+  }, [handleBatchAction]);
+
+  const handleBatchClearAndAcknowledge = useCallback(() => {
+    void handleBatchAction('CLEAR_AND_ACKNOWLEDGE');
+  }, [handleBatchAction]);
 
   const handleSeverityFilterChange = useCallback((value: AlarmSeverity[]) => {
     setSeverityFilter(value);
@@ -238,6 +318,7 @@ export const AlarmPage: React.FC = () => {
     setSeverityFilter([]);
     setStatusFilter([]);
     setCustomerFilter('');
+    setSelected([]);
     setSearchParams({});
   }, [setSearchParams]);
 
@@ -278,14 +359,14 @@ export const AlarmPage: React.FC = () => {
           return new Date(timestamp).toLocaleString();
         }
         return t('common.unknown');
-      } catch (error) {
+      } catch {
         return t('common.unknown');
       }
     },
     [t],
   );
 
-  const showCheckbox = false;
+  const showCheckbox = true;
 
   const { getAlarmColumnLabel } = useTableColumnLabels();
 
@@ -293,6 +374,20 @@ export const AlarmPage: React.FC = () => {
     () => createAlarmCellRenderer(formatTimestamp, t, originatorDeviceMap),
     [formatTimestamp, t, originatorDeviceMap],
   );
+
+  const toolbarActions = useMemo(() => {
+    if (selected.length === 0) {
+      return [];
+    }
+
+    return createAlarmToolbarActions({
+      t,
+      translationPrefix: 'pages.customerAlarms',
+      onAcknowledge: handleBatchAcknowledge,
+      onClear: handleBatchClear,
+      onClearAndAcknowledge: handleBatchClearAndAcknowledge,
+    });
+  }, [selected.length, t, handleBatchAcknowledge, handleBatchClear, handleBatchClearAndAcknowledge]);
 
   // Get selected alarm from the list for menu actions
   const selectedAlarmForMenu = selectedRowId ? alarms.find(a => a.id === selectedRowId) : null;
@@ -378,8 +473,11 @@ export const AlarmPage: React.FC = () => {
             searchPlaceholder={t('common.searchText')}
             searchTerm={searchTerm}
             onSearchChange={handleSearchChange}
-            numSelected={0}
+            numSelected={selected.length}
+            selectedLabel={t('pages.customerAlarms.selected')}
+            actions={toolbarActions}
             showAddButton={false}
+            showDeleteButton={false}
             showSearch={true}
           />
 
@@ -388,8 +486,9 @@ export const AlarmPage: React.FC = () => {
               <DataTableHead
                 columns={alarmColumns}
                 showCheckbox={showCheckbox}
-                numSelected={0}
+                numSelected={selected.length}
                 rowCount={paginatedAlarms.length}
+                onSelectAllClick={handleSelectAllClick}
                 showActions={true}
                 actionsLabel={t('common.actions')}
                 getColumnLabel={getAlarmColumnLabel}
@@ -398,8 +497,9 @@ export const AlarmPage: React.FC = () => {
                 data={paginatedAlarms}
                 columns={alarmColumns}
                 showCheckbox={showCheckbox}
-                selected={[]}
+                selected={selected}
                 onRowClick={handleRowClick}
+                onCheckboxClick={handleCheckboxClick}
                 onRowMenuClick={handleRowMenuOpen}
                 getItemId={(item) => item.id}
                 renderCell={renderAlarmCell}

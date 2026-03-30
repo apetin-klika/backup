@@ -43,3 +43,10 @@ export interface GetEntityAlarmsParams extends GetAlarmsParams {
   entityType: 'DEVICE';
   entityId: string;
 }
+
+export type BatchAlarmAction = 'ACKNOWLEDGE' | 'CLEAR' | 'CLEAR_AND_ACKNOWLEDGE';
+
+export interface BatchAlarmActionRequest {
+  ids: string[];
+  action: BatchAlarmAction;
+}

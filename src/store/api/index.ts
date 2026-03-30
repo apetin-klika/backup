@@ -119,6 +119,7 @@ export {
   useLazyGetAlarmQuery,
   useAcknowledgeAlarmMutation,
   useClearAlarmMutation,
+  useBatchAlarmActionMutation,
   useDeleteAlarmMutation,
 } from './alarmsApi';
 export {

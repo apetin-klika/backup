@@ -1,5 +1,5 @@
 import { baseApi } from './baseApi';
-import type { Alarm, AlarmsResponse, GetAlarmsParams, GetEntityAlarmsParams } from '../../types/alarm';
+import type { Alarm, AlarmsResponse, GetAlarmsParams, GetEntityAlarmsParams, BatchAlarmActionRequest } from '../../types/alarm';
 
 // Alarms API endpoints
 export const alarmsApi = baseApi.injectEndpoints({
@@ -69,7 +69,7 @@ export const alarmsApi = baseApi.injectEndpoints({
       { alarms: Alarm[]; totalElements: number; totalPages: number; hasNext: boolean },
       GetEntityAlarmsParams
     >({
-      query: ({ entityType, entityId, ...params }) => {
+      query: ({ entityId, ...params }) => {
         const searchParams = new URLSearchParams();
 
         // Set default values
@@ -145,6 +145,19 @@ export const alarmsApi = baseApi.injectEndpoints({
       ],
     }),
 
+    // Batch alarm actions
+    batchAlarmAction: builder.mutation<void, BatchAlarmActionRequest>({
+      query: (body) => ({
+        url: '/alarms/batch',
+        method: 'POST',
+        body,
+      }),
+      invalidatesTags: (_result, _error, { ids }) => [
+        ...ids.map((id) => ({ type: 'Alarm' as const, id })),
+        { type: 'Alarm' as const, id: 'LIST' },
+      ],
+    }),
+
     // Delete alarm
     deleteAlarm: builder.mutation<void, string>({
       query: (alarmId) => ({
@@ -170,5 +183,6 @@ export const {
   useLazyGetAlarmQuery,
   useAcknowledgeAlarmMutation,
   useClearAlarmMutation,
+  useBatchAlarmActionMutation,
   useDeleteAlarmMutation,
 } = alarmsApi;
