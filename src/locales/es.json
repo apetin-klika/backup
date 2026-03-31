@@ -141,6 +141,10 @@
       "Sat": "Sáb",
       "Sun": "Dom"
     },
+    "globalAlarmBanner": {
+      "message": "Tienes alarmas sin reconocer.",
+      "link": "Haz clic aquí para ver los detalles"
+    },
     "errors": {
       "validationFailed": "Error de validación"
     }

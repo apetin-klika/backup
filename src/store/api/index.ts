@@ -117,6 +117,7 @@ export {
   useLazyGetEntityAlarmsQuery,
   useGetAlarmQuery,
   useLazyGetAlarmQuery,
+  useGetUnacknowledgedAlarmsStatusQuery,
   useAcknowledgeAlarmMutation,
   useClearAlarmMutation,
   useBatchAlarmActionMutation,

@@ -19,4 +19,9 @@ export interface ErrorMessage {
   message: string;
 }
 
-export type ServerMessage = TelemetryPushMessage | SubscribedMessage | ErrorMessage;
+export interface AlarmStatusMessage {
+  type: 'unacknowledged_alarms_status';
+  hasUnacknowledgedAlarms: boolean;
+}
+
+export type ServerMessage = TelemetryPushMessage | SubscribedMessage | ErrorMessage | AlarmStatusMessage;

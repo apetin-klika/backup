@@ -3,6 +3,7 @@ import { Box, useTheme } from '@mui/material';
 import { useLocation } from 'react-router-dom';
 import { Sidebar } from '../navigation/Sidebar';
 import { TopBar } from '../navigation/TopBar';
+import { GlobalAlarmBanner } from '../common/GlobalAlarmBanner';
 import { DRAWER_WIDTH, DRAWER_COLLAPSED_WIDTH } from '../../utils/navigationUtils';
 import { useBreakpoints } from '../../hooks/useBreakpoints';
 import { useSidebarState } from '../../hooks/useSidebarState';
@@ -81,6 +82,8 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
       >
         {/* Spacer for fixed TopBar */}
         <Box sx={{ height: TOOLBAR_HEIGHT, flexShrink: 0 }} />
+
+        <GlobalAlarmBanner />
 
         {/* Page Content */}
         <Box sx={{ p: isDeviceDashboard ? 1 : 3, flexGrow: 1 }}>{children}</Box>

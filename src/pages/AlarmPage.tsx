@@ -46,6 +46,19 @@ const SEVERITY_OPTIONS: AlarmSeverity[] = ['CRITICAL', 'MAJOR', 'MINOR', 'WARNIN
 // Status options
 const STATUS_OPTIONS: AlarmStatus[] = ['ANY', 'ACTIVE', 'CLEARED', 'ACK', 'UNACK'];
 
+const parseStatusListParam = (statusListParam: string | null): AlarmStatus[] => {
+  if (!statusListParam) {
+    return [];
+  }
+
+  const allowedStatuses = new Set<AlarmStatus>(STATUS_OPTIONS);
+
+  return statusListParam
+    .split(',')
+    .map((status) => status.trim().toUpperCase())
+    .filter((status): status is AlarmStatus => allowedStatuses.has(status as AlarmStatus));
+};
+
 export const AlarmPage: React.FC = () => {
   const { t } = useTranslation();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -80,7 +93,16 @@ export const AlarmPage: React.FC = () => {
 
   // Filter state
   const [severityFilter, setSeverityFilter] = useState<AlarmSeverity[]>([]);
-  const [statusFilter, setStatusFilter] = useState<AlarmStatus[]>([]);
+  const [statusFilter, setStatusFilter] = useState<AlarmStatus[]>(() => parseStatusListParam(searchParams.get('statusList')));
+
+  // Sync status filter with URL query string
+  useEffect(() => {
+    const statusFilterFromUrl = parseStatusListParam(searchParams.get('statusList'));
+
+    if (statusFilter.join(',') !== statusFilterFromUrl.join(',')) {
+      setStatusFilter(statusFilterFromUrl);
+    }
+  }, [searchParams, statusFilter]);
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -312,7 +334,19 @@ export const AlarmPage: React.FC = () => {
 
   const handleStatusFilterChange = useCallback((value: AlarmStatus[]) => {
     setStatusFilter(value);
-  }, []);
+
+    setSearchParams((prev) => {
+      const next = new URLSearchParams(prev);
+
+      if (value.length > 0) {
+        next.set('statusList', value.join(','));
+      } else {
+        next.delete('statusList');
+      }
+
+      return next;
+    });
+  }, [setSearchParams]);
 
   const handleClearAllFilters = useCallback(() => {
     setSeverityFilter([]);
@@ -332,12 +366,17 @@ export const AlarmPage: React.FC = () => {
 
   const handleCustomerFilterChange = useCallback((value: string) => {
     setCustomerFilter(value);
-    // Update query string
-    if (value) {
-      setSearchParams({ customerId: value });
-    } else {
-      setSearchParams({});
-    }
+    setSearchParams((prev) => {
+      const next = new URLSearchParams(prev);
+
+      if (value) {
+        next.set('customerId', value);
+      } else {
+        next.delete('customerId');
+      }
+
+      return next;
+    });
   }, [setSearchParams]);
 
   const handleRowClick = useCallback(

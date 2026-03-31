@@ -141,6 +141,10 @@
       "Sat": "Sat",
       "Sun": "Sun"
     },
+    "globalAlarmBanner": {
+      "message": "You have unacknowledged alarms.",
+      "link": "Click here for details"
+    },
     "errors": {
       "validationFailed": "Validation failed"
     }
