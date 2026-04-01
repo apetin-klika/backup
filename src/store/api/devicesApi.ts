@@ -8,6 +8,7 @@ import type {
   DeviceRelation,
   SaveDeviceRelationRequest,
 } from '../../types/device';
+import type { DashboardPreview } from '../../types/dashboard';
 import { customersApi, type CustomerShortInfo } from './customersApi';
 import { deviceProfilesApi, type DeviceProfileInfo } from './deviceProfilesInfoApi';
 import { useRoleUtils } from '../../hooks/useRole';
@@ -404,6 +405,16 @@ export const devicesApi = baseApi.injectEndpoints({
       providesTags: (_result, _error, deviceId) => [{ type: 'Device', id: `${deviceId}-relations` }, 'Device'],
     }),
 
+    // Get dashboards that contain this device (list of dashboards)
+    getDeviceDashboards: builder.query<DashboardPreview[], string>({
+      query: (deviceId) => `/device/${deviceId}/dashboards`,
+      providesTags: (_result, _error, deviceId) => [
+        { type: 'Device', id: `${deviceId}-dashboards` },
+        { type: 'Device', id: deviceId },
+        'Dashboard',
+      ],
+    }),
+
     // Save device relations (set trigger devices for a Siren/Light)
     saveDeviceRelations: builder.mutation<
       DeviceRelation[],
@@ -448,6 +459,8 @@ export const {
   useSendCommandMutation,
   useGetDeviceRelationsQuery,
   useLazyGetDeviceRelationsQuery,
+  useGetDeviceDashboardsQuery,
+  useLazyGetDeviceDashboardsQuery,
   useSaveDeviceRelationsMutation,
   useDeleteDeviceRelationsMutation,
 } = devicesApi;

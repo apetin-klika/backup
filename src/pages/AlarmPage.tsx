@@ -24,8 +24,15 @@ import {
 } from '@mui/icons-material';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { useGetAlarmsQuery, useGetCustomersForDropdownQuery, useGetDevicesForDropdownQuery, useAcknowledgeAlarmMutation, useClearAlarmMutation, useBatchAlarmActionMutation } from '../store/api';
-import { useGetCustomerDashboardsQuery } from '../store/api/customersApi';
+import {
+  useGetAlarmsQuery,
+  useGetCustomersForDropdownQuery,
+  useGetDevicesForDropdownQuery,
+  useAcknowledgeAlarmMutation,
+  useClearAlarmMutation,
+  useBatchAlarmActionMutation,
+  useGetDeviceDashboardsQuery,
+} from '../store/api';
 import { ErrorBoundary } from '../components/common/ErrorBoundary';
 import { DataTablePagination } from '../components/common/DataTable/DataTablePagination';
 import { AlarmDetailsModal } from '../components/alarms/AlarmDetailsModal';
@@ -175,19 +182,13 @@ export const AlarmPage: React.FC = () => {
   const { data: allDevices } = useGetDevicesForDropdownQuery();
 
   const {
-    data: customerDashboardsData,
-    isFetching: customerDashboardsLoading,
-    isError: customerDashboardsError,
-    // TODO ITMR-570 replace/adjust this query when BE solution for fetching dashboards by originatorId is implemented
-  } = useGetCustomerDashboardsQuery(
+    data: deviceDashboards,
+    isFetching: deviceDashboardsLoading,
+    isError: deviceDashboardsError,
+  } = useGetDeviceDashboardsQuery(
+    selectedAlarmForDashboard?.originatorId ?? '',
     {
-      customerId: selectedAlarmForDashboard?.customerId ?? '',
-      // TODO ITMR-570 refactor pagination depending on BE solution
-      page: 1,
-      limit: 100,
-    },
-    {
-      skip: !dashboardDialogOpen || !selectedAlarmForDashboard?.customerId,
+      skip: !dashboardDialogOpen || !selectedAlarmForDashboard?.originatorId,
     },
   );
 
@@ -205,10 +206,10 @@ export const AlarmPage: React.FC = () => {
   }, [severityFilter, statusFilter, dateRange, customerFilter]);
 
   useEffect(() => {
-    if (dashboardDialogOpen && !customerDashboardsLoading && customerDashboardsError) {
+    if (dashboardDialogOpen && !deviceDashboardsLoading && deviceDashboardsError) {
       showError(t('pages.customerAlarms.dashboardLoadError'));
     }
-  }, [dashboardDialogOpen, customerDashboardsLoading, customerDashboardsError, showError, t]);
+  }, [dashboardDialogOpen, deviceDashboardsLoading, deviceDashboardsError, showError, t]);
 
   // #region Event handlers
 
@@ -485,7 +486,7 @@ export const AlarmPage: React.FC = () => {
 
   // Get selected alarm from the list for menu actions
   const selectedAlarmForMenu = selectedRowId ? alarms.find(a => a.id === selectedRowId) : null;
-  const customerDashboards = customerDashboardsData?.data ?? [];
+  const deviceDashboardList = deviceDashboards ?? [];
 
   return (
     <ErrorBoundary>
@@ -661,21 +662,20 @@ export const AlarmPage: React.FC = () => {
           maxWidth="sm"
           fullWidth
           autoHeight
-          loading={customerDashboardsLoading}
+          loading={deviceDashboardsLoading}
           actions={<Button onClick={handleCloseDashboardDialog}>{t('common.close')}</Button>}
         >
-          {!customerDashboardsLoading && !customerDashboardsError && customerDashboards.length === 0 && (
+          {!deviceDashboardsLoading && !deviceDashboardsError && deviceDashboardList.length === 0 && (
             <Typography color="text.secondary">{t('pages.dashboards.noDashboardsFound')}</Typography>
           )}
 
-          {!customerDashboardsLoading && !customerDashboardsError && customerDashboards.length > 0 && (
+          {!deviceDashboardsLoading && !deviceDashboardsError && deviceDashboardList.length > 0 && (
             <List disablePadding>
-              {customerDashboards.map((dashboard) => (
+              {deviceDashboardList.map((dashboard) => (
                 <React.Fragment key={dashboard.id}>
                   <ListItemButton onClick={() => handleDashboardSelect(dashboard.id)}>
                     <ListItemText
-                      primary={dashboard.title || t('pages.customerAlarms.untitledDashboard')}
-                      secondary={dashboard.description || undefined}
+                      primary={dashboard.title}
                     />
                   </ListItemButton>
                 </React.Fragment>

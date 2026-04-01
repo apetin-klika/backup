@@ -30,6 +30,11 @@ export interface Dashboard {
   title: string;
 }
 
+export interface DashboardPreview {
+  id: string;
+  title: string;
+}
+
 export interface SaveDashboardRequest {
   assignedCustomers?: string[];
   config: DashboardConfig;

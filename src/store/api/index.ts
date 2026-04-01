@@ -33,6 +33,8 @@ export {
   useDevicesWithCustomers,
   useGetDeviceRelationsQuery,
   useLazyGetDeviceRelationsQuery,
+  useGetDeviceDashboardsQuery,
+  useLazyGetDeviceDashboardsQuery,
   useSaveDeviceRelationsMutation,
   useDeleteDeviceRelationsMutation,
   type DeviceWithCustomer,
