@@ -1238,6 +1238,8 @@
         "alarm_acknowledged": "Alarma Reconocida",
         "alarm_cleared": "Alarma Limpiada",
         "alarm_triggered": "Alarma Activada",
+        "made_device_public": "Dispositivo Hecho Público",
+        "made_device_private": "Dispositivo Hecho Privado",
         "login": "Inicio de Sesión"
       },
       "ipAddress": "Dirección IP"

@@ -16,7 +16,7 @@ export interface AuditLog {
 }
 
 // Entity types for filtering audit logs
-export type AuditLogEntityType = 'ALARM' | 'CUSTOMER' | 'DASHBOARD' | 'DEVICE' | 'DEVICE_PROFILE' | 'USER' | 'COMMAND';
+export type AuditLogEntityType = 'ALARM' | 'CUSTOMER' | 'DASHBOARD' | 'DEVICE' | 'DEVICE_PROFILE' | 'USER' ;
 
 export type AuditLogActionType =
   | 'ADDED'
@@ -32,6 +32,8 @@ export type AuditLogActionType =
   | 'ALARM_CLEARED'
   | 'ALARM_ACKNOWLEDGED'
   | 'ALARM_TRIGGERED'
+  | 'MADE_DEVICE_PUBLIC'
+  | 'MADE_DEVICE_PRIVATE'
   | 'LOGIN';
 
 // Parameters for fetching audit logs

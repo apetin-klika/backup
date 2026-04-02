@@ -56,6 +56,8 @@ const ACTION_TYPE_OPTIONS: AuditLogActionType[] = [
   'COMMAND_SENT',
   'DELETED',
   'LOGIN',
+  'MADE_DEVICE_PRIVATE',
+  'MADE_DEVICE_PUBLIC',
   'RELATION_ADDED',
   'RELATION_REMOVED',
   'UNASSIGNED_FROM_CUSTOMER',
@@ -251,7 +253,7 @@ export const AuditLogsPage: React.FC = () => {
             <Box
               sx={{
                 display: 'grid',
-                gridTemplateColumns: { xs: '1fr 1fr', md: '1fr 1fr auto' },
+                gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr', md: '1fr 1fr auto' },
                 gap: 2,
                 alignItems: 'end',
               }}
