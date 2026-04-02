@@ -1,7 +1,7 @@
 import { baseApi } from './baseApi';
 import type { Alarm, AlarmsResponse, GetAlarmsParams, GetEntityAlarmsParams, BatchAlarmActionRequest } from '../../types/alarm';
-import { getHasUnacknowledgedFromWsMessage } from '../../utils/websocket';
-import { wsManager } from '../../services/websocketManager';
+// import { getHasUnacknowledgedFromWsMessage } from '../../utils/websocket';
+// import { wsManager } from '../../services/websocketManager';
 
 // Alarms API endpoints
 export const alarmsApi = baseApi.injectEndpoints({
