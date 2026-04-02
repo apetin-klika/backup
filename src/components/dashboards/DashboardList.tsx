@@ -331,6 +331,13 @@ const DashboardList: React.FC = () => {
   };
 
   const shouldShowCustomerFilter = !isCustomerUser() && !isCustomerManager();
+  const visibleColumns = useMemo(
+    () =>
+      shouldShowCustomerFilter
+        ? dashboardColumns
+        : dashboardColumns.filter((col) => col.id !== 'customer'),
+    [shouldShowCustomerFilter],
+  );
 
   return (
     <Box>
@@ -351,7 +358,7 @@ const DashboardList: React.FC = () => {
         <TableContainer>
           <Table sx={{ minWidth: 650 }} size="small">
             <DataTableHead<Dashboard>
-              columns={dashboardColumns}
+              columns={visibleColumns}
               numSelected={selected.length}
               onSelectAllClick={handleSelectAllClick}
               rowCount={dashboards.length}
@@ -361,7 +368,7 @@ const DashboardList: React.FC = () => {
             />
             <DataTableBody<Dashboard>
               data={dashboards}
-              columns={dashboardColumns}
+              columns={visibleColumns}
               showCheckbox={isTenantAdmin()}
               selected={selected}
               onCheckboxClick={handleCheckboxChange}
