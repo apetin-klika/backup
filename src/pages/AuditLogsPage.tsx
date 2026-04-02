@@ -38,7 +38,6 @@ import type { AuditLog, AuditLogActionType, AuditLogEntityType } from '../types/
 // TODO: UPDATE BACKEND TO SUPPORT MULTIPLE ENTITY TYPES
 const ENTITY_TYPE_OPTIONS: AuditLogEntityType[] = [
   'ALARM',
-  'COMMAND',
   'CUSTOMER',
   'DASHBOARD',
   'DEVICE',
