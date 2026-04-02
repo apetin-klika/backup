@@ -10,8 +10,6 @@ import {
   ListItemIcon,
   ListItemText,
   Button,
-  List,
-  ListItemButton,
 } from '@mui/material';
 import { SearchableSelect } from '../components/common/SearchableSelect';
 import { MultiSelectFilter } from '../components/common/MultiSelectFilter';
@@ -36,7 +34,7 @@ import {
 import { ErrorBoundary } from '../components/common/ErrorBoundary';
 import { DataTablePagination } from '../components/common/DataTable/DataTablePagination';
 import { AlarmDetailsModal } from '../components/alarms/AlarmDetailsModal';
-import { BaseDetailsModal } from '../components/common/modals/BaseDetailsModal';
+import { DashboardsListPreviewModal } from '../components/dashboards/DashboardsListPreviewModal';
 import { useNotification } from '../hooks/useNotification';
 import { useRoleUtils } from '../hooks/useRole';
 import { getOriginatorDeviceMap } from '../utils/mappers';
@@ -654,35 +652,17 @@ export const AlarmPage: React.FC = () => {
           )}
         </Menu>
 
-        {/* List of dashboards that contain the selected alarm's device */}
-        <BaseDetailsModal
+        <DashboardsListPreviewModal
           open={dashboardDialogOpen}
           onClose={handleCloseDashboardDialog}
           title={t('pages.customerAlarms.selectDashboard')}
-          maxWidth="sm"
-          fullWidth
-          autoHeight
           loading={deviceDashboardsLoading}
-          actions={<Button onClick={handleCloseDashboardDialog}>{t('common.close')}</Button>}
-        >
-          {!deviceDashboardsLoading && !deviceDashboardsError && deviceDashboardList.length === 0 && (
-            <Typography color="text.secondary">{t('pages.dashboards.noDashboardsFound')}</Typography>
-          )}
-
-          {!deviceDashboardsLoading && !deviceDashboardsError && deviceDashboardList.length > 0 && (
-            <List disablePadding>
-              {deviceDashboardList.map((dashboard) => (
-                <React.Fragment key={dashboard.id}>
-                  <ListItemButton onClick={() => handleDashboardSelect(dashboard.id)}>
-                    <ListItemText
-                      primary={dashboard.title}
-                    />
-                  </ListItemButton>
-                </React.Fragment>
-              ))}
-            </List>
-          )}
-        </BaseDetailsModal>
+          isError={deviceDashboardsError}
+          dashboards={deviceDashboardList}
+          noDataText={t('pages.dashboards.noDashboardsFound')}
+          untitledDashboardText={t('pages.customerAlarms.untitledDashboard')}
+          onSelectDashboard={handleDashboardSelect}
+        />
 
         <AlarmDetailsModal
           open={modalOpen}
