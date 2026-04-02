@@ -71,12 +71,8 @@ export const DeviceAlarmsPage: React.FC = () => {
   const [severityFilter, setSeverityFilter] = useState<AlarmSeverity[]>([]);
   const [statusFilter, setStatusFilter] = useState<AlarmStatus[]>([]);
   
-  // Date range state
-  const [dateRange, setDateRange] = useState<DateRange>(() => {
-    const end = new Date();
-    const start = new Date(end.getTime() - 24 * 60 * 60 * 1000);
-    return { start, end };
-  });
+  // Date range state (null = "All Time", no filtering)
+  const [dateRange, setDateRange] = useState<DateRange | null>(null);
 
   // Mutations
   const [acknowledgeAlarm] = useAcknowledgeAlarmMutation();
@@ -111,8 +107,8 @@ export const DeviceAlarmsPage: React.FC = () => {
     limit: rowsPerPage,
     severityList: severityFilter.length > 0 ? severityFilter : undefined,
     statusList: statusFilter.length > 0 ? statusFilter : undefined,
-    startDate: dateRange.start.toISOString(),
-    endDate: dateRange.end.toISOString(),
+    startDate: dateRange?.start.toISOString(),
+    endDate: dateRange?.end.toISOString(),
   }, {
     skip: !deviceId, // Skip query if deviceId is not available
   });
@@ -297,7 +293,7 @@ export const DeviceAlarmsPage: React.FC = () => {
     setSelected([]);
   }, []);
 
-  const handleDateRangeChange = useCallback((newDateRange: DateRange) => {
+  const handleDateRangeChange = useCallback((newDateRange: DateRange | null) => {
     setDateRange(newDateRange);
   }, []);
 
@@ -376,6 +372,7 @@ export const DeviceAlarmsPage: React.FC = () => {
 
         {/* Date Range Filter */}
         <DateRangeFilter
+          allowAllTime
           dateRange={dateRange}
           onDateRangeChange={handleDateRangeChange}
           translationPrefix="pages.deviceAlarms"

@@ -49,9 +49,7 @@ export interface DateRange {
   end: Date;
 }
 
-export interface DateRangeFilterProps {
-  dateRange: DateRange;
-  onDateRangeChange: (dateRange: DateRange) => void;
+interface DateRangeFilterPropsBase {
   translationPrefix?: string;
   className?: string;
   sx?: any;
@@ -69,6 +67,22 @@ export interface DateRangeFilterProps {
   maxRangeDays?: number;
 }
 
+export type DateRangeFilterProps = DateRangeFilterPropsBase &
+  (
+    | {
+        /** When false or omitted, the "All Time" option is not shown. */
+        allowAllTime?: false;
+        dateRange: DateRange;
+        onDateRangeChange: (dateRange: DateRange) => void;
+      }
+    | {
+        /** When true, an "All Time" button is shown. Pass dateRange={null} to preset it as selected. */
+        allowAllTime: true;
+        dateRange: DateRange | null;
+        onDateRangeChange: (dateRange: DateRange | null) => void;
+      }
+  );
+
 export const DateRangeFilter: React.FC<DateRangeFilterProps> = ({
   dateRange,
   onDateRangeChange,
@@ -77,10 +91,13 @@ export const DateRangeFilter: React.FC<DateRangeFilterProps> = ({
   sx,
   requireApply = true,
   maxRangeDays,
+  allowAllTime,
 }) => {
   const { t } = useTranslation();
   
-  const [selectedPreset, setSelectedPreset] = useState<string>('last24Hours');
+  const [selectedPreset, setSelectedPreset] = useState<string>(() =>
+    dateRange === null ? 'allTime' : 'last24Hours'
+  );
   const [showCustomRange, setShowCustomRange] = useState<boolean>(false);
   
   // Add state for pending custom range changes using dayjs
@@ -89,6 +106,14 @@ export const DateRangeFilter: React.FC<DateRangeFilterProps> = ({
   
   // Track if current range exceeds max allowed
   const [rangeError, setRangeError] = useState<string | null>(null);
+
+  const handleAllTime = useCallback(() => {
+    setSelectedPreset('allTime');
+    setShowCustomRange(false);
+    setPendingCustomRange(null);
+    setRangeError(null);
+    (onDateRangeChange as (dateRange: DateRange | null) => void)(null);
+  }, [onDateRangeChange]);
 
   const handleDateRangePreset = useCallback((preset: string) => {
     setSelectedPreset(preset);
@@ -107,9 +132,10 @@ export const DateRangeFilter: React.FC<DateRangeFilterProps> = ({
     // Initialize pending range with current applied range (convert Date to Dayjs)
     // Only needed when requireApply is true
     if (requireApply) {
+      const fallback = DATE_RANGE_PRESETS.last24Hours();
       setPendingCustomRange({
-        start: dayjs(dateRange.start),
-        end: dayjs(dateRange.end)
+        start: dayjs(dateRange?.start ?? fallback.start),
+        end: dayjs(dateRange?.end ?? fallback.end)
       });
     }
   }, [dateRange, requireApply]);
@@ -118,18 +144,21 @@ export const DateRangeFilter: React.FC<DateRangeFilterProps> = ({
     setShowCustomRange(false);
     setPendingCustomRange(null); // Clear any pending changes
     setRangeError(null); // Clear any errors
-    // Reset to last 24 hours default
-    setSelectedPreset('last24Hours');
-    const defaultRange = DATE_RANGE_PRESETS.last24Hours();
-    onDateRangeChange(defaultRange);
-  }, [onDateRangeChange]);
+    if (allowAllTime) {
+      setSelectedPreset('allTime');
+      (onDateRangeChange as (dateRange: DateRange | null) => void)(null);
+    } else {
+      setSelectedPreset('last24Hours');
+      onDateRangeChange(DATE_RANGE_PRESETS.last24Hours());
+    }
+  }, [allowAllTime, onDateRangeChange]);
 
   const handleStartDateChange = useCallback((newDate: Dayjs | null) => {
     if (newDate && newDate.isValid()) {
       if (requireApply) {
         // Deferred mode: Store in pending state
         setPendingCustomRange(prev => {
-          const currentEnd = prev ? prev.end : dayjs(dateRange.end);
+          const currentEnd = prev ? prev.end : dayjs(dateRange?.end ?? new Date());
           // If new start date is after end date, adjust end date to be same as start date
           let adjustedEnd = newDate.isAfter(currentEnd) ? newDate : currentEnd;
           
@@ -145,7 +174,7 @@ export const DateRangeFilter: React.FC<DateRangeFilterProps> = ({
         });
       } else {
         // Auto-apply mode: Apply immediately
-        const currentEnd = dayjs(dateRange.end);
+        const currentEnd = dayjs(dateRange?.end ?? new Date());
         let adjustedEnd = newDate.isAfter(currentEnd) ? newDate : currentEnd;
         
         // Validate and adjust if range exceeds max (only if maxRangeDays is set)
@@ -164,14 +193,14 @@ export const DateRangeFilter: React.FC<DateRangeFilterProps> = ({
       setSelectedPreset('');
       setShowCustomRange(true);
     }
-  }, [dateRange.end, maxRangeDays, onDateRangeChange, requireApply, t, translationPrefix]);
+  }, [dateRange?.end, maxRangeDays, onDateRangeChange, requireApply, t, translationPrefix]);
 
   const handleEndDateChange = useCallback((newDate: Dayjs | null) => {
     if (newDate && newDate.isValid()) {
       if (requireApply) {
         // Deferred mode: Store in pending state
         setPendingCustomRange(prev => {
-          const currentStart = prev ? prev.start : dayjs(dateRange.start);
+          const currentStart = prev ? prev.start : dayjs(dateRange?.start ?? new Date());
           // If new end date is before start date, adjust start date to be same as end date
           let adjustedStart = newDate.isBefore(currentStart) ? newDate : currentStart;
           
@@ -187,7 +216,7 @@ export const DateRangeFilter: React.FC<DateRangeFilterProps> = ({
         });
       } else {
         // Auto-apply mode: Apply immediately
-        const currentStart = dayjs(dateRange.start);
+        const currentStart = dayjs(dateRange?.start ?? new Date());
         let adjustedStart = newDate.isBefore(currentStart) ? newDate : currentStart;
         
         // Validate and adjust if range exceeds max (only if maxRangeDays is set)
@@ -206,7 +235,7 @@ export const DateRangeFilter: React.FC<DateRangeFilterProps> = ({
       setSelectedPreset('');
       setShowCustomRange(true);
     }
-  }, [dateRange.start, maxRangeDays, onDateRangeChange, requireApply, t, translationPrefix]);
+  }, [dateRange?.start, maxRangeDays, onDateRangeChange, requireApply, t, translationPrefix]);
 
   const handleApplyCustomRange = useCallback(() => {
     if (pendingCustomRange) {
@@ -223,6 +252,7 @@ export const DateRangeFilter: React.FC<DateRangeFilterProps> = ({
   const hasPendingChanges = useMemo(() => {
     if (!requireApply) return false;
     if (!pendingCustomRange) return false;
+    if (!dateRange) return true; // Any pending range differs from "all time"
     return pendingCustomRange.start.toDate().getTime() !== dateRange.start.getTime() || 
            pendingCustomRange.end.toDate().getTime() !== dateRange.end.getTime();
   }, [pendingCustomRange, dateRange, requireApply]);
@@ -231,6 +261,10 @@ export const DateRangeFilter: React.FC<DateRangeFilterProps> = ({
   const displayRange = useMemo(() => {
     if (requireApply && pendingCustomRange) {
       return pendingCustomRange;
+    }
+    if (!dateRange) {
+      const fallback = DATE_RANGE_PRESETS.last24Hours();
+      return { start: dayjs(fallback.start), end: dayjs(fallback.end) };
     }
     return {
       start: dayjs(dateRange.start),
@@ -247,6 +281,14 @@ export const DateRangeFilter: React.FC<DateRangeFilterProps> = ({
       {/* Date Range Presets */}
       <Box sx={{ mb: 1, display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 1 }}>
         <ButtonGroup variant="outlined" size="small">
+          {allowAllTime && (
+            <Button
+              variant={selectedPreset === 'allTime' ? 'contained' : 'outlined'}
+              onClick={handleAllTime}
+            >
+              {t(`${translationPrefix}.allTime`)}
+            </Button>
+          )}
           <Button
             variant={selectedPreset === 'last24Hours' ? 'contained' : 'outlined'}
             onClick={() => handleDateRangePreset('last24Hours')}

@@ -132,6 +132,7 @@
     "startDate": "Start Date",
     "endDate": "End Date",
     "dateRangeExceedsMax": "The date range has been adjusted to the maximum allowed period of {{days}} days",
+    "allTime": "All Time",
     "daysOfWeek": {
       "Mon": "Mon",
       "Tue": "Tue",
@@ -418,7 +419,8 @@
       "customRange": "Custom Range",
       "customRangeActive": "Custom Date Range",
       "startDate": "Start Date",
-      "endDate": "End Date"
+      "endDate": "End Date",
+      "allTime": "All Time"
     },
     "devices": {
       "title": "Devices",
@@ -1328,7 +1330,8 @@
       "customRange": "Custom Range",
       "customRangeActive": "Custom Date Range",
       "startDate": "Start Date",
-      "endDate": "End Date"
+      "endDate": "End Date",
+      "allTime": "All Time"
     },
     "deviceTelemetry": {
       "title": "Device Telemetry",

@@ -132,6 +132,7 @@
     "startDate": "Fecha de Inicio",
     "endDate": "Fecha de Fin",
     "dateRangeExceedsMax": "El rango de fechas se ha ajustado al período máximo permitido de {{days}} días",
+    "allTime": "Todo el Tiempo",
     "daysOfWeek": {
       "Mon": "Lun",
       "Tue": "Mar",
@@ -418,7 +419,8 @@
       "customRange": "Rango Personalizado",
       "customRangeActive": "Rango de Fechas Personalizado",
       "startDate": "Fecha de Inicio",
-      "endDate": "Fecha de Fin"
+      "endDate": "Fecha de Fin",
+      "allTime": "Todo el Tiempo"
     },
     "devices": {
       "title": "Dispositivos",
@@ -1327,7 +1329,8 @@
       "customRange": "Rango Personalizado",
       "customRangeActive": "Rango de Fechas Personalizado",
       "startDate": "Fecha de Inicio",
-      "endDate": "Fecha de Fin"
+      "endDate": "Fecha de Fin",
+      "allTime": "Todo el Tiempo"
     },
     "deviceTelemetry": {
       "title": "Telemetría del Dispositivo",

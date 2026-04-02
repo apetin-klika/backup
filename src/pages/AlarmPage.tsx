@@ -113,12 +113,8 @@ export const AlarmPage: React.FC = () => {
     return () => clearTimeout(timer);
   }, [searchTerm]);
   
-  // Date range state
-  const [dateRange, setDateRange] = useState<DateRange>(() => {
-    const end = new Date();
-    const start = new Date(end.getTime() - 24 * 60 * 60 * 1000);
-    return { start, end };
-  });
+  // Date range state (null = "All Time", no filtering)
+  const [dateRange, setDateRange] = useState<DateRange | null>(null);
 
   // Mutations
   const [acknowledgeAlarm] = useAcknowledgeAlarmMutation();
@@ -154,8 +150,8 @@ export const AlarmPage: React.FC = () => {
     severityList: severityFilter.length > 0 ? severityFilter : undefined,
     statusList: statusFilter.length > 0 ? statusFilter : undefined,
     customerIds: activeCustomerIds,
-    startDate: dateRange.start.toISOString(),
-    endDate: dateRange.end.toISOString(),
+    startDate: dateRange?.start.toISOString(),
+    endDate: dateRange?.end.toISOString(),
   });
 
   // Extract alarms and pagination info from API response
@@ -360,7 +356,7 @@ export const AlarmPage: React.FC = () => {
     setSearchTerm(value);
   }, []);
 
-  const handleDateRangeChange = useCallback((newDateRange: DateRange) => {
+  const handleDateRangeChange = useCallback((newDateRange: DateRange | null) => {
     setDateRange(newDateRange);
   }, []);
 
@@ -443,6 +439,7 @@ export const AlarmPage: React.FC = () => {
 
         {/* Date Range Filter */}
         <DateRangeFilter
+          allowAllTime
           dateRange={dateRange}
           onDateRangeChange={handleDateRangeChange}
           translationPrefix="pages.customerAlarms"
