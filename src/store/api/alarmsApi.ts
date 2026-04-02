@@ -123,6 +123,8 @@ export const alarmsApi = baseApi.injectEndpoints({
       providesTags: (_result, _error, alarmId) => [{ type: 'Alarm' as const, id: alarmId }],
     }),
 
+    // TODO rework after ITMR-573 implementation - BE endpoint + websocket
+    /*
     // Lightweight status endpoint for app-wide banner polling
     getUnacknowledgedAlarmsStatus: builder.query<boolean, void>({
       query: () => '/alarms/hasunacknowledged',
@@ -161,6 +163,7 @@ export const alarmsApi = baseApi.injectEndpoints({
         unsubscribeHandlers.forEach((unsubscribe) => unsubscribe());
       },
     }),
+    */
 
     // Acknowledge alarm
     acknowledgeAlarm: builder.mutation<void, string>({
@@ -222,7 +225,7 @@ export const {
   useLazyGetEntityAlarmsQuery,
   useGetAlarmQuery,
   useLazyGetAlarmQuery,
-  useGetUnacknowledgedAlarmsStatusQuery,
+  // useGetUnacknowledgedAlarmsStatusQuery,
   useAcknowledgeAlarmMutation,
   useClearAlarmMutation,
   useBatchAlarmActionMutation,

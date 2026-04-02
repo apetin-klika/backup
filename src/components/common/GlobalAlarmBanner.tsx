@@ -3,10 +3,11 @@ import { Alert, Box, Link } from '@mui/material';
 import { Link as RouterLink, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAppSelector } from '../../store';
-import { useGetUnacknowledgedAlarmsStatusQuery } from '../../store/api';
+// import { useGetUnacknowledgedAlarmsStatusQuery } from '../../store/api';
+import { useGetAlarmsQuery } from '../../store/api';
 import { useWsConnected } from '../../hooks/useWsConnected';
 
-const WS_CONNECTED_POLLING_INTERVAL = 5 * 60 * 1000;
+// const WS_CONNECTED_POLLING_INTERVAL = 5 * 60 * 1000;
 const REST_ONLY_POLLING_INTERVAL = 3 * 60 * 1000;
 
 export const GlobalAlarmBanner: React.FC = () => {
@@ -15,20 +16,27 @@ export const GlobalAlarmBanner: React.FC = () => {
   const isAuthenticated = useAppSelector((state) => state.auth.isAuthenticated);
   const wsConnected = useWsConnected();
   const {
-    data: hasUnacknowledgedAlarms,
+    data: unacknowledgedAlarms,
     isLoading: isAlarmStatusLoading,
     isError: isAlarmStatusError,
-  } = useGetUnacknowledgedAlarmsStatusQuery(undefined, {
+    // TODO rework after ITMR-573 implementation - BE endpoint + websocket
+  // } = useGetUnacknowledgedAlarmsStatusQuery(undefined, {
+  } = useGetAlarmsQuery({
+    page: 1,
+    limit: 1,
+    statusList: ['UNACK'],
+  }, {
     skip: !isAuthenticated,
-    pollingInterval: wsConnected ? WS_CONNECTED_POLLING_INTERVAL : REST_ONLY_POLLING_INTERVAL,
-    refetchOnFocus: true,
+    // pollingInterval: wsConnected ? WS_CONNECTED_POLLING_INTERVAL : REST_ONLY_POLLING_INTERVAL,
+    // until ITMR-573 is implemented, we will keep the polling interval the same
+    pollingInterval: wsConnected ? REST_ONLY_POLLING_INTERVAL : REST_ONLY_POLLING_INTERVAL,
   });
 
   const searchParams = new URLSearchParams(location.search);
   const statusList = (searchParams.get('statusList') || '').split(',').map((status) => status.trim().toUpperCase());
   const isOnUnacknowledgedAlarmsPage = location.pathname === '/alarms' && statusList.includes('UNACK');
 
-  if (!isAuthenticated || isAlarmStatusLoading || isAlarmStatusError || !hasUnacknowledgedAlarms || isOnUnacknowledgedAlarmsPage) {
+  if (!isAuthenticated || isAlarmStatusLoading || isAlarmStatusError || !unacknowledgedAlarms?.alarms.length || isOnUnacknowledgedAlarmsPage) {
     return null;
   }
 
