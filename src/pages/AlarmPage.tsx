@@ -459,7 +459,9 @@ export const AlarmPage: React.FC = () => {
     [t],
   );
 
-  const showCheckbox = true;
+  // TODO feature is temporary disabled until ITMR-571 is ready
+  // const showCheckbox = true;
+  const showCheckbox = false;
 
   const { getAlarmColumnLabel } = useTableColumnLabels();
 
