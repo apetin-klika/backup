@@ -50,3 +50,11 @@ export interface BatchAlarmActionRequest {
   ids: string[];
   action: BatchAlarmAction;
 }
+
+export interface BatchAlarmActionResponse {
+  succeeded: Alarm[];
+  failed: Array<{
+    id: string;
+    reason: string;
+  }>;
+}

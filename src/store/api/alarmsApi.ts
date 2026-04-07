@@ -1,5 +1,5 @@
 import { baseApi } from './baseApi';
-import type { Alarm, AlarmsResponse, GetAlarmsParams, GetEntityAlarmsParams, BatchAlarmActionRequest } from '../../types/alarm';
+import type { Alarm, AlarmsResponse, GetAlarmsParams, GetEntityAlarmsParams, BatchAlarmActionRequest, BatchAlarmActionResponse } from '../../types/alarm';
 // import { getHasUnacknowledgedFromWsMessage } from '../../utils/websocket';
 // import { wsManager } from '../../services/websocketManager';
 
@@ -190,7 +190,7 @@ export const alarmsApi = baseApi.injectEndpoints({
     }),
 
     // Batch alarm actions
-    batchAlarmAction: builder.mutation<void, BatchAlarmActionRequest>({
+    batchAlarmAction: builder.mutation<BatchAlarmActionResponse, BatchAlarmActionRequest>({
       query: (body) => ({
         url: '/alarms/batch',
         method: 'POST',

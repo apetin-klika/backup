@@ -49,6 +49,7 @@ import {
 } from '../components/common/DataTable';
 import type { Alarm, AlarmSeverity, AlarmStatus, BatchAlarmAction } from '../types/alarm';
 import { createAlarmToolbarActions } from '../utils/alarmToolbarActions';
+import { getBatchAlarmActionMessages } from '../utils/alarms';
 
 // Severity options
 const SEVERITY_OPTIONS: AlarmSeverity[] = ['CRITICAL', 'MAJOR', 'MINOR', 'WARNING'];
@@ -318,24 +319,34 @@ export const AlarmPage: React.FC = () => {
       if (selected.length === 0) return;
 
       try {
-        await batchAlarmAction({ ids: Array.from(selected), action }).unwrap();
+        const response = await batchAlarmAction({ ids: Array.from(selected), action }).unwrap();
+        const { successMessage, errorMessage } = getBatchAlarmActionMessages({
+          action,
+          translationPrefix: 'pages.customerAlarms',
+          t,
+          totalCount: selected.length,
+          response,
+        });
 
-        if (action === 'ACKNOWLEDGE') {
-          showSuccess(t('pages.customerAlarms.acknowledgeSuccess'));
-        } else if (action === 'CLEAR') {
-          showSuccess(t('pages.customerAlarms.clearSuccess'));
-        } else if (action === 'CLEAR_AND_ACKNOWLEDGE') {
-          showSuccess(t('pages.customerAlarms.clearAndAcknowledgeSuccess'));
+        if (successMessage) {
+          showSuccess(successMessage);
+          setSelected([]);
         }
 
-        setSelected([]);
-      } catch {
-        if (action === 'ACKNOWLEDGE') {
-          showError(t('pages.customerAlarms.acknowledgeError'));
-        } else if (action === 'CLEAR') {
-          showError(t('pages.customerAlarms.clearError'));
-        } else if (action === 'CLEAR_AND_ACKNOWLEDGE') {
-          showError(t('pages.customerAlarms.clearAndAcknowledgeError'));
+        if (errorMessage) {
+          showError(errorMessage);
+        }
+      } catch (error) {
+        const { errorMessage } = getBatchAlarmActionMessages({
+          action,
+          translationPrefix: 'pages.customerAlarms',
+          t,
+          totalCount: selected.length,
+          error,
+        });
+
+        if (errorMessage) {
+          showError(errorMessage);
         }
       }
     },
@@ -459,9 +470,7 @@ export const AlarmPage: React.FC = () => {
     [t],
   );
 
-  // TODO feature is temporary disabled until ITMR-571 is ready
-  // const showCheckbox = true;
-  const showCheckbox = false;
+  const showCheckbox = true;
 
   const { getAlarmColumnLabel } = useTableColumnLabels();
 
