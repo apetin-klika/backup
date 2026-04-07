@@ -8,7 +8,6 @@ import {
   Typography,
   Divider,
   FormControlLabel,
-  Switch,
   Checkbox,
   Chip,
   Alert,
@@ -21,12 +20,13 @@ import {
 import { ExpandMore as ExpandMoreIcon } from '@mui/icons-material';
 import { useEntityForm } from '../../hooks/useEntityForm';
 import { useNotification } from '../../hooks/useNotification';
-import { FormTextField, FormSelectField, FormSection } from '../common/FormField';
+import { FormTextField, FormSelectField, FormSection, FormSwitchField } from '../common/FormField';
 import { Controller } from 'react-hook-form';
 import { z } from 'zod';
 import type { DeviceSnapshot } from '../devices/map/utils';
 import { useSendDeviceCommandMutation } from '../../store/api';
 import { getHumanReadableCommand } from '../../types/deviceCommand';
+import { getHumanReadableExecutedCommand } from '../../utils/deviceCommand';
 
 interface CommandFormProps {
   deviceId: string;
@@ -145,6 +145,10 @@ export const CommandForm: React.FC<CommandFormProps> = ({ deviceId, snapshot, on
   });
 
   const watchedValues = watch();
+
+  const lastConfirmedAction = useMemo(() => {
+    return getHumanReadableExecutedCommand('pCommand', snapshot?.pCommand, t);
+  }, [snapshot?.pCommand, t]);
 
   const getCurrentValueText = useCallback((fieldName: string): React.ReactNode | undefined => {
     if (!snapshot) return undefined;
@@ -437,44 +441,39 @@ export const CommandForm: React.FC<CommandFormProps> = ({ deviceId, snapshot, on
                     helperText={getCurrentValueText('samplingPeriod')}
                   />
                 </FormSection>
-                <FormSection columns={1}>
-                  <Box sx={{ display: 'flex', alignItems: 'center', minHeight: '56px' }}>
-                    <Controller
+              </AccordionDetails>
+            </Accordion>
+
+            {/* Actions */}
+            <Accordion>
+              <AccordionSummary expandIcon={<ExpandMoreIcon />}>
+                <Typography variant="subtitle1">{t('pages.dashboards.commandForm.actions')}</Typography>
+              </AccordionSummary>
+              <AccordionDetails>
+                <Box sx={{ display: 'flex', flexDirection: { xs: 'column', md: 'row' }, gap: 2 }}>
+                  <FormSection columns={1}>
+                    <FormSwitchField
                       name="requestImage"
+                      label={t('pages.dashboards.commandForm.requestImage')}
                       control={control}
-                      render={({ field }) => (
-                        <FormControlLabel
-                          control={<Switch {...field} checked={field.value} />}
-                          label={t('pages.dashboards.commandForm.requestImage')}
-                        />
-                      )}
                     />
-                  </Box>
-                  <Box sx={{ display: 'flex', alignItems: 'center', minHeight: '56px' }}>
-                    <Controller
+
+                    <FormSwitchField
                       name="gpsResync"
+                      label={t('pages.dashboards.commandForm.gpsResync')}
                       control={control}
-                      render={({ field }) => (
-                        <FormControlLabel
-                          control={<Switch {...field} checked={field.value} />}
-                          label={t('pages.dashboards.commandForm.gpsResync')}
-                        />
-                      )}
                     />
-                  </Box>
-                  <Box sx={{ display: 'flex', alignItems: 'center', minHeight: '56px' }}>
-                    <Controller
+
+                    <FormSwitchField
                       name="rebootUnit"
+                      label={t('pages.dashboards.commandForm.rebootUnit')}
                       control={control}
-                      render={({ field }) => (
-                        <FormControlLabel
-                          control={<Switch {...field} checked={field.value} />}
-                          label={t('pages.dashboards.commandForm.rebootUnit')}
-                        />
-                      )}
                     />
-                  </Box>
-                </FormSection>
+                  </FormSection>
+                  <Typography variant="body2" mt={{ xs: -2, md: 1 }}>
+                    Last Confirmed Action: <strong>{lastConfirmedAction}</strong>
+                  </Typography>
+                </Box>
               </AccordionDetails>
             </Accordion>
 

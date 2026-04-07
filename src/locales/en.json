@@ -1030,6 +1030,7 @@
       "commandForm": {
         "title": "Send Commands",
         "basicCommands": "Basic Commands",
+        "actions": "Actions",
         "thresholdSettings": "Threshold Settings",
         "timingSettings": "Timing Settings",
         "networkSettings": "Network Settings",
@@ -1136,6 +1137,11 @@
           "depth1LevelDisabled": "Disable depth alert level 1",
           "depth2LevelDisabled": "Disable depth alert level 2",
           "depth3LevelDisabled": "Disable depth alert level 3"
+        },
+        "executedCommand": {
+          "imageRequested": "Image Requested",
+          "gpsSyncRequested": "GPS Sync Requested",
+          "imageAndGpsSyncRequested": "Image and GPS Sync Requested"
         }
       }
     },

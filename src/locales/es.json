@@ -1029,6 +1029,7 @@
       "commandForm": {
         "title": "Enviar Comandos",
         "basicCommands": "Comandos Básicos",
+        "actions": "Acciones",
         "thresholdSettings": "Configuración de Umbrales",
         "timingSettings": "Configuración de Tiempo",
         "networkSettings": "Configuración de Red",
@@ -1135,6 +1136,11 @@
           "depth1LevelDisabled": "Deshabilitar nivel de alerta de profundidad 1",
           "depth2LevelDisabled": "Deshabilitar nivel de alerta de profundidad 2",
           "depth3LevelDisabled": "Deshabilitar nivel de alerta de profundidad 3"
+        },
+        "executedCommand": {
+          "imageRequested": "Imagen solicitada",
+          "gpsSyncRequested": "Sincronización GPS solicitada",
+          "imageAndGpsSyncRequested": "Imagen y sincronización GPS solicitadas"
         }
       }
     },
