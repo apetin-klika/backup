@@ -38,8 +38,10 @@ import {
   getNavigationItemsWithDeviceContext,
   extractDeviceIdFromPath,
   isInDeviceContextMode,
+  isNavigationItemActive,
 } from '../../utils/navigationUtils';
 import { useRole } from '../../hooks/useRole';
+import type { NavigationItem } from '../../types';
 
 // Match TopBar height
 const TOOLBAR_HEIGHT = 56;
@@ -165,9 +167,9 @@ const SidebarComponent: React.FC<SidebarProps> = ({ open, onClose, variant = 'pe
 
   const effectiveDrawerWidth = getEffectiveDrawerWidth();
 
-  const renderNavigationItem = (item: any, isChild = false) => {
+  const renderNavigationItem = (item: NavigationItem, isChild = false) => {
     const IconComponent = iconComponents[item.icon];
-    const isActive = location.pathname === item.path;
+    const isActive = isNavigationItemActive(location.pathname, item);
     const hasChildren = item.children && item.children.length > 0;
     const isDevicesInContext = item.id === 'devices' && inDeviceContextMode;
     const isActivityCenter = item.id === 'activityCenter';
@@ -287,7 +289,7 @@ const SidebarComponent: React.FC<SidebarProps> = ({ open, onClose, variant = 'pe
               borderRadius: 1,
             }}
           >
-            {item.children.map((child: any) => renderNavigationItem(child, true))}
+            {item.children?.map((child: NavigationItem) => renderNavigationItem(child, true))}
           </List>
         )}
       </React.Fragment>

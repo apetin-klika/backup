@@ -4,6 +4,11 @@ import type { UserRole } from '../types/auth';
 export const DRAWER_WIDTH = 280;
 export const DRAWER_COLLAPSED_WIDTH = 64;
 
+const normalizePath = (path: string): string => {
+  if (!path) return '/';
+  return path !== '/' && path.endsWith('/') ? path.slice(0, -1) : path;
+};
+
 export const NAVIGATION_ITEMS: NavigationItem[] = [
   {
     id: 'home',
@@ -164,6 +169,28 @@ export const extractDeviceIdFromPath = (pathname: string): string | null => {
 // Function to check if we're in device context mode
 export const isInDeviceContextMode = (pathname: string): boolean => {
   return /^\/devices\/[^/]+\/(commands|alarms|telemetry|attributes)$/.test(pathname);
+};
+
+export const isNavigationItemActive = (pathname: string, item: NavigationItem): boolean => {
+  const currentPath = normalizePath(pathname);
+
+  // uncomment if parrent is need to be highlighted when child is active
+  // if (item.children?.length) {
+  //   if (item.children.some((child) => isNavigationItemActive(currentPath, child))) {
+  //     return true;
+  //   }
+  // }
+
+  if (!item.path || item.path === '#') {
+    return false;
+  }
+
+  // specific cases
+  if (item.id === 'dashboards') {
+    return currentPath.startsWith('/dashboards');
+  }
+
+  return currentPath === normalizePath(item.path);
 };
 
 
