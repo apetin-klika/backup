@@ -1039,6 +1039,7 @@
         "commandPreview": "Command Preview",
         "finalCommand": "Final Command",
         "sendCommands": "Send Commands",
+        "lastConfirmedAction": "Last Confirmed Action",
         "sending": "Sending...",
         "commandsSentSuccessfully": "Commands sent successfully",
         "errorSendingCommands": "Error sending commands",

@@ -1038,6 +1038,7 @@
         "commandPreview": "Vista Previa del Comando",
         "finalCommand": "Comando Final",
         "sendCommands": "Enviar Comandos",
+        "lastConfirmedAction": "Última acción confirmada",
         "sending": "Enviando...",
         "commandsSentSuccessfully": "Comandos enviados exitosamente",
         "errorSendingCommands": "Error al enviar comandos",

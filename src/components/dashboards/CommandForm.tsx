@@ -146,9 +146,7 @@ export const CommandForm: React.FC<CommandFormProps> = ({ deviceId, snapshot, on
 
   const watchedValues = watch();
 
-  const lastConfirmedAction = useMemo(() => {
-    return getHumanReadableExecutedCommand('pCommand', snapshot?.pCommand, t);
-  }, [snapshot?.pCommand, t]);
+  const lastConfirmedAction = getHumanReadableExecutedCommand('pCommand', snapshot?.pCommand, t);
 
   const getCurrentValueText = useCallback((fieldName: string): React.ReactNode | undefined => {
     if (!snapshot) return undefined;
@@ -471,7 +469,7 @@ export const CommandForm: React.FC<CommandFormProps> = ({ deviceId, snapshot, on
                     />
                   </FormSection>
                   <Typography variant="body2" mt={{ xs: -2, md: 1 }}>
-                    Last Confirmed Action: <strong>{lastConfirmedAction}</strong>
+                    {t('pages.dashboards.commandForm.lastConfirmedAction')}: <strong>{lastConfirmedAction}</strong>
                   </Typography>
                 </Box>
               </AccordionDetails>
