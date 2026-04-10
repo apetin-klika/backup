@@ -146,6 +146,10 @@
       "message": "You have unacknowledged alarms.",
       "link": "Click here for details"
     },
+    "units": {
+      "mbar": "mbar",
+      "inches": "in"
+    },
     "errors": {
       "validationFailed": "Validation failed"
     }
@@ -1069,8 +1073,8 @@
         "ipPort": "IP Port",
         "calibrationType": {
           "label": "Calibration Type",
-          "lps": "Lower Pressure Sensor",
-          "wlr": "Water Level Radar"
+          "lps": "Water Level Pressure Calibration Offset (mbar)",
+          "wlr": "Water Level Radar Calibration Offset (in)"
         },
         "calibrationValue": "Calibration Value",
         "rebootUnit": "Reboot Unit",
@@ -1092,9 +1096,7 @@
           "fast": "Fast",
           "slow": "Slow",
           "lowRes": "Low resolution (320x240)",
-          "highRes": "High resolution (640x480)",
-          "lps": "Lower Pressure Sensor",
-          "wlr": "Water Level Radar"
+          "highRes": "High resolution (640x480)"
         },
         "validation": {
           "invalidFlashFloodThreshold": "Invalid Flash Flood Threshold",
@@ -1102,8 +1104,7 @@
           "mustBe2Digits": "Must be 2 digits",
           "mustBe3DigitsBetween1And508": "Must be exactly 3 digits between 001 and 508",
           "invalidIpFormat": "Invalid IP format",
-          "mustBe5Digits": "Must be 5 digits",
-          "invalidCalibrationFormat": "Invalid calibration format"
+          "mustBe5Digits": "Must be 5 digits"
         },
         "commandDescriptions": {
           "reportingMode": "Set reporting mode to {{value}}",

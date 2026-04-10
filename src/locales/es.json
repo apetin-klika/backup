@@ -146,6 +146,10 @@
       "message": "Tienes alarmas sin reconocer.",
       "link": "Haz clic aquí para ver los detalles"
     },
+    "units": {
+      "mbar": "mbar",
+      "inches": "in"
+    },
     "errors": {
       "validationFailed": "Error de validación"
     }
@@ -1068,8 +1072,8 @@
         "ipPort": "Puerto IP",
         "calibrationType": {
           "label": "Tipo de Calibración",
-          "lps": "Sensor de Presión Inferior",
-          "wlr": "Radar de Nivel de Agua"
+          "lps": "Desplazamiento de Calibración de Presión de Nivel de Agua (mbar)",
+          "wlr": "Desplazamiento de Calibración de Radar de Nivel de Agua (in)"
         },
         "calibrationValue": "Valor de Calibración",
         "rebootUnit": "Reiniciar Unidad",
@@ -1091,9 +1095,7 @@
           "fast": "Rápido",
           "slow": "Lento",
           "lowRes": "Baja resolución (320x240)",
-          "highRes": "Alta resolución (640x480)",
-          "lps": "Sensor de Presión Inferior",
-          "wlr": "Radar de Nivel de Agua"
+          "highRes": "Alta resolución (640x480)"
         },
         "validation": {
           "invalidFlashFloodThreshold": "Umbral de Inundación Repentina Inválido",
@@ -1101,8 +1103,7 @@
           "mustBe2Digits": "Debe ser de 2 dígitos",
           "mustBe3DigitsBetween1And508": "Debe tener exactamente 3 dígitos entre 001 y 508",
           "invalidIpFormat": "Formato de IP inválido",
-          "mustBe5Digits": "Debe ser de 5 dígitos",
-          "invalidCalibrationFormat": "Formato de calibración inválido"
+          "mustBe5Digits": "Debe ser de 5 dígitos"
         },
         "commandDescriptions": {
           "reportingMode": "Establecer modo de reporte a {{value}}",

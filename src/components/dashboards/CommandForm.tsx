@@ -55,7 +55,6 @@ export const CommandForm: React.FC<CommandFormProps> = ({ deviceId, snapshot, on
     ipAddress: z.string().regex(/^$|^\d{3}\.\d{3}\.\d{3}\.\d{3}$/, t('pages.dashboards.commandForm.validation.invalidIpFormat')).optional(),
     ipPort: z.string().regex(/^$|^\d{5}$/, t('pages.dashboards.commandForm.validation.mustBe5Digits')).optional(),
     calibrationType: z.string().optional(),
-    calibrationValue: z.string().regex(/^$|^\d\.\d{2}$/, t('pages.dashboards.commandForm.validation.invalidCalibrationFormat')).optional(),
     rebootUnit: z.boolean().default(false),
     gpsResync: z.boolean().default(false),
     depthDetectionImaging: z.string().optional(),
@@ -87,8 +86,7 @@ export const CommandForm: React.FC<CommandFormProps> = ({ deviceId, snapshot, on
     depth3Level: '',
     ipAddress: '',
     ipPort: '',
-    calibrationType: '',
-    calibrationValue: '',
+    calibrationType: snapshot?.lowerType || '',
     rebootUnit: false,
     gpsResync: false,
     depthDetectionImaging: '',
@@ -230,19 +228,13 @@ export const CommandForm: React.FC<CommandFormProps> = ({ deviceId, snapshot, on
         if (val == null) return undefined;
         return cv(val);
       }
-      case 'calibrationType': {
-        const val = snapshot.calType;
-        if (val == null) return undefined;
-        const labels: Record<string, string> = {
-          '0': t('pages.dashboards.commandForm.currentValues.lps'),
-          '1': t('pages.dashboards.commandForm.currentValues.wlr')
-        };
-        return cv(`${labels[val] || val} (${val})`);
-      }
       case 'calibrationValue': {
         const val = snapshot.calibration;
+        const lowerType = snapshot.lowerType;
+        const units = lowerType === '0' ? t('common.units.mbar') : lowerType === '1' ? t('common.units.inches') : '';
+
         if (val == null) return undefined;
-        return cv(val);
+        return cv(`${val} ${units}`);
       }
       case 'depthDetectionImaging': {
         const val = snapshot.dDetImgEnable;
@@ -335,10 +327,6 @@ export const CommandForm: React.FC<CommandFormProps> = ({ deviceId, snapshot, on
 
     if (data.ipAddress && data.ipPort) {
       commands.push(`IP:${data.ipAddress}:${data.ipPort}`);
-    }
-
-    if (data.calibrationType && data.calibrationValue) {
-      commands.push(`O:${data.calibrationType}:${data.calibrationValue}`);
     }
 
     if (data.rebootUnit) {
@@ -719,15 +707,8 @@ export const CommandForm: React.FC<CommandFormProps> = ({ deviceId, snapshot, on
                     name="calibrationType"
                     label={t('pages.dashboards.commandForm.calibrationType.label')}
                     control={control}
+                    disabled
                     options={calibrationTypeOptions}
-                    helperText={getCurrentValueText('calibrationType')}
-                  />
-
-                  <FormTextField
-                    name="calibrationValue"
-                    label={t('pages.dashboards.commandForm.calibrationValue')}
-                    control={control}
-                    placeholder="1.39"
                     helperText={getCurrentValueText('calibrationValue')}
                   />
 

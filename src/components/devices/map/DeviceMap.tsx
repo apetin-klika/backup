@@ -51,7 +51,7 @@ const DeviceMap: React.FC<DeviceMapProps> = ({
   const { mapNavigation } = useMapNavigation({
     onChange: onMapNavigationChange,
   });
-  console.log('DeviceMap render', { mapNavigation });
+  // console.log('DeviceMap render', { mapNavigation });
   const markersRef = useRef<ReturnType<typeof L.markerClusterGroup.layerSupport> | null>(null);
   const groupsAddedRef = useRef<L.LayerGroup[]>([]);
 
