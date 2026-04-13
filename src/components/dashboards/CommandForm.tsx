@@ -263,9 +263,8 @@ export const CommandForm: React.FC<CommandFormProps> = ({ deviceId, snapshot, on
         const val = snapshot.hResImgEnable;
         if (val == null) return undefined;
         const labels: Record<string, string> = {
-          '0': t('pages.dashboards.commandForm.currentValues.lowRes'),
           '1': t('pages.dashboards.commandForm.currentValues.highRes'),
-          '2': t('pages.dashboards.commandForm.currentValues.highRes'),
+          '2': t('pages.dashboards.commandForm.currentValues.lowRes'),
         };
         return cv(`${labels[val] || val} (${val})`);
       }
