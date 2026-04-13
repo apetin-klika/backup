@@ -162,9 +162,9 @@ export const CommandForm: React.FC<CommandFormProps> = ({ deviceId, snapshot, on
         const val = snapshot.mode;
         if (val == null) return undefined;
         const labels: Record<string, string> = {
-          '0': t('pages.dashboards.commandForm.currentValues.auto'),
-          '1': t('pages.dashboards.commandForm.currentValues.fast'),
-          '2': t('pages.dashboards.commandForm.currentValues.slow'),
+          '1': t('pages.dashboards.commandForm.currentValues.auto'),
+          '2': t('pages.dashboards.commandForm.currentValues.fast'),
+          '3': t('pages.dashboards.commandForm.currentValues.slow'),
         };
         return cv(`${labels[val] || val} (${val})`);
       }
