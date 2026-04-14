@@ -21,6 +21,7 @@ import { ExpandMore as ExpandMoreIcon } from '@mui/icons-material';
 import { useEntityForm } from '../../hooks/useEntityForm';
 import { useNotification } from '../../hooks/useNotification';
 import { FormTextField, FormSelectField, FormSection, FormSwitchField } from '../common/FormField';
+import { CheckboxDisable } from '../common/CheckboxDisable';
 import { Controller } from 'react-hook-form';
 import { z } from 'zod';
 import type { DeviceSnapshot } from '../devices/map/utils';
@@ -47,10 +48,7 @@ export const CommandForm: React.FC<CommandFormProps> = ({ deviceId, snapshot, on
     samplingPeriod: z.string().optional(),
     flashFloodThreshold: z.string().regex(/^$|^(?:[0-1](?:\.\d{1,2})?|2\.(?:[0-4]\d?|5[0-4]?))$/, t('pages.dashboards.commandForm.validation.invalidFlashFloodThreshold')).optional(),
     dropRateThreshold: z.string().regex(/^$|^(?:[0-1](?:\.\d{1,2})?|2(?:\.([0-4]\d?|5[0-4]?)?)?)$/, t('pages.dashboards.commandForm.validation.invalidDropRateThreshold')).optional(),
-    //  TODO
-    // imgHoldEnable: z.string().optional(),
-    imageHoldoffStartDisable: z.boolean().default(false),
-    // imageHoldoffEndDisable: z.boolean().default(false),
+    imageHoldoffDisable: z.boolean().default(false),
     imageHoldoffStart: z.string().optional(),
     imageHoldoffEnd: z.string().optional(),
     depthHoldoff: z.string().regex(/^$|^\d{2}$/, t('pages.dashboards.commandForm.validation.mustBe2Digits')).optional(),
@@ -75,7 +73,7 @@ export const CommandForm: React.FC<CommandFormProps> = ({ deviceId, snapshot, on
     disableDepthHoldoff: z.boolean().default(false),
   }).superRefine((data, ctx) => {
     // custom required validation for image holdoff fields when image holdoff is enabled
-    if (!data.imageHoldoffStartDisable) {
+    if (!data.imageHoldoffDisable) {
       if (!is2Digits(data.imageHoldoffStart)) {
         ctx.addIssue({
           code: z.ZodIssueCode.custom,
@@ -131,10 +129,7 @@ export const CommandForm: React.FC<CommandFormProps> = ({ deviceId, snapshot, on
     samplingPeriod: '',
     flashFloodThreshold: '',
     dropRateThreshold: '',
-    // TODO
-    // imgHoldEnable: '',
-    imageHoldoffStartDisable: false,
-    // imageHoldoffEndDisable: false,
+    imageHoldoffDisable: false,
     imageHoldoffStart: '',
     imageHoldoffEnd: '',
     depthHoldoff: '',
@@ -203,15 +198,15 @@ export const CommandForm: React.FC<CommandFormProps> = ({ deviceId, snapshot, on
 
   const watchedValues = watch();
 
-  // reset dependent fields when imageHoldoffStartDisable is false
+  // reset dependent fields when imageHoldoffDisable is false
   useEffect(() => {
-    if (!watchedValues.imageHoldoffStartDisable) {
+    if (!watchedValues.imageHoldoffDisable) {
       return;
     }
     
     resetField('imageHoldoffStart');
     resetField('imageHoldoffEnd');
-  }, [watchedValues.imageHoldoffStartDisable, resetField]);
+  }, [watchedValues.imageHoldoffDisable, resetField]);
 
   // revalidate dependant imageHoldoff fields when they have the equal error
   useEffect(() => {
@@ -298,21 +293,16 @@ export const CommandForm: React.FC<CommandFormProps> = ({ deviceId, snapshot, on
         if (val === '0') return cvDisabled;
         return cv(`${val} hours`);
       }
-      // TODO
-      // case 'imgHoldEnable': {
-      //   const val = snapshot.imgHoldEnable;
-      //   if (val == null) return undefined;
-      //   return cv(`${val === '1' ? enabledLabel : disabledLabel} (${val})`);
-      // }
-      // TODO if snapshot.imgHoldEnable is '0' then both imageHoldoffStart and imageHoldoffEnd should be considered disabled
       case 'imageHoldoffStart': {
         const val = snapshot.imgHoldStart;
         if (val == null) return undefined;
+        if (snapshot.imgHoldEnable === '0') return cvDisabled;
         return cv(`${val} UTC`);
       }
       case 'imageHoldoffEnd': {
         const val = snapshot.imgHoldEnd;
         if (val == null) return undefined;
+        if (snapshot.imgHoldEnable === '0') return cvDisabled;
         return cv(`${val} UTC`);
       }
       case 'ipAddress': {
@@ -394,9 +384,9 @@ export const CommandForm: React.FC<CommandFormProps> = ({ deviceId, snapshot, on
       commands.push(`DR:${data.dropRateThreshold}`);
     }
 
-    if (data.imageHoldoffStartDisable) {
+    if (data.imageHoldoffDisable) {
       commands.push('IM:255:255');
-    } else if (!data.imageHoldoffStartDisable && data.imageHoldoffStart && data.imageHoldoffEnd) {
+    } else if (!data.imageHoldoffDisable && data.imageHoldoffStart && data.imageHoldoffEnd) {
       commands.push(`IM:${data.imageHoldoffStart}:${data.imageHoldoffEnd}`);
     }
 
@@ -579,6 +569,7 @@ export const CommandForm: React.FC<CommandFormProps> = ({ deviceId, snapshot, on
                         helperText={getCurrentValueText('flashFloodThreshold')}
                       />
                     </Box>
+                    {/* TODO refactor: replace Controllers-Checkboxes with CheckboxDisable */}
                     <Controller
                       name="disableFlashFloodThreshold"
                       control={control}
@@ -750,28 +741,14 @@ export const CommandForm: React.FC<CommandFormProps> = ({ deviceId, snapshot, on
                         label={t('pages.dashboards.commandForm.imageHoldoffStart')}
                         control={control}
                         placeholder="21"
-                        disabled={watchedValues.imageHoldoffStartDisable}
+                        disabled={watchedValues.imageHoldoffDisable}
                         helperText={getCurrentValueText('imageHoldoffStart')}
                       />
                     </Box>
-                    <Controller
-                      name="imageHoldoffStartDisable"
+                    <CheckboxDisable
+                      name="imageHoldoffDisable"
                       control={control}
-                      render={({ field }) => (
-                        <FormControlLabel
-                          control={
-                            <Checkbox
-                              checked={field.value}
-                              onChange={(e) => {
-                                field.onChange(e.target.checked);
-                              }}
-                              size="small"
-                            />
-                          }
-                          label={t('pages.dashboards.commandForm.disable')}
-                          sx={{ mt: 1, whiteSpace: 'nowrap' }}
-                        />
-                      )}
+                      label={t('pages.dashboards.commandForm.disable')}
                     />
                   </Box>
                   <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 1 }}>
@@ -781,29 +758,14 @@ export const CommandForm: React.FC<CommandFormProps> = ({ deviceId, snapshot, on
                         label={t('pages.dashboards.commandForm.imageHoldoffEnd')}
                         control={control}
                         placeholder="05"
-                        // TODO review and maybe replace with imageHoldoffEndDisable
-                        disabled={watchedValues.imageHoldoffStartDisable}
+                        disabled={watchedValues.imageHoldoffDisable}
                         helperText={getCurrentValueText('imageHoldoffEnd')}
                       />
                     </Box>
-                    <Controller
-                      name="imageHoldoffStartDisable"
+                    <CheckboxDisable
+                      name="imageHoldoffDisable"
                       control={control}
-                      render={({ field }) => (
-                        <FormControlLabel
-                          control={
-                            <Checkbox
-                              checked={field.value}
-                              onChange={(e) => {
-                                field.onChange(e.target.checked);
-                              }}
-                              size="small"
-                            />
-                          }
-                          label={t('pages.dashboards.commandForm.disable')}
-                          sx={{ mt: 1, whiteSpace: 'nowrap' }}
-                        />
-                      )}
+                      label={t('pages.dashboards.commandForm.disable')}
                     />
                   </Box>
 
@@ -818,25 +780,13 @@ export const CommandForm: React.FC<CommandFormProps> = ({ deviceId, snapshot, on
                         helperText={getCurrentValueText('depthHoldoff')}
                       />
                     </Box>
-                    <Controller
+                    <CheckboxDisable
                       name="disableDepthHoldoff"
                       control={control}
-                      render={({ field }) => (
-                        <FormControlLabel
-                          control={
-                            <Checkbox
-                              checked={field.value}
-                              onChange={(e) => {
-                                field.onChange(e.target.checked);
-                                if (e.target.checked) setValue('depthHoldoff', '');
-                              }}
-                              size="small"
-                            />
-                          }
-                          label={t('pages.dashboards.commandForm.disable')}
-                          sx={{ mt: 1, whiteSpace: 'nowrap' }}
-                        />
-                      )}
+                      label={t('pages.dashboards.commandForm.disable')}
+                      onChangeAddon={(e) => {
+                        if (e.target.checked) setValue('depthHoldoff', '');
+                      }}
                     />
                   </Box>
                 </FormSection>
