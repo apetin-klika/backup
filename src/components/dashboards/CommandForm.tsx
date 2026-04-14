@@ -47,7 +47,10 @@ export const CommandForm: React.FC<CommandFormProps> = ({ deviceId, snapshot, on
     samplingPeriod: z.string().optional(),
     flashFloodThreshold: z.string().regex(/^$|^(?:[0-1](?:\.\d{1,2})?|2\.(?:[0-4]\d?|5[0-4]?))$/, t('pages.dashboards.commandForm.validation.invalidFlashFloodThreshold')).optional(),
     dropRateThreshold: z.string().regex(/^$|^(?:[0-1](?:\.\d{1,2})?|2(?:\.([0-4]\d?|5[0-4]?)?)?)$/, t('pages.dashboards.commandForm.validation.invalidDropRateThreshold')).optional(),
-    imgHoldEnable: z.string().optional(),
+    //  TODO
+    // imgHoldEnable: z.string().optional(),
+    imageHoldoffStartDisable: z.boolean().default(false),
+    // imageHoldoffEndDisable: z.boolean().default(false),
     imageHoldoffStart: z.string().optional(),
     imageHoldoffEnd: z.string().optional(),
     depthHoldoff: z.string().regex(/^$|^\d{2}$/, t('pages.dashboards.commandForm.validation.mustBe2Digits')).optional(),
@@ -72,7 +75,7 @@ export const CommandForm: React.FC<CommandFormProps> = ({ deviceId, snapshot, on
     disableDepthHoldoff: z.boolean().default(false),
   }).superRefine((data, ctx) => {
     // custom required validation for image holdoff fields when image holdoff is enabled
-    if (data.imgHoldEnable === '1') {
+    if (!data.imageHoldoffStartDisable) {
       if (!is2Digits(data.imageHoldoffStart)) {
         ctx.addIssue({
           code: z.ZodIssueCode.custom,
@@ -128,7 +131,10 @@ export const CommandForm: React.FC<CommandFormProps> = ({ deviceId, snapshot, on
     samplingPeriod: '',
     flashFloodThreshold: '',
     dropRateThreshold: '',
-    imgHoldEnable: '',
+    // TODO
+    // imgHoldEnable: '',
+    imageHoldoffStartDisable: false,
+    // imageHoldoffEndDisable: false,
     imageHoldoffStart: '',
     imageHoldoffEnd: '',
     depthHoldoff: '',
@@ -197,15 +203,15 @@ export const CommandForm: React.FC<CommandFormProps> = ({ deviceId, snapshot, on
 
   const watchedValues = watch();
 
-  // reset dependent fields when imgHoldEnable is unset or disabled
+  // reset dependent fields when imageHoldoffStartDisable is false
   useEffect(() => {
-    if (watchedValues.imgHoldEnable === '1') {
+    if (!watchedValues.imageHoldoffStartDisable) {
       return;
     }
     
     resetField('imageHoldoffStart');
     resetField('imageHoldoffEnd');
-  }, [watchedValues.imgHoldEnable, resetField]);
+  }, [watchedValues.imageHoldoffStartDisable, resetField]);
 
   // revalidate dependant imageHoldoff fields when they have the equal error
   useEffect(() => {
@@ -292,11 +298,13 @@ export const CommandForm: React.FC<CommandFormProps> = ({ deviceId, snapshot, on
         if (val === '0') return cvDisabled;
         return cv(`${val} hours`);
       }
-      case 'imgHoldEnable': {
-        const val = snapshot.imgHoldEnable;
-        if (val == null) return undefined;
-        return cv(`${val === '1' ? enabledLabel : disabledLabel} (${val})`);
-      }
+      // TODO
+      // case 'imgHoldEnable': {
+      //   const val = snapshot.imgHoldEnable;
+      //   if (val == null) return undefined;
+      //   return cv(`${val === '1' ? enabledLabel : disabledLabel} (${val})`);
+      // }
+      // TODO if snapshot.imgHoldEnable is '0' then both imageHoldoffStart and imageHoldoffEnd should be considered disabled
       case 'imageHoldoffStart': {
         const val = snapshot.imgHoldStart;
         if (val == null) return undefined;
@@ -386,9 +394,9 @@ export const CommandForm: React.FC<CommandFormProps> = ({ deviceId, snapshot, on
       commands.push(`DR:${data.dropRateThreshold}`);
     }
 
-    if (data.imgHoldEnable === '0') {
+    if (data.imageHoldoffStartDisable) {
       commands.push('IM:255:255');
-    } else if (data.imgHoldEnable === '1' && data.imageHoldoffStart && data.imageHoldoffEnd) {
+    } else if (!data.imageHoldoffStartDisable && data.imageHoldoffStart && data.imageHoldoffEnd) {
       commands.push(`IM:${data.imageHoldoffStart}:${data.imageHoldoffEnd}`);
     }
 
@@ -735,31 +743,67 @@ export const CommandForm: React.FC<CommandFormProps> = ({ deviceId, snapshot, on
               </AccordionSummary>
               <AccordionDetails>
                 <FormSection columns={2}>
-                  <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-                    <FormSelectField
-                      name="imgHoldEnable"
-                      label={t('pages.dashboards.commandForm.imgHoldEnable')}
+                  <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 1 }}>
+                    <Box sx={{ flex: 1 }}>
+                      <FormTextField
+                        name="imageHoldoffStart"
+                        label={t('pages.dashboards.commandForm.imageHoldoffStart')}
+                        control={control}
+                        placeholder="21"
+                        disabled={watchedValues.imageHoldoffStartDisable}
+                        helperText={getCurrentValueText('imageHoldoffStart')}
+                      />
+                    </Box>
+                    <Controller
+                      name="imageHoldoffStartDisable"
                       control={control}
-                      options={binaryOptions}
-                      helperText={getCurrentValueText('imgHoldEnable')}
+                      render={({ field }) => (
+                        <FormControlLabel
+                          control={
+                            <Checkbox
+                              checked={field.value}
+                              onChange={(e) => {
+                                field.onChange(e.target.checked);
+                              }}
+                              size="small"
+                            />
+                          }
+                          label={t('pages.dashboards.commandForm.disable')}
+                          sx={{ mt: 1, whiteSpace: 'nowrap' }}
+                        />
+                      )}
                     />
-
-                    <FormTextField
-                      name="imageHoldoffStart"
-                      label={t('pages.dashboards.commandForm.imageHoldoffStart')}
+                  </Box>
+                  <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 1 }}>
+                    <Box sx={{ flex: 1 }}>
+                      <FormTextField
+                        name="imageHoldoffEnd"
+                        label={t('pages.dashboards.commandForm.imageHoldoffEnd')}
+                        control={control}
+                        placeholder="05"
+                        // TODO review and maybe replace with imageHoldoffEndDisable
+                        disabled={watchedValues.imageHoldoffStartDisable}
+                        helperText={getCurrentValueText('imageHoldoffEnd')}
+                      />
+                    </Box>
+                    <Controller
+                      name="imageHoldoffStartDisable"
                       control={control}
-                      placeholder="21"
-                      disabled={watchedValues.imgHoldEnable !== '1'}
-                      helperText={getCurrentValueText('imageHoldoffStart')}
-                    />
-
-                    <FormTextField
-                      name="imageHoldoffEnd"
-                      label={t('pages.dashboards.commandForm.imageHoldoffEnd')}
-                      control={control}
-                      placeholder="05"
-                      disabled={watchedValues.imgHoldEnable !== '1'}
-                      helperText={getCurrentValueText('imageHoldoffEnd')}
+                      render={({ field }) => (
+                        <FormControlLabel
+                          control={
+                            <Checkbox
+                              checked={field.value}
+                              onChange={(e) => {
+                                field.onChange(e.target.checked);
+                              }}
+                              size="small"
+                            />
+                          }
+                          label={t('pages.dashboards.commandForm.disable')}
+                          sx={{ mt: 1, whiteSpace: 'nowrap' }}
+                        />
+                      )}
                     />
                   </Box>
 
