@@ -1,0 +1,73 @@
+name: (STAGE) Deploy CDK Frontend Stack on Stage Environment
+
+on:
+  push:
+    branches: [stage]
+
+env:
+  ROLE_TO_ASSUME: 'arn:aws:iam::388054503136:role/githubActionsDeployStageRole'
+  AWS_REGION: 'us-west-2'
+  NODE_VERSION: '20'
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    permissions:
+      id-token: write
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Add GITHUB_TOKEN to git url for authentication
+        run: git config --global url."https://${GITHUB_TOKEN}@github.com/".insteadOf "https://github.com/"
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ env.ROLE_TO_ASSUME }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Get environment variables from AWS Secrets Manager
+        uses: aws-actions/aws-secretsmanager-get-secrets@v2
+        with:
+          secret-ids: |
+            SECRETS,stage/aware
+          parse-json-secrets: true
+
+      - name: Merge secrets
+        run: |
+          set -e
+
+          # Extract keys from existing .env.stage (excluding comments and empty lines)
+          existing_keys=""
+          if [ -f .env.stage ]; then
+            existing_keys=$(grep -v '^#' .env.stage | grep -v '^[[:space:]]*$' | cut -d'=' -f1 | xargs)
+          fi
+
+          # Get all SECRETS_* environment variables and append if not in .env.stage
+          env | grep '^SECRETS_' | while IFS='=' read -r full_key value; do
+            # Remove SECRETS_ prefix to get the actual variable name
+            var_name="${full_key#SECRETS_}"
+
+            # Check if this variable already exists in .env.stage
+            if echo "$existing_keys" | grep -qw "$var_name"; then
+              echo "Skipped $var_name (exists in .env.stage)"
+            else
+              echo "${var_name}=${value}" >> .env.stage
+              echo "Added $var_name from secret"
+            fi
+          done
+
+      - name: Deploy CDK stack
+        run: npm run deploy-stage
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

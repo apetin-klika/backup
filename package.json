@@ -8,8 +8,10 @@
     "dev-local": "vite --mode localhost",
     "build": "tsc -b && vite build",
     "build-prod": "tsc -b && vite build --mode prod",
-    "deploy-dev": "npx cdk deploy 'dev/*' --require-approval never -c stage=dev",
+    "deploy-github-role": "npx cdk deploy 'dev/GithubOidcStack' --require-approval never -c stage=dev",
+    "deploy-dev": "npx cdk deploy 'dev/FrontendStack' --require-approval never -c stage=dev",
     "deploy-prod": "npx cdk deploy 'prod/FrontendStack' --require-approval never -c stage=prod",
+    "deploy-stage": "npx cdk deploy 'stage/FrontendStack' --require-approval never -c stage=stage",
     "lint": "eslint .",
     "preview": "vite preview"
   },

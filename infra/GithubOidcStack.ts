@@ -11,6 +11,13 @@ interface GithubConfig {
 const githubDevConfig: GithubConfig = {
   owner: 'AwareMSI',
   repo: 'Frontend',
+  branch: 'main',
+  tag: '*',
+};
+
+const githubStageConfig: GithubConfig = {
+  owner: 'AwareMSI',
+  repo: 'Frontend',
   branch: 'stage',
   tag: '*',
 };
@@ -33,7 +40,7 @@ export class GithubOidcStack extends Stack {
       clientIds: ['sts.amazonaws.com'],
     });
 
-    const createGitHubDeployRole = (config: GithubConfig, stage: 'dev' | 'prod') => {
+    const createGitHubDeployRole = (config: GithubConfig, stage: 'dev' | 'stage' | 'prod') => {
       const githubOwner = config.owner;
       const githubRepo = config.repo;
       const githubBranch = config.branch;
@@ -49,7 +56,9 @@ export class GithubOidcStack extends Stack {
         },
       };
 
-      const role = new iam.Role(this, `GitHubDeploy${stage === 'dev' ? 'Dev' : 'Prod'}Role`, {
+      const roleSuffix = stage === 'dev' ? 'Dev' : stage === 'stage' ? 'Stage' : 'Prod';
+
+      const role = new iam.Role(this, `GitHubDeploy${roleSuffix}Role`, {
         assumedBy: new iam.WebIdentityPrincipal(githubProvider.openIdConnectProviderArn, conditions),
         inlinePolicies: {
           cdk: new iam.PolicyDocument({
@@ -85,8 +94,8 @@ export class GithubOidcStack extends Stack {
             ],
           }),
         },
-        roleName: `githubActionsDeploy${stage === 'dev' ? 'Dev' : 'Prod'}Role`,
-        description: 'This role is used via GitHub Actions to deploy with AWS CDK on the target AWS account',
+        roleName: `githubActionsDeploy${roleSuffix}Role`,
+        description: `This role is used via GitHub Actions to deploy with AWS CDK on the target AWS account for ${roleSuffix.toUpperCase()} environment`,
         maxSessionDuration: Duration.hours(12),
       });
 
@@ -94,17 +103,24 @@ export class GithubOidcStack extends Stack {
     };
 
     const devRole = createGitHubDeployRole(githubDevConfig, 'dev');
+    const stageRole = createGitHubDeployRole(githubStageConfig, 'stage');
     const prodRole = createGitHubDeployRole(githubProdConfig, 'prod');
 
     new CfnOutput(this, 'GithubActionOidcIamDevRoleArn', {
       value: devRole.roleArn,
-      description: 'Arn for AWS IAM role with Github oidc auth',
+      description: 'Arn for AWS IAM role with Github oidc auth for DEV environment',
       exportName: 'GithubActionOidcIamDevRoleArn',
+    });
+
+    new CfnOutput(this, 'GithubActionOidcIamStageRoleArn', {
+      value: stageRole.roleArn,
+      description: 'Arn for AWS IAM role with Github oidc auth for STAGE environment',
+      exportName: 'GithubActionOidcIamStageRoleArn',
     });
 
     new CfnOutput(this, 'GithubActionOidcIamProdRoleArn', {
       value: prodRole.roleArn,
-      description: 'Arn for AWS IAM role with Github oidc auth',
+      description: 'Arn for AWS IAM role with Github oidc auth for PROD environment',
       exportName: 'GithubActionOidcIamProdRoleArn',
     });
 
