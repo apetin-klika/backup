@@ -27,6 +27,7 @@ import type { DeviceSnapshot } from '../devices/map/utils';
 import { useSendDeviceCommandMutation } from '../../store/api';
 import { getHumanReadableCommand } from '../../types/deviceCommand';
 import { getHumanReadableExecutedCommand } from '../../utils/deviceCommand';
+import { is2Digits, isValidHour } from '../../utils/validation';
 
 interface CommandFormProps {
   deviceId: string;
@@ -72,25 +73,31 @@ export const CommandForm: React.FC<CommandFormProps> = ({ deviceId, snapshot, on
   }).superRefine((data, ctx) => {
     // custom required validation for image holdoff fields when image holdoff is enabled
     if (data.imgHoldEnable === '1') {
-      const isValidHour = (value: string | undefined): boolean => {
-        if (!value || !/^\d{1,2}$/.test(value)) return false;
-        const hour = parseInt(value, 10);
-        return hour >= 0 && hour <= 23;
-      };
-
-      if (!isValidHour(data.imageHoldoffStart)) {
+      if (!is2Digits(data.imageHoldoffStart)) {
         ctx.addIssue({
           code: z.ZodIssueCode.custom,
           path: ['imageHoldoffStart'],
-          message: t('pages.dashboards.commandForm.validation.validRangeInclusive', { min: '0', max: '23' }),
+          message: t('pages.dashboards.commandForm.validation.mustBe2Digits'),
+        });
+      } else if (!isValidHour(data.imageHoldoffStart)) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ['imageHoldoffStart'],
+          message: t('pages.dashboards.commandForm.validation.validRangeInclusive', { min: '00', max: '23' }),
         });
       }
 
-      if (!isValidHour(data.imageHoldoffEnd)) {
+      if (!is2Digits(data.imageHoldoffEnd)) {
         ctx.addIssue({
           code: z.ZodIssueCode.custom,
           path: ['imageHoldoffEnd'],
-          message: t('pages.dashboards.commandForm.validation.validRangeInclusive', { min: '0', max: '23' }),
+          message: t('pages.dashboards.commandForm.validation.mustBe2Digits'),
+        });
+      } else if (!isValidHour(data.imageHoldoffEnd)) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ['imageHoldoffEnd'],
+          message: t('pages.dashboards.commandForm.validation.validRangeInclusive', { min: '00', max: '23' }),
         });
       }
 
@@ -382,10 +389,7 @@ export const CommandForm: React.FC<CommandFormProps> = ({ deviceId, snapshot, on
     if (data.imgHoldEnable === '0') {
       commands.push('IM:255:255');
     } else if (data.imgHoldEnable === '1' && data.imageHoldoffStart && data.imageHoldoffEnd) {
-      const start = data.imageHoldoffStart.padStart(2, '0');
-      const end = data.imageHoldoffEnd.padStart(2, '0');
-
-      commands.push(`IM:${start}:${end}`);
+      commands.push(`IM:${data.imageHoldoffStart}:${data.imageHoldoffEnd}`);
     }
 
     if (data.disableDepthHoldoff) {
@@ -753,7 +757,7 @@ export const CommandForm: React.FC<CommandFormProps> = ({ deviceId, snapshot, on
                       name="imageHoldoffEnd"
                       label={t('pages.dashboards.commandForm.imageHoldoffEnd')}
                       control={control}
-                      placeholder="5"
+                      placeholder="05"
                       disabled={watchedValues.imgHoldEnable !== '1'}
                       helperText={getCurrentValueText('imageHoldoffEnd')}
                     />

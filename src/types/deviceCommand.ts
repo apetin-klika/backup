@@ -149,6 +149,7 @@ export function getHumanReadableCommand(
       if (values[0] === '255') return t(`${prefix}.dropRateThresholdDisabled`);
       return t(`${prefix}.dropRateThreshold`, { value: values[0] });
     case 'IM':
+      if (values[0] === '255' && values[1] === '255') return t(`${prefix}.imageHoldoffDisabled`);
       return t(`${prefix}.imageHoldoff`, { start: values[0], end: values[1] });
     case 'DD':
       if (values[0] === '255') return t(`${prefix}.depthHoldoffDisabled`);

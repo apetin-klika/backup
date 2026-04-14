@@ -1116,6 +1116,7 @@
           "flashFloodThreshold": "Set flash flood threshold to {{value}} inches per second",
           "dropRateThreshold": "Set drop rate threshold to {{value}} inches per second",
           "imageHoldoff": "Set image holdoff period from {{start}}:00 to {{end}}:00 UTC",
+          "imageHoldoffDisabled": "Disable image holdoff",
           "depthHoldoff": "Set depth detection holdoff to {{value}} hours",
           "depth1Level": "Set depth alert level 1 to {{value}}",
           "depth2Level": "Set depth alert level 2 to {{value}}",
