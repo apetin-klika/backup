@@ -1063,6 +1063,7 @@
         },
         "flashFloodThreshold": "Flash Flood Threshold (in/s)",
         "dropRateThreshold": "Drop Rate Threshold (in/s)",
+        "imgHoldEnable": "Image Hold Enable",
         "imageHoldoffStart": "Image Holdoff Start Hour (UTC)",
         "imageHoldoffEnd": "Image Holdoff End Hour (UTC)",
         "depthHoldoff": "Depth Detection Holdoff (hours)",
@@ -1102,6 +1103,8 @@
           "invalidFlashFloodThreshold": "Invalid Flash Flood Threshold",
           "invalidDropRateThreshold": "Invalid Drop Rate Threshold",
           "mustBe2Digits": "Must be 2 digits",
+          "validRangeInclusive": "Value must be between {{min}} and {{max}}, inclusive",
+          "valuesShouldNotBeEqual": "Values should not be equal",
           "mustBe3DigitsBetween1And508": "Must be exactly 3 digits between 001 and 508",
           "invalidIpFormat": "Invalid IP format",
           "mustBe5Digits": "Must be 5 digits"

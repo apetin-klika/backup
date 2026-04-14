@@ -1062,6 +1062,7 @@
         },
         "flashFloodThreshold": "Umbral de Inundación Repentina (pul/s)",
         "dropRateThreshold": "Umbral de Tasa de Caída (pul/s)",
+        "imgHoldEnable": "Habilitar Retención de Imagen",
         "imageHoldoffStart": "Hora de Inicio de Suspensión de Imagen (UTC)",
         "imageHoldoffEnd": "Hora de Fin de Suspensión de Imagen (UTC)",
         "depthHoldoff": "Suspensión de Detección de Profundidad (horas)",
@@ -1101,6 +1102,8 @@
           "invalidFlashFloodThreshold": "Umbral de Inundación Repentina Inválido",
           "invalidDropRateThreshold": "Umbral de Tasa de Caída Inválido",
           "mustBe2Digits": "Debe ser de 2 dígitos",
+          "validRangeInclusive": "Debe estar entre {{min}} y {{max}}, inclusive",
+          "valuesShouldNotBeEqual": "Los valores no deben ser iguales",
           "mustBe3DigitsBetween1And508": "Debe tener exactamente 3 dígitos entre 001 y 508",
           "invalidIpFormat": "Formato de IP inválido",
           "mustBe5Digits": "Debe ser de 5 dígitos"

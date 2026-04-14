@@ -1,4 +1,4 @@
-import React, { useMemo, useCallback } from 'react';
+import React, { useMemo, useCallback, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   Box,
@@ -46,8 +46,9 @@ export const CommandForm: React.FC<CommandFormProps> = ({ deviceId, snapshot, on
     samplingPeriod: z.string().optional(),
     flashFloodThreshold: z.string().regex(/^$|^(?:[0-1](?:\.\d{1,2})?|2\.(?:[0-4]\d?|5[0-4]?))$/, t('pages.dashboards.commandForm.validation.invalidFlashFloodThreshold')).optional(),
     dropRateThreshold: z.string().regex(/^$|^(?:[0-1](?:\.\d{1,2})?|2(?:\.([0-4]\d?|5[0-4]?)?)?)$/, t('pages.dashboards.commandForm.validation.invalidDropRateThreshold')).optional(),
-    imageHoldoffStart: z.string().regex(/^$|^\d{2}$/, t('pages.dashboards.commandForm.validation.mustBe2Digits')).optional(),
-    imageHoldoffEnd: z.string().regex(/^$|^\d{2}$/, t('pages.dashboards.commandForm.validation.mustBe2Digits')).optional(),
+    imgHoldEnable: z.string().optional(),
+    imageHoldoffStart: z.string().optional(),
+    imageHoldoffEnd: z.string().optional(),
     depthHoldoff: z.string().regex(/^$|^\d{2}$/, t('pages.dashboards.commandForm.validation.mustBe2Digits')).optional(),
     depth1Level: z.string().refine((val) => val === '' || (/^\d{3}$/.test(val) && parseInt(val, 10) >= 1 && parseInt(val, 10) <= 508), t('pages.dashboards.commandForm.validation.mustBe3DigitsBetween1And508')).optional(),
     depth2Level: z.string().refine((val) => val === '' || (/^\d{3}$/.test(val) && parseInt(val, 10) >= 1 && parseInt(val, 10) <= 508), t('pages.dashboards.commandForm.validation.mustBe3DigitsBetween1And508')).optional(),
@@ -68,6 +69,48 @@ export const CommandForm: React.FC<CommandFormProps> = ({ deviceId, snapshot, on
     disableDepth2Level: z.boolean().default(false),
     disableDepth3Level: z.boolean().default(false),
     disableDepthHoldoff: z.boolean().default(false),
+  }).superRefine((data, ctx) => {
+    // custom required validation for image holdoff fields when image holdoff is enabled
+    if (data.imgHoldEnable === '1') {
+      const isValidHour = (value: string | undefined): boolean => {
+        if (!value || !/^\d{1,2}$/.test(value)) return false;
+        const hour = parseInt(value, 10);
+        return hour >= 0 && hour <= 23;
+      };
+
+      if (!isValidHour(data.imageHoldoffStart)) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ['imageHoldoffStart'],
+          message: t('pages.dashboards.commandForm.validation.validRangeInclusive', { min: '0', max: '23' }),
+        });
+      }
+
+      if (!isValidHour(data.imageHoldoffEnd)) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ['imageHoldoffEnd'],
+          message: t('pages.dashboards.commandForm.validation.validRangeInclusive', { min: '0', max: '23' }),
+        });
+      }
+
+      if (
+        isValidHour(data.imageHoldoffStart) &&
+        isValidHour(data.imageHoldoffEnd) &&
+        data.imageHoldoffStart === data.imageHoldoffEnd
+      ) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ['imageHoldoffStart'],
+          message: t('pages.dashboards.commandForm.validation.valuesShouldNotBeEqual'),
+        });
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ['imageHoldoffEnd'],
+          message: t('pages.dashboards.commandForm.validation.valuesShouldNotBeEqual'),
+        });
+      }
+    }
   });
 
   type CommandFormData = z.infer<typeof commandValidationSchema>;
@@ -78,6 +121,7 @@ export const CommandForm: React.FC<CommandFormProps> = ({ deviceId, snapshot, on
     samplingPeriod: '',
     flashFloodThreshold: '',
     dropRateThreshold: '',
+    imgHoldEnable: '',
     imageHoldoffStart: '',
     imageHoldoffEnd: '',
     depthHoldoff: '',
@@ -106,7 +150,9 @@ export const CommandForm: React.FC<CommandFormProps> = ({ deviceId, snapshot, on
     control,
     watch,
     setValue,
-    formState: { isSubmitting, isValid },
+    trigger,
+    resetField,
+    formState: { isSubmitting, isValid, errors },
     onSubmit,
     reset,
   } = useEntityForm({
@@ -143,6 +189,37 @@ export const CommandForm: React.FC<CommandFormProps> = ({ deviceId, snapshot, on
   });
 
   const watchedValues = watch();
+
+  // reset dependent fields when imgHoldEnable is unset or disabled
+  useEffect(() => {
+    if (watchedValues.imgHoldEnable === '1') {
+      return;
+    }
+    
+    resetField('imageHoldoffStart');
+    resetField('imageHoldoffEnd');
+  }, [watchedValues.imgHoldEnable, resetField]);
+
+  // revalidate dependant imageHoldoff fields when they have the equal error
+  useEffect(() => {
+    if (watchedValues.imageHoldoffStart !== watchedValues.imageHoldoffEnd) {
+      if (errors.imageHoldoffStart?.message === t('pages.dashboards.commandForm.validation.valuesShouldNotBeEqual')) {
+        trigger('imageHoldoffStart');
+      }
+
+      if (errors.imageHoldoffEnd?.message === t('pages.dashboards.commandForm.validation.valuesShouldNotBeEqual')) {
+        trigger('imageHoldoffEnd');
+      }
+    }
+
+  }, [
+    watchedValues.imageHoldoffStart,
+    watchedValues.imageHoldoffEnd,
+    errors.imageHoldoffStart,
+    errors.imageHoldoffEnd,
+    trigger,
+    t,
+  ]);
 
   const lastConfirmedAction = getHumanReadableExecutedCommand('pCommand', snapshot?.pCommand, t);
 
@@ -207,6 +284,11 @@ export const CommandForm: React.FC<CommandFormProps> = ({ deviceId, snapshot, on
         if (val == null) return undefined;
         if (val === '0') return cvDisabled;
         return cv(`${val} hours`);
+      }
+      case 'imgHoldEnable': {
+        const val = snapshot.imgHoldEnable;
+        if (val == null) return undefined;
+        return cv(`${val === '1' ? enabledLabel : disabledLabel} (${val})`);
       }
       case 'imageHoldoffStart': {
         const val = snapshot.imgHoldStart;
@@ -297,8 +379,13 @@ export const CommandForm: React.FC<CommandFormProps> = ({ deviceId, snapshot, on
       commands.push(`DR:${data.dropRateThreshold}`);
     }
 
-    if (data.imageHoldoffStart && data.imageHoldoffEnd) {
-      commands.push(`IM:${data.imageHoldoffStart}:${data.imageHoldoffEnd}`);
+    if (data.imgHoldEnable === '0') {
+      commands.push('IM:255:255');
+    } else if (data.imgHoldEnable === '1' && data.imageHoldoffStart && data.imageHoldoffEnd) {
+      const start = data.imageHoldoffStart.padStart(2, '0');
+      const end = data.imageHoldoffEnd.padStart(2, '0');
+
+      commands.push(`IM:${start}:${end}`);
     }
 
     if (data.disableDepthHoldoff) {
@@ -644,21 +731,33 @@ export const CommandForm: React.FC<CommandFormProps> = ({ deviceId, snapshot, on
               </AccordionSummary>
               <AccordionDetails>
                 <FormSection columns={2}>
-                  <FormTextField
-                    name="imageHoldoffStart"
-                    label={t('pages.dashboards.commandForm.imageHoldoffStart')}
-                    control={control}
-                    placeholder="21"
-                    helperText={getCurrentValueText('imageHoldoffStart')}
-                  />
+                  <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+                    <FormSelectField
+                      name="imgHoldEnable"
+                      label={t('pages.dashboards.commandForm.imgHoldEnable')}
+                      control={control}
+                      options={binaryOptions}
+                      helperText={getCurrentValueText('imgHoldEnable')}
+                    />
 
-                  <FormTextField
-                    name="imageHoldoffEnd"
-                    label={t('pages.dashboards.commandForm.imageHoldoffEnd')}
-                    control={control}
-                    placeholder="05"
-                    helperText={getCurrentValueText('imageHoldoffEnd')}
-                  />
+                    <FormTextField
+                      name="imageHoldoffStart"
+                      label={t('pages.dashboards.commandForm.imageHoldoffStart')}
+                      control={control}
+                      placeholder="21"
+                      disabled={watchedValues.imgHoldEnable !== '1'}
+                      helperText={getCurrentValueText('imageHoldoffStart')}
+                    />
+
+                    <FormTextField
+                      name="imageHoldoffEnd"
+                      label={t('pages.dashboards.commandForm.imageHoldoffEnd')}
+                      control={control}
+                      placeholder="5"
+                      disabled={watchedValues.imgHoldEnable !== '1'}
+                      helperText={getCurrentValueText('imageHoldoffEnd')}
+                    />
+                  </Box>
 
                   <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 1 }}>
                     <Box sx={{ flex: 1 }}>
