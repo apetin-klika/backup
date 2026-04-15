@@ -2,7 +2,7 @@ name: (DEV) Deploy CDK Frontend Stack on Dev Environment
 
 on:
   push:
-    branches: [stage]
+    branches: [main]
 
 env:
   ROLE_TO_ASSUME: 'arn:aws:iam::388054503136:role/githubActionsDeployDevRole'
