@@ -386,7 +386,7 @@ export const CommandForm: React.FC<CommandFormProps> = ({ deviceId, snapshot, on
 
     if (data.imageHoldoffDisable) {
       commands.push('IM:255:255');
-    } else if (!data.imageHoldoffDisable && data.imageHoldoffStart && data.imageHoldoffEnd) {
+    } else if (data.imageHoldoffStart && data.imageHoldoffEnd) {
       commands.push(`IM:${data.imageHoldoffStart}:${data.imageHoldoffEnd}`);
     }
 
