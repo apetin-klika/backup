@@ -73,7 +73,7 @@ export const CommandForm: React.FC<CommandFormProps> = ({ deviceId, snapshot, on
     disableDepthHoldoff: z.boolean().default(false),
   }).superRefine((data, ctx) => {
     // custom required validation for image holdoff fields when image holdoff is enabled
-    if (!data.imageHoldoffDisable) {
+    if (!data.imageHoldoffDisable && (data.imageHoldoffStart || data.imageHoldoffEnd)) {
       if (!is2Digits(data.imageHoldoffStart)) {
         ctx.addIssue({
           code: z.ZodIssueCode.custom,
@@ -203,13 +203,13 @@ export const CommandForm: React.FC<CommandFormProps> = ({ deviceId, snapshot, on
     if (!watchedValues.imageHoldoffDisable) {
       return;
     }
-    
+
     resetField('imageHoldoffStart');
     resetField('imageHoldoffEnd');
   }, [watchedValues.imageHoldoffDisable, resetField]);
 
-  // revalidate dependant imageHoldoff fields when they have the equal error
   useEffect(() => {
+    // revalidate dependant imageHoldoff fields when they have the equal error
     if (watchedValues.imageHoldoffStart !== watchedValues.imageHoldoffEnd) {
       if (errors.imageHoldoffStart?.message === t('pages.dashboards.commandForm.validation.valuesShouldNotBeEqual')) {
         trigger('imageHoldoffStart');
@@ -220,6 +220,16 @@ export const CommandForm: React.FC<CommandFormProps> = ({ deviceId, snapshot, on
       }
     }
 
+    // revalidate imageHoldoff fields when user sets both incorrect start and end values and then clears it
+    if (watchedValues.imageHoldoffStart === '' && watchedValues.imageHoldoffEnd === '') {
+      if (errors.imageHoldoffStart?.message) {
+        trigger('imageHoldoffStart');
+      }
+
+      if (errors.imageHoldoffEnd?.message) {
+        trigger('imageHoldoffEnd');
+      }
+    }
   }, [
     watchedValues.imageHoldoffStart,
     watchedValues.imageHoldoffEnd,
