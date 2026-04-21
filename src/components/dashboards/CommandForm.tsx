@@ -28,13 +28,16 @@ import type { DeviceSnapshot } from '../devices/map/utils';
 import { useSendDeviceCommandMutation } from '../../store/api';
 import { getHumanReadableCommand } from '../../types/deviceCommand';
 import { getHumanReadableExecutedCommand } from '../../utils/deviceCommand';
-import { is2Digits, isValidHour } from '../../utils/validation';
+import { is2Digits, isValidHour, isFloatStringInRange, isFloatString } from '../../utils/validation';
 
 interface CommandFormProps {
   deviceId: string;
   snapshot?: DeviceSnapshot;
   onCommandSent?: () => void;
 }
+
+const calibrationRangeLPS: [number, number] = [-624, 604];
+const calibrationRangeWLR: [number, number] = [-6143, 6143];
 
 export const CommandForm: React.FC<CommandFormProps> = ({ deviceId, snapshot, onCommandSent }) => {
   const { t } = useTranslation();
@@ -58,6 +61,8 @@ export const CommandForm: React.FC<CommandFormProps> = ({ deviceId, snapshot, on
     ipAddress: z.string().regex(/^$|^\d{3}\.\d{3}\.\d{3}\.\d{3}$/, t('pages.dashboards.commandForm.validation.invalidIpFormat')).optional(),
     ipPort: z.string().regex(/^$|^\d{5}$/, t('pages.dashboards.commandForm.validation.mustBe5Digits')).optional(),
     calibrationType: z.string().optional(),
+    resetCalibration: z.boolean().default(false),
+    calibrationValue: z.string().optional(),
     rebootUnit: z.boolean().default(false),
     gpsResync: z.boolean().default(false),
     depthDetectionImaging: z.string().optional(),
@@ -119,6 +124,33 @@ export const CommandForm: React.FC<CommandFormProps> = ({ deviceId, snapshot, on
         });
       }
     }
+
+    // custom validation depending on calibrationType field
+    if (data.calibrationType && data.calibrationValue) {
+      if (!isFloatString(data.calibrationValue, 2)) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ['calibrationValue'],
+          message: t('pages.dashboards.commandForm.validation.invalidCalibrationFormat'),
+        });
+      } else if (data.calibrationType === '0') { // Lower Pressure Sensor
+        if (!isFloatStringInRange(data.calibrationValue, calibrationRangeLPS)) {
+          ctx.addIssue({
+            code: z.ZodIssueCode.custom,
+            path: ['calibrationValue'],
+            message: t('pages.dashboards.commandForm.validation.validRangeInclusive', { min: calibrationRangeLPS[0].toString(), max: calibrationRangeLPS[1].toString() }),
+          });
+        }
+      } else if (data.calibrationType === '1') { // Water Level Radar
+        if (!isFloatStringInRange(data.calibrationValue, calibrationRangeWLR)) {
+          ctx.addIssue({
+            code: z.ZodIssueCode.custom,
+            path: ['calibrationValue'],
+            message: t('pages.dashboards.commandForm.validation.validRangeInclusive', { min: calibrationRangeWLR[0].toString(), max: calibrationRangeWLR[1].toString() }),
+          });
+        }
+      }
+    }
   });
 
   type CommandFormData = z.infer<typeof commandValidationSchema>;
@@ -139,6 +171,8 @@ export const CommandForm: React.FC<CommandFormProps> = ({ deviceId, snapshot, on
     ipAddress: '',
     ipPort: '',
     calibrationType: snapshot?.lowerType || '',
+    resetCalibration: false,
+    calibrationValue: '',
     rebootUnit: false,
     gpsResync: false,
     depthDetectionImaging: '',
@@ -207,6 +241,12 @@ export const CommandForm: React.FC<CommandFormProps> = ({ deviceId, snapshot, on
     resetField('imageHoldoffStart');
     resetField('imageHoldoffEnd');
   }, [watchedValues.imageHoldoffDisable, resetField]);
+
+  useEffect(() => {
+    if (watchedValues.resetCalibration) {
+      resetField('calibrationValue');
+    }
+  }, [watchedValues.resetCalibration, resetField]);
 
   useEffect(() => {
     // revalidate dependant imageHoldoff fields when they have the equal error
@@ -325,6 +365,15 @@ export const CommandForm: React.FC<CommandFormProps> = ({ deviceId, snapshot, on
         if (val == null) return undefined;
         return cv(val);
       }
+      case 'calibrationType': {
+        const val = snapshot.lowerType;
+        if (val == null) return undefined;
+        const labels: Record<string, string> = {
+          '0': t('pages.dashboards.commandForm.currentValues.lps'),
+          '1': t('pages.dashboards.commandForm.currentValues.wlr')
+        };
+        return cv(`${labels[val] || val} (${val})`);
+      }
       case 'calibrationValue': {
         const val = snapshot.calibration;
         const lowerType = snapshot.lowerType;
@@ -428,6 +477,14 @@ export const CommandForm: React.FC<CommandFormProps> = ({ deviceId, snapshot, on
       commands.push(`IP:${data.ipAddress}:${data.ipPort}`);
     }
 
+    if (data.resetCalibration && data.calibrationType) {
+      commands.push(`O:${data.calibrationType}:65535`);
+    }
+
+    if (data.calibrationType && data.calibrationValue) {
+      commands.push(`O:${data.calibrationType}:${data.calibrationValue}`);
+    }
+
     if (data.rebootUnit) {
       commands.push('R:-');
     }
@@ -480,11 +537,10 @@ export const CommandForm: React.FC<CommandFormProps> = ({ deviceId, snapshot, on
     { value: '1', label: t('pages.dashboards.commandForm.enabled') },
   ];
 
-  const calibrationTypeOptions = [
-    { value: '', label: t('common.selectOption') },
-    { value: '0', label: t('pages.dashboards.commandForm.calibrationType.lps') },
-    { value: '1', label: t('pages.dashboards.commandForm.calibrationType.wlr') },
-  ];
+  const calibrationTypesMap: Record<string, string> = {
+    '0': t('pages.dashboards.commandForm.calibrationType.lps'),
+    '1': t('pages.dashboards.commandForm.calibrationType.wlr'),
+  };
 
   return (
     <Card sx={{ '& .MuiFormHelperText-root': { fontSize: '0.95rem' } }}>
@@ -810,13 +866,23 @@ export const CommandForm: React.FC<CommandFormProps> = ({ deviceId, snapshot, on
               </AccordionSummary>
               <AccordionDetails>
                 <FormSection columns={2}>
-                  <FormSelectField
-                    name="calibrationType"
-                    label={t('pages.dashboards.commandForm.calibrationType.label')}
+                  <Typography variant="body2" mt={{ xs: -2, md: 1 }}>
+                    {t('pages.dashboards.commandForm.calibrationType.label')}: <strong>{snapshot?.lowerType ? calibrationTypesMap[snapshot.lowerType] : ''}</strong>
+                  </Typography>
+
+                  <FormSwitchField
+                    name="resetCalibration"
+                    label={t('pages.dashboards.commandForm.resetCalibration')}
                     control={control}
-                    disabled
-                    options={calibrationTypeOptions}
+                  />
+
+                  <FormTextField
+                    name="calibrationValue"
+                    label={t('pages.dashboards.commandForm.calibrationValue')}
+                    control={control}
+                    placeholder="1.39"
                     helperText={getCurrentValueText('calibrationValue')}
+                    disabled={!watchedValues.calibrationType || watchedValues.resetCalibration}
                   />
 
                   <FormSelectField

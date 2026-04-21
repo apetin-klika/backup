@@ -1074,6 +1074,7 @@
         "depth3Level": "Umbral de Nivel de Profundidad 3",
         "ipAddress": "Dirección IP",
         "ipPort": "Puerto IP",
+        "resetCalibration": "Restablecer Calibración",
         "calibrationType": {
           "label": "Tipo de Calibración",
           "lps": "Desplazamiento de Calibración de Presión de Nivel de Agua (mbar)",
@@ -1109,7 +1110,8 @@
           "valuesShouldNotBeEqual": "Los valores no deben ser iguales",
           "mustBe3DigitsBetween1And508": "Debe tener exactamente 3 dígitos entre 001 y 508",
           "invalidIpFormat": "Formato de IP inválido",
-          "mustBe5Digits": "Debe ser de 5 dígitos"
+          "mustBe5Digits": "Debe ser de 5 dígitos",
+          "invalidCalibrationFormat": "Formato de calibración inválido"
         },
         "commandDescriptions": {
           "reportingMode": "Establecer modo de reporte a {{value}}",
@@ -1137,6 +1139,7 @@
           "reportingModeAuto": "automático",
           "reportingModeFast": "rápido",
           "reportingModeSlow": "lento",
+          "resetCalibration": "Restablecer calibración tipo {{type}}",
           "calibrationTypeLps": "Sensor de Presión Inferior",
           "calibrationTypeWlr": "Radar de Nivel de Agua",
           "flashFloodThresholdDisabled": "Deshabilitar detección de umbral de inundación repentina",

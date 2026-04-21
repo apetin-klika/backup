@@ -1075,6 +1075,7 @@
         "depth3Level": "Depth Level 3 Threshold",
         "ipAddress": "IP Address",
         "ipPort": "IP Port",
+        "resetCalibration": "Reset Calibration",
         "calibrationType": {
           "label": "Calibration Type",
           "lps": "Water Level Pressure Calibration Offset (mbar)",
@@ -1110,7 +1111,8 @@
           "valuesShouldNotBeEqual": "Values should not be equal",
           "mustBe3DigitsBetween1And508": "Must be exactly 3 digits between 001 and 508",
           "invalidIpFormat": "Invalid IP format",
-          "mustBe5Digits": "Must be 5 digits"
+          "mustBe5Digits": "Must be 5 digits",
+          "invalidCalibrationFormat": "Invalid calibration format"
         },
         "commandDescriptions": {
           "reportingMode": "Set reporting mode to {{value}}",
@@ -1138,6 +1140,7 @@
           "reportingModeAuto": "automatic",
           "reportingModeFast": "fast",
           "reportingModeSlow": "slow",
+          "resetCalibration": "Reset Calibration type {{type}}",
           "calibrationTypeLps": "Lower Pressure Sensor",
           "calibrationTypeWlr": "Water Level Radar",
           "flashFloodThresholdDisabled": "Disable flash flood threshold detection",

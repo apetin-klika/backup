@@ -170,6 +170,7 @@ export function getHumanReadableCommand(
         '0': t(`${prefix}.calibrationTypeLps`),
         '1': t(`${prefix}.calibrationTypeWlr`),
       };
+      if (values[1] === '65535') return t(`${prefix}.resetCalibration`, { type: typeMap[values[0]] || values[0] });
       return t(`${prefix}.calibration`, { type: typeMap[values[0]] || values[0], value: values[1] });
     }
     case 'R':
