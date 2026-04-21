@@ -1,6 +1,6 @@
 import { Box, Tabs, Tab, CircularProgress, Typography } from '@mui/material';
 import { SensorData } from './SensorData';
-import { CommandForm } from './CommandForm';
+import { CommandForm } from './CommandForm/CommandForm';
 import { DeviceSettingsForm } from './DeviceSettingsForm';
 import type { DeviceSnapshot } from '../devices/map/utils';
 import { useCallback, useState } from 'react';
