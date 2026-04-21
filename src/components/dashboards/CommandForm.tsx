@@ -20,7 +20,7 @@ import {
 import { ExpandMore as ExpandMoreIcon } from '@mui/icons-material';
 import { useEntityForm } from '../../hooks/useEntityForm';
 import { useNotification } from '../../hooks/useNotification';
-import { FormTextField, FormSelectField, FormSection, FormSwitchField } from '../common/FormField';
+import { FormTextField, FormSelectField, FormSection, FormSwitchField, ReadonlyField } from '../common/FormField';
 import { CheckboxDisable } from '../common/CheckboxDisable';
 import { Controller } from 'react-hook-form';
 import { z } from 'zod';
@@ -610,9 +610,11 @@ export const CommandForm: React.FC<CommandFormProps> = ({ deviceId, snapshot, on
                       control={control}
                     />
                   </FormSection>
-                  <Typography variant="body2" mt={{ xs: -2, md: 1 }}>
-                    {t('pages.dashboards.commandForm.lastConfirmedAction')}: <strong>{lastConfirmedAction}</strong>
-                  </Typography>
+                  <ReadonlyField
+                    label={t('pages.dashboards.commandForm.lastConfirmedAction')}
+                    value={lastConfirmedAction}
+                    sx={{ mt: { xs: -2, md: 1 } }}
+                  />
                 </Box>
               </AccordionDetails>
             </Accordion>
@@ -866,9 +868,10 @@ export const CommandForm: React.FC<CommandFormProps> = ({ deviceId, snapshot, on
               </AccordionSummary>
               <AccordionDetails>
                 <FormSection columns={2}>
-                  <Typography variant="body2" mt={{ xs: -2, md: 1 }}>
-                    {t('pages.dashboards.commandForm.calibrationType.label')}: <strong>{snapshot?.lowerType ? calibrationTypesMap[snapshot.lowerType] : ''}</strong>
-                  </Typography>
+                  <ReadonlyField
+                    label={t('pages.dashboards.commandForm.calibrationType.label')}
+                    value={snapshot?.lowerType ? calibrationTypesMap[snapshot.lowerType] : ''}
+                  />
 
                   <FormSwitchField
                     name="resetCalibration"

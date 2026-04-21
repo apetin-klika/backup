@@ -1,4 +1,5 @@
 import React from 'react';
+import type { SxProps, Theme } from '@mui/material/styles';
 import {
   TextField,
   MenuItem,
@@ -57,6 +58,12 @@ interface SearchableSelectFieldProps extends BaseFieldProps {
   emptyOptionLabel?: string;
   placeholder?: string;
   multiple?: boolean;
+}
+
+interface ReadonlyFieldProps {
+  label: string;
+  value: string;
+  sx?: SxProps<Theme>;
 }
 
 export const FormTextField = <T extends FieldValues>({
@@ -384,6 +391,23 @@ interface FormSectionProps {
   columns?: 1 | 2 | 3;
   spacing?: number;
 }
+
+export const ReadonlyField: React.FC<ReadonlyFieldProps> = ({ label, value, sx }) => (
+  <Box
+    sx={[
+      {
+        height: '100%',
+        display: 'flex',
+        alignItems: 'center',
+      },
+      ...(Array.isArray(sx) ? sx : [sx]),
+    ]}
+  >
+    <Typography variant="body2">
+      {label}: <strong>{value}</strong>
+    </Typography>
+  </Box>
+);
 
 export const FormSection: React.FC<FormSectionProps> = ({ title, children, columns = 2, spacing = 2 }) => {
   const gridColumns = {
