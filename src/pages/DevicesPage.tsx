@@ -516,13 +516,10 @@ export const DevicesPage: React.FC = () => {
 
   const handleOpenDashboardDialog = useCallback(() => {
     if (selectedRowId) {
-      const device = devices.find((d) => d.id === selectedRowId);
-      if (device) {
-        openDashboardPreviewForDevice(device.id);
-      }
+      openDashboardPreviewForDevice(selectedRowId);
     }
     handleRowMenuClose();
-  }, [selectedRowId, devices, handleRowMenuClose, openDashboardPreviewForDevice]);
+  }, [selectedRowId, handleRowMenuClose, openDashboardPreviewForDevice]);
 
   const handleExportSelected = useCallback(() => {
     setExportModalOpen(true);
