@@ -2,6 +2,7 @@ import React, { useCallback, useState, useEffect, useMemo } from 'react';
 import { Typography, Box, Paper, Table, TableContainer, Menu, MenuItem } from '@mui/material';
 import {
   Visibility as ViewIcon,
+  Dashboard as DashboardIcon,
   PersonAdd as AssignIcon,
   PersonRemove as UnassignIcon,
   Delete as DeleteIcon,
@@ -26,6 +27,7 @@ import { BulkCustomerAssignmentModal } from '../components/devices/BulkCustomerA
 import { BulkAssignCustomerModal } from '../components/devices/BulkAssignCustomerModal';
 import { BulkUnassignCustomerModal } from '../components/devices/BulkUnassignCustomerModal';
 import { ManageTriggersModal } from '../components/devices/ManageTriggersModal';
+import { DashboardsListPreviewModal } from '../components/dashboards/DashboardsListPreviewModal';
 import { ErrorBoundary } from '../components/common/ErrorBoundary';
 import { ConfirmationDialog } from '../components/common/ConfirmationDialog';
 import {
@@ -47,6 +49,7 @@ import {
   useBatchUpdateDevicesMutation,
   useLazyGetCustomersForDropdownQuery,
   useLazyGetDeviceProfilesForDropdownQuery,
+  useGetDeviceDashboardsQuery,
 } from '../store/api';
 import type { Device } from '../types/device';
 import { canManageRelations } from '../types/device';
@@ -110,6 +113,8 @@ export const DevicesPage: React.FC = () => {
   const [deviceForPublicAction, setDeviceForPublicAction] = useState<Device | null>(null);
   const [manageTriggersModalOpen, setManageTriggersModalOpen] = useState(false);
   const [deviceForTriggers, setDeviceForTriggers] = useState<Device | null>(null);
+  const [dashboardDialogOpen, setDashboardDialogOpen] = useState(false);
+  const [deviceForDashboard, setDeviceForDashboard] = useState<Device | null>(null);
 
   // Debounce search term to avoid too many API calls
   useEffect(() => {
@@ -171,6 +176,21 @@ export const DevicesPage: React.FC = () => {
   const [updateDeviceMutation] = useUpdateDeviceMutation();
   const [unassignDeviceFromCustomer] = useUnassignDeviceFromCustomerMutation();
   const [batchUpdateDevices] = useBatchUpdateDevicesMutation();
+
+  // Fetch device dashboards when dashboard dialog is opened
+  const {
+    data: deviceDashboards,
+    isFetching: deviceDashboardsLoading,
+    isError: deviceDashboardsError,
+  } = useGetDeviceDashboardsQuery(deviceForDashboard?.id ?? '', {
+    skip: !dashboardDialogOpen || !deviceForDashboard?.id,
+  });
+
+  useEffect(() => {
+    if (dashboardDialogOpen && !deviceDashboardsLoading && deviceDashboardsError) {
+      showError(t('pages.devices.dashboardLoadError'));
+    }
+  }, [dashboardDialogOpen, deviceDashboardsLoading, deviceDashboardsError, showError, t]);
 
   // Helper functions to get related data
   const getDeviceProfileName = useCallback(
@@ -500,6 +520,34 @@ export const DevicesPage: React.FC = () => {
     }
     handleRowMenuClose();
   }, [selectedRowId, navigate, handleRowMenuClose]);
+
+  const handleOpenDashboardDialog = useCallback(() => {
+    if (selectedRowId) {
+      const device = devices.find((d) => d.id === selectedRowId);
+      if (device) {
+        setDeviceForDashboard(device);
+        setDashboardDialogOpen(true);
+      }
+    }
+    handleRowMenuClose();
+  }, [selectedRowId, devices, handleRowMenuClose]);
+
+  const handleCloseDashboardDialog = useCallback(() => {
+    setDashboardDialogOpen(false);
+    setDeviceForDashboard(null);
+  }, []);
+
+  const handleDashboardSelect = useCallback(
+    (dashboardId: string) => {
+      if (!deviceForDashboard) {
+        return;
+      }
+
+      navigate(`/dashboards/${dashboardId}/devices/${deviceForDashboard.id}`);
+      handleCloseDashboardDialog();
+    },
+    [navigate, deviceForDashboard, handleCloseDashboardDialog],
+  );
 
   const handleExportSelected = useCallback(() => {
     setExportModalOpen(true);
@@ -927,6 +975,12 @@ export const DevicesPage: React.FC = () => {
               {t('common.viewDetails')}
             </MenuItem>,
 
+            // Go To Device
+            <MenuItem key="goToDevice" onClick={handleOpenDashboardDialog}>
+              <DashboardIcon fontSize="small" sx={{ mr: 1 }} />
+              {t('pages.devices.goToDevice')}
+            </MenuItem>,
+
             // See Commands - Available to all roles
             <MenuItem key="commands" onClick={handleShowCommands}>
               <TerminalIcon fontSize="small" sx={{ mr: 1 }} />
@@ -1089,6 +1143,18 @@ export const DevicesPage: React.FC = () => {
           open={exportModalOpen}
           onClose={handleExportModalClose}
           selectedDeviceIds={selected}
+        />
+
+        <DashboardsListPreviewModal
+          open={dashboardDialogOpen}
+          onClose={handleCloseDashboardDialog}
+          title={t('pages.devices.selectDashboard')}
+          loading={deviceDashboardsLoading}
+          isError={deviceDashboardsError}
+          dashboards={deviceDashboards ?? []}
+          noDataText={t('pages.dashboards.noDashboardsFound')}
+          untitledDashboardText={t('pages.devices.untitledDashboard')}
+          onSelectDashboard={handleDashboardSelect}
         />
 
         {/* Bulk Customer Assignment Modals */}
