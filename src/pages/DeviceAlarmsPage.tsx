@@ -19,7 +19,7 @@ import {
   Dashboard as DashboardIcon,
 } from '@mui/icons-material';
 import { useTranslation } from 'react-i18next';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
 import {
   useGetEntityAlarmsQuery,
   useGetDeviceByIdQuery,
@@ -27,7 +27,6 @@ import {
   useAcknowledgeAlarmMutation,
   useClearAlarmMutation,
   useBatchAlarmActionMutation,
-  useGetDeviceDashboardsQuery,
 } from '../store/api';
 import { ErrorBoundary } from '../components/common/ErrorBoundary';
 import { MultiSelectFilter } from '../components/common/MultiSelectFilter';
@@ -36,6 +35,7 @@ import { AlarmDetailsModal } from '../components/alarms/AlarmDetailsModal';
 import { DashboardsListPreviewModal } from '../components/dashboards/DashboardsListPreviewModal';
 import { useBreadcrumb } from '../contexts/BreadcrumbContext';
 import { useNotification } from '../hooks/useNotification';
+import { useDeviceDashboardPreview } from '../hooks/useDeviceDashboardPreview';
 import { DateRangeFilter, type DateRange } from '../components/common/DateRangeFilter';
 import {
   DataTableToolbar,
@@ -58,7 +58,6 @@ const STATUS_OPTIONS: AlarmStatus[] = ['ANY', 'ACTIVE', 'CLEARED', 'ACK', 'UNACK
 
 export const DeviceAlarmsPage: React.FC = () => {
   const { t } = useTranslation();
-  const navigate = useNavigate();
   const { deviceId } = useParams<{ deviceId: string }>();
   const breadcrumbContext = useBreadcrumb();
   const { showSuccess, showError } = useNotification();
@@ -70,8 +69,6 @@ export const DeviceAlarmsPage: React.FC = () => {
 
   const [selectedAlarm, setSelectedAlarm] = useState<Alarm | null>(null);
   const [modalOpen, setModalOpen] = useState(false);
-  const [dashboardDialogOpen, setDashboardDialogOpen] = useState(false);
-  const [selectedAlarmForDashboard, setSelectedAlarmForDashboard] = useState<Alarm | null>(null);
   const [page, setPage] = useState(0);
   const [rowsPerPage, setRowsPerPage] = useState(() => {
     const saved = localStorage.getItem('deviceAlarmsPage-rowsPerPage');
@@ -92,6 +89,16 @@ export const DeviceAlarmsPage: React.FC = () => {
   const [acknowledgeAlarm] = useAcknowledgeAlarmMutation();
   const [clearAlarm] = useClearAlarmMutation();
   const [batchAlarmAction] = useBatchAlarmActionMutation();
+
+  const {
+    open: dashboardDialogOpen,
+    onClose: handleCloseDashboardDialog,
+    loading: deviceDashboardsLoading,
+    isError: deviceDashboardsError,
+    dashboards: deviceDashboardList,
+    onSelectDashboard: handleDashboardSelect,
+    openForDevice: openDashboardPreviewForDevice,
+  } = useDeviceDashboardPreview();
   
   // Set up breadcrumb for device
   useEffect(() => {
@@ -139,17 +146,6 @@ export const DeviceAlarmsPage: React.FC = () => {
   // Fetch all devices for dropdown to get device names
   const { data: allDevices } = useGetDevicesForDropdownQuery();
 
-  const {
-    data: deviceDashboards,
-    isFetching: deviceDashboardsLoading,
-    isError: deviceDashboardsError,
-  } = useGetDeviceDashboardsQuery(
-    selectedAlarmForDashboard?.originatorId ?? '',
-    {
-      skip: !dashboardDialogOpen || !selectedAlarmForDashboard?.originatorId,
-    },
-  );
-
   const originatorDeviceMap = useMemo(() => {
     return getOriginatorDeviceMap(allDevices, originatorIds);
   }, [allDevices, originatorIds]);
@@ -161,12 +157,6 @@ export const DeviceAlarmsPage: React.FC = () => {
   useEffect(() => {
     setPage(0);
   }, [severityFilter, statusFilter, dateRange]);
-
-  useEffect(() => {
-    if (dashboardDialogOpen && !deviceDashboardsLoading && deviceDashboardsError) {
-      showError(t('pages.deviceAlarms.dashboardLoadError'));
-    }
-  }, [dashboardDialogOpen, deviceDashboardsLoading, deviceDashboardsError, showError, t]);
 
   // #region Event handlers
 
@@ -324,29 +314,11 @@ export const DeviceAlarmsPage: React.FC = () => {
     if (selectedRowId) {
       const alarm = alarms.find((a) => a.id === selectedRowId);
       if (alarm) {
-        setSelectedAlarmForDashboard(alarm);
-        setDashboardDialogOpen(true);
+        openDashboardPreviewForDevice(alarm.originatorId);
       }
     }
     handleRowMenuClose();
-  }, [selectedRowId, alarms, handleRowMenuClose]);
-
-  const handleCloseDashboardDialog = useCallback(() => {
-    setDashboardDialogOpen(false);
-    setSelectedAlarmForDashboard(null);
-  }, []);
-
-  const handleDashboardSelect = useCallback(
-    (dashboardId: string) => {
-      if (!selectedAlarmForDashboard) {
-        return;
-      }
-
-      navigate(`/dashboards/${dashboardId}/devices/${selectedAlarmForDashboard.originatorId}`);
-      handleCloseDashboardDialog();
-    },
-    [navigate, selectedAlarmForDashboard, handleCloseDashboardDialog],
-  );
+  }, [selectedRowId, alarms, handleRowMenuClose, openDashboardPreviewForDevice]);
 
   const handleSeverityFilterChange = useCallback((value: AlarmSeverity[]) => {
     setSeverityFilter(value);
@@ -415,7 +387,6 @@ export const DeviceAlarmsPage: React.FC = () => {
 
   // Get selected alarm from the list for menu actions
   const selectedAlarmForMenu = selectedRowId ? alarms.find(a => a.id === selectedRowId) : null;
-  const deviceDashboardList = deviceDashboards ?? [];
 
   // If deviceId is not available, show error
   if (!deviceId) {

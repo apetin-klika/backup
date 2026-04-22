@@ -21,7 +21,7 @@ import {
   Dashboard as DashboardIcon,
 } from '@mui/icons-material';
 import { useTranslation } from 'react-i18next';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useSearchParams } from 'react-router-dom';
 import {
   useGetAlarmsQuery,
   useGetCustomersForDropdownQuery,
@@ -29,13 +29,13 @@ import {
   useAcknowledgeAlarmMutation,
   useClearAlarmMutation,
   useBatchAlarmActionMutation,
-  useGetDeviceDashboardsQuery,
 } from '../store/api';
 import { ErrorBoundary } from '../components/common/ErrorBoundary';
 import { DataTablePagination } from '../components/common/DataTable/DataTablePagination';
 import { AlarmDetailsModal } from '../components/alarms/AlarmDetailsModal';
 import { DashboardsListPreviewModal } from '../components/dashboards/DashboardsListPreviewModal';
 import { useNotification } from '../hooks/useNotification';
+import { useDeviceDashboardPreview } from '../hooks/useDeviceDashboardPreview';
 import { useRoleUtils } from '../hooks/useRole';
 import { getOriginatorDeviceMap } from '../utils/mappers';
 import { DateRangeFilter, type DateRange } from '../components/common/DateRangeFilter';
@@ -72,7 +72,6 @@ const parseStatusListParam = (statusListParam: string | null): AlarmStatus[] => 
 
 export const AlarmPage: React.FC = () => {
   const { t } = useTranslation();
-  const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const { showSuccess, showError } = useNotification();
   const { isTenantAdmin } = useRoleUtils();
@@ -82,8 +81,6 @@ export const AlarmPage: React.FC = () => {
 
   const [selectedAlarm, setSelectedAlarm] = useState<Alarm | null>(null);
   const [modalOpen, setModalOpen] = useState(false);
-  const [dashboardDialogOpen, setDashboardDialogOpen] = useState(false);
-  const [selectedAlarmForDashboard, setSelectedAlarmForDashboard] = useState<Alarm | null>(null);
   const [page, setPage] = useState(0);
   const [rowsPerPage, setRowsPerPage] = useState(() => {
     const saved = localStorage.getItem('customerAlarmsPage-rowsPerPage');
@@ -135,6 +132,16 @@ export const AlarmPage: React.FC = () => {
   const [clearAlarm] = useClearAlarmMutation();
   const [batchAlarmAction] = useBatchAlarmActionMutation();
 
+  const {
+    open: dashboardDialogOpen,
+    onClose: handleCloseDashboardDialog,
+    loading: deviceDashboardsLoading,
+    isError: deviceDashboardsError,
+    dashboards: deviceDashboardList,
+    onSelectDashboard: handleDashboardSelect,
+    openForDevice: openDashboardPreviewForDevice,
+  } = useDeviceDashboardPreview();
+
   // Fetch customers for dropdown (TENANT_ADMIN only)
   const { data: allCustomers } = useGetCustomersForDropdownQuery(undefined, {
     skip: !isTenantAdmin(),
@@ -180,17 +187,6 @@ export const AlarmPage: React.FC = () => {
   // Fetch all devices for dropdown to get device names
   const { data: allDevices } = useGetDevicesForDropdownQuery();
 
-  const {
-    data: deviceDashboards,
-    isFetching: deviceDashboardsLoading,
-    isError: deviceDashboardsError,
-  } = useGetDeviceDashboardsQuery(
-    selectedAlarmForDashboard?.originatorId ?? '',
-    {
-      skip: !dashboardDialogOpen || !selectedAlarmForDashboard?.originatorId,
-    },
-  );
-
   // Create a map of originatorId -> device name for the alarms
   const originatorDeviceMap = useMemo(() => {
     return getOriginatorDeviceMap(allDevices, originatorIds);
@@ -203,12 +199,6 @@ export const AlarmPage: React.FC = () => {
   useEffect(() => {
     setPage(0);
   }, [severityFilter, statusFilter, dateRange, customerFilter]);
-
-  useEffect(() => {
-    if (dashboardDialogOpen && !deviceDashboardsLoading && deviceDashboardsError) {
-      showError(t('pages.customerAlarms.dashboardLoadError'));
-    }
-  }, [dashboardDialogOpen, deviceDashboardsLoading, deviceDashboardsError, showError, t]);
 
   // #region Event handlers
 
@@ -369,29 +359,11 @@ export const AlarmPage: React.FC = () => {
     if (selectedRowId) {
       const alarm = alarms.find((a) => a.id === selectedRowId);
       if (alarm) {
-        setSelectedAlarmForDashboard(alarm);
-        setDashboardDialogOpen(true);
+        openDashboardPreviewForDevice(alarm.originatorId);
       }
     }
     handleRowMenuClose();
-  }, [selectedRowId, alarms, handleRowMenuClose]);
-
-  const handleCloseDashboardDialog = useCallback(() => {
-    setDashboardDialogOpen(false);
-    setSelectedAlarmForDashboard(null);
-  }, []);
-
-  const handleDashboardSelect = useCallback(
-    (dashboardId: string) => {
-      if (!selectedAlarmForDashboard) {
-        return;
-      }
-
-      navigate(`/dashboards/${dashboardId}/devices/${selectedAlarmForDashboard.originatorId}`);
-      handleCloseDashboardDialog();
-    },
-    [navigate, selectedAlarmForDashboard, handleCloseDashboardDialog],
-  );
+  }, [selectedRowId, alarms, handleRowMenuClose, openDashboardPreviewForDevice]);
 
   const handleSeverityFilterChange = useCallback((value: AlarmSeverity[]) => {
     setSeverityFilter(value);
@@ -495,7 +467,6 @@ export const AlarmPage: React.FC = () => {
 
   // Get selected alarm from the list for menu actions
   const selectedAlarmForMenu = selectedRowId ? alarms.find(a => a.id === selectedRowId) : null;
-  const deviceDashboardList = deviceDashboards ?? [];
 
   return (
     <ErrorBoundary>

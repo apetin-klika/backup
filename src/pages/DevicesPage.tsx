@@ -40,6 +40,7 @@ import {
   type FilterDefinition,
 } from '../components/common/DataTable';
 import { useNotification } from '../hooks/useNotification';
+import { useDeviceDashboardPreview } from '../hooks/useDeviceDashboardPreview';
 import { useAppSelector } from '../store';
 import {
   useDevicesWithCustomers,
@@ -49,7 +50,6 @@ import {
   useBatchUpdateDevicesMutation,
   useLazyGetCustomersForDropdownQuery,
   useLazyGetDeviceProfilesForDropdownQuery,
-  useGetDeviceDashboardsQuery,
 } from '../store/api';
 import type { Device } from '../types/device';
 import { canManageRelations } from '../types/device';
@@ -113,8 +113,6 @@ export const DevicesPage: React.FC = () => {
   const [deviceForPublicAction, setDeviceForPublicAction] = useState<Device | null>(null);
   const [manageTriggersModalOpen, setManageTriggersModalOpen] = useState(false);
   const [deviceForTriggers, setDeviceForTriggers] = useState<Device | null>(null);
-  const [dashboardDialogOpen, setDashboardDialogOpen] = useState(false);
-  const [deviceForDashboard, setDeviceForDashboard] = useState<Device | null>(null);
 
   // Debounce search term to avoid too many API calls
   useEffect(() => {
@@ -177,20 +175,15 @@ export const DevicesPage: React.FC = () => {
   const [unassignDeviceFromCustomer] = useUnassignDeviceFromCustomerMutation();
   const [batchUpdateDevices] = useBatchUpdateDevicesMutation();
 
-  // Fetch device dashboards when dashboard dialog is opened
   const {
-    data: deviceDashboards,
-    isFetching: deviceDashboardsLoading,
+    open: dashboardDialogOpen,
+    onClose: handleCloseDashboardDialog,
+    loading: deviceDashboardsLoading,
     isError: deviceDashboardsError,
-  } = useGetDeviceDashboardsQuery(deviceForDashboard?.id ?? '', {
-    skip: !dashboardDialogOpen || !deviceForDashboard?.id,
-  });
-
-  useEffect(() => {
-    if (dashboardDialogOpen && !deviceDashboardsLoading && deviceDashboardsError) {
-      showError(t('pages.devices.dashboardLoadError'));
-    }
-  }, [dashboardDialogOpen, deviceDashboardsLoading, deviceDashboardsError, showError, t]);
+    dashboards: deviceDashboards,
+    onSelectDashboard: handleDashboardSelect,
+    openForDevice: openDashboardPreviewForDevice,
+  } = useDeviceDashboardPreview();
 
   // Helper functions to get related data
   const getDeviceProfileName = useCallback(
@@ -525,29 +518,11 @@ export const DevicesPage: React.FC = () => {
     if (selectedRowId) {
       const device = devices.find((d) => d.id === selectedRowId);
       if (device) {
-        setDeviceForDashboard(device);
-        setDashboardDialogOpen(true);
+        openDashboardPreviewForDevice(device.id);
       }
     }
     handleRowMenuClose();
-  }, [selectedRowId, devices, handleRowMenuClose]);
-
-  const handleCloseDashboardDialog = useCallback(() => {
-    setDashboardDialogOpen(false);
-    setDeviceForDashboard(null);
-  }, []);
-
-  const handleDashboardSelect = useCallback(
-    (dashboardId: string) => {
-      if (!deviceForDashboard) {
-        return;
-      }
-
-      navigate(`/dashboards/${dashboardId}/devices/${deviceForDashboard.id}`);
-      handleCloseDashboardDialog();
-    },
-    [navigate, deviceForDashboard, handleCloseDashboardDialog],
-  );
+  }, [selectedRowId, devices, handleRowMenuClose, openDashboardPreviewForDevice]);
 
   const handleExportSelected = useCallback(() => {
     setExportModalOpen(true);
@@ -1151,7 +1126,7 @@ export const DevicesPage: React.FC = () => {
           title={t('pages.devices.selectDashboard')}
           loading={deviceDashboardsLoading}
           isError={deviceDashboardsError}
-          dashboards={deviceDashboards ?? []}
+          dashboards={deviceDashboards}
           noDataText={t('pages.dashboards.noDashboardsFound')}
           untitledDashboardText={t('pages.devices.untitledDashboard')}
           onSelectDashboard={handleDashboardSelect}
