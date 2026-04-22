@@ -178,9 +178,7 @@ export const buildCommandArray = (data: CommandFormData): string[] => {
 
   if (data.resetCalibration && data.calibrationType) {
     commands.push(`O:${data.calibrationType}:65535`);
-  }
-
-  if (data.calibrationType && data.calibrationValue) {
+  } else if (data.calibrationType && data.calibrationValue) {
     commands.push(`O:${data.calibrationType}:${data.calibrationValue}`);
   }
 

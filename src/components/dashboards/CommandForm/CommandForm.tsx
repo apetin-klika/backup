@@ -37,12 +37,12 @@ interface CommandFormProps {
 }
 
 export const CommandForm: React.FC<CommandFormProps> = ({ deviceId, snapshot, onCommandSent }) => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { showSuccess, showError } = useNotification();
   const [sendDeviceCommand, { isLoading: isSending }] = useSendDeviceCommandMutation();
 
   // Define the validation schema for commands with i18n error messages
-  const commandValidationSchema = useMemo(() => getCommandFormSchema(t), []);
+  const commandValidationSchema = useMemo(() => getCommandFormSchema(t), [t]);
 
   const defaultValues: CommandFormData = {
     reportingMode: '',
@@ -168,6 +168,11 @@ export const CommandForm: React.FC<CommandFormProps> = ({ deviceId, snapshot, on
     t,
   ]);
 
+  // update validation messages when language changes
+  useEffect(() => {
+    trigger();
+  }, [trigger, i18n.language]);
+
   const lastConfirmedAction = getHumanReadableExecutedCommand('pCommand', snapshot?.pCommand, t);
 
   const getCurrentValueText = useCallback((fieldName: string): React.ReactNode | undefined => {
@@ -253,15 +258,6 @@ export const CommandForm: React.FC<CommandFormProps> = ({ deviceId, snapshot, on
         const val = snapshot.port;
         if (val == null) return undefined;
         return cv(val);
-      }
-      case 'calibrationType': {
-        const val = snapshot.lowerType;
-        if (val == null) return undefined;
-        const labels: Record<string, string> = {
-          '0': t('pages.dashboards.commandForm.currentValues.lps'),
-          '1': t('pages.dashboards.commandForm.currentValues.wlr')
-        };
-        return cv(`${labels[val] || val} (${val})`);
       }
       case 'calibrationValue': {
         const val = snapshot.calibration;
