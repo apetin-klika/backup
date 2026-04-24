@@ -1,7 +1,6 @@
 import { baseApi } from './baseApi';
 import type { Alarm, AlarmsResponse, GetAlarmsParams, GetEntityAlarmsParams, BatchAlarmActionRequest, BatchAlarmActionResponse } from '../../types/alarm';
-// import { getHasUnacknowledgedFromWsMessage } from '../../utils/websocket';
-// import { wsManager } from '../../services/websocketManager';
+import { wsManager } from '../../services/websocketManager';
 
 // Alarms API endpoints
 export const alarmsApi = baseApi.injectEndpoints({
@@ -123,47 +122,38 @@ export const alarmsApi = baseApi.injectEndpoints({
       providesTags: (_result, _error, alarmId) => [{ type: 'Alarm' as const, id: alarmId }],
     }),
 
-    // TODO rework after ITMR-573 implementation - BE endpoint + websocket
-    /*
     // Lightweight status endpoint for app-wide banner polling
     getUnacknowledgedAlarmsStatus: builder.query<boolean, void>({
       query: () => '/alarms/hasunacknowledged',
-      providesTags: [{ type: 'Alarm' as const, id: 'UNACK_STATUS' }],
+      providesTags: [{ type: 'Alarm' as const, id: 'LIST' }],
       transformResponse: (response: { hasUnacknowledgedAlarms?: boolean }) => {
         return Boolean(response.hasUnacknowledgedAlarms);
       },
       async onCacheEntryAdded(_arg, { cacheDataLoaded, cacheEntryRemoved, updateCachedData }) {
-        const unsubscribeHandlers: Array<() => void> = [];
+        let unsubscribe;
 
         try {
           // Wait for the initial REST query to complete before attaching WS updates
           await cacheDataLoaded;
           await wsManager.connect();
+          wsManager.subscribe('alarms');
 
-          const wsEventTypes = ['unacknowledged_alarms_status'];
-
-          for (const eventType of wsEventTypes) {
-            const unsubscribe = wsManager.on(eventType, (message: unknown) => {
-              const hasUnacknowledgedAlarms = getHasUnacknowledgedFromWsMessage(message);
-
-              if (hasUnacknowledgedAlarms === null) {
-                return;
-              }
-
-              updateCachedData(() => hasUnacknowledgedAlarms);
-            });
-
-            unsubscribeHandlers.push(unsubscribe);
-          }
+          unsubscribe = wsManager.on('newAlarm', () => {
+            updateCachedData(() => true);
+          });
         } catch {
           // Keep REST polling active if WS connection/setup fails.
         }
 
         await cacheEntryRemoved;
-        unsubscribeHandlers.forEach((unsubscribe) => unsubscribe());
+
+        if (unsubscribe) {
+          unsubscribe();
+        }
+
+        wsManager.unsubscribe('alarms');
       },
     }),
-    */
 
     // Acknowledge alarm
     acknowledgeAlarm: builder.mutation<void, string>({
@@ -225,7 +215,7 @@ export const {
   useLazyGetEntityAlarmsQuery,
   useGetAlarmQuery,
   useLazyGetAlarmQuery,
-  // useGetUnacknowledgedAlarmsStatusQuery,
+  useGetUnacknowledgedAlarmsStatusQuery,
   useAcknowledgeAlarmMutation,
   useClearAlarmMutation,
   useBatchAlarmActionMutation,

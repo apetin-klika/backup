@@ -1,8 +1,9 @@
 /**
  * WebSocket types matching the backend server message format.
  */
+import type { Alarm } from "./alarm";
 
-export type Topic = 'telemetry' | 'error';
+export type Topic = 'telemetry' | 'error' | 'newAlarm';
 export type SubscriptionTopic = 'alarms';
 
 export type SubscribeAction = `subscribe${Capitalize<SubscriptionTopic>}`;
@@ -25,9 +26,9 @@ export interface ErrorMessage {
   message: string;
 }
 
-export interface AlarmStatusMessage {
-  type: 'unacknowledged_alarms_status';
-  hasUnacknowledgedAlarms: boolean;
+export interface AlarmMessage {
+  type: 'newAlarm';
+  alarm: Alarm;
 }
 
-export type ServerMessage = TelemetryPushMessage | SubscribedDevicesMessage | ErrorMessage | AlarmStatusMessage;
+export type ServerMessage = TelemetryPushMessage | SubscribedDevicesMessage | ErrorMessage | AlarmMessage;
