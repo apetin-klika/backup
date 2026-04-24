@@ -103,7 +103,7 @@ export const telemetryApi = baseApi.injectEndpoints({
 
           // Connect WebSocket and subscribe to this device
           await wsManager.connect();
-          wsManager.subscribe([arg.deviceId]);
+          wsManager.subscribeDevices([arg.deviceId]);
 
           // Listen for telemetry pushes and merge into the cached data
           unsubscribeHandler = wsManager.on('telemetry', (msg: ServerMessage) => {
@@ -134,7 +134,7 @@ export const telemetryApi = baseApi.injectEndpoints({
         // Cleanup when this cache entry is removed (component unmounted)
         await cacheEntryRemoved;
         if (unsubscribeHandler) unsubscribeHandler();
-        if (arg.deviceId) wsManager.unsubscribe([arg.deviceId]);
+        if (arg.deviceId) wsManager.unsubscribeDevices([arg.deviceId]);
       },
     }),
     getTimeseriesForDevice: builder.query<Record<string, TimeseriesTelemetry[]>, LatestTelemetryForDeviceParams>({

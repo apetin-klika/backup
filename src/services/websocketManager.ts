@@ -1,6 +1,6 @@
 import { AuthService } from './authService';
 import { envVarsLoader } from '../utils/env-var-loader';
-import type { ServerMessage } from '../types/websocket';
+import type { ServerMessage, Action, Topic } from '../types/websocket';
 
 type MessageHandler = (data: ServerMessage) => void;
 
@@ -12,6 +12,7 @@ type MessageHandler = (data: ServerMessage) => void;
 class WebSocketManager {
   private ws: WebSocket | null = null;
   private handlers = new Map<string, Set<MessageHandler>>();
+  private actionRefCounts = new Map<Action, number>();
   private deviceRefCounts = new Map<string, number>();
   private reconnectTimer: ReturnType<typeof setTimeout> | null = null;
   private reconnectAttempts = 0;
@@ -34,7 +35,6 @@ class WebSocketManager {
     if (this.ws?.readyState === WebSocket.OPEN) return;
     if (this.connectPromise) return this.connectPromise;
 
-    this.reconnectAttempts = 0;
     this.connectPromise = this.doConnect();
     try {
       await this.connectPromise;
@@ -67,10 +67,18 @@ class WebSocketManager {
         this.notifyConnectionChange();
         this.reconnectAttempts = 0;
 
+        // Re-subscribe to previously subscribed generic topics
+        if (this.actionRefCounts.size > 0) {
+          for (const action of this.actionRefCounts.keys()) {
+            this.sendAction(action);
+          }
+        }
+
         // Re-subscribe to previously subscribed devices
         if (this.deviceRefCounts.size > 0) {
-          this.sendSubscribe([...this.deviceRefCounts.keys()]);
+          this.sendSubscribeDevices([...this.deviceRefCounts.keys()]);
         }
+
         resolve();
       };
 
@@ -78,8 +86,8 @@ class WebSocketManager {
         try {
           const message = JSON.parse(event.data) as ServerMessage;
 
-          if (message.type === 'subscribed') {
-            this.handleSubscribedConfirmation(message.deviceIds);
+          if (message.type === 'subscribedDevices') {
+            this.handleSubscribedDevicesConfirmation(message.deviceIds);
           } else if (message.type === 'error') {
             console.warn('WebSocket server error:', message.message);
           }
@@ -151,8 +159,39 @@ class WebSocketManager {
     this._isConnected = false;
     this.notifyConnectionChange();
     this.deviceRefCounts.clear();
+    this.actionRefCounts.clear();
     this.handlers.clear();
     this.connectPromise = null;
+  }
+
+  /**
+   * Subscribe to a generic topic stream.
+   * Uses reference counting so duplicate subscribers don't cause duplicate network calls.
+   */
+  subscribe(action: Action): void {
+    const prev = this.actionRefCounts.get(action) ?? 0;
+    this.actionRefCounts.set(action, prev + 1);
+
+    if (prev === 0 && this.ws?.readyState === WebSocket.OPEN) {
+      this.sendAction(action);
+    }
+  }
+
+  /**
+   * Unsubscribe from a generic topic stream.
+   * Sends unsubscribe to server only when the last local subscriber leaves.
+   */
+  unsubscribe(action: Action): void {
+    const count = this.actionRefCounts.get(action) ?? 0;
+    if (count <= 1) {
+      this.actionRefCounts.delete(action);
+      if (this.ws?.readyState === WebSocket.OPEN) {
+        this.sendAction(action);
+      }
+      return;
+    }
+
+    this.actionRefCounts.set(action, count - 1);
   }
 
   /**
@@ -160,7 +199,7 @@ class WebSocketManager {
    * Uses reference counting so multiple consumers can subscribe to the same device
    * and it only gets unsubscribed from the server when the last consumer leaves.
    */
-  subscribe(deviceIds: string[]): void {
+  subscribeDevices(deviceIds: string[]): void {
     let changed = false;
     for (const id of deviceIds) {
       const prev = this.deviceRefCounts.get(id) ?? 0;
@@ -168,7 +207,7 @@ class WebSocketManager {
       if (prev === 0) changed = true;
     }
     if (changed && this.ws?.readyState === WebSocket.OPEN) {
-      this.sendSubscribe([...this.deviceRefCounts.keys()]);
+      this.sendSubscribeDevices([...this.deviceRefCounts.keys()]);
     }
   }
 
@@ -176,7 +215,7 @@ class WebSocketManager {
    * Unsubscribe from specific devices. Only sends an updated subscription list
    * to the server when the reference count for a device drops to zero.
    */
-  unsubscribe(deviceIds: string[]): void {
+  unsubscribeDevices(deviceIds: string[]): void {
     let changed = false;
     for (const id of deviceIds) {
       const count = this.deviceRefCounts.get(id) ?? 0;
@@ -188,15 +227,15 @@ class WebSocketManager {
       }
     }
     if (changed && this.ws?.readyState === WebSocket.OPEN) {
-      this.sendSubscribe([...this.deviceRefCounts.keys()]);
+      this.sendSubscribeDevices([...this.deviceRefCounts.keys()]);
     }
   }
 
   /**
-   * Register a handler for a specific message type (e.g. 'telemetry', 'subscribed', 'error').
+  * Register a handler for a specific message type (e.g. 'telemetry', 'subscribedDevices', 'error').
    * Returns an unsubscribe function.
    */
-  on(type: string, handler: MessageHandler): () => void {
+  on(type: Topic, handler: MessageHandler): () => void {
     if (!this.handlers.has(type)) {
       this.handlers.set(type, new Set());
     }
@@ -227,7 +266,7 @@ class WebSocketManager {
    * Devices the server rejected (e.g. due to authorization) are removed so they
    * are not re-subscribed on reconnect.
    */
-  private handleSubscribedConfirmation(confirmedDeviceIds: string[]): void {
+  private handleSubscribedDevicesConfirmation(confirmedDeviceIds: string[]): void {
     const confirmedSet = new Set(confirmedDeviceIds);
     const rejectedIds: string[] = [];
 
@@ -248,8 +287,12 @@ class WebSocketManager {
     }
   }
 
-  private sendSubscribe(deviceIds: string[]): void {
-    this.ws?.send(JSON.stringify({ action: 'subscribe', deviceIds }));
+  private sendSubscribeDevices(deviceIds: string[]): void {
+    this.ws?.send(JSON.stringify({ action: 'subscribeDevices', deviceIds }));
+  }
+
+  private sendAction(action: Action): void {
+    this.ws?.send(JSON.stringify({ action }));
   }
 }
 

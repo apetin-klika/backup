@@ -2,6 +2,10 @@
  * WebSocket types matching the backend server message format.
  */
 
+export type Action = 'subscribeDevices' | 'subscribeAlarms' | 'unsubscribeAlarms';
+
+export type Topic = 'telemetry' | 'error' | 'unacknowledged_alarms_status';
+
 export interface TelemetryPushMessage {
   type: 'telemetry';
   deviceId: string;
@@ -9,8 +13,8 @@ export interface TelemetryPushMessage {
   data: Record<string, string | number | null>;
 }
 
-export interface SubscribedMessage {
-  type: 'subscribed';
+export interface SubscribedDevicesMessage {
+  type: 'subscribedDevices';
   deviceIds: string[];
 }
 
@@ -24,4 +28,4 @@ export interface AlarmStatusMessage {
   hasUnacknowledgedAlarms: boolean;
 }
 
-export type ServerMessage = TelemetryPushMessage | SubscribedMessage | ErrorMessage | AlarmStatusMessage;
+export type ServerMessage = TelemetryPushMessage | SubscribedDevicesMessage | ErrorMessage | AlarmStatusMessage;
