@@ -3,6 +3,7 @@ import { envVarsLoader } from '../utils/env-var-loader';
 import type {
   ServerMessage,
   Topic,
+  SubscriptionTopic,
   SubscribeAction,
   UnsubscribeAction,
 } from '../types/websocket';
@@ -17,7 +18,7 @@ type MessageHandler = (data: ServerMessage) => void;
 class WebSocketManager {
   private ws: WebSocket | null = null;
   private handlers = new Map<string, Set<MessageHandler>>();
-  private topicRefCounts = new Map<Topic, number>();
+  private topicRefCounts = new Map<SubscriptionTopic, number>();
   private deviceRefCounts = new Map<string, number>();
   private reconnectTimer: ReturnType<typeof setTimeout> | null = null;
   private reconnectAttempts = 0;
@@ -173,7 +174,7 @@ class WebSocketManager {
    * Subscribe to a generic topic stream.
    * Uses reference counting so duplicate subscribers don't cause duplicate network calls.
    */
-  subscribe(topic: Topic): void {
+  subscribe(topic: SubscriptionTopic): void {
     const prev = this.topicRefCounts.get(topic) ?? 0;
     this.topicRefCounts.set(topic, prev + 1);
 
@@ -186,7 +187,7 @@ class WebSocketManager {
    * Unsubscribe from a generic topic stream.
    * Sends unsubscribe to server only when the last local subscriber leaves.
    */
-  unsubscribe(topic: Topic): void {
+  unsubscribe(topic: SubscriptionTopic): void {
     const count = this.topicRefCounts.get(topic) ?? 0;
     if (count <= 1) {
       this.topicRefCounts.delete(topic);
@@ -296,16 +297,16 @@ class WebSocketManager {
     this.ws?.send(JSON.stringify({ action: 'subscribeDevices', deviceIds }));
   }
 
-  private topicToActionSuffix(topic: Topic): Capitalize<Topic> {
-    return (topic.charAt(0).toUpperCase() + topic.slice(1)) as Capitalize<Topic>;
+  private topicToActionSuffix(topic: SubscriptionTopic): Capitalize<SubscriptionTopic> {
+    return (topic.charAt(0).toUpperCase() + topic.slice(1)) as Capitalize<SubscriptionTopic>;
   }
 
-  private sendSubscribeAction(topic: Topic): void {
+  private sendSubscribeAction(topic: SubscriptionTopic): void {
     const action: SubscribeAction = `subscribe${this.topicToActionSuffix(topic)}`;
     this.ws?.send(JSON.stringify({ action }));
   }
 
-  private sendUnsubscribeAction(topic: Topic): void {
+  private sendUnsubscribeAction(topic: SubscriptionTopic): void {
     const action: UnsubscribeAction = `unsubscribe${this.topicToActionSuffix(topic)}`;
     this.ws?.send(JSON.stringify({ action }));
   }
