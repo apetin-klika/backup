@@ -2,9 +2,11 @@
  * WebSocket types matching the backend server message format.
  */
 
-export type Action = 'subscribeDevices' | 'subscribeAlarms' | 'unsubscribeAlarms';
+// telemetry, error - keep in mind that for now these topics can not be used as subscribe/unsubscribe actions, it is for 'subscribeDevices' action
+export type Topic = 'telemetry' | 'error' | 'alarms';
 
-export type Topic = 'telemetry' | 'error' | 'unacknowledged_alarms_status';
+export type SubscribeAction = `subscribe${Capitalize<Topic>}`;
+export type UnsubscribeAction = `unsubscribe${Capitalize<Topic>}`;
 
 export interface TelemetryPushMessage {
   type: 'telemetry';

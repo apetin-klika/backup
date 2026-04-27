@@ -1,6 +1,11 @@
 import { AuthService } from './authService';
 import { envVarsLoader } from '../utils/env-var-loader';
-import type { ServerMessage, Action, Topic } from '../types/websocket';
+import type {
+  ServerMessage,
+  Topic,
+  SubscribeAction,
+  UnsubscribeAction,
+} from '../types/websocket';
 
 type MessageHandler = (data: ServerMessage) => void;
 
@@ -12,7 +17,7 @@ type MessageHandler = (data: ServerMessage) => void;
 class WebSocketManager {
   private ws: WebSocket | null = null;
   private handlers = new Map<string, Set<MessageHandler>>();
-  private actionRefCounts = new Map<Action, number>();
+  private topicRefCounts = new Map<Topic, number>();
   private deviceRefCounts = new Map<string, number>();
   private reconnectTimer: ReturnType<typeof setTimeout> | null = null;
   private reconnectAttempts = 0;
@@ -68,9 +73,9 @@ class WebSocketManager {
         this.reconnectAttempts = 0;
 
         // Re-subscribe to previously subscribed generic topics
-        if (this.actionRefCounts.size > 0) {
-          for (const action of this.actionRefCounts.keys()) {
-            this.sendAction(action);
+        if (this.topicRefCounts.size > 0) {
+          for (const topic of this.topicRefCounts.keys()) {
+            this.sendSubscribeAction(topic);
           }
         }
 
@@ -159,7 +164,7 @@ class WebSocketManager {
     this._isConnected = false;
     this.notifyConnectionChange();
     this.deviceRefCounts.clear();
-    this.actionRefCounts.clear();
+    this.topicRefCounts.clear();
     this.handlers.clear();
     this.connectPromise = null;
   }
@@ -168,12 +173,12 @@ class WebSocketManager {
    * Subscribe to a generic topic stream.
    * Uses reference counting so duplicate subscribers don't cause duplicate network calls.
    */
-  subscribe(action: Action): void {
-    const prev = this.actionRefCounts.get(action) ?? 0;
-    this.actionRefCounts.set(action, prev + 1);
+  subscribe(topic: Topic): void {
+    const prev = this.topicRefCounts.get(topic) ?? 0;
+    this.topicRefCounts.set(topic, prev + 1);
 
     if (prev === 0 && this.ws?.readyState === WebSocket.OPEN) {
-      this.sendAction(action);
+      this.sendSubscribeAction(topic);
     }
   }
 
@@ -181,17 +186,17 @@ class WebSocketManager {
    * Unsubscribe from a generic topic stream.
    * Sends unsubscribe to server only when the last local subscriber leaves.
    */
-  unsubscribe(action: Action): void {
-    const count = this.actionRefCounts.get(action) ?? 0;
+  unsubscribe(topic: Topic): void {
+    const count = this.topicRefCounts.get(topic) ?? 0;
     if (count <= 1) {
-      this.actionRefCounts.delete(action);
+      this.topicRefCounts.delete(topic);
       if (this.ws?.readyState === WebSocket.OPEN) {
-        this.sendAction(action);
+        this.sendUnsubscribeAction(topic);
       }
       return;
     }
 
-    this.actionRefCounts.set(action, count - 1);
+    this.topicRefCounts.set(topic, count - 1);
   }
 
   /**
@@ -291,7 +296,17 @@ class WebSocketManager {
     this.ws?.send(JSON.stringify({ action: 'subscribeDevices', deviceIds }));
   }
 
-  private sendAction(action: Action): void {
+  private topicToActionSuffix(topic: Topic): Capitalize<Topic> {
+    return (topic.charAt(0).toUpperCase() + topic.slice(1)) as Capitalize<Topic>;
+  }
+
+  private sendSubscribeAction(topic: Topic): void {
+    const action: SubscribeAction = `subscribe${this.topicToActionSuffix(topic)}`;
+    this.ws?.send(JSON.stringify({ action }));
+  }
+
+  private sendUnsubscribeAction(topic: Topic): void {
+    const action: UnsubscribeAction = `unsubscribe${this.topicToActionSuffix(topic)}`;
     this.ws?.send(JSON.stringify({ action }));
   }
 }
