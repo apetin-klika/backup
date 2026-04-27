@@ -24,7 +24,7 @@ export const useValidationSchemas = () => {
     // Device validation schema based on backend SaveDeviceSchema
     const DeviceFormSchema = z.object({
       name: requiredString(3, 255),
-      label: optionalString(255),
+      label: optionalString(255).refine((val) => !val || val.length >= 3, t('validation.labelMinLength')),
       type: requiredString(1, 255),
       customerId: optionalString(),
       deviceProfileId: z.string().min(1, t('validation.deviceProfileRequired')),
