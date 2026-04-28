@@ -159,6 +159,17 @@ class WebSocketManager {
       clearTimeout(this.reconnectTimer);
       this.reconnectTimer = null;
     }
+
+    // unsubscribe from all topics
+    if (this.ws?.readyState === WebSocket.OPEN) {
+      for (const topic of this.topicRefCounts.keys()) {
+        this.sendUnsubscribeAction(topic);
+      }
+      // TODO need to debug devices unsubscribe since this is currently causing a WS error
+      // {"type":"error","message":"None of the requested devices are accessible"}
+      // this.sendSubscribeDevices([]);
+    }
+
     this.reconnectAttempts = this.maxReconnectAttempts; // Prevent further reconnect
     this.ws?.close(1000, 'Client disconnect');
     this.ws = null;
