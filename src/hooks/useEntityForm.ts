@@ -20,7 +20,7 @@ export function useEntityForm<T extends FieldValues>({
 }: UseEntityFormOptions<T>) {
   const form = useForm<T>({
     resolver: zodResolver(schema as any),
-    mode: 'onBlur',
+    mode: 'onChange',
     reValidateMode: 'onChange',
     ...formOptions,
   });
