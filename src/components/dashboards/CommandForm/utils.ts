@@ -2,8 +2,8 @@ import { z } from 'zod';
 import type { TFunction } from 'i18next';
 import { is2Digits, isFloatString, isFloatStringInRange, isValidHour } from '../../../utils/validation';
 
-export const calibrationRangeLPS: [number, number] = [-624, 604];
-export const calibrationRangeWLR: [number, number] = [-6143, 6143];
+const calibrationRangeLPS: [number, number] = [-10, 100];
+const calibrationRangeWLR: [number, number] = [0, 590];
 
 export const getCommandFormSchema = (t: TFunction) => z.object({
     reportingMode: z.string().optional(),
